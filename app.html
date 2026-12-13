@@ -471,13 +471,14 @@
         { item_name: "Fresh Whole Milk", qty: 1.5, reason: "expired", cost: 3.3 }
       ],
       salesToday: { "Frappe": 0, "Iced Latte": 0, "Mango Smoothie": 0 },
-      payConfig: { network: "TRC20", wallet: "", contact: "abedrefaiy5@gmail.com" }
+      payConfig: { network: "Polygon", wallet: "0x406dab82a4eBC9409Cc97851af51B4BCce49e9A5", contact: "abedrefaiy5@gmail.com" }
     };
 
     let state = JSON.parse(localStorage.getItem("jigger_v2_state") || "null") || DEFAULT_STATE;
     if (!state.recipes) state.recipes = DEFAULT_STATE.recipes;
     if (!state.salesToday) state.salesToday = DEFAULT_STATE.salesToday;
     if (!state.payConfig) state.payConfig = DEFAULT_STATE.payConfig;
+    if (!state.payConfig.wallet) { state.payConfig.wallet = DEFAULT_STATE.payConfig.wallet; state.payConfig.network = DEFAULT_STATE.payConfig.network; }
 
     function saveState() {
       localStorage.setItem("jigger_v2_state", JSON.stringify(state));
