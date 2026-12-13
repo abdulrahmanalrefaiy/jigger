@@ -5,149 +5,199 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>JIGGER by BarMX — Stop Bar Pour Waste &amp; Control Stock in Real Time</title>
   <meta name="description" content="JIGGER by BarMX helps bars, cafes, and hospitality teams cut pour waste, automate recipe-to-stock deduction, and reorder suppliers in one tap." />
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="icon" type="image/jpeg" href="./logo.jpg" />
+  <link rel="apple-touch-icon" href="./logo.jpg" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #050811;
-      --panel: #0f172a;
-      --panel2: #162036;
-      --border: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #10b981;
-      --accent-glow: rgba(16, 185, 129, 0.22);
-      --gold: #f59e0b;
-      --danger: #f43f5e;
-      --purple: #8b5cf6;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --surface: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-hover: #0d665f;
+      --primary-soft: #ccfbf1;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top center, #0d1b2a 0%, var(--bg) 55%);
+      font-family: "Inter", "Tajawal", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
       color: var(--text);
       line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
     }
-    .wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
     nav {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 18px 0;
+      padding: 16px 0;
       border-bottom: 1px solid var(--border);
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 14px;
     }
-    .logo { font-size: 1.35rem; font-weight: 800; letter-spacing: 0.4px; color: var(--text); text-decoration: none; }
-    .logo span { color: var(--accent); }
-    .logo small { font-size: 0.75rem; color: var(--muted); font-weight: 500; margin-left: 6px; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .brand img {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+    .brand-title { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.3px; }
+    .brand-title span { color: var(--primary); }
+    .brand-sub { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
     .nav-links { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
-    .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.92rem; }
-    .nav-links a:hover { color: var(--text); }
+    .nav-links a:not(.btn) { color: var(--muted); text-decoration: none; font-size: 0.92rem; font-weight: 600; }
+    .nav-links a:not(.btn):hover { color: var(--primary); }
     .btn {
-      background: var(--accent);
-      color: #032617;
+      background: var(--primary);
+      color: #ffffff;
       font-weight: 700;
       padding: 11px 20px;
       border-radius: 10px;
       text-decoration: none;
       display: inline-block;
-      font-size: 0.94rem;
+      font-size: 0.93rem;
       border: none;
       cursor: pointer;
-      transition: transform 0.12s, box-shadow 0.15s;
+      font-family: inherit;
+      transition: background 0.15s, transform 0.12s, box-shadow 0.15s;
     }
-    .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 24px var(--accent-glow); }
-    .btn.outline { background: transparent; color: var(--text); border: 1px solid var(--border); box-shadow: none; }
-    .btn.purple { background: var(--purple); color: #f5f3ff; }
-    .btn.warn { background: var(--gold); color: #451a03; }
-    .btn.sm { padding: 7px 13px; font-size: 0.84rem; }
+    .btn:hover { background: var(--primary-hover); transform: translateY(-1px); box-shadow: 0 8px 20px rgba(15, 118, 110, 0.18); }
+    .btn.outline {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+    .btn.outline:hover { border-color: var(--primary); color: var(--primary); background: var(--surface); }
+    .btn.soft { background: var(--primary-soft); color: var(--primary); }
+    .btn.soft:hover { background: #b5f5ea; }
+    .btn.sm { padding: 8px 14px; font-size: 0.85rem; }
     .hero-grid {
       display: grid;
-      grid-template-columns: 1.15fr 0.95fr;
+      grid-template-columns: 1.12fr 0.95fr;
       gap: 28px;
-      padding: 46px 0 36px;
+      padding: 44px 0 34px;
       align-items: center;
     }
     @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; padding: 28px 0; } }
     .pill {
       display: inline-block;
-      background: rgba(16, 185, 129, 0.13);
-      color: var(--accent);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      padding: 4px 12px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid rgba(15, 118, 110, 0.25);
+      padding: 5px 13px;
       border-radius: 999px;
       font-size: 0.8rem;
+      font-weight: 700;
       margin-bottom: 14px;
     }
     .hero-copy h1 {
-      font-size: clamp(2rem, 4vw, 3rem);
-      line-height: 1.15;
+      font-size: clamp(2rem, 4vw, 2.95rem);
+      line-height: 1.14;
       margin: 0 0 14px;
+      letter-spacing: -0.5px;
     }
-    .hero-copy p { color: var(--muted); font-size: 1.04rem; margin: 0 0 22px; }
+    .hero-copy p { color: var(--muted); font-size: 1.03rem; margin: 0 0 22px; }
     .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
     .calc-card {
-      background: linear-gradient(160deg, var(--panel2), var(--panel));
-      border: 1px solid rgba(16, 185, 129, 0.35);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
       border-radius: 18px;
-      padding: 22px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      padding: 24px;
+      box-shadow: var(--shadow);
     }
-    .calc-card h2 { margin: 0 0 4px; font-size: 1.18rem; }
-    .calc-card .sub { color: var(--muted); font-size: 0.84rem; margin: 0 0 14px; }
-    .field { margin-bottom: 11px; }
-    .field label { display: flex; justify-content: space-between; font-size: 0.83rem; color: var(--muted); margin-bottom: 4px; }
-    .field label strong { color: var(--text); }
-    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .calc-card h2 { margin: 0 0 4px; font-size: 1.2rem; font-weight: 800; }
+    .calc-card .sub { color: var(--muted); font-size: 0.86rem; margin: 0 0 16px; }
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    .field label strong { color: var(--text); font-weight: 700; }
+    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
     .calc-results {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin: 14px 0;
+      margin: 16px 0;
     }
     .res-box {
-      background: #080d1a;
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 11px;
-    }
-    .res-box .rl { font-size: 0.76rem; color: var(--muted); }
-    .res-box .rv { font-size: 1.35rem; font-weight: 800; }
-    .rv.loss { color: var(--danger); }
-    .rv.save { color: var(--accent); }
-    .roi-strip {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-      margin: 12px 0 34px;
-    }
-    .roi-item {
-      background: var(--panel);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
+      padding: 12px;
+    }
+    .res-box .rl { font-size: 0.77rem; color: var(--muted); font-weight: 600; }
+    .res-box .rv { font-size: 1.4rem; font-weight: 800; margin-top: 2px; }
+    .rv.loss { color: var(--danger); }
+    .rv.save { color: var(--ok); }
+    .roi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 14px;
+      margin: 10px 0 34px;
+    }
+    .roi-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
       padding: 16px;
       text-align: center;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
     }
-    .roi-item strong { display: block; font-size: 1.45rem; color: var(--accent); }
+    .roi-item strong { display: block; font-size: 1.35rem; color: var(--primary); font-weight: 800; }
     .roi-item span { font-size: 0.84rem; color: var(--muted); }
     section { padding: 38px 0; }
-    h2.sec-title { font-size: 1.7rem; margin: 0 0 8px; text-align: center; }
-    p.sec-sub { color: var(--muted); text-align: center; margin: 0 0 26px; }
-    .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); }
+    h2.sec-title { font-size: 1.7rem; margin: 0 0 8px; text-align: center; font-weight: 800; letter-spacing: -0.3px; }
+    p.sec-sub { color: var(--muted); text-align: center; margin: 0 0 26px; font-size: 0.96rem; }
+    .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
     .card {
-      background: var(--panel);
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 15px;
+      border-radius: 16px;
       padding: 22px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
     }
-    .card h3 { margin: 0 0 8px; font-size: 1.08rem; }
-    .card p { margin: 0; color: var(--muted); font-size: 0.91rem; }
-    .price { font-size: 2.1rem; font-weight: 800; margin: 10px 0; color: var(--accent); }
+    .card.featured {
+      border: 2px solid var(--primary);
+      position: relative;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 1.08rem; font-weight: 800; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .price { font-size: 2.1rem; font-weight: 800; margin: 10px 0; color: var(--primary); }
     .list { padding-left: 18px; color: var(--muted); font-size: 0.9rem; margin: 12px 0 18px; }
     .list li { margin-bottom: 6px; }
     footer {
       border-top: 1px solid var(--border);
-      padding: 26px 0 38px;
+      padding: 24px 0 36px;
       color: var(--muted);
       font-size: 0.85rem;
       display: flex;
@@ -155,38 +205,66 @@
       flex-wrap: wrap;
       gap: 12px;
     }
-    footer a { color: var(--muted); text-decoration: none; }
-    /* Checkout Modal */
+    footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(3, 7, 18, 0.8);
-      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 999;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
     }
     .modal-backdrop.hidden { display: none; }
     .modal-box {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
-      max-width: 520px; width: 100%; padding: 22px; max-height: 92vh; overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 520px;
+      width: 100%;
+      padding: 22px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
     }
     .pay-opt {
-      background: var(--panel2); border: 1px solid var(--border); border-radius: 12px;
-      padding: 13px; margin-bottom: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
     }
-    .pay-opt h4 { margin: 0 0 5px; font-size: 0.96rem; }
-    .pay-opt p { margin: 0 0 9px; font-size: 0.82rem; color: var(--muted); }
+    .pay-opt h4 { margin: 0 0 5px; font-size: 0.96rem; color: var(--text); }
+    .pay-opt p { margin: 0 0 9px; font-size: 0.83rem; color: var(--muted); }
     .mono {
-      font-family: ui-monospace, Menlo, monospace; background: #080d1a; padding: 7px 9px;
-      border-radius: 7px; border: 1px solid var(--border); font-size: 0.8rem; word-break: break-all; margin-bottom: 8px;
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      background: var(--card);
+      padding: 7px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      word-break: break-all;
+      margin-bottom: 8px;
+      color: var(--text);
     }
   </style>
 </head>
 <body>
   <div class="wrap">
     <nav>
-      <a class="logo" href="./">JIGGER<span>.</span><small>by BarMX</small></a>
+      <a class="brand" href="./jigger-landing.html">
+        <img src="./logo.jpg" alt="JIGGER by BarMX Logo" />
+        <div class="brand-text">
+          <span class="brand-title">JIGGER<span>.</span></span>
+          <span class="brand-sub">by BarMX Hospitality</span>
+        </div>
+      </a>
       <div class="nav-links">
         <a href="#features">Features</a>
         <a href="#pricing">Pricing</a>
         <a href="#contact">Support</a>
-        <a class="btn sm" href="./app.html">Launch Live App</a>
+        <a class="btn sm" href="./jigger-v2.html">Launch Live App</a>
       </div>
     </nav>
 
@@ -195,12 +273,12 @@
         <div class="pill">BarMX Hospitality Suite &middot; Built for Real Shifts</div>
         <h1>Stop Losing Profit to Overpours, Spoilage &amp; Blind Inventory</h1>
         <p>
-          JIGGER connects your cocktail and coffee recipes directly to live stock.
-          Every drink sold deducts exact ingredients automatically, flags low par levels,
+          JIGGER connects your cocktail, espresso, and crepe recipes directly to live stock with integer-scaled precision.
+          Every drink sold deducts exact milliliters or grams automatically, flags low par levels,
           and uses AI to cut weekly bar waste.
         </p>
         <div class="cta-row">
-          <a class="btn" href="./app.html">Try JIGGER v2 Free</a>
+          <a class="btn" href="./jigger-v2.html">Try JIGGER v2 Free</a>
           <button class="btn outline" onclick="openCheckout(19, 'JIGGER Pro Monthly')">Upgrade Pro ($19/mo)</button>
         </div>
       </div>
@@ -223,43 +301,43 @@
         <div class="calc-results">
           <div class="res-box">
             <div class="rl">Estimated Monthly Loss</div>
-            <div class="rv loss" id="outLoss">$950</div>
+            <div class="rv loss" id="outLoss">$950.40</div>
           </div>
           <div class="res-box">
             <div class="rl">Target Savings w/ JIGGER (60%)</div>
-            <div class="rv save" id="outSave">$570/mo</div>
+            <div class="rv save" id="outSave">$570.24/mo</div>
           </div>
         </div>
-        <a id="calcCta" class="btn" style="width:100%;text-align:center;" href="./app.html">Stop Losing $950/mo &mdash; Open JIGGER Free</a>
+        <a id="calcCta" class="btn" style="width:100%;text-align:center;" href="./jigger-v2.html">Stop Losing $950.40/mo &mdash; Open JIGGER Free</a>
       </div>
     </div>
 
     <div class="roi-strip">
-      <div class="roi-item"><strong>1-Tap POS</strong><span>Auto-deducts recipes from stock on every pour</span></div>
-      <div class="roi-item"><strong>Zero Spreadsheets</strong><span>Copy supplier restock lists in 2 seconds</span></div>
-      <div class="roi-item"><strong>Free AI Advisor</strong><span>Groq &amp; OpenCode insights for bar margins</span></div>
+      <div class="roi-item"><strong>100% Exact Math</strong><span>Integer-scaled ml, g, and bottle deductions</span></div>
+      <div class="roi-item"><strong>Recipe Costing</strong><span>Live pour cost % &amp; gross margin per drink</span></div>
+      <div class="roi-item"><strong>1-Tap AI Advisor</strong><span>Smart bar margin insights via Supabase</span></div>
       <div class="roi-item"><strong>Global Checkout</strong><span>Pay with Crypto, Card, Apple Pay, or USDT</span></div>
     </div>
 
     <section id="features">
       <h2 class="sec-title">Built by a Bartender for Busy Shifts</h2>
-      <p class="sec-sub">Fast, mobile-first controls that work smoothly on any phone, tablet, or bar terminal.</p>
+      <p class="sec-sub">Calm, high-contrast mobile PWA controls that work smoothly on any phone, tablet, or bar terminal.</p>
       <div class="grid">
         <div class="card">
-          <h3>Auto Recipe-to-Stock Deduction</h3>
-          <p>Map espresso beans, syrups, milk, or spirits once. Every sale updates inventory levels instantly.</p>
+          <h3>Exact Unit &amp; Pour Precision</h3>
+          <p>Define 750 ml or 1000 ml bottles, liters, kilograms, and jars. A 45 ml pour deducts 0.060 bottle with zero floating-point drift.</p>
+        </div>
+        <div class="card">
+          <h3>Recipe Cost &amp; Pour Cost %</h3>
+          <p>Price cocktails, lattes, and crepes with exact ingredient costs, pour cost percentage alerts, and gross margin tracking.</p>
         </div>
         <div class="card">
           <h3>Par-Level Alerts &amp; Restock Export</h3>
-          <p>Spot shortages before Friday rush and copy a clean supplier order message in one tap.</p>
+          <p>Spot shortages before Friday rush and copy a clean supplier WhatsApp order list in one tap.</p>
         </div>
         <div class="card">
-          <h3>Waste &amp; Spoilage Accountability</h3>
-          <p>Log breakage, expired stock, and prep errors with dollar impact to protect weekly margins.</p>
-        </div>
-        <div class="card">
-          <h3>Cloud Sync + Local Speed</h3>
-          <p>Runs offline-ready in your browser and syncs securely to Supabase PostgreSQL when signed in.</p>
+          <h3>Cloud Sync + Offline PWA Speed</h3>
+          <p>Install directly on iOS or Android home screens and sync securely to Supabase PostgreSQL when signed in.</p>
         </div>
       </div>
     </section>
@@ -272,15 +350,15 @@
           <h3>Starter Demo</h3>
           <div class="price">$0</div>
           <ul class="list">
-            <li>Full local inventory &amp; POS</li>
-            <li>Recipe auto-deduction</li>
-            <li>Waste calculator &amp; restock export</li>
+            <li>Full local inventory &amp; exact pour math</li>
+            <li>Recipe cost &amp; pour cost % calculator</li>
+            <li>Waste calculator &amp; WhatsApp restock export</li>
           </ul>
-          <a class="btn outline" style="width:100%;text-align:center;" href="./app.html">Launch Free</a>
+          <a class="btn outline" style="width:100%;text-align:center;" href="./jigger-v2.html">Launch Free</a>
         </div>
-        <div class="card" style="border-color: rgba(16,185,129,0.6);">
+        <div class="card featured">
           <h3>JIGGER Pro</h3>
-          <div class="price">$19 <span style="font-size:0.9rem;color:var(--muted);font-weight:400;">/ month</span></div>
+          <div class="price">$19 <span style="font-size:0.9rem;color:var(--muted);font-weight:500;">/ month</span></div>
           <ul class="list">
             <li>Supabase cloud sync &amp; multi-staff</li>
             <li>AI stock &amp; waste optimization</li>
@@ -290,13 +368,13 @@
         </div>
         <div class="card">
           <h3>Full Bar Setup</h3>
-          <div class="price">$49 <span style="font-size:0.9rem;color:var(--muted);font-weight:400;">one-time</span></div>
+          <div class="price">$49 <span style="font-size:0.9rem;color:var(--muted);font-weight:500;">one-time</span></div>
           <ul class="list">
             <li>Custom menu &amp; recipe import</li>
             <li>Par-level &amp; cost calibration</li>
             <li>1-on-1 setup for your bar team</li>
           </ul>
-          <button class="btn purple" style="width:100%;" onclick="openCheckout(49, 'JIGGER Full Bar Setup')">Book Setup ($49)</button>
+          <button class="btn soft" style="width:100%;" onclick="openCheckout(49, 'JIGGER Full Bar Setup')">Book Setup ($49)</button>
         </div>
       </div>
     </section>
@@ -314,7 +392,7 @@
     <footer>
       <div>&copy; 2026 BarMX &middot; JIGGER Hospitality SaaS.</div>
       <div>
-        <a href="./app.html">Web App</a> &middot;
+        <a href="./jigger-v2.html">Web App</a> &middot;
         <a href="https://www.getly.store/store/zero-capital-mxcr84x9?sref=zero-capital-mxcr84x9" target="_blank" rel="noopener">Getly Store</a> &middot;
         <a href="mailto:abedrefaiy5@gmail.com">Support</a>
       </div>
@@ -333,26 +411,26 @@
         <h4>1. Instant Crypto Checkout (NOWPayments &mdash; 340+ Coins)</h4>
         <p>Pay with USDT, BTC, ETH, SOL, or 340+ cryptocurrencies with automatic settlement.</p>
         <button class="btn sm" onclick="launchNowPayments()">Generate Live Invoice</button>
-        <p id="coNpMsg" style="margin:6px 0 0;font-size:0.8rem;color:var(--accent);"></p>
+        <p id="coNpMsg" style="margin:6px 0 0;font-size:0.8rem;color:var(--primary);font-weight:600;"></p>
       </div>
 
       <div class="pay-opt">
         <h4>2. Card / Apple Pay &rarr; Direct USDT (Onramper)</h4>
         <p>Pay with Visa, Mastercard, or Apple Pay (for $20+ orders) and settle directly in USDT.</p>
-        <a id="coOnramper" class="btn purple sm" href="#" target="_blank" rel="noopener">Pay with Card / Apple Pay</a>
+        <a id="coOnramper" class="btn sm" href="#" target="_blank" rel="noopener">Pay with Card / Apple Pay</a>
       </div>
 
       <div class="pay-opt">
         <h4>3. Direct USDT (Polygon) &mdash; 0% Gateway Fee</h4>
         <div class="mono">0x406dab82a4eBC9409Cc97851af51B4BCce49e9A5</div>
-        <button class="btn outline sm" onclick="navigator.clipboard?.writeText('0x406dab82a4eBC9409Cc97851af51B4BCce49e9A5');alert('Copied USDT Polygon address!');">Copy Address</button>
+        <button class="btn outline sm" onclick="copyWallet()">Copy Address</button>
         <a id="coMail" class="btn outline sm" href="mailto:abedrefaiy5@gmail.com">Email TXID</a>
       </div>
 
       <div class="pay-opt">
         <h4>4. Standard Card Checkout (Getly Store)</h4>
         <p>Prefer traditional card checkout for digital kits and starter bundles?</p>
-        <a class="btn warn sm" href="https://www.getly.store/store/zero-capital-mxcr84x9?sref=zero-capital-mxcr84x9" target="_blank" rel="noopener">Open Getly Store</a>
+        <a class="btn soft sm" href="https://www.getly.store/store/zero-capital-mxcr84x9?sref=zero-capital-mxcr84x9" target="_blank" rel="noopener">Open Getly Store</a>
       </div>
     </div>
   </div>
@@ -364,19 +442,32 @@
     let coAmount = 19;
     let coPlan = "JIGGER Pro Monthly";
 
+    function toCents(usd) {
+      return Math.round(Number(usd || 0) * 100);
+    }
+
+    function formatCents(cents) {
+      return "$" + (Math.round(cents) / 100).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
     function calcWaste() {
-      const drinks = Number(document.getElementById("rDrinks").value);
-      const cost = Number(document.getElementById("rCost").value);
-      const pct = Number(document.getElementById("rPct").value);
+      const drinks = Math.round(Number(document.getElementById("rDrinks").value));
+      const costCents = toCents(document.getElementById("rCost").value);
+      const pct = Math.round(Number(document.getElementById("rPct").value));
       document.getElementById("vDrinks").textContent = drinks;
-      document.getElementById("vCost").textContent = "$" + cost.toFixed(2);
+      document.getElementById("vCost").textContent = formatCents(costCents);
       document.getElementById("vPct").textContent = pct + "%";
 
-      const monthlyLoss = Math.round(drinks * cost * (pct / 100) * 30);
-      const monthlySave = Math.round(monthlyLoss * 0.6);
-      document.getElementById("outLoss").textContent = "$" + monthlyLoss.toLocaleString();
-      document.getElementById("outSave").textContent = "$" + monthlySave.toLocaleString() + "/mo";
-      document.getElementById("calcCta").textContent = `Stop Losing $${monthlyLoss.toLocaleString()}/mo — Open JIGGER Free`;
+      const monthlyLossCents = Math.round(drinks * costCents * (pct / 100) * 30);
+      const monthlySaveCents = Math.round(monthlyLossCents * 0.6);
+      const lossStr = formatCents(monthlyLossCents);
+      const saveStr = formatCents(monthlySaveCents) + "/mo";
+      document.getElementById("outLoss").textContent = lossStr;
+      document.getElementById("outSave").textContent = saveStr;
+      document.getElementById("calcCta").textContent = `Stop Losing ${lossStr}/mo — Open JIGGER Free`;
     }
 
     function openCheckout(amount, plan) {
@@ -392,6 +483,11 @@
 
     function closeCheckout() {
       document.getElementById("checkoutModal").classList.add("hidden");
+    }
+
+    function copyWallet() {
+      navigator.clipboard?.writeText(WALLET);
+      alert("Copied USDT Polygon address!");
     }
 
     async function launchNowPayments() {
