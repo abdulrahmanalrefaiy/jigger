@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BarMX / JIGGER — لوحة المتابعة الحية وخطة الأولويات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --slate-soft: #f1f5f9;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Tajawal', 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px 16px 56px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .badge-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
+    }
+    h1 { margin: 0; font-size: 1.35rem; font-weight: 800; }
+    .sub { color: var(--muted); font-size: 0.92rem; margin: 2px 0 0; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+    }
+    .btn-primary {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .stat-label { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
+    .stat-val { font-size: 1.45rem; font-weight: 800; margin: 4px 0; color: var(--teal); }
+    .stat-note { font-size: 0.82rem; color: var(--muted); }
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .pill-p1 { background: var(--teal-soft); color: var(--teal); }
+    .pill-p2 { background: var(--amber-soft); color: var(--amber); }
+    .pill-p3 { background: var(--green-soft); color: var(--green); }
+    .pill-paused { background: var(--slate-soft); color: var(--muted); }
+    .list { display: flex; flex-direction: column; gap: 10px; }
+    .row {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fcfcfd;
+    }
+    .row-main { max-width: 720px; }
+    .row-title { font-weight: 700; font-size: 0.98rem; }
+    .row-desc { font-size: 0.87rem; color: var(--muted); margin-top: 2px; }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+    .links-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .link-box {
+      display: block;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      text-decoration: none;
+      color: var(--text);
+      background: #fcfcfd;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .link-box span {
+      display: block;
+      font-weight: 400;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .timeline-item {
+      border-right: 3px solid var(--teal);
+      padding-right: 12px;
+      margin-bottom: 12px;
+    }
+    .timeline-date { font-size: 0.78rem; color: var(--teal); font-weight: 700; }
+    .timeline-text { font-size: 0.9rem; margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="badge-dot" id="liveDot"></div>
+        <div>
+          <h1>لوحة المتابعة الحية — BarMX / JIGGER &amp; Getly</h1>
+          <p class="sub">آخر فحص حي: <span id="lastCheck">جاري الفحص...</span></p>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="runLiveChecks()">تحديث الفحص الحي</button>
+        <a class="btn" href="https://barmx.pages.dev/" target="_blank">الصفحة الترحيبية</a>
+        <a class="btn" href="https://barmx.pages.dev/app.html" target="_blank">تطبيق JIGGER</a>
+      </div>
+    </div>
+
+    <div class="grid-4">
+      <div class="card">
+        <div class="stat-label">حالة الموقع والتطبيق</div>
+        <div class="stat-val" id="siteStatus">جاري الفحص...</div>
+        <div class="stat-note">barmx.pages.dev + /app.html</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">الأتمتة الخارجية 24/7</div>
+        <div class="stat-val">نشطة (0 نقاط)</div>
+        <div class="stat-note">Supabase pg_cron كل 8 ساعات</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">البارات المسجلة بقاعدة البيانات</div>
+        <div class="stat-val" id="barsCount">...</div>
+        <div class="stat-note">جدول bars في Supabase</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">حملة التواصل الحالية</div>
+        <div class="stat-val">15 مسودة جاهزة</div>
+        <div class="stat-note">إرسال متباعد: رسالة كل 30 دقيقة</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span>ترتيب المهام حسب الأولوية (الأعلى عائداً أولاً)</span>
+        <span class="pill pill-p1">الهدف: أول عميل مدفوع</span>
+      </div>
+      <div class="list">
+        <div class="row">
+          <div class="row-main">
+            <div class="row-title">1. التشغيل الخارجي المستمر (Supabase pg_cron + Groq + Telegram)</div>
+            <div class="row-desc">يفحص الموقع والتطبيق كل 8 ساعات ويولد رسائل مبيعات ومحتوى تسويقي ويرسلها إلى تليغرام بصفر استهلاك نقاط.</div>
+          </div>
+          <span class="pill pill-p1">أولوية 1 • كل 8 ساعات</span>
+        </div>
+        <div class="row">
+          <div class="row-main">
+            <div class="row-title">2. استقطاب عملاء BarMX وتجهيز المسودات</div>
+            <div class="row-desc">يبحث يومياً عن 5–8 بارات ولاونجات ومقاهٍ جديدة ببريد عام، يمنع التكرار، ويضع مسودات إنجليزية مخصصة في Gmail لتخرج بمعدل رسالة كل 30 دقيقة.</div>
+          </div>
+          <span class="pill pill-p1">أولوية 1 • يومياً</span>
+        </div>
+        <div class="row">
+          <div class="row-main">
+            <div class="row-title">3. متابعة بريد Getly وBarMX وإشعار تليغرام</div>
+            <div class="row-desc">يرصد أي رد من عميل محتمل أو إشعار دفع/طلب جديد، يحدّث Google Sheets، ويجهز مسودة الرد مع تنبيه فوري على تليغرام.</div>
+          </div>
+          <span class="pill pill-p1">أولوية 1 • يومياً</span>
+        </div>
+        <div class="row">
+          <div class="row-main">
+            <div class="row-title">4. حزمة النمو المرئي (JIGGER Real-Demo Social Kit)</div>
+            <div class="row-desc">تجهيز سكريبت ديمو 20 ثانية من داخل التطبيق + جرافيك تسويقي + نصوص YouTube Shorts / Reels مرتين أسبوعياً.</div>
+          </div>
+          <span class="pill pill-p2">أولوية 2 • الأحد والأربعاء</span>
+        </div>
+        <div class="row">
+          <div class="row-main">
+            <div class="row-title">5. متابعة وإقناع العملاء المترددين</div>
+            <div class="row-desc">مراسلة العملاء الذين لم يردوا خلال 3–7 أيام بعرض التجربة المجانية 30 ثانية أو كوبون ZEROCAP20.</div>
+          </div>
+          <span class="pill pill-p2">أولوية 2 • الثلاثاء والجمعة</span>
+        </div>
+        <div class="row">
+          <div class="row-main">
+            <div class="row-title">6. استكمال خطة متجر Getly (Zero Capital)</div>
+            <div class="row-desc">استقطاب عملاء الخدمات الرقمية (الإثنين والخميس)، مقال SEO + منشورات LinkedIn (الأربعاء)، مراقبة المنتجين المعلقين EU AI Act وDORA (السبت)، ومراجعة الأرباح (1 و15 من الشهر).</div>
+          </div>
+          <span class="pill pill-p3">أولوية 3 • أسبوعياً</span>
+        </div>
+        <div class="row">
+          <div class="row-main">
+            <div class="row-title">7. مهام منخفضة العائد تم إيقافها مؤقتاً لتوفير النقاط</div>
+            <div class="row-desc">توليد منتجات رقمية جديدة، إطلاق كوبونات دورية، واستقطاب Etsy/يوتيوب/بودكاست — تُستأنف بعد وصول أول مبيعات.</div>
+          </div>
+          <span class="pill pill-paused">موقوفة مؤقتاً</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="section-title"><span>سجل آخر التحديثات المنفذة</span></div>
+        <div class="timeline-item">
+          <div class="timeline-date">13 ديسمبر 2026 — ترقية SaaS التجارية</div>
+          <div class="timeline-text">إضافة تجربة حية 30 ثانية (`#live-demo`) ونموذج طلب إعداد مجاني يرسل لتليغرام على الصفحة الترحيبية، وجولة 3 خطوات + تصدير CSV وطباعة تقارير الشفت داخل التطبيق.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-date">13 ديسمبر 2026 — الإرسال التلقائي + قاعدة 30 دقيقة</div>
+          <div class="timeline-text">ربط `send-email` على Supabase بـ Google Apps Script (`200 OK`)، وتجهيز 15 مسودة ضيافة مخصصة في Gmail مع جدولة يومية مستمرة.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-date">13 ديسمبر 2026 — الأتمتة الخارجية 24/7</div>
+          <div class="timeline-text">تفعيل `pg_cron` (`barmx_growth_autopilot`) كل 8 ساعات على Supabase لتقليل استهلاك النقاط إلى الصفر في المهام الدورية.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>روابط العمل المباشرة</span></div>
+        <div class="links-grid">
+          <a class="link-box" href="https://barmx.pages.dev/" target="_blank">الصفحة الترحيبية (JIGGER)<span>التجربة الحية + نموذج الإعداد</span></a>
+          <a class="link-box" href="https://barmx.pages.dev/app.html" target="_blank">تطبيق JIGGER الكامل<span>الجرد والوصفات وتكلفة السكب</span></a>
+          <a class="link-box" href="https://www.getly.store/store/zero-capital-mxcr84x9?sref=zero-capital-mxcr84x9" target="_blank">متجر Zero Capital على Getly<span>أكواد: ZEROCAP20 / LINKEDIN20</span></a>
+          <a class="link-box" href="https://docs.google.com/spreadsheets/d/1miG1aRpz87DfnwbfnMRqjHLLq7ey81Pw6hq5fl9Dbuw/edit" target="_blank">جدول المتابعة (Google Sheets)<span>المبيعات والعملاء والمحتوى</span></a>
+          <a class="link-box" href="https://mail.google.com/mail/?authuser=abedrefaiy5@gmail.com#drafts" target="_blank">مسودات Gmail الجاهزة<span>15 عرض ضيافة + 4 B2B</span></a>
+          <a class="link-box" href="https://github.com/abdulrahmanalrefaiy/jigger" target="_blank">مستودع GitHub الرسمي<span>النسخة الاحتياطية والكود المصدري</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPA_URL = "https://gwhwevsjfrqewvoeaquz.supabase.co";
+    const SUPA_KEY = "sb_publishable_7j9qE_gBJ7QmpTEw5bIJXg_NmuLvmur";
+
+    async function runLiveChecks() {
+      const lastEl = document.getElementById("lastCheck");
+      const siteEl = document.getElementById("siteStatus");
+      const barsEl = document.getElementById("barsCount");
+      lastEl.textContent = new Date().toLocaleString("ar-EG");
+
+      try {
+        const [r1, r2] = await Promise.all([
+          fetch("https://barmx.pages.dev/", { cache: "no-store" }),
+          fetch("https://barmx.pages.dev/app.html", { cache: "no-store" })
+        ]);
+        siteEl.textContent = (r1.ok && r2.ok) ? "شغال 200 OK" : "يحتاج فحص";
+      } catch (e) {
+        siteEl.textContent = "تعذر الاتصال";
+      }
+
+      try {
+        const r = await fetch(SUPA_URL + "/rest/v1/bars?select=id", {
+          headers: { apikey: SUPA_KEY, Authorization: "Bearer " + SUPA_KEY }
+        });
+        if (r.ok) {
+          const rows = await r.json();
+          barsEl.textContent = String(rows.length);
+        } else {
+          barsEl.textContent = "0";
+        }
+      } catch (e) {
+        barsEl.textContent = "0";
+      }
+    }
+
+    runLiveChecks();
+  </script>
+</body>
+</html>
