@@ -3,48 +3,68 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JIGGER — جرد البار السريع</title>
+  <title>JIGGER by BarMX — جرد البار السريع وحاسبة الوصفات</title>
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="icon" type="image/jpeg" href="./logo.jpg" />
+  <link rel="apple-touch-icon" href="./logo.jpg" />
+  <link rel="manifest" href="./manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #f4f6f9;
       --card: #ffffff;
+      --surface: #f8fafc;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
       --primary: #0f766e;
+      --primary-hover: #0d665f;
       --primary-soft: #ccfbf1;
       --danger: #dc2626;
       --danger-soft: #fee2e2;
       --ok: #15803d;
       --ok-soft: #dcfce7;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: "Tajawal", Tahoma, Arial, sans-serif;
+      font-family: "Tajawal", "Inter", Tahoma, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
     }
-    .wrap { max-width: 920px; margin: 0 auto; padding: 14px; }
+    .ltr { font-family: "Inter", "Tajawal", sans-serif; direction: ltr; unicode-bidi: embed; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 14px; }
     header {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 14px 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
       margin-bottom: 14px;
+      box-shadow: var(--shadow);
     }
-    header h1 { margin: 0; font-size: 1.35rem; font-weight: 800; }
-    header p { margin: 2px 0 0; font-size: 0.85rem; color: var(--muted); }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    header h1 { margin: 0; font-size: 1.32rem; font-weight: 800; letter-spacing: -0.2px; }
+    header h1 span { color: var(--primary); }
+    header p { margin: 2px 0 0; font-size: 0.84rem; color: var(--muted); }
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
     .tab-btn {
       background: var(--card);
@@ -53,30 +73,46 @@
       padding: 9px 15px;
       border-radius: 10px;
       font-family: inherit;
-      font-size: 0.92rem;
+      font-size: 0.91rem;
       font-weight: 700;
       cursor: pointer;
+      transition: all 0.14s;
     }
-    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
-    @media (max-width: 560px) { .stats { grid-template-columns: 1fr; } }
+    .tab-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .tab-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 720px) { .stats { grid-template-columns: repeat(2, 1fr); } }
     .stat {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
     }
-    .stat span { font-size: 0.82rem; color: var(--muted); display: block; }
-    .stat strong { font-size: 1.45rem; font-weight: 800; }
+    .stat span { font-size: 0.81rem; color: var(--muted); display: block; font-weight: 600; }
+    .stat strong { font-size: 1.38rem; font-weight: 800; }
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 16px; margin-bottom: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 17px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
     }
-    .card h2 { margin: 0 0 12px; font-size: 1.08rem; }
+    .card h2 { margin: 0 0 12px; font-size: 1.08rem; font-weight: 800; }
     .chips { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
     .chip {
-      background: #f1f5f9; color: var(--text); border: 1px solid var(--border);
-      border-radius: 999px; padding: 5px 13px; font-size: 0.83rem; font-weight: 700; cursor: pointer;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
       font-family: inherit;
     }
-    .chip.active { background: var(--text); color: #fff; border-color: var(--text); }
+    .chip.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
     .item-row {
       display: flex;
       justify-content: space-between;
@@ -90,78 +126,157 @@
     .item-info strong { font-size: 1rem; display: block; }
     .item-info small { color: var(--muted); font-size: 0.82rem; }
     .badge {
-      display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
     }
     .badge.low { background: var(--danger-soft); color: var(--danger); }
     .badge.ok { background: var(--ok-soft); color: var(--ok); }
-    .controls { display: flex; align-items: center; gap: 6px; }
+    .badge.soft { background: var(--primary-soft); color: var(--primary); }
+    .controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .qty-box {
-      min-width: 68px; text-align: center; font-weight: 800; font-size: 1rem;
-      background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px;
+      min-width: 92px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.96rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 10px;
     }
     .btn {
-      background: var(--primary); color: #fff; border: none; border-radius: 9px;
-      padding: 9px 15px; font-family: inherit; font-size: 0.9rem; font-weight: 700;
-      cursor: pointer; text-decoration: none; display: inline-block;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 9px;
+      padding: 9px 15px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: background 0.14s;
     }
-    .btn.light { background: #f1f5f9; color: var(--text); border: 1px solid var(--border); }
-    .btn.danger { background: var(--danger); color: #fff; }
-    .btn.sm { padding: 6px 11px; font-size: 0.84rem; }
-    .grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); }
+    .btn:hover { background: var(--primary-hover); }
+    .btn.light { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn.light:hover { border-color: var(--primary); color: var(--primary); }
+    .btn.soft { background: var(--primary-soft); color: var(--primary); }
+    .btn.danger { background: var(--danger); color: #ffffff; }
+    .btn.sm { padding: 6px 11px; font-size: 0.83rem; }
+    .grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); }
     label { display: block; font-size: 0.82rem; color: var(--muted); font-weight: 700; margin-bottom: 3px; }
     input, select {
-      width: 100%; background: #f8fafc; color: var(--text); border: 1px solid var(--border);
-      border-radius: 9px; padding: 9px 10px; margin-bottom: 8px; font-family: inherit; font-size: 0.92rem;
+      width: 100%;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+      font-family: inherit;
+      font-size: 0.92rem;
     }
+    input:focus, select:focus { outline: 2px solid var(--primary-soft); border-color: var(--primary); }
     .hidden { display: none !important; }
     pre {
-      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px; white-space: pre-wrap; font-family: inherit; font-size: 0.9rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      white-space: pre-wrap;
+      font-family: inherit;
+      font-size: 0.9rem;
     }
+    .recipe-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 12px 0;
+    }
+    @media (max-width: 640px) { .recipe-kpis { grid-template-columns: repeat(2, 1fr); } }
+    .rkpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+    }
+    .rkpi span { display: block; font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .rkpi strong { font-size: 1.2rem; font-weight: 800; }
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
-      display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 99;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 99;
     }
     .modal {
-      background: #fff; border-radius: 14px; max-width: 480px; width: 100%; padding: 18px;
-      max-height: 90vh; overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 490px;
+      width: 100%;
+      padding: 20px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
     }
-    .pay-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 11px; margin-bottom: 9px; }
-    .mono { font-family: monospace; background: #fff; border: 1px solid var(--border); padding: 6px 8px; border-radius: 6px; font-size: 0.78rem; word-break: break-all; margin: 6px 0; }
+    .pay-box { background: var(--surface); border: 1px solid var(--border); border-radius: 11px; padding: 12px; margin-bottom: 10px; }
+    .mono {
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 7px 9px;
+      border-radius: 7px;
+      font-size: 0.79rem;
+      word-break: break-all;
+      margin: 6px 0;
+      direction: ltr;
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
-      <div>
-        <h1>JIGGER — جيكر</h1>
-        <p>جرد سريع للبار والكافيه بدون تعقيد</p>
+      <div class="brand">
+        <img src="./logo.jpg" alt="JIGGER by BarMX" />
+        <div>
+          <h1>JIGGER <span>by BarMX</span></h1>
+          <p>جرد البار الدقيق · خصم الوصفات بالمللي والغرام · حساب نسبة التكلفة</p>
+        </div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
         <button class="btn" onclick="openPay()">الاشتراك والدفع</button>
-        <a class="btn light" href="./">الرئيسية</a>
+        <a class="btn light" href="./jigger-landing.html">الرئيسية</a>
       </div>
     </header>
 
     <div class="stats">
       <div class="stat"><span>الأصناف الكلية</span><strong id="kTotal">0</strong></div>
       <div class="stat"><span>نواقص يجب طلبها</span><strong id="kLow" style="color:var(--danger);">0</strong></div>
-      <div class="stat"><span>إجمالي الهدر اليوم</span><strong id="kWaste">$0.00</strong></div>
+      <div class="stat"><span>قيمة المخزون</span><strong id="kVal" style="color:var(--primary);">$0.00</strong></div>
+      <div class="stat"><span>إجمالي الهدر اليوم</span><strong id="kWaste" style="color:var(--danger);">$0.00</strong></div>
     </div>
 
     <div class="tabs">
-      <button class="tab-btn active" onclick="goTab('stock', this)">المخزون السريع</button>
+      <button class="tab-btn active" onclick="goTab('stock', this)">المخزون الدقيق</button>
+      <button class="tab-btn" onclick="goTab('recipes', this)">حاسبة الوصفات والتكلفة</button>
       <button class="tab-btn" onclick="goTab('orders', this)">قائمة الطلبات</button>
       <button class="tab-btn" onclick="goTab('waste', this)">تسجيل هدر</button>
-      <button class="tab-btn" onclick="goTab('account', this)">الحساب الذكي</button>
+      <button class="tab-btn" onclick="goTab('account', this)">الحساب والسحابة</button>
     </div>
 
     <!-- 1. STOCK -->
     <section id="tab-stock" class="panel">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-          <h2 style="margin:0;">جرد الأصناف</h2>
-          <button class="btn light sm" onclick="runSmartAdvice()">توصية ذكية بضغطة زر</button>
+          <h2 style="margin:0;">جرد الأصناف وخصم السكب (Pour Deduction)</h2>
+          <button class="btn soft sm" onclick="runSmartAdvice()">توصية ذكية بضغطة زر</button>
         </div>
         <div class="chips" id="catChips"></div>
         <div id="stockList"></div>
@@ -169,9 +284,9 @@
       </div>
 
       <div class="card">
-        <h2>إضافة صنف جديد</h2>
+        <h2>إضافة صنف جديد بحجم وحدة دقيق</h2>
         <div class="grid">
-          <div><label>اسم الصنف</label><input id="nName" placeholder="مثال: نوتيلا" /></div>
+          <div><label>اسم الصنف</label><input id="nName" placeholder="مثال: جيمسون ويسكي" /></div>
           <div>
             <label>القسم</label>
             <select id="nCat">
@@ -180,25 +295,72 @@
               <option value="كريب">كريب</option>
             </select>
           </div>
-          <div><label>الكمية الحالية</label><input id="nQty" type="number" step="0.5" value="2" /></div>
-          <div><label>الحد الأدنى (Par)</label><input id="nPar" type="number" step="0.5" value="4" /></div>
           <div>
             <label>الوحدة</label>
-            <select id="nUnit">
-              <option value="قنينة">قنينة</option>
-              <option value="كغ">كغ</option>
-              <option value="لتر">لتر</option>
-              <option value="علبة">علبة</option>
-              <option value="حبة">حبة</option>
+            <select id="nUnit" onchange="syncDefaultUnitSize()">
+              <option value="bottle">bottle (قنينة)</option>
+              <option value="L">L (لتر 1000ml)</option>
+              <option value="kg">kg (كغ 1000g)</option>
+              <option value="jar">jar (علبة)</option>
+              <option value="pcs">pcs (حبة)</option>
             </select>
           </div>
-          <div><label>السعر ($)</label><input id="nCost" type="number" step="0.5" value="10" /></div>
+          <div><label>حجم الوحدة (ml / g / pcs)</label><input id="nUnitSize" type="number" step="1" min="1" value="750" /></div>
+          <div><label>الكمية الحالية</label><input id="nQty" type="number" step="0.001" min="0" value="3" /></div>
+          <div><label>الحد الأدنى (Par)</label><input id="nPar" type="number" step="0.001" min="0" value="5" /></div>
+          <div><label>سعر الوحدة ($)</label><input id="nCost" type="number" step="0.01" min="0" value="24" /></div>
         </div>
         <button class="btn" onclick="addItem()">إضافة للمخزون</button>
       </div>
     </section>
 
-    <!-- 2. ORDERS -->
+    <!-- 2. RECIPES & POUR COST % -->
+    <section id="tab-recipes" class="panel hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <h2 style="margin:0;">حاسبة تكلفة الوصفة و Pour Cost %</h2>
+          <button class="btn sm" onclick="deductActiveRecipe()">خصم 1 طلب من المخزون</button>
+        </div>
+        <div class="grid">
+          <div>
+            <label>اختر الوصفة</label>
+            <select id="rSelect" onchange="renderRecipes()"></select>
+          </div>
+          <div>
+            <label>سعر البيع في المنيو ($)</label>
+            <input id="rMenuPrice" type="number" step="0.01" min="0" onchange="updateRecipePrice()" />
+          </div>
+        </div>
+        <div class="recipe-kpis">
+          <div class="rkpi"><span>تكلفة المشروب / الطلب</span><strong id="rkCost">$0.00</strong></div>
+          <div class="rkpi"><span>سعر البيع</span><strong id="rkPrice">$0.00</strong></div>
+          <div class="rkpi"><span>نسبة التكلفة (Pour Cost %)</span><strong id="rkPourPct">0%</strong></div>
+          <div class="rkpi"><span>الربح الإجمالي (Gross Margin)</span><strong id="rkMargin" style="color:var(--ok);">0%</strong></div>
+        </div>
+        <div id="recipeIngList"></div>
+        <p id="recipeMsg" style="font-size:0.86rem;color:var(--ok);font-weight:700;margin:8px 0 0;"></p>
+      </div>
+
+      <div class="card">
+        <h2>إضافة مكون للوصفة الحالية</h2>
+        <div class="grid">
+          <div><label>الصنف من المخزون</label><select id="riItem"></select></div>
+          <div><label>الكمية المستخدمة (ml / g / pcs)</label><input id="riAmount" type="number" step="1" min="1" value="45" /></div>
+        </div>
+        <button class="btn light" onclick="addRecipeIngredient()">إضافة مكون للوصفة</button>
+      </div>
+
+      <div class="card">
+        <h2>إنشاء وصفة جديدة</h2>
+        <div class="grid">
+          <div><label>اسم الوصفة</label><input id="nrName" placeholder="مثال: موهيتو كلاسيك" /></div>
+          <div><label>سعر البيع ($)</label><input id="nrPrice" type="number" step="0.01" min="0" value="8.00" /></div>
+        </div>
+        <button class="btn" onclick="createRecipe()">إنشاء الوصفة</button>
+      </div>
+    </section>
+
+    <!-- 3. ORDERS -->
     <section id="tab-orders" class="panel hidden">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
@@ -206,24 +368,24 @@
           <button class="btn sm" onclick="copyOrder()">نسخ للواتساب</button>
         </div>
         <div id="ordersList"></div>
-        <p id="orderMsg" style="font-size:0.85rem;color:var(--ok);font-weight:700;"></p>
+        <p id="orderMsg" style="font-size:0.86rem;color:var(--ok);font-weight:700;"></p>
       </div>
     </section>
 
-    <!-- 3. WASTE -->
+    <!-- 4. WASTE -->
     <section id="tab-waste" class="panel hidden">
       <div class="card">
         <h2>تسجيل هدر أو كسر (يُخصم فوراً من المخزون)</h2>
         <div class="grid">
           <div><label>الصنف</label><select id="wItem"></select></div>
-          <div><label>الكمية المهدرة</label><input id="wQty" type="number" step="0.5" value="0.5" /></div>
+          <div><label>الكمية المهدرة (بنفس وحدة الصنف)</label><input id="wQty" type="number" step="0.001" min="0.001" value="0.5" /></div>
           <div>
             <label>السبب</label>
             <select id="wReason">
-              <option value="انتهاء صلاحية">انتهاء صلاحية</option>
-              <option value="تلف">تلف</option>
-              <option value="كسر">كسر</option>
-              <option value="سكب زائد">سكب زائد</option>
+              <option value="expired">انتهاء صلاحية</option>
+              <option value="spoiled">تلف</option>
+              <option value="breakage">كسر</option>
+              <option value="overpour">سكب زائد</option>
             </select>
           </div>
         </div>
@@ -235,17 +397,23 @@
       </div>
     </section>
 
-    <!-- 4. ACCOUNT -->
+    <!-- 5. ACCOUNT & CLOUD SYNC -->
     <section id="tab-account" class="panel hidden">
       <div class="card">
-        <h2>حفظ البيانات على السحابة (Supabase)</h2>
+        <h2>حفظ ومزامنة البيانات على السحابة (Supabase)</h2>
         <div class="grid">
           <div><label>البريد الإلكتروني</label><input id="aEmail" type="email" placeholder="bar@example.com" /></div>
           <div><label>كلمة المرور</label><input id="aPass" type="password" placeholder="••••••" /></div>
+          <div><label>اسم البار / الكافيه</label><input id="aBarName" placeholder="BarMX Lounge" value="BarMX Lounge" /></div>
         </div>
-        <button class="btn" onclick="loginSb()">تسجيل الدخول</button>
-        <button class="btn light" onclick="signupSb()">إنشاء حساب</button>
-        <p id="aMsg" style="font-size:0.85rem;color:var(--muted);"></p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" onclick="loginSb()">تسجيل الدخول</button>
+          <button class="btn light" onclick="signupSb()">إنشاء حساب</button>
+          <button class="btn soft" onclick="syncToCloud()">مزامنة للسحابة</button>
+          <button class="btn light" onclick="pullFromCloud()">جلب من السحابة</button>
+          <button class="btn light" onclick="logoutSb()">تسجيل الخروج</button>
+        </div>
+        <p id="aMsg" style="font-size:0.86rem;color:var(--muted);margin-top:10px;font-weight:600;"></p>
       </div>
     </section>
   </div>
@@ -266,7 +434,7 @@
         <strong>1. دفع فوري بالعملات الرقمية (NOWPayments)</strong>
         <p style="margin:4px 0 8px;font-size:0.83rem;color:var(--muted);">يولّد فاتورة رسمية ويصلك إشعار تليغرام فور الدفع.</p>
         <button class="btn sm" onclick="payNow()">فتح فاتورة NOWPayments</button>
-        <p id="npMsg" style="font-size:0.82rem;margin:6px 0 0;"></p>
+        <p id="npMsg" style="font-size:0.82rem;margin:6px 0 0;color:var(--primary);font-weight:600;"></p>
       </div>
       <div class="pay-box">
         <strong>2. الدفع بالبطاقة / Apple Pay ← يصلك USDT</strong>
@@ -275,11 +443,11 @@
       <div class="pay-box">
         <strong>3. تحويل USDT مباشر (شبكة Polygon)</strong>
         <div class="mono">0x406dab82a4eBC9409Cc97851af51B4BCce49e9A5</div>
-        <button class="btn light sm" onclick="navigator.clipboard?.writeText('0x406dab82a4eBC9409Cc97851af51B4BCce49e9A5');alert('تم النسخ')">نسخ العنوان</button>
+        <button class="btn light sm" onclick="copyWallet()">نسخ العنوان</button>
       </div>
       <div class="pay-box">
         <strong>4. متجر Getly</strong>
-        <div style="margin-top:6px;"><a class="btn light sm" href="https://www.getly.store/store/zero-capital-mxcr84x9?sref=zero-capital-mxcr84x9" target="_blank" rel="noopener">فتح المتجر</a></div>
+        <div style="margin-top:6px;"><a class="btn soft sm" href="https://www.getly.store/store/zero-capital-mxcr84x9?sref=zero-capital-mxcr84x9" target="_blank" rel="noopener">فتح المتجر</a></div>
       </div>
     </div>
   </div>
@@ -290,113 +458,338 @@
     const WALLET = "0x406dab82a4eBC9409Cc97851af51B4BCce49e9A5";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const DEFAULT_DATA = {
-      items: [
-        { name: "بن إسبريسو", cat: "باريستا", qty: 3.5, par: 8, unit: "كغ", cost: 18 },
-        { name: "حليب طازج", cat: "باريستا", qty: 12, par: 10, unit: "لتر", cost: 2 },
-        { name: "سيروب فانيلا", cat: "باريستا", qty: 2, par: 4, unit: "قنينة", cost: 9 },
-        { name: "جيمسون ويسكي", cat: "بارتندر", qty: 2.5, par: 5, unit: "قنينة", cost: 24 },
-        { name: "فودكا هاوس", cat: "بارتندر", qty: 3, par: 6, unit: "قنينة", cost: 14 },
-        { name: "عجينة كريب جاهزة", cat: "كريب", qty: 3, par: 5, unit: "كغ", cost: 6 },
-        { name: "نوتيلا", cat: "كريب", qty: 2, par: 4, unit: "علبة", cost: 11 }
-      ],
-      waste: [{ name: "حليب طازج", qty: 1, reason: "انتهاء صلاحية", cost: 2 }]
+    // === 100% PRECISION INTEGER-SCALED BAR MATH ===
+    const round3 = (x) => Math.round(Number(x || 0) * 1000) / 1000;
+    const toMilli = (x) => Math.round(Number(x || 0) * 1000);
+    const fromMilli = (m) => Math.round(m) / 1000;
+    const toCents = (usd) => Math.round(Number(usd || 0) * 100);
+    const fromCents = (c) => (Math.round(c) / 100).toFixed(2);
+
+    function calcPourDeduction(pourAmount, unitSize) {
+      const size = Number(unitSize || 1);
+      if (size <= 0) return 0;
+      return round3(Number(pourAmount || 0) / size);
+    }
+
+    function calcPourCostCents(pourAmount, unitSize, unitCostUsd) {
+      const size = Number(unitSize || 1);
+      if (size <= 0) return 0;
+      return Math.round((Number(pourAmount || 0) / size) * toCents(unitCostUsd));
+    }
+
+    function applyDelta(currentQty, delta) {
+      const nextMilli = Math.max(0, toMilli(currentQty) + toMilli(delta));
+      return fromMilli(nextMilli);
+    }
+
+    function calcParDeficit(par, qty) {
+      const diffMilli = toMilli(par) - toMilli(qty);
+      return diffMilli > 0 ? fromMilli(diffMilli) : 0;
+    }
+
+    function calcRecipeMetrics(recipe, items) {
+      let totalCostCents = 0;
+      const lines = (recipe.ingredients || []).map((ing) => {
+        const item = items.find((i) => i.name === ing.itemName);
+        if (!item) return { ...ing, deductUnits: 0, costCents: 0, baseUnit: "ml" };
+        const deductUnits = calcPourDeduction(ing.amount, item.unitSize);
+        const costCents = calcPourCostCents(ing.amount, item.unitSize, item.cost);
+        totalCostCents += costCents;
+        return { ...ing, item, deductUnits, costCents, baseUnit: item.baseUnit };
+      });
+      const menuPriceCents = toCents(recipe.menuPrice);
+      const pourCostPct = menuPriceCents > 0 ? Math.round((totalCostCents / menuPriceCents) * 10000) / 100 : 0;
+      const grossProfitCents = menuPriceCents - totalCostCents;
+      const grossMarginPct = menuPriceCents > 0 ? Math.round((grossProfitCents / menuPriceCents) * 10000) / 100 : 0;
+      return { lines, totalCostCents, menuPriceCents, pourCostPct, grossProfitCents, grossMarginPct };
+    }
+
+    const UNIT_META = {
+      bottle: { label: "قنينة", defaultSize: 750, baseUnit: "ml" },
+      L: { label: "لتر", defaultSize: 1000, baseUnit: "ml" },
+      kg: { label: "كغ", defaultSize: 1000, baseUnit: "g" },
+      jar: { label: "علبة", defaultSize: 750, baseUnit: "g" },
+      pcs: { label: "حبة", defaultSize: 1, baseUnit: "pcs" }
     };
 
-    let data = JSON.parse(localStorage.getItem("jigger_clean_v4") || "null") || DEFAULT_DATA;
+    const REASON_LABELS = {
+      expired: "انتهاء صلاحية",
+      spoiled: "تلف",
+      breakage: "كسر",
+      overpour: "سكب زائد"
+    };
+
+    const DEFAULT_DATA = {
+      items: [
+        { name: "بن إسبريسو", cat: "باريستا", qty: 3.5, par: 8, unit: "kg", unitSize: 1000, baseUnit: "g", cost: 18 },
+        { name: "حليب طازج", cat: "باريستا", qty: 12, par: 10, unit: "L", unitSize: 1000, baseUnit: "ml", cost: 2 },
+        { name: "سيروب فانيلا", cat: "باريستا", qty: 2, par: 4, unit: "bottle", unitSize: 750, baseUnit: "ml", cost: 9 },
+        { name: "جيمسون ويسكي", cat: "بارتندر", qty: 3, par: 5, unit: "bottle", unitSize: 750, baseUnit: "ml", cost: 24 },
+        { name: "فودكا هاوس", cat: "بارتندر", qty: 3, par: 6, unit: "bottle", unitSize: 1000, baseUnit: "ml", cost: 14 },
+        { name: "عجينة كريب جاهزة", cat: "كريب", qty: 3, par: 5, unit: "kg", unitSize: 1000, baseUnit: "g", cost: 6 },
+        { name: "نوتيلا", cat: "كريب", qty: 2, par: 4, unit: "jar", unitSize: 750, baseUnit: "g", cost: 11 }
+      ],
+      recipes: [
+        {
+          name: "جيمسون ساور (Whiskey Sour)",
+          menuPrice: 9.0,
+          ingredients: [
+            { itemName: "جيمسون ويسكي", amount: 45 },
+            { itemName: "سيروب فانيلا", amount: 15 }
+          ]
+        },
+        {
+          name: "لاتيه فانيلا (Vanilla Latte)",
+          menuPrice: 4.5,
+          ingredients: [
+            { itemName: "بن إسبريسو", amount: 18 },
+            { itemName: "حليب طازج", amount: 220 },
+            { itemName: "سيروب فانيلا", amount: 15 }
+          ]
+        },
+        {
+          name: "كريب نوتيلا (Nutella Crepe)",
+          menuPrice: 6.5,
+          ingredients: [
+            { itemName: "عجينة كريب جاهزة", amount: 120 },
+            { itemName: "نوتيلا", amount: 60 }
+          ]
+        }
+      ],
+      waste: [{ name: "حليب طازج", qty: 1, unit: "L", reason: "expired", costCents: 200 }]
+    };
+
+    const STORAGE_KEY = "jigger_barmx_v5";
+    let data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || DEFAULT_DATA;
+    if (!data.recipes) data.recipes = DEFAULT_DATA.recipes;
     let activeCat = "الكل";
+    let activeRecipeIdx = 0;
 
     function save() {
-      localStorage.setItem("jigger_clean_v4", JSON.stringify(data));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
       render();
     }
 
+    function unitLabel(u) {
+      return (UNIT_META[u] && UNIT_META[u].label) || u;
+    }
+
+    function formatQty(q) {
+      const r = round3(q);
+      return Number.isInteger(r) ? String(r) : r.toFixed(3).replace(/0+$/, "").replace(/\.$/, "");
+    }
+
     function goTab(id, btn) {
-      document.querySelectorAll(".panel").forEach(p => p.classList.add("hidden"));
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach((p) => p.classList.add("hidden"));
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
       document.getElementById("tab-" + id).classList.remove("hidden");
       btn.classList.add("active");
     }
 
+    function syncDefaultUnitSize() {
+      const u = document.getElementById("nUnit").value;
+      const meta = UNIT_META[u] || UNIT_META.bottle;
+      document.getElementById("nUnitSize").value = meta.defaultSize;
+    }
+
     function render() {
-      const lows = data.items.filter(i => Number(i.qty) < Number(i.par));
-      const wasteSum = data.waste.reduce((s, w) => s + Number(w.cost || 0), 0);
+      const lows = data.items.filter((i) => toMilli(i.qty) < toMilli(i.par));
+      const invCents = data.items.reduce((s, i) => s + Math.round((toMilli(i.qty) / 1000) * toCents(i.cost)), 0);
+      const wasteCents = data.waste.reduce((s, w) => s + Number(w.costCents !== undefined ? w.costCents : toCents(w.cost)), 0);
+
       document.getElementById("kTotal").textContent = data.items.length;
       document.getElementById("kLow").textContent = lows.length;
-      document.getElementById("kWaste").textContent = "$" + wasteSum.toFixed(2);
+      document.getElementById("kVal").textContent = "$" + fromCents(invCents);
+      document.getElementById("kWaste").textContent = "$" + fromCents(wasteCents);
 
       const cats = ["الكل", "باريستا", "بارتندر", "كريب"];
-      document.getElementById("catChips").innerHTML = cats.map(c =>
-        `<button class="chip ${activeCat === c ? 'active' : ''}" onclick="activeCat='${c}';render()">${c}</button>`
-      ).join("");
+      document.getElementById("catChips").innerHTML = cats
+        .map((c) => `<button class="chip ${activeCat === c ? "active" : ""}" onclick="activeCat='${c}';render()">${c}</button>`)
+        .join("");
 
-      const list = activeCat === "الكل" ? data.items : data.items.filter(i => i.cat === activeCat);
-      document.getElementById("stockList").innerHTML = list.map(it => {
-        const idx = data.items.indexOf(it);
-        const low = Number(it.qty) < Number(it.par);
-        return `<div class="item-row">
-          <div class="item-info">
-            <strong>${it.name} <span class="badge ${low ? 'low' : 'ok'}">${low ? 'ناقص' : 'متوفر'}</span></strong>
-            <small>${it.cat} · الحد الأدنى: ${it.par} ${it.unit}</small>
-          </div>
-          <div class="controls">
-            <button class="btn light sm" onclick="chg(${idx}, 0.5)">+0.5</button>
-            <button class="btn sm" onclick="chg(${idx}, 1)">+1</button>
-            <div class="qty-box">${Number(it.qty).toFixed(1)} ${it.unit}</div>
-            <button class="btn light sm" onclick="chg(${idx}, -0.5)">-0.5</button>
-            <button class="btn danger sm" onclick="chg(${idx}, -1)">-1</button>
-          </div>
-        </div>`;
-      }).join("");
+      const list = activeCat === "الكل" ? data.items : data.items.filter((i) => i.cat === activeCat);
+      document.getElementById("stockList").innerHTML = list
+        .map((it) => {
+          const idx = data.items.indexOf(it);
+          const low = toMilli(it.qty) < toMilli(it.par);
+          const quickPour = it.baseUnit === "ml" ? 45 : it.baseUnit === "g" ? 30 : 1;
+          return `<div class="item-row">
+            <div class="item-info">
+              <strong>${it.name} <span class="badge ${low ? "low" : "ok"}">${low ? "ناقص" : "متوفر"}</span></strong>
+              <small>${it.cat} · الحد الأدنى: ${formatQty(it.par)} ${unitLabel(it.unit)} · حجم الوحدة: ${it.unitSize} ${it.baseUnit} · $${fromCents(toCents(it.cost))}</small>
+            </div>
+            <div class="controls">
+              <button class="btn light sm" onclick="chg(${idx}, 0.5)">+0.5</button>
+              <button class="btn sm" onclick="chg(${idx}, 1)">+1</button>
+              <div class="qty-box">${formatQty(it.qty)} ${unitLabel(it.unit)}</div>
+              <button class="btn light sm" onclick="chg(${idx}, -0.5)">-0.5</button>
+              <button class="btn soft sm" onclick="pourFromItem(${idx}, ${quickPour})">-${quickPour}${it.baseUnit}</button>
+              <button class="btn danger sm" onclick="chg(${idx}, -1)">-1</button>
+            </div>
+          </div>`;
+        })
+        .join("");
 
       document.getElementById("ordersList").innerHTML = lows.length
-        ? lows.map(i => `<div class="item-row">
-            <div class="item-info"><strong>${i.name}</strong><small>${i.cat} · المتاح: ${i.qty} ${i.unit}</small></div>
-            <div><strong style="color:var(--danger);">اطلب ${(Number(i.par) - Number(i.qty)).toFixed(1)} ${i.unit}</strong></div>
-          </div>`).join("")
+        ? lows
+            .map((i) => {
+              const deficit = calcParDeficit(i.par, i.qty);
+              const estCents = Math.round(deficit * toCents(i.cost));
+              return `<div class="item-row">
+                <div class="item-info"><strong>${i.name}</strong><small>${i.cat} · المتاح: ${formatQty(i.qty)} ${unitLabel(i.unit)} · التكلفة المقدرة: $${fromCents(estCents)}</small></div>
+                <div><strong style="color:var(--danger);">اطلب ${formatQty(deficit)} ${unitLabel(i.unit)}</strong></div>
+              </div>`;
+            })
+            .join("")
         : `<p style="color:var(--ok);font-weight:700;">ممتاز، لا توجد نواقص اليوم.</p>`;
 
-      document.getElementById("wItem").innerHTML = data.items.map(i => `<option value="${i.name}">${i.name} (${i.unit})</option>`).join("");
-      document.getElementById("wasteList").innerHTML = data.waste.map(w => `<div class="item-row">
-        <div><strong>${w.name}</strong> <small>(${w.reason})</small></div>
-        <div>${w.qty} · $${Number(w.cost).toFixed(2)}</div>
-      </div>`).join("");
+      const itemOptions = data.items.map((i) => `<option value="${i.name}">${i.name} (${unitLabel(i.unit)} · ${i.unitSize}${i.baseUnit})</option>`).join("");
+      document.getElementById("wItem").innerHTML = itemOptions;
+      document.getElementById("riItem").innerHTML = itemOptions;
+
+      document.getElementById("wasteList").innerHTML = data.waste
+        .map((w) => {
+          const c = w.costCents !== undefined ? w.costCents : toCents(w.cost);
+          return `<div class="item-row">
+            <div><strong>${w.name}</strong> <small>(${REASON_LABELS[w.reason] || w.reason})</small></div>
+            <div>${formatQty(w.qty)} · <strong style="color:var(--danger);">$${fromCents(c)}</strong></div>
+          </div>`;
+        })
+        .join("");
+
+      renderRecipes();
+    }
+
+    function renderRecipes() {
+      const sel = document.getElementById("rSelect");
+      if (!data.recipes.length) return;
+      if (activeRecipeIdx >= data.recipes.length) activeRecipeIdx = 0;
+      sel.innerHTML = data.recipes.map((r, i) => `<option value="${i}">${r.name}</option>`).join("");
+      sel.value = String(activeRecipeIdx);
+
+      const recipe = data.recipes[activeRecipeIdx];
+      document.getElementById("rMenuPrice").value = Number(recipe.menuPrice || 0).toFixed(2);
+      const m = calcRecipeMetrics(recipe, data.items);
+
+      document.getElementById("rkCost").textContent = "$" + fromCents(m.totalCostCents);
+      document.getElementById("rkPrice").textContent = "$" + fromCents(m.menuPriceCents);
+      const pourEl = document.getElementById("rkPourPct");
+      pourEl.textContent = m.pourCostPct.toFixed(2) + "%";
+      pourEl.style.color = m.pourCostPct > 28 ? "var(--danger)" : "var(--ok)";
+      document.getElementById("rkMargin").textContent = `${m.grossMarginPct.toFixed(2)}% ($${fromCents(m.grossProfitCents)})`;
+
+      document.getElementById("recipeIngList").innerHTML = m.lines
+        .map((ln, idx) => `<div class="item-row">
+          <div class="item-info">
+            <strong>${ln.itemName}</strong>
+            <small>الكمية: ${ln.amount} ${ln.baseUnit} · الخصم: ${formatQty(ln.deductUnits)} ${ln.item ? unitLabel(ln.item.unit) : ""}</small>
+          </div>
+          <div class="controls">
+            <span class="badge soft">$${fromCents(ln.costCents)}</span>
+            <button class="btn light sm" onclick="removeRecipeIng(${idx})">حذف</button>
+          </div>
+        </div>`)
+        .join("");
     }
 
     function chg(idx, d) {
-      data.items[idx].qty = Math.max(0, Number((Number(data.items[idx].qty) + d).toFixed(2)));
+      data.items[idx].qty = applyDelta(data.items[idx].qty, d);
+      save();
+    }
+
+    function pourFromItem(idx, amount) {
+      const it = data.items[idx];
+      const deduct = calcPourDeduction(amount, it.unitSize);
+      it.qty = applyDelta(it.qty, -deduct);
       save();
     }
 
     function addItem() {
       const name = document.getElementById("nName").value.trim();
       if (!name) return;
+      const unit = document.getElementById("nUnit").value;
+      const meta = UNIT_META[unit] || UNIT_META.bottle;
+      const unitSize = Math.max(1, Number(document.getElementById("nUnitSize").value || meta.defaultSize));
       data.items.push({
         name,
         cat: document.getElementById("nCat").value,
-        qty: Number(document.getElementById("nQty").value || 0),
-        par: Number(document.getElementById("nPar").value || 0),
-        unit: document.getElementById("nUnit").value,
-        cost: Number(document.getElementById("nCost").value || 0)
+        qty: round3(document.getElementById("nQty").value || 0),
+        par: round3(document.getElementById("nPar").value || 0),
+        unit,
+        unitSize,
+        baseUnit: meta.baseUnit,
+        cost: Number(fromCents(toCents(document.getElementById("nCost").value || 0)))
       });
       document.getElementById("nName").value = "";
       save();
     }
 
+    function updateRecipePrice() {
+      activeRecipeIdx = Number(document.getElementById("rSelect").value || 0);
+      const price = Number(fromCents(toCents(document.getElementById("rMenuPrice").value || 0)));
+      data.recipes[activeRecipeIdx].menuPrice = price;
+      save();
+    }
+
+    function addRecipeIngredient() {
+      activeRecipeIdx = Number(document.getElementById("rSelect").value || 0);
+      const itemName = document.getElementById("riItem").value;
+      const amount = Number(document.getElementById("riAmount").value || 0);
+      if (!itemName || amount <= 0) return;
+      data.recipes[activeRecipeIdx].ingredients.push({ itemName, amount });
+      save();
+    }
+
+    function removeRecipeIng(idx) {
+      activeRecipeIdx = Number(document.getElementById("rSelect").value || 0);
+      data.recipes[activeRecipeIdx].ingredients.splice(idx, 1);
+      save();
+    }
+
+    function createRecipe() {
+      const name = document.getElementById("nrName").value.trim();
+      const menuPrice = Number(fromCents(toCents(document.getElementById("nrPrice").value || 0)));
+      if (!name) return;
+      data.recipes.push({ name, menuPrice, ingredients: [] });
+      activeRecipeIdx = data.recipes.length - 1;
+      document.getElementById("nrName").value = "";
+      save();
+    }
+
+    function deductActiveRecipe() {
+      activeRecipeIdx = Number(document.getElementById("rSelect").value || 0);
+      const recipe = data.recipes[activeRecipeIdx];
+      const m = calcRecipeMetrics(recipe, data.items);
+      m.lines.forEach((ln) => {
+        if (ln.item) {
+          ln.item.qty = applyDelta(ln.item.qty, -ln.deductUnits);
+        }
+      });
+      document.getElementById("recipeMsg").textContent = `تم خصم مكونات (${recipe.name}) بتكلفة $${fromCents(m.totalCostCents)} بدقة كاملة.`;
+      save();
+    }
+
     function addWaste() {
       const name = document.getElementById("wItem").value;
-      const qty = Number(document.getElementById("wQty").value || 0);
-      const it = data.items.find(i => i.name === name);
+      const qty = round3(document.getElementById("wQty").value || 0);
+      const it = data.items.find((i) => i.name === name);
       if (!it || qty <= 0) return;
-      data.waste.unshift({ name, qty, reason: document.getElementById("wReason").value, cost: qty * Number(it.cost || 0) });
-      it.qty = Math.max(0, Number((Number(it.qty) - qty).toFixed(2)));
+      const costCents = Math.round((toMilli(qty) / 1000) * toCents(it.cost || 0));
+      data.waste.unshift({
+        name,
+        qty,
+        unit: it.unit,
+        reason: document.getElementById("wReason").value,
+        costCents
+      });
+      it.qty = applyDelta(it.qty, -qty);
       save();
     }
 
     function copyOrder() {
-      const lows = data.items.filter(i => Number(i.qty) < Number(i.par));
+      const lows = data.items.filter((i) => toMilli(i.qty) < toMilli(i.par));
       if (!lows.length) return (document.getElementById("orderMsg").textContent = "لا توجد نواقص.");
-      const txt = "طلبية اليوم (JIGGER):\n" + lows.map(i => `- ${i.name}: ${(Number(i.par) - Number(i.qty)).toFixed(1)} ${i.unit}`).join("\n");
+      const txt = "طلبية اليوم (JIGGER by BarMX):\n" + lows.map((i) => `- ${i.name}: ${formatQty(calcParDeficit(i.par, i.qty))} ${unitLabel(i.unit)}`).join("\n");
       navigator.clipboard?.writeText(txt);
       document.getElementById("orderMsg").textContent = "تم نسخ الطلبية (" + lows.length + " أصناف).";
     }
@@ -409,11 +802,13 @@
         const res = await fetch(`${SUPABASE_URL}/functions/v1/ai-advisor`, {
           method: "POST",
           headers: { "Content-Type": "application/json", "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY },
-          body: JSON.stringify({ items: data.items, waste: data.waste })
+          body: JSON.stringify({ items: data.items, waste: data.waste, recipes: data.recipes })
         });
         const r = await res.json();
         box.textContent = r.reply || "تعذر جلب التوصية حالياً.";
-      } catch (e) { box.textContent = "تعذر الاتصال بالسيرفر."; }
+      } catch (e) {
+        box.textContent = "تعذر الاتصال بالسيرفر.";
+      }
     }
 
     function openPay() { updatePay(); document.getElementById("payModal").classList.remove("hidden"); }
@@ -423,27 +818,146 @@
       document.getElementById("onramperLink").href = `https://buy.onramper.com/?onlyCryptos=USDT&defaultCrypto=USDT&defaultAmount=${amt}&wallets=usdt_polygon:${WALLET}`;
     }
 
+    function copyWallet() {
+      navigator.clipboard?.writeText(WALLET);
+      alert("تم نسخ عنوان USDT Polygon");
+    }
+
     async function payNow() {
       const amount = Number(document.getElementById("payPlan").value);
       const m = document.getElementById("npMsg");
       m.textContent = "جاري إنشاء الفاتورة...";
-      const res = await fetch(`${SUPABASE_URL}/functions/v1/create-invoice`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY },
-        body: JSON.stringify({ amount, planName: "JIGGER Pro" })
-      });
-      const r = await res.json();
-      if (r.invoice_url) { m.textContent = "تم الإنشاء!"; window.open(r.invoice_url, "_blank", "noopener"); }
-      else m.textContent = "استخدم خيار USDT أو Getly بالأسفل.";
+      try {
+        const res = await fetch(`${SUPABASE_URL}/functions/v1/create-invoice`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY },
+          body: JSON.stringify({ amount, planName: "JIGGER Pro" })
+        });
+        const r = await res.json();
+        if (r.invoice_url) { m.textContent = "تم الإنشاء!"; window.open(r.invoice_url, "_blank", "noopener"); }
+        else m.textContent = "استخدم خيار USDT أو Getly بالأسفل.";
+      } catch (e) {
+        m.textContent = "تعذر الاتصال ببوابة الدفع.";
+      }
     }
 
     async function loginSb() {
-      const { data: d, error } = await sb.auth.signInWithPassword({ email: document.getElementById("aEmail").value.trim(), password: document.getElementById("aPass").value });
+      const { data: d, error } = await sb.auth.signInWithPassword({
+        email: document.getElementById("aEmail").value.trim(),
+        password: document.getElementById("aPass").value
+      });
       document.getElementById("aMsg").textContent = error ? error.message : "تم الدخول: " + d.user.email;
     }
+
     async function signupSb() {
-      const { error } = await sb.auth.signUp({ email: document.getElementById("aEmail").value.trim(), password: document.getElementById("aPass").value });
-      document.getElementById("aMsg").textContent = error ? error.message : "تحقق من بريدك الإلكتروني.";
+      const { error } = await sb.auth.signUp({
+        email: document.getElementById("aEmail").value.trim(),
+        password: document.getElementById("aPass").value
+      });
+      document.getElementById("aMsg").textContent = error ? error.message : "تحقق من بريدك الإلكتروني لتأكيد الحساب.";
+    }
+
+    async function logoutSb() {
+      await sb.auth.signOut();
+      document.getElementById("aMsg").textContent = "تم تسجيل الخروج.";
+    }
+
+    async function ensureUserBar(user) {
+      const barName = document.getElementById("aBarName").value.trim() || "BarMX Lounge";
+      const { data: bars, error } = await sb.from("bars").select("*").eq("owner_id", user.id).limit(1);
+      if (error) throw error;
+      if (bars && bars.length) return bars[0];
+      const { data: created, error: createErr } = await sb
+        .from("bars")
+        .insert({ owner_id: user.id, name: barName, owner_email: user.email, language: "ar" })
+        .select()
+        .single();
+      if (createErr) throw createErr;
+      return created;
+    }
+
+    async function syncToCloud() {
+      const msg = document.getElementById("aMsg");
+      const { data: authData } = await sb.auth.getUser();
+      if (!authData?.user) return (msg.textContent = "سجّل الدخول أولاً للمزامنة مع السحابة.");
+      msg.textContent = "جاري المزامنة...";
+      try {
+        const bar = await ensureUserBar(authData.user);
+        await sb.from("items").delete().eq("bar_id", bar.id);
+        if (data.items.length) {
+          const itemRows = data.items.map((i, idx) => ({
+            bar_id: bar.id,
+            name: i.name,
+            name_ar: i.name,
+            category: i.cat,
+            unit: i.unit,
+            par_level: i.par,
+            in_stock: i.qty,
+            shelf_order: idx,
+            cost_per_unit: i.cost
+          }));
+          const { error: itemErr } = await sb.from("items").insert(itemRows);
+          if (itemErr) throw itemErr;
+        }
+        if (data.waste.length) {
+          await sb.from("waste_logs").delete().eq("bar_id", bar.id);
+          const wasteRows = data.waste.map((w) => ({
+            bar_id: bar.id,
+            item_name: w.name,
+            qty: w.qty,
+            unit: w.unit || "pcs",
+            reason: w.reason || "other",
+            cost: Number(fromCents(w.costCents !== undefined ? w.costCents : toCents(w.cost)))
+          }));
+          const { error: wErr } = await sb.from("waste_logs").insert(wasteRows);
+          if (wErr) throw wErr;
+        }
+        msg.textContent = `تمت المزامنة بنجاح (${data.items.length} صنف و ${data.waste.length} سجل هدر) إلى ${bar.name}.`;
+      } catch (e) {
+        msg.textContent = "خطأ في المزامنة: " + e.message;
+      }
+    }
+
+    async function pullFromCloud() {
+      const msg = document.getElementById("aMsg");
+      const { data: authData } = await sb.auth.getUser();
+      if (!authData?.user) return (msg.textContent = "سجّل الدخول أولاً لجلب البيانات.");
+      msg.textContent = "جاري الجلب من السحابة...";
+      try {
+        const bar = await ensureUserBar(authData.user);
+        const { data: cloudItems, error: iErr } = await sb.from("items").select("*").eq("bar_id", bar.id).order("shelf_order");
+        if (iErr) throw iErr;
+        const { data: cloudWaste, error: wErr } = await sb.from("waste_logs").select("*").eq("bar_id", bar.id);
+        if (wErr) throw wErr;
+        if (cloudItems && cloudItems.length) {
+          data.items = cloudItems.map((ci) => {
+            const meta = UNIT_META[ci.unit] || UNIT_META.bottle;
+            return {
+              name: ci.name_ar || ci.name,
+              cat: ci.category || "بارتندر",
+              qty: round3(ci.in_stock),
+              par: round3(ci.par_level),
+              unit: ci.unit,
+              unitSize: meta.defaultSize,
+              baseUnit: meta.baseUnit,
+              cost: Number(ci.cost_per_unit || 0)
+            };
+          });
+        }
+        if (cloudWaste) {
+          data.waste = cloudWaste.map((cw) => ({
+            name: cw.item_name,
+            qty: round3(cw.qty),
+            unit: cw.unit || "pcs",
+            reason: cw.reason || "other",
+            costCents: toCents(cw.cost || 0)
+          }));
+        }
+        save();
+        msg.textContent = `تم جلب ${data.items.length} صنف من السحابة.`;
+      } catch (e) {
+        msg.textContent = "خطأ في الجلب: " + e.message;
+      }
     }
 
     render();
