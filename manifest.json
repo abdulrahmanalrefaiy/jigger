@@ -1,0 +1,19 @@
+{
+  "name": "JIGGER by BarMX",
+  "short_name": "JIGGER",
+  "description": "Smart bar & cafe inventory, exact pour deduction, recipe costing, and waste control.",
+  "start_url": "./app.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#0f766e",
+  "background_color": "#f4f6f9",
+  "icons": [
+    {
+      "src": "./logo.jpg",
+      "sizes": "1024x1024",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
