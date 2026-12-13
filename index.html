@@ -25,11 +25,14 @@
       --primary-soft: #ccfbf1;
       --danger: #dc2626;
       --danger-soft: #fee2e2;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
       --ok: #15803d;
       --ok-soft: #dcfce7;
       --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
       font-family: "Inter", "Tajawal", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -68,7 +71,7 @@
     .brand-title span { color: var(--primary); }
     .brand-sub { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
     .nav-links { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
-    .nav-links a:not(.btn) { color: var(--muted); text-decoration: none; font-size: 0.92rem; font-weight: 600; }
+    .nav-links a:not(.btn) { color: var(--muted); text-decoration: none; font-size: 0.91rem; font-weight: 600; }
     .nav-links a:not(.btn):hover { color: var(--primary); }
     .btn {
       background: var(--primary);
@@ -85,6 +88,7 @@
       transition: background 0.15s, transform 0.12s, box-shadow 0.15s;
     }
     .btn:hover { background: var(--primary-hover); transform: translateY(-1px); box-shadow: 0 8px 20px rgba(15, 118, 110, 0.18); }
+    .btn:disabled { opacity: 0.65; cursor: not-allowed; transform: none; box-shadow: none; }
     .btn.outline {
       background: var(--card);
       color: var(--text);
@@ -95,11 +99,12 @@
     .btn.soft { background: var(--primary-soft); color: var(--primary); }
     .btn.soft:hover { background: #b5f5ea; }
     .btn.sm { padding: 8px 14px; font-size: 0.85rem; }
+
     .hero-grid {
       display: grid;
       grid-template-columns: 1.12fr 0.95fr;
       gap: 28px;
-      padding: 44px 0 34px;
+      padding: 42px 0 30px;
       align-items: center;
     }
     @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; padding: 28px 0; } }
@@ -121,7 +126,18 @@
       letter-spacing: -0.5px;
     }
     .hero-copy p { color: var(--muted); font-size: 1.03rem; margin: 0 0 22px; }
-    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .cta-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .trust-row {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .trust-row span::before { content: "\2713 "; color: var(--primary); font-weight: 800; }
+
     .calc-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -159,11 +175,89 @@
     .res-box .rv { font-size: 1.4rem; font-weight: 800; margin-top: 2px; }
     .rv.loss { color: var(--danger); }
     .rv.save { color: var(--ok); }
+
+    /* Live 30-Second Demo Card */
+    .demo-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--primary);
+      border-radius: 18px;
+      padding: 24px;
+      margin: 10px 0 28px;
+      box-shadow: var(--shadow);
+    }
+    .demo-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .demo-head h2 { margin: 0 0 3px; font-size: 1.32rem; font-weight: 800; }
+    .demo-head p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+    .demo-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr 1fr 1.15fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+    @media (max-width: 860px) { .demo-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 540px) { .demo-grid { grid-template-columns: 1fr; } }
+    .demo-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .demo-box .dl { font-size: 0.77rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; }
+    .demo-box .dv { font-size: 1.5rem; font-weight: 800; margin: 4px 0; color: var(--text); }
+    .demo-box .ds { font-size: 0.8rem; color: var(--muted); }
+    .bottle-bar {
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .bottle-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .badge.ok { background: var(--ok-soft); color: var(--ok); }
+    .badge.warn { background: var(--warn-soft); color: var(--warn); }
+    .badge.danger { background: var(--danger-soft); color: var(--danger); }
+    .badge.soft { background: var(--primary-soft); color: var(--primary); }
+    .demo-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .demo-btns { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .demo-formula { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+
     .roi-strip {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
       gap: 14px;
-      margin: 10px 0 34px;
+      margin: 10px 0 28px;
     }
     .roi-item {
       background: var(--card);
@@ -175,7 +269,8 @@
     }
     .roi-item strong { display: block; font-size: 1.35rem; color: var(--primary); font-weight: 800; }
     .roi-item span { font-size: 0.84rem; color: var(--muted); }
-    section { padding: 38px 0; }
+
+    section { padding: 36px 0; }
     h2.sec-title { font-size: 1.7rem; margin: 0 0 8px; text-align: center; font-weight: 800; letter-spacing: -0.3px; }
     p.sec-sub { color: var(--muted); text-align: center; margin: 0 0 26px; font-size: 0.96rem; }
     .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
@@ -190,11 +285,111 @@
       border: 2px solid var(--primary);
       position: relative;
     }
+    .pop-tag {
+      position: absolute;
+      top: -12px;
+      right: 18px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
     .card h3 { margin: 0 0 8px; font-size: 1.08rem; font-weight: 800; }
     .card p { margin: 0; color: var(--muted); font-size: 0.92rem; }
     .price { font-size: 2.1rem; font-weight: 800; margin: 10px 0; color: var(--primary); }
     .list { padding-left: 18px; color: var(--muted); font-size: 0.9rem; margin: 12px 0 18px; }
     .list li { margin-bottom: 6px; }
+
+    /* Comparison Section */
+    .cmp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 760px) { .cmp-grid { grid-template-columns: 1fr; } }
+    .cmp-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+    .cmp-card.jigger {
+      border: 2px solid var(--primary);
+      background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 28%);
+    }
+    .cmp-card h3 { margin: 0 0 14px; font-size: 1.15rem; font-weight: 800; display: flex; align-items: center; justify-content: space-between; }
+    .cmp-list { list-style: none; padding: 0; margin: 0; }
+    .cmp-list li {
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .cmp-list li:last-child { border-bottom: none; }
+    .cmp-icon-bad { color: var(--danger); font-weight: 800; flex-shrink: 0; }
+    .cmp-icon-good { color: var(--ok); font-weight: 800; flex-shrink: 0; }
+
+    /* 3-Step How It Works */
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+    }
+
+    /* Lead Capture Card */
+    .lead-card {
+      background: var(--card);
+      border: 2px solid var(--primary);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      gap: 24px;
+      align-items: center;
+    }
+    @media (max-width: 820px) { .lead-card { grid-template-columns: 1fr; } }
+    .form-field { margin-bottom: 12px; }
+    .form-field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .form-field input {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.93rem;
+    }
+    .form-field input:focus { outline: 2px solid var(--primary-soft); border-color: var(--primary); }
+    .lead-msg {
+      margin-top: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
     footer {
       border-top: 1px solid var(--border);
       padding: 24px 0 36px;
@@ -261,9 +456,11 @@
         </div>
       </a>
       <div class="nav-links">
+        <a href="#live-demo">Live Demo</a>
+        <a href="#compare">Compare</a>
         <a href="#features">Features</a>
         <a href="#pricing">Pricing</a>
-        <a href="#contact">Support</a>
+        <a href="#free-setup">Free Setup</a>
         <a class="btn sm" href="./jigger-v2.html">Launch Live App</a>
       </div>
     </nav>
@@ -279,7 +476,13 @@
         </p>
         <div class="cta-row">
           <a class="btn" href="./jigger-v2.html">Try JIGGER v2 Free</a>
+          <a class="btn soft" href="#free-setup">Request Free 15-Min Setup</a>
           <button class="btn outline" onclick="openCheckout(19, 'JIGGER Pro Monthly')">Upgrade Pro ($19/mo)</button>
+        </div>
+        <div class="trust-row">
+          <span>Zero floating-point drift</span>
+          <span>Offline-ready mobile PWA</span>
+          <span>1-tap WhatsApp &amp; CSV restock</span>
         </div>
       </div>
 
@@ -312,12 +515,102 @@
       </div>
     </div>
 
+    <!-- INTERACTIVE 30-SECOND LIVE DEMO -->
+    <div id="live-demo" class="demo-card">
+      <div class="demo-head">
+        <div>
+          <h2>See JIGGER in Action (30-Second Live Demo)</h2>
+          <p>Test real shift precision right here before opening the app. Sample SKU: <strong>Jameson Irish Whiskey (750 ml &middot; $24.00/btl &middot; Par 2.95)</strong>.</p>
+        </div>
+        <span class="badge soft">Live Interactive Sandbox</span>
+      </div>
+      <div class="demo-grid">
+        <div class="demo-box">
+          <div class="dl">Bottle Stock</div>
+          <div class="dv" id="demoStock">3.00 btl</div>
+          <div class="ds" id="demoStockSub">2,250 ml remaining &middot; 0 pours</div>
+          <div class="bottle-bar"><div id="demoFill" class="bottle-fill" style="width:100%;"></div></div>
+        </div>
+        <div class="demo-box">
+          <div class="dl">Pour Cost (45 ml)</div>
+          <div class="dv" id="demoPourCost">$1.44</div>
+          <div class="ds" id="demoTotalCost">Total poured: $0.00 (0x)</div>
+        </div>
+        <div class="demo-box">
+          <div class="dl">Par Alert Status</div>
+          <div style="margin:6px 0;"><span id="demoParBadge" class="badge ok">Healthy &middot; Above 2.95 Par</span></div>
+          <div class="ds" id="demoParSub">No reorder needed yet.</div>
+        </div>
+        <div class="demo-box" style="justify-content:center;gap:8px;">
+          <button class="btn" onclick="demoPour45()">-45ml Pour</button>
+          <button class="btn outline sm" onclick="resetDemoBottle()">Reset Bottle (3.00)</button>
+        </div>
+      </div>
+      <div class="demo-actions">
+        <div class="demo-formula">Exact math: <code>45 ml / 750 ml = 0.060 btl</code> &middot; <code>$24.00 &times; 0.060 = $1.44</code> (integer-scaled, zero drift)</div>
+        <div class="demo-btns">
+          <a class="btn soft sm" href="./jigger-v2.html">Open Full App with 8 Sample SKUs &rarr;</a>
+        </div>
+      </div>
+    </div>
+
     <div class="roi-strip">
       <div class="roi-item"><strong>100% Exact Math</strong><span>Integer-scaled ml, g, and bottle deductions</span></div>
       <div class="roi-item"><strong>Recipe Costing</strong><span>Live pour cost % &amp; gross margin per drink</span></div>
       <div class="roi-item"><strong>1-Tap AI Advisor</strong><span>Smart bar margin insights via Supabase</span></div>
       <div class="roi-item"><strong>Global Checkout</strong><span>Pay with Crypto, Card, Apple Pay, or USDT</span></div>
     </div>
+
+    <!-- COMPARISON SECTION -->
+    <section id="compare">
+      <h2 class="sec-title">Messy Spreadsheets vs. JIGGER by BarMX</h2>
+      <p class="sec-sub">Stop wrestling with broken formulas at 2:00 AM. Run your bar on shift-speed precision.</p>
+      <div class="cmp-grid">
+        <div class="cmp-card">
+          <h3><span>Messy Spreadsheets</span><span class="badge danger">Old Way</span></h3>
+          <ul class="cmp-list">
+            <li><span class="cmp-icon-bad">&times;</span><span>Manual Sunday clipboard counts and rough bottle eyeballs</span></li>
+            <li><span class="cmp-icon-bad">&times;</span><span>Floating-point rounding errors across partial bottles</span></li>
+            <li><span class="cmp-icon-bad">&times;</span><span>Cocktail recipes disconnected from live backbar stock</span></li>
+            <li><span class="cmp-icon-bad">&times;</span><span>Stockouts discovered mid-Friday rush with angry guests</span></li>
+            <li><span class="cmp-icon-bad">&times;</span><span>Slow desktop sheets nobody updates during service</span></li>
+          </ul>
+        </div>
+        <div class="cmp-card jigger">
+          <h3><span>JIGGER by BarMX</span><span class="badge ok">Built for Shifts</span></h3>
+          <ul class="cmp-list">
+            <li><span class="cmp-icon-good">&#10003;</span><span>1-tap <code>-45ml</code> pours, <code>1/4</code> <code>1/2</code> <code>3/4</code> presets, and recipe deductions</span></li>
+            <li><span class="cmp-icon-good">&#10003;</span><span>Integer-scaled ml, g, and cent math with zero drift</span></li>
+            <li><span class="cmp-icon-good">&#10003;</span><span>Live Pour Cost % alerts (&le;24% ideal) and gross margin per drink</span></li>
+            <li><span class="cmp-icon-good">&#10003;</span><span>Instant Par-Level alerts + 1-tap WhatsApp &amp; CSV restock export</span></li>
+            <li><span class="cmp-icon-good">&#10003;</span><span>Mobile PWA + optional Supabase cloud sync across bar staff</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-STEP HOW IT WORKS -->
+    <section id="how-it-works">
+      <h2 class="sec-title">How It Works in 3 Simple Steps</h2>
+      <p class="sec-sub">Go from blind pours to full shift control in under 15 minutes.</p>
+      <div class="grid">
+        <div class="card">
+          <div class="step-num">1</div>
+          <h3>Load Your Bottles &amp; Recipes</h3>
+          <p>Enter your 750ml/1000ml spirits, syrups, coffee, and par levels&mdash;or request our free 15-min setup and we'll load your menu for you.</p>
+        </div>
+        <div class="card">
+          <div class="step-num">2</div>
+          <h3>Tap Pours &amp; Track Live Cost</h3>
+          <p>Deduct exact milliliters on the fly or sell a full recipe in one tap while watching your Pour Cost % and bottle levels update live.</p>
+        </div>
+        <div class="card">
+          <div class="step-num">3</div>
+          <h3>Export Restock &amp; Cut Waste</h3>
+          <p>Spot below-par SKUs early, copy a clean WhatsApp supplier order or CSV shift sheet, and sync safely to Supabase cloud.</p>
+        </div>
+      </div>
+    </section>
 
     <section id="features">
       <h2 class="sec-title">Built by a Bartender for Busy Shifts</h2>
@@ -333,7 +626,7 @@
         </div>
         <div class="card">
           <h3>Par-Level Alerts &amp; Restock Export</h3>
-          <p>Spot shortages before Friday rush and copy a clean supplier WhatsApp order list in one tap.</p>
+          <p>Spot shortages before Friday rush and export a clean supplier WhatsApp list, CSV report, or printable shift sheet in one tap.</p>
         </div>
         <div class="card">
           <h3>Cloud Sync + Offline PWA Speed</h3>
@@ -352,11 +645,12 @@
           <ul class="list">
             <li>Full local inventory &amp; exact pour math</li>
             <li>Recipe cost &amp; pour cost % calculator</li>
-            <li>Waste calculator &amp; WhatsApp restock export</li>
+            <li>Waste calculator, CSV &amp; WhatsApp restock export</li>
           </ul>
           <a class="btn outline" style="width:100%;text-align:center;" href="./jigger-v2.html">Launch Free</a>
         </div>
         <div class="card featured">
+          <div class="pop-tag">Most Popular</div>
           <h3>JIGGER Pro</h3>
           <div class="price">$19 <span style="font-size:0.9rem;color:var(--muted);font-weight:500;">/ month</span></div>
           <ul class="list">
@@ -376,6 +670,40 @@
           </ul>
           <button class="btn soft" style="width:100%;" onclick="openCheckout(49, 'JIGGER Full Bar Setup')">Book Setup ($49)</button>
         </div>
+      </div>
+    </section>
+
+    <!-- FREE 15-MIN BAR SETUP LEAD CAPTURE -->
+    <section id="free-setup">
+      <div class="lead-card">
+        <div>
+          <div class="pill">Limited Onboarding Offer &middot; First 5 Bars Free</div>
+          <h2 style="margin:0 0 10px;font-size:1.55rem;font-weight:800;line-height:1.2;">Request Free 15-Min Bar Setup (First 5 Bars)</h2>
+          <p style="margin:0 0 14px;color:var(--muted);font-size:0.95rem;">
+            Don't want to type in your menu yourself? Send your venue details and our BarMX team will pre-load your top bottles, par levels, and signature recipes into JIGGER for free.
+          </p>
+          <ul class="list" style="margin:0;">
+            <li>Instant Telegram notification to our founder</li>
+            <li>15-minute screen-share or WhatsApp onboarding</li>
+            <li>Zero obligation &mdash; keep your loaded bar data free</li>
+          </ul>
+        </div>
+        <form id="leadForm" onsubmit="submitLeadForm(event)">
+          <div class="form-field">
+            <label for="leadVenue">Venue Name</label>
+            <input id="leadVenue" type="text" required placeholder="e.g. The Copper Still" />
+          </div>
+          <div class="form-field">
+            <label for="leadContact">Contact Email or WhatsApp</label>
+            <input id="leadContact" type="text" required placeholder="e.g. +1 555 234 5678 or owner@bar.com" />
+          </div>
+          <div class="form-field">
+            <label for="leadCityType">City / Bar Type</label>
+            <input id="leadCityType" type="text" required placeholder="e.g. Austin, TX — Cocktail Bar" />
+          </div>
+          <button id="leadBtn" class="btn" type="submit" style="width:100%;">Claim Free 15-Min Bar Setup</button>
+          <div id="leadMsg" class="lead-msg"></div>
+        </form>
       </div>
     </section>
 
@@ -470,6 +798,113 @@
       document.getElementById("calcCta").textContent = `Stop Losing ${lossStr}/mo — Open JIGGER Free`;
     }
 
+    // === INTERACTIVE 30-SECOND LIVE DEMO (INTEGER-SCALED MATH) ===
+    const DEMO_UNIT_SIZE_ML = 750;
+    const DEMO_UNIT_COST_CENTS = 2400; // $24.00
+    const DEMO_PAR_MILLI = 2950; // 2.95 btl
+    const DEMO_POUR_ML = 45;
+    let demoMilli = 3000; // 3.00 btl
+    let demoPours = 0;
+
+    function renderDemoBottle() {
+      const stockBtl = (demoMilli / 1000).toFixed(2);
+      const totalMl = Math.round((demoMilli / 1000) * DEMO_UNIT_SIZE_ML);
+      const pourCostCents = Math.round((DEMO_POUR_ML / DEMO_UNIT_SIZE_ML) * DEMO_UNIT_COST_CENTS);
+      const totalPouredCents = demoPours * pourCostCents;
+      const pctOfStart = Math.max(0, Math.min(100, Math.round((demoMilli / 3000) * 100)));
+
+      document.getElementById("demoStock").textContent = `${stockBtl} btl`;
+      document.getElementById("demoStockSub").textContent = `${totalMl.toLocaleString("en-US")} ml remaining · ${demoPours} ${demoPours === 1 ? "pour" : "pours"}`;
+      document.getElementById("demoPourCost").textContent = formatCents(pourCostCents);
+      document.getElementById("demoTotalCost").textContent = `Total poured: ${formatCents(totalPouredCents)} (${demoPours}x)`;
+
+      const fillEl = document.getElementById("demoFill");
+      fillEl.style.width = pctOfStart + "%";
+
+      const badge = document.getElementById("demoParBadge");
+      const parSub = document.getElementById("demoParSub");
+      if (demoMilli < DEMO_PAR_MILLI) {
+        const deficit = ((DEMO_PAR_MILLI - demoMilli) / 1000).toFixed(2);
+        badge.className = "badge warn";
+        badge.textContent = "Par Alert: Below 2.95 Par!";
+        parSub.textContent = `Reorder flagged — deficit ${deficit} btl`;
+        fillEl.style.background = "var(--warn)";
+      } else {
+        badge.className = "badge ok";
+        badge.textContent = "Healthy · Above 2.95 Par";
+        parSub.textContent = "Click -45ml Pour to trigger live alert.";
+        fillEl.style.background = "var(--primary)";
+      }
+    }
+
+    function demoPour45() {
+      const deductMilli = Math.round((DEMO_POUR_ML / DEMO_UNIT_SIZE_ML) * 1000); // 60 milli (0.060)
+      if (demoMilli < deductMilli) {
+        demoMilli = 0;
+      } else {
+        demoMilli -= deductMilli;
+        demoPours += 1;
+      }
+      renderDemoBottle();
+    }
+
+    function resetDemoBottle() {
+      demoMilli = 3000;
+      demoPours = 0;
+      renderDemoBottle();
+    }
+
+    // === LEAD CAPTURE -> NOTIFY TELEGRAM ===
+    async function submitLeadForm(e) {
+      e.preventDefault();
+      const venue = document.getElementById("leadVenue").value.trim();
+      const contact = document.getElementById("leadContact").value.trim();
+      const cityType = document.getElementById("leadCityType").value.trim();
+      const btn = document.getElementById("leadBtn");
+      const msg = document.getElementById("leadMsg");
+
+      if (!venue || !contact || !cityType) {
+        msg.style.color = "var(--danger)";
+        msg.textContent = "Please fill out all three fields.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Sending Request...";
+      msg.style.color = "var(--primary)";
+      msg.textContent = "";
+
+      const text = [
+        "NEW FREE 15-MIN BAR SETUP LEAD (Landing Page)",
+        `Venue: ${venue}`,
+        `Contact: ${contact}`,
+        `City / Bar Type: ${cityType}`,
+        `Time: ${new Date().toISOString()}`
+      ].join("\n");
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/functions/v1/notify-telegram`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_KEY,
+            "Authorization": "Bearer " + SUPABASE_KEY
+          },
+          body: JSON.stringify({ text })
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        msg.style.color = "var(--ok)";
+        msg.textContent = "Request received! Our BarMX founder just got your Telegram alert and will reach out shortly.";
+        document.getElementById("leadForm").reset();
+      } catch (err) {
+        msg.style.color = "var(--danger)";
+        msg.textContent = "Could not reach alert server right now. Please email abedrefaiy5@gmail.com with your venue details.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Claim Free 15-Min Bar Setup";
+      }
+    }
+
     function openCheckout(amount, plan) {
       coAmount = amount;
       coPlan = plan;
@@ -516,6 +951,7 @@
     }
 
     calcWaste();
+    renderDemoBottle();
   </script>
 </body>
 </html>
