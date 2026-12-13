@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JIGGER by BarMX — Bar Inventory That Never Runs Dry</title>
+  <title>JIGGER by BarMX — Real-Time Bar Inventory, Bottle Tenths &amp; Pour Variance</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -26,220 +26,97 @@
       --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: var(--font-body);
-      background: var(--bg);
-      color: var(--fg);
-      line-height: 1.55;
-    }
-    .app-shell {
-      display: grid;
-      grid-template-columns: 250px 1fr;
-      min-height: 100vh;
-    }
-    @media (max-width: 860px) {
+    body { margin: 0; font-family: var(--font-body); background: var(--bg); color: var(--fg); line-height: 1.5; }
+    .app-shell { display: grid; grid-template-columns: 245px 1fr; min-height: 100vh; }
+    @media (max-width: 880px) {
       .app-shell { grid-template-columns: 1fr; }
-      .sidebar { border-inline-end: none !important; border-bottom: 1px solid var(--border); padding: 14px 16px !important; }
+      .sidebar { border-inline-end: none !important; border-bottom: 1px solid var(--border); padding: 12px 14px !important; }
       .nav-list { flex-direction: row !important; overflow-x: auto; padding-bottom: 4px; }
       .nav-item { white-space: nowrap; }
     }
     .sidebar {
-      background: var(--sidebar);
-      border-inline-end: 1px solid var(--border);
-      padding: 22px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
+      background: var(--sidebar); border-inline-end: 1px solid var(--border);
+      padding: 20px 14px; display: flex; flex-direction: column; gap: 14px;
     }
-    .brand {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .brand h1 {
-      font-family: var(--font-display);
-      font-size: 1.65rem;
-      margin: 0;
-      letter-spacing: -0.02em;
-      color: var(--fg);
-    }
+    .brand { display: flex; align-items: baseline; justify-content: space-between; }
+    .brand h1 { font-family: var(--font-display); font-size: 1.6rem; margin: 0; }
     .brand h1 span { color: var(--primary); }
     .brand small { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
-    .nav-list { display: flex; flex-direction: column; gap: 6px; }
+    .nav-list { display: flex; flex-direction: column; gap: 5px; }
     .nav-item {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--muted);
-      padding: 10px 12px;
-      border-radius: 10px;
-      text-align: start;
-      cursor: pointer;
-      font-size: 0.92rem;
-      font-weight: 600;
-      transition: background 0.15s, color 0.15s;
+      background: transparent; border: 1px solid transparent; color: var(--muted);
+      padding: 9px 12px; border-radius: 10px; text-align: start; cursor: pointer;
+      font-size: 0.9rem; font-weight: 600;
     }
     .nav-item:hover { background: var(--secondary); color: var(--fg); }
-    .nav-item.active {
-      background: var(--card);
-      color: var(--fg);
-      border-color: var(--border);
-      box-shadow: 0 2px 8px rgba(36, 29, 24, 0.05);
-    }
-    .sidebar-foot {
-      margin-top: auto;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .main { padding: 24px 26px; max-width: 1120px; width: 100%; margin: 0 auto; }
-    @media (max-width: 640px) { .main { padding: 16px; } }
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    .topbar h2 {
-      font-family: var(--font-display);
-      font-size: 1.55rem;
-      margin: 0;
-    }
-    .topbar-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .kpi-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-    .kpi {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px 16px;
-      box-shadow: 0 2px 6px rgba(36, 29, 24, 0.03);
-    }
-    .kpi .kl { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
-    .kpi .kv { font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; margin-top: 2px; }
+    .nav-item.active { background: var(--card); color: var(--fg); border-color: var(--border); box-shadow: 0 2px 8px rgba(36,29,24,0.05); }
+    .sidebar-foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+    .main { padding: 22px 24px; max-width: 1140px; width: 100%; margin: 0 auto; }
+    @media (max-width: 640px) { .main { padding: 14px; } }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .topbar h2 { font-family: var(--font-display); font-size: 1.5rem; margin: 0; }
+    .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-bottom: 18px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+    .kpi .kl { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+    .kpi .kv { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; margin-top: 2px; }
     .kv.danger { color: var(--danger); }
     .kv.ok { color: var(--success); }
     .kv.amber { color: var(--primary); }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      margin-bottom: 16px;
-      box-shadow: 0 2px 10px rgba(36, 29, 24, 0.03);
-    }
-    .card h3 {
-      font-family: var(--font-display);
-      margin: 0 0 12px;
-      font-size: 1.15rem;
-    }
-    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-    .chip {
-      background: var(--secondary);
-      color: var(--fg);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 5px 13px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; }
+    .card h3 { font-family: var(--font-display); margin: 0 0 12px; font-size: 1.12rem; }
+    .chips { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
+    .chip { background: var(--secondary); color: var(--fg); border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
     .chip.active { background: var(--fg); color: var(--primary-fg); border-color: var(--fg); }
-    .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
-    label { display: block; font-size: 0.8rem; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+    .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); }
+    label { display: block; font-size: 0.79rem; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
     input, select {
-      width: 100%;
-      background: var(--bg);
-      color: var(--fg);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 9px 11px;
-      margin-bottom: 10px;
-      font-size: 0.9rem;
-      font-family: inherit;
+      width: 100%; background: var(--bg); color: var(--fg); border: 1px solid var(--border);
+      border-radius: 9px; padding: 8px 10px; margin-bottom: 10px; font-size: 0.9rem; font-family: inherit;
     }
     .btn {
-      background: var(--primary);
-      color: var(--primary-fg);
-      border: none;
-      border-radius: 9px;
-      padding: 9px 16px;
-      font-weight: 700;
-      font-size: 0.88rem;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-block;
-      text-align: center;
+      background: var(--primary); color: var(--primary-fg); border: none; border-radius: 9px;
+      padding: 8px 15px; font-weight: 700; font-size: 0.86rem; cursor: pointer; text-decoration: none; display: inline-block;
     }
     .btn.dark { background: var(--fg); color: var(--primary-fg); }
     .btn.sage { background: var(--success); color: #fff; }
     .btn.danger { background: var(--danger); color: #fff; }
     .btn.outline { background: var(--card); color: var(--fg); border: 1px solid var(--border); }
     .btn.sm { padding: 5px 10px; font-size: 0.78rem; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: start; }
-    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; }
-    .pill {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 9px 7px; border-bottom: 1px solid var(--border); text-align: start; vertical-align: middle; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; }
+    .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
     .pill.low { background: hsl(4, 74%, 94%); color: var(--danger); }
     .pill.ok { background: hsl(152, 45%, 92%); color: var(--success); }
     .pill.cat { background: var(--secondary); color: var(--fg); }
-    .pos-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); }
-    .pos-card {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 13px;
-      cursor: pointer;
-      text-align: start;
-      transition: border-color 0.15s, transform 0.1s;
-    }
-    .pos-card:hover { border-color: var(--primary); transform: translateY(-1px); }
-    .pos-card strong { display: block; font-size: 0.96rem; color: var(--fg); }
-    .pos-card span { font-size: 0.78rem; color: var(--muted); }
-    pre {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 12px;
-      white-space: pre-wrap;
-      font-size: 0.84rem;
-    }
     .hidden { display: none !important; }
     .status { font-size: 0.83rem; color: var(--muted); margin: 6px 0 0; }
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(24, 18, 14, 0.58);
-      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 999;
+    /* Bottle Visual Tenths Counter */
+    .count-cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+    .count-card {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+      display: grid; grid-template-columns: 70px 1fr; gap: 12px; align-items: center;
     }
-    .modal-box {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      max-width: 540px; width: 100%; padding: 22px; max-height: 92vh; overflow-y: auto;
-      box-shadow: 0 24px 60px rgba(24, 18, 14, 0.22);
+    .bottle-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .bottle-svg { width: 46px; height: 92px; cursor: pointer; }
+    .tenths-bar { display: flex; gap: 3px; flex-wrap: wrap; margin-top: 6px; }
+    .t-btn {
+      background: var(--card); border: 1px solid var(--border); border-radius: 6px;
+      padding: 3px 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer;
     }
-    .pay-opt {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
-      padding: 13px; margin-bottom: 10px;
-    }
-    .pay-opt h4 { margin: 0 0 4px; font-size: 0.95rem; }
-    .pay-opt p { margin: 0 0 8px; font-size: 0.82rem; color: var(--muted); }
-    .mono {
-      font-family: ui-monospace, Menlo, monospace; background: var(--card); padding: 7px 9px;
-      border-radius: 7px; border: 1px solid var(--border); font-size: 0.8rem; word-break: break-all; margin-bottom: 8px;
-    }
+    .t-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .pos-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+    .pos-card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; cursor: pointer; text-align: start; }
+    .pos-card:hover { border-color: var(--primary); }
+    .pos-card strong { display: block; font-size: 0.95rem; }
+    .pos-card span { font-size: 0.77rem; color: var(--muted); }
+    pre { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 12px; white-space: pre-wrap; font-size: 0.84rem; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(24, 18, 14, 0.58); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 999; }
+    .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; max-width: 540px; width: 100%; padding: 22px; max-height: 92vh; overflow-y: auto; }
+    .pay-opt { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .pay-opt h4 { margin: 0 0 4px; font-size: 0.94rem; }
+    .pay-opt p { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+    .mono { font-family: ui-monospace, Menlo, monospace; background: var(--card); padding: 7px 9px; border-radius: 7px; border: 1px solid var(--border); font-size: 0.79rem; word-break: break-all; margin-bottom: 8px; }
   </style>
 </head>
 <body>
@@ -250,200 +127,178 @@
         <small>by BarMX</small>
       </div>
       <div class="nav-list">
-        <button class="nav-item active" onclick="showTab('order', this)" data-ar="اطلب اليوم (Order Today)" data-en="Order Today">اطلب اليوم (Order Today)</button>
-        <button class="nav-item" onclick="showTab('inventory', this)" data-ar="الجرد والمخزون" data-en="Stock Count">الجرد والمخزون</button>
-        <button class="nav-item" onclick="showTab('pos', this)" data-ar="نقطة البيع والخصم" data-en="POS &amp; Auto-Deduct">نقطة البيع والخصم</button>
-        <button class="nav-item" onclick="showTab('recipes', this)" data-ar="الوصفات (Recipes)" data-en="Recipes">الوصفات (Recipes)</button>
-        <button class="nav-item" onclick="showTab('waste', this)" data-ar="سجل الهدر (Waste)" data-en="Waste Log">سجل الهدر (Waste)</button>
-        <button class="nav-item" onclick="showTab('ai', this)" data-ar="مستشار Groq الذكي" data-en="AI Bar Advisor">مستشار Groq الذكي</button>
-        <button class="nav-item" onclick="showTab('settings', this)" data-ar="الإعدادات وSupabase" data-en="Settings &amp; Cloud">الإعدادات وSupabase</button>
+        <button class="nav-item active" onclick="showTab('count', this)">جرد الرفوف السريع (Tap Count)</button>
+        <button class="nav-item" onclick="showTab('order', this)">اطلب اليوم حسب المورد</button>
+        <button class="nav-item" onclick="showTab('variance', this)">كشف السكب والفاقد (Variance)</button>
+        <button class="nav-item" onclick="showTab('pos', this)">نقطة البيع + الوصفات</button>
+        <button class="nav-item" onclick="showTab('deliveries', this)">استلام بضاعة + هدر</button>
+        <button class="nav-item" onclick="showTab('ai', this)">مستشار Groq الذكي</button>
+        <button class="nav-item" onclick="showTab('settings', this)">الإعدادات وSupabase</button>
       </div>
       <div class="sidebar-foot">
-        <button class="btn" onclick="openPayModal()" data-ar="ترقية / دفع (USDT &amp; Crypto)" data-en="Upgrade / Pay (USDT)">ترقية / دفع (USDT &amp; Crypto)</button>
-        <button class="btn outline sm" onclick="toggleLang()" id="langBtn">English / العربية</button>
+        <button class="btn" onclick="openPayModal()">ترقية / دفع (NOWPayments &amp; USDT)</button>
+        <a class="btn outline sm" href="./">الصفحة الرئيسية BarMX</a>
       </div>
     </aside>
 
     <main class="main">
       <div class="topbar">
-        <h2 id="pageTitle">اطلب اليوم — نواقص البار</h2>
-        <div class="topbar-actions">
-          <button class="btn dark sm" onclick="copyRestockList()">نسخ طلبية الموردين</button>
-          <a class="btn outline sm" href="./">الصفحة الرئيسية</a>
+        <h2 id="pageTitle">جرد الرفوف السريع (Tap-the-Bottle)</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn dark sm" onclick="exportCsv()">تصدير CSV</button>
+          <button class="btn sage sm" onclick="copySupplierWhatsApp()">نسخ طلبية واتساب للموردين</button>
         </div>
       </div>
 
       <div class="kpi-row">
-        <div class="kpi"><div class="kl">الأصناف المسجلة</div><div class="kv" id="kpiItems">0</div></div>
-        <div class="kpi"><div class="kl">أصناف يجب طلبها اليوم</div><div class="kv danger" id="kpiLow">0</div></div>
-        <div class="kpi"><div class="kl">قيمة المخزون الحالي</div><div class="kv amber" id="kpiVal">$0</div></div>
-        <div class="kpi"><div class="kl">تكلفة الهدر المسجل</div><div class="kv danger" id="kpiWaste">$0.00</div></div>
-        <div class="kpi"><div class="kl">مشروبات مباعة اليوم</div><div class="kv ok" id="kpiDrinks">0</div></div>
+        <div class="kpi"><div class="kl">الأصناف</div><div class="kv" id="kpiItems">0</div></div>
+        <div class="kpi"><div class="kl">تحت حد الأمان (اطلب)</div><div class="kv danger" id="kpiLow">0</div></div>
+        <div class="kpi"><div class="kl">قيمة المخزون على الرف</div><div class="kv amber" id="kpiVal">$0</div></div>
+        <div class="kpi"><div class="kl">نسبة الفاقد / السكب</div><div class="kv danger" id="kpiVar">0%</div></div>
+        <div class="kpi"><div class="kl">مشروبات اليوم</div><div class="kv ok" id="kpiDrinks">0</div></div>
       </div>
 
-      <!-- ORDER TODAY -->
-      <section id="tab-order" class="panel">
+      <!-- 1. TAP-THE-BOTTLE SHELF COUNT -->
+      <section id="tab-count" class="panel">
         <div class="card">
-          <h3>ما يجب طلبه اليوم (Order Today)</h3>
-          <div class="chips" id="orderCatChips"></div>
-          <table>
-            <thead><tr><th>الصنف</th><th>القسم</th><th>المتوفر</th><th>حد الأمان</th><th>المطلوب طلبه</th><th>المورد</th></tr></thead>
-            <tbody id="orderBody"></tbody>
-          </table>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <h3 style="margin:0;">امشِ على الرفوف وسجّل الزجاجات المفتوحة بالأعشار (0.1 – 1.0)</h3>
+            <button class="btn sm outline" onclick="snapshotOpening()">حفظ الجرد كبداية وردية (Opening)</button>
+          </div>
+          <div class="chips" id="locChips"></div>
+          <div id="countCards" class="count-cards"></div>
+          <p id="countMsg" class="status"></p>
+        </div>
+
+        <div class="card">
+          <h3>إضافة صنف جديد للرف</h3>
+          <div class="grid">
+            <div><label>اسم الصنف</label><input id="itemName" placeholder="Jameson / Espresso Beans" /></div>
+            <div>
+              <label>الموقع (Shelf / Station)</label>
+              <select id="itemLoc">
+                <option value="Back Bar">Back Bar</option>
+                <option value="Well">Well</option>
+                <option value="Barista">Barista</option>
+                <option value="Fridge">Fridge</option>
+                <option value="Crepe">Crepe</option>
+              </select>
+            </div>
+            <div><label>الكمية الكاملة</label><input id="itemFull" type="number" value="2" /></div>
+            <div><label>الزجاجة المفتوحة (0.0 - 0.9)</label><input id="itemPart" type="number" step="0.1" min="0" max="0.9" value="0.5" /></div>
+            <div><label>حد الأمان (Par)</label><input id="itemPar" type="number" step="0.5" value="4" /></div>
+            <div><label>الوحدة</label><select id="itemUnit"><option value="bottle">bottle</option><option value="kg">kg</option><option value="L">L</option><option value="pcs">pcs</option></select></div>
+            <div><label>التكلفة ($)</label><input id="itemCost" type="number" step="0.5" value="18" /></div>
+            <div><label>المورد</label><input id="itemSup" placeholder="Beverage Co" /></div>
+          </div>
+          <button class="btn" onclick="addItem()">إضافة للرف</button>
+        </div>
+      </section>
+
+      <!-- 2. ORDER TODAY BY SUPPLIER -->
+      <section id="tab-order" class="panel hidden">
+        <div class="card">
+          <h3>طلبيات اليوم مجمّعة حسب المورد (جاهزة للإرسال على واتساب)</h3>
+          <div id="supplierOrders"></div>
           <p id="restockMsg" class="status"></p>
         </div>
       </section>
 
-      <!-- INVENTORY / STOCK COUNT -->
-      <section id="tab-inventory" class="panel hidden">
+      <!-- 3. POUR COST & VARIANCE -->
+      <section id="tab-variance" class="panel hidden">
         <div class="card">
-          <h3>إضافة صنف جديد</h3>
-          <div class="grid">
-            <div><label>اسم الصنف</label><input id="itemName" placeholder="Espresso Beans" /></div>
-            <div>
-              <label>القسم</label>
-              <select id="itemCat">
-                <option value="Barista">Barista</option>
-                <option value="Bartender">Bartender</option>
-                <option value="Crepe">Crepe</option>
-              </select>
-            </div>
-            <div><label>الكمية الحالية</label><input id="itemStock" type="number" step="0.01" value="5" /></div>
-            <div><label>حد الأمان (Par Level)</label><input id="itemPar" type="number" step="0.01" value="8" /></div>
-            <div>
-              <label>الوحدة</label>
-              <select id="itemUnit">
-                <option value="kg">kg</option><option value="L">L</option><option value="bottle">bottle</option>
-                <option value="pcs">pcs</option><option value="pack">pack</option><option value="box">box</option>
-              </select>
-            </div>
-            <div><label>التكلفة للوحدة ($)</label><input id="itemCost" type="number" step="0.1" value="12" /></div>
-            <div><label>المورد</label><input id="itemSup" placeholder="Coffee Roasters LB" /></div>
-          </div>
-          <button class="btn" onclick="addItem()">إضافة الصنف للمخزون</button>
-        </div>
-
-        <div class="card">
-          <h3>جرد الرفوف (Stock Count)</h3>
-          <div class="chips" id="invCatChips"></div>
+          <h3>مقارنة الاستهلاك الفعلي مقابل مبيعات الكاشير (Pour Variance)</h3>
+          <p class="status" style="margin-bottom:12px;">المعادلة: الاستهلاك الفعلي = (بداية الوردية + الاستلام - الجرد الحالي) مقارنة بالاستهلاك النظري من الوصفات.</p>
           <table>
-            <thead><tr><th>الصنف</th><th>القسم</th><th>المتاح</th><th>حد الأمان</th><th>الحالة</th><th>تعديل سريع</th></tr></thead>
-            <tbody id="itemsBody"></tbody>
+            <thead><tr><th>الصنف</th><th>الفعلي</th><th>المتوقع (POS)</th><th>الفرق (فاقد/سكب زائد)</th><th>التكلفة المفقودة</th></tr></thead>
+            <tbody id="varBody"></tbody>
           </table>
         </div>
       </section>
 
-      <!-- POS & AUTO DEDUCT -->
+      <!-- 4. POS + RECIPES -->
       <section id="tab-pos" class="panel hidden">
         <div class="card">
-          <h3>نقطة البيع السريعة (يخصم المكونات تلقائياً)</h3>
+          <h3>تسجيل مبيعات الوردية (تحديث الاستهلاك النظري والخصم الفوري)</h3>
           <div id="posButtons" class="pos-grid"></div>
           <p id="posMsg" class="status"></p>
         </div>
         <div class="card">
-          <h3>تقفيل مبيعات الوردية (Batch Sales)</h3>
-          <div id="batchSalesGrid" class="grid"></div>
-          <button class="btn sage" onclick="applyBatchSales()">تسجيل المبيعات وخصم المخزون</button>
-          <p id="salesMsg" class="status"></p>
-        </div>
-      </section>
-
-      <!-- RECIPES -->
-      <section id="tab-recipes" class="panel hidden">
-        <div class="card">
           <h3>ربط وصفة بالمخزون</h3>
           <div class="grid">
-            <div><label>اسم المشروب / الصنف</label><input id="recName" placeholder="Spanish Latte" /></div>
-            <div><label>المكون من المخزون</label><select id="recItemSelect"></select></div>
-            <div><label>الكمية لكل طلب</label><input id="recQty" type="number" step="0.001" value="0.02" /></div>
+            <div><label>اسم المشروب</label><input id="recName" placeholder="Whiskey Sour" /></div>
+            <div><label>المكون</label><select id="recItemSelect"></select></div>
+            <div><label>الكمية لكل طلب (مثلاً 0.06 زجاجة = 45ml)</label><input id="recQty" type="number" step="0.01" value="0.06" /></div>
           </div>
-          <button class="btn" onclick="addRecipeIngredient()">إضافة مكون للوصفة</button>
-        </div>
-        <div class="card">
-          <h3>الوصفات المعتمدة</h3>
-          <table>
-            <thead><tr><th>المشروب</th><th>المكونات المخصومة لكل كوب</th><th>إجراء</th></tr></thead>
+          <button class="btn" onclick="addRecipeIngredient()">إضافة للوصفة</button>
+          <table style="margin-top:12px;">
+            <thead><tr><th>المشروب</th><th>المكونات</th><th>إجراء</th></tr></thead>
             <tbody id="recipesBody"></tbody>
           </table>
         </div>
       </section>
 
-      <!-- WASTE -->
-      <section id="tab-waste" class="panel hidden">
-        <div class="card">
-          <h3>تسجيل هدر (يخصم من المخزون)</h3>
-          <div class="grid">
-            <div><label>الصنف</label><select id="wasteItemSelect"></select></div>
-            <div><label>الكمية المهدرة</label><input id="wasteQty" type="number" step="0.01" value="0.5" /></div>
-            <div>
-              <label>السبب</label>
-              <select id="wasteReason">
-                <option value="expired">منتهي الصلاحية</option>
-                <option value="spoiled">تلف</option>
-                <option value="breakage">كسر</option>
-                <option value="prep_error">خطأ تحضير</option>
-                <option value="overpour">سكب زائد</option>
-              </select>
-            </div>
-            <div><label>التكلفة التقديرية ($)</label><input id="wasteCost" type="number" step="0.1" value="3.5" /></div>
+      <!-- 5. DELIVERIES & WASTE -->
+      <section id="tab-deliveries" class="panel hidden">
+        <div class="grid">
+          <div class="card">
+            <h3>استلام بضاعة من مورد (+ Stock)</h3>
+            <label>الصنف</label><select id="delItem"></select>
+            <label>الكمية المستلمة</label><input id="delQty" type="number" step="0.5" value="6" />
+            <button class="btn sage" onclick="addDelivery()">إضافة للمخزون</button>
+            <p id="delMsg" class="status"></p>
           </div>
-          <button class="btn danger" onclick="addWaste()">حفظ الهدر وخصمه</button>
+          <div class="card">
+            <h3>تسجيل هدر / كسر (- Stock)</h3>
+            <label>الصنف</label><select id="wasteItemSelect"></select>
+            <label>الكمية المهدرة</label><input id="wasteQty" type="number" step="0.1" value="0.3" />
+            <label>السبب</label>
+            <select id="wasteReason">
+              <option value="overpour">سكب زائد</option><option value="breakage">كسر زجاجة</option>
+              <option value="expired">منتهي الصلاحية</option><option value="prep_error">خطأ تحضير</option>
+            </select>
+            <button class="btn danger" onclick="addWaste()">تسجيل الهدر</button>
+          </div>
         </div>
         <div class="card">
           <h3>سجل الهدر</h3>
-          <table>
-            <thead><tr><th>الصنف</th><th>الكمية</th><th>السبب</th><th>التكلفة</th></tr></thead>
-            <tbody id="wasteBody"></tbody>
-          </table>
+          <table><thead><tr><th>الصنف</th><th>الكمية</th><th>السبب</th><th>التكلفة</th></tr></thead><tbody id="wasteBody"></tbody></table>
         </div>
       </section>
 
-      <!-- AI ADVISOR -->
+      <!-- 6. AI ADVISOR -->
       <section id="tab-ai" class="panel hidden">
         <div class="card">
-          <h3>تحليل النواقص والهدر عبر Groq / OpenCode (مجاني)</h3>
+          <h3>تحليل الفاقد والنواقص via Groq / OpenCode (مجاني)</h3>
           <div class="grid">
-            <div>
-              <label>محرك الذكاء الاصطناعي</label>
-              <select id="aiEngine">
-                <option value="groq">Groq (openai/gpt-oss-120b)</option>
-                <option value="opencode">OpenCode Free (nemotron-3.5-lightning-free)</option>
-              </select>
-            </div>
-            <div><label>مفتاح API الخاص بك (يُحفظ في متصفحك فقط)</label><input id="aiKeyInput" type="password" placeholder="gsk_... أو oc_sk_..." /></div>
+            <div><label>المحرك</label><select id="aiEngine"><option value="groq">Groq (openai/gpt-oss-120b)</option><option value="opencode">OpenCode Free</option></select></div>
+            <div><label>مفتاح API (محفوظ بمتصفحك فقط)</label><input id="aiKeyInput" type="password" placeholder="gsk_... أو oc_sk_..." /></div>
           </div>
-          <button class="btn dark" onclick="runAiAnalysis()">تحليل المخزون والهدر الآن</button>
-          <pre id="aiOutput" style="margin-top:12px;">اضغط الزر لتحصل على قائمة الطلب اليومية وتوصيات تقليل الهدر.</pre>
+          <button class="btn dark" onclick="runAiAnalysis()">تحليل البار الآن</button>
+          <pre id="aiOutput" style="margin-top:12px;">اضغط لتحليل الفاقد وأولويات الطلب اليوم.</pre>
         </div>
       </section>
 
-      <!-- SETTINGS & SUPABASE -->
+      <!-- 7. SETTINGS -->
       <section id="tab-settings" class="panel hidden">
         <div class="card">
-          <h3>إعدادات استلام USDT</h3>
+          <h3>إعدادات الدفع (USDT Polygon)</h3>
           <div class="grid">
-            <div>
-              <label>الشبكة</label>
-              <select id="cfgNetwork">
-                <option value="Polygon">USDT (Polygon)</option>
-                <option value="TRC20">USDT (TRC20)</option>
-                <option value="BEP20">USDT (BEP20)</option>
-              </select>
-            </div>
-            <div><label>عنوان محفظة USDT</label><input id="cfgWallet" /></div>
+            <div><label>الشبكة</label><select id="cfgNetwork"><option value="Polygon">USDT (Polygon)</option><option value="TRC20">USDT (TRC20)</option><option value="BEP20">USDT (BEP20)</option></select></div>
+            <div><label>عنوان المحفظة</label><input id="cfgWallet" /></div>
             <div><label>بريد التأكيد</label><input id="cfgContact" /></div>
           </div>
-          <button class="btn" onclick="savePaymentSettings()">حفظ الإعدادات</button>
+          <button class="btn" onclick="savePaymentSettings()">حفظ</button>
           <p id="cfgMsg" class="status"></p>
         </div>
         <div class="card">
-          <h3>المزامنة السحابية مع Supabase</h3>
+          <h3>المزامنة السحابية (Supabase)</h3>
           <div class="grid">
-            <div><label>البريد الإلكتروني</label><input id="authEmail" type="email" placeholder="bar@barmx.com" /></div>
-            <div><label>كلمة المرور</label><input id="authPass" type="password" placeholder="••••••••" /></div>
+            <div><label>البريد الإلكتروني</label><input id="authEmail" type="email" /></div>
+            <div><label>كلمة المرور</label><input id="authPass" type="password" /></div>
           </div>
-          <button class="btn dark" onclick="signInSupabase()">تسجيل الدخول</button>
-          <button class="btn outline" onclick="signUpSupabase()">إنشاء حساب بار جديد</button>
+          <button class="btn dark" onclick="signInSupabase()">دخول</button>
+          <button class="btn outline" onclick="signUpSupabase()">حساب جديد</button>
           <p id="authResult" class="status"></p>
         </div>
       </section>
@@ -453,41 +308,31 @@
   <!-- PAYMENT MODAL -->
   <div id="payModal" class="modal-backdrop hidden" onclick="if(event.target===this) closePayModal()">
     <div class="modal-box">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <h3 style="margin:0;font-family:var(--font-display);">تفعيل JIGGER Pro</h3>
         <button class="btn outline sm" onclick="closePayModal()">إغلاق</button>
       </div>
-      <label>اختر الباقة</label>
       <select id="payPlan" onchange="updatePayLinks()">
         <option value="19">JIGGER Pro شهري — $19</option>
-        <option value="49">إعداد بار كامل + وصفات — $49</option>
-        <option value="25">خدمة مخصصة — $25</option>
+        <option value="49">إعداد بار كامل — $49</option>
       </select>
-
       <div class="pay-opt">
-        <h4>1. دفع فوري عبر NOWPayments (340+ عملة ← USDT)</h4>
-        <p>يفتح فاتورة حية تدفع فيها بأي عملة رقمية وتصلك فوراً كـ USDT.</p>
-        <button class="btn sm" onclick="payWithNowPayments()">إنشاء فاتورة NOWPayments الآن</button>
+        <h4>1. NOWPayments (343+ عملة ← USDT + إشعار تليغرام)</h4>
+        <button class="btn sm" onclick="payWithNowPayments()">إنشاء فاتورة حية الآن</button>
         <p id="npStatus" class="status"></p>
       </div>
-
       <div class="pay-opt">
-        <h4>2. دفع بالبطاقة / Apple Pay ← يصلك USDT (Onramper)</h4>
-        <p>مناسب لمبالغ 20$+ بالفيزا أو Apple Pay وتصل مباشرة لمحفظتك.</p>
+        <h4>2. البطاقة / Apple Pay ← USDT (Onramper)</h4>
         <a id="onramperBtn" class="btn dark sm" href="#" target="_blank" rel="noopener">الدفع بالبطاقة عبر Onramper</a>
       </div>
-
       <div class="pay-opt">
         <h4>3. تحويل USDT مباشر (0% عمولة)</h4>
-        <p>الشبكة: <strong id="modalNetLabel">Polygon</strong></p>
         <div class="mono" id="modalWalletText"></div>
         <button class="btn outline sm" onclick="copyModalWallet()">نسخ العنوان</button>
-        <a id="txidMailBtn" class="btn outline sm" href="#">إرسال TXID بالبريد</a>
       </div>
-
       <div class="pay-opt">
-        <h4>4. الدفع بالبطاقة عبر متجر Getly</h4>
-        <a class="btn sage sm" href="https://www.getly.store/store/zero-capital-mxcr84x9?sref=zero-capital-mxcr84x9" target="_blank" rel="noopener">فتح متجر Getly</a>
+        <h4>4. متجر Getly للبطاقات</h4>
+        <a class="btn sage sm" href="https://www.getly.store/store/zero-capital-mxcr84x9?sref=zero-capital-mxcr84x9" target="_blank" rel="noopener">فتح Getly</a>
       </div>
     </div>
   </div>
@@ -499,48 +344,34 @@
 
     const DEFAULT_STATE = {
       items: [
-        { name: "Espresso Beans", category: "Barista", in_stock: 3.5, par_level: 8, unit: "kg", cost_per_unit: 18, supplier: "Roastery LB" },
-        { name: "Fresh Whole Milk", category: "Barista", in_stock: 14, par_level: 10, unit: "L", cost_per_unit: 2.2, supplier: "Dairy Direct" },
-        { name: "Vanilla Syrup", category: "Barista", in_stock: 2, par_level: 4, unit: "bottle", cost_per_unit: 9, supplier: "Monin Dist." },
-        { name: "White Rum", category: "Bartender", in_stock: 2.5, par_level: 6, unit: "bottle", cost_per_unit: 22, supplier: "Beverage Co" },
-        { name: "Lime Juice", category: "Bartender", in_stock: 5, par_level: 4, unit: "L", cost_per_unit: 3.5, supplier: "Fresh Market" },
-        { name: "Crepe Mix & Nutella", category: "Crepe", in_stock: 3, par_level: 5, unit: "kg", cost_per_unit: 11, supplier: "Pastry Supply" }
+        { name: "Jameson Irish Whiskey", loc: "Back Bar", full: 2, part: 0.4, opening: 3.0, delivered: 0, par: 5, unit: "bottle", cost: 24, supplier: "Spirits LB" },
+        { name: "Hendrick's Gin", loc: "Back Bar", full: 1, part: 0.7, opening: 2.2, delivered: 0, par: 4, unit: "bottle", cost: 34, supplier: "Spirits LB" },
+        { name: "House Vodka (Well)", loc: "Well", full: 3, part: 0.5, opening: 4.5, delivered: 0, par: 6, unit: "bottle", cost: 14, supplier: "Beverage Co" },
+        { name: "Espresso Beans", loc: "Barista", full: 3, part: 0.5, opening: 4.0, delivered: 0, par: 8, unit: "kg", cost: 18, supplier: "Roastery LB" },
+        { name: "Fresh Whole Milk", loc: "Fridge", full: 12, part: 0.0, opening: 14.0, delivered: 0, par: 10, unit: "L", cost: 2.2, supplier: "Dairy Direct" },
+        { name: "Crepe Mix & Nutella", loc: "Crepe", full: 2, part: 0.8, opening: 3.5, delivered: 0, par: 5, unit: "kg", cost: 11, supplier: "Pastry Supply" }
       ],
       recipes: [
+        { drink: "Whiskey Ginger", ingredients: [{ item: "Jameson Irish Whiskey", qty: 0.06 }] },
+        { drink: "Gin & Tonic", ingredients: [{ item: "Hendrick's Gin", qty: 0.06 }] },
+        { drink: "Vodka Soda", ingredients: [{ item: "House Vodka (Well)", qty: 0.06 }] },
         { drink: "Iced Latte", ingredients: [{ item: "Espresso Beans", qty: 0.02 }, { item: "Fresh Whole Milk", qty: 0.22 }] },
-        { drink: "Frappe", ingredients: [{ item: "Espresso Beans", qty: 0.02 }, { item: "Fresh Whole Milk", qty: 0.2 }, { item: "Vanilla Syrup", qty: 0.03 }] },
-        { drink: "Mojito", ingredients: [{ item: "White Rum", qty: 0.06 }, { item: "Lime Juice", qty: 0.04 }] },
         { drink: "Nutella Crepe", ingredients: [{ item: "Crepe Mix & Nutella", qty: 0.18 }] }
       ],
-      waste: [
-        { item_name: "Fresh Whole Milk", qty: 1.5, reason: "expired", cost: 3.3 }
-      ],
-      salesToday: { "Iced Latte": 0, "Frappe": 0, "Mojito": 0, "Nutella Crepe": 0 },
+      waste: [{ item_name: "Fresh Whole Milk", qty: 1.0, reason: "expired", cost: 2.2 }],
+      salesToday: { "Whiskey Ginger": 7, "Gin & Tonic": 5, "Vodka Soda": 12, "Iced Latte": 18, "Nutella Crepe": 3 },
       payConfig: { network: "Polygon", wallet: "0x406dab82a4eBC9409Cc97851af51B4BCce49e9A5", contact: "abedrefaiy5@gmail.com" }
     };
 
-    let state = JSON.parse(localStorage.getItem("jigger_v2_state") || "null") || DEFAULT_STATE;
-    if (!state.recipes) state.recipes = DEFAULT_STATE.recipes;
-    if (!state.salesToday) state.salesToday = DEFAULT_STATE.salesToday;
-    if (!state.payConfig || !state.payConfig.wallet) state.payConfig = DEFAULT_STATE.payConfig;
-    state.items.forEach(i => { if (!i.category) i.category = "Barista"; if (!i.supplier) i.supplier = "-"; });
-
-    let activeCat = "All";
-    let lang = "ar";
+    let state = JSON.parse(localStorage.getItem("jigger_v3_state") || "null") || DEFAULT_STATE;
+    let activeLoc = "All";
 
     function saveState() {
-      localStorage.setItem("jigger_v2_state", JSON.stringify(state));
+      localStorage.setItem("jigger_v3_state", JSON.stringify(state));
       renderAll();
     }
 
-    function toggleLang() {
-      lang = lang === "ar" ? "en" : "ar";
-      document.documentElement.lang = lang;
-      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-      document.querySelectorAll(".nav-item").forEach(b => {
-        b.textContent = b.dataset[lang];
-      });
-    }
+    function totalQty(it) { return Number(it.full || 0) + Number(it.part || 0); }
 
     function showTab(name, btn) {
       document.querySelectorAll(".panel").forEach(p => p.classList.add("hidden"));
@@ -550,86 +381,123 @@
       document.getElementById("pageTitle").textContent = btn.textContent;
     }
 
-    function setCat(cat) {
-      activeCat = cat;
-      renderAll();
+    function bottleSvg(part) {
+      const pct = Math.max(0, Math.min(1, Number(part || 0)));
+      const fillH = Math.round(pct * 52);
+      const y = 84 - fillH;
+      return `<svg class="bottle-svg" viewBox="0 0 46 92">
+        <path d="M18 4 h10 v14 l6 10 v56 a4 4 0 0 1 -4 4 h-14 a4 4 0 0 1 -4 -4 v-56 l6 -10 z" fill="#f5f2ec" stroke="#c8bfb0" stroke-width="2"/>
+        <clipPath id="bc"><path d="M13 30 h20 v54 h-20 z"/></clipPath>
+        <rect x="13" y="${y}" width="20" height="${fillH}" fill="#d5760b" opacity="0.85" clip-path="url(#bc)"/>
+        <text x="23" y="60" text-anchor="middle" font-size="10" font-weight="700" fill="#241d18">${Math.round(pct*100)}%</text>
+      </svg>`;
     }
 
-    function renderChips(containerId) {
-      const cats = ["All", "Barista", "Bartender", "Crepe"];
-      document.getElementById(containerId).innerHTML = cats.map(c =>
-        `<button class="chip ${activeCat === c ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`
-      ).join("");
+    function computeVarianceRows() {
+      const theoretical = {};
+      state.recipes.forEach(r => {
+        const sold = Number(state.salesToday[r.drink] || 0);
+        r.ingredients.forEach(g => {
+          theoretical[g.item] = (theoretical[g.item] || 0) + sold * Number(g.qty);
+        });
+      });
+      return state.items.map(it => {
+        const actual = Math.max(0, Number(it.opening || 0) + Number(it.delivered || 0) - totalQty(it));
+        const theo = theoretical[it.name] || 0;
+        const diff = actual - theo;
+        const loss = Math.max(0, diff) * Number(it.cost || 0);
+        return { name: it.name, unit: it.unit, actual, theo, diff, loss };
+      });
     }
 
     function renderAll() {
-      const lows = state.items.filter(i => Number(i.in_stock) < Number(i.par_level));
-      const invVal = state.items.reduce((s, i) => s + Number(i.in_stock) * Number(i.cost_per_unit || 0), 0);
-      const wasteTotal = state.waste.reduce((s, w) => s + Number(w.cost || 0), 0);
+      const lows = state.items.filter(i => totalQty(i) < Number(i.par));
+      const invVal = state.items.reduce((s, i) => s + totalQty(i) * Number(i.cost || 0), 0);
       const drinksTotal = Object.values(state.salesToday).reduce((s, v) => s + Number(v || 0), 0);
+      const vRows = computeVarianceRows();
+      const totalActual = vRows.reduce((s, r) => s + r.actual, 0);
+      const totalDiff = vRows.reduce((s, r) => s + Math.max(0, r.diff), 0);
+      const varPct = totalActual > 0 ? Math.round((totalDiff / totalActual) * 100) : 0;
 
       document.getElementById("kpiItems").textContent = state.items.length;
       document.getElementById("kpiLow").textContent = lows.length;
       document.getElementById("kpiVal").textContent = "$" + invVal.toFixed(0);
-      document.getElementById("kpiWaste").textContent = "$" + wasteTotal.toFixed(2);
+      document.getElementById("kpiVar").textContent = varPct + "%";
       document.getElementById("kpiDrinks").textContent = drinksTotal;
 
-      renderChips("orderCatChips");
-      renderChips("invCatChips");
+      // Location chips
+      const locs = ["All", "Back Bar", "Well", "Barista", "Fridge", "Crepe"];
+      document.getElementById("locChips").innerHTML = locs.map(l =>
+        `<button class="chip ${activeLoc === l ? 'active' : ''}" onclick="activeLoc='${l}';renderAll()">${l}</button>`
+      ).join("");
 
-      const filtered = activeCat === "All" ? state.items : state.items.filter(i => i.category === activeCat);
-      const filteredLow = filtered.filter(i => Number(i.in_stock) < Number(i.par_level));
-
-      document.getElementById("orderBody").innerHTML = filteredLow.length
-        ? filteredLow.map(it => {
-            const need = Math.max(0, Number(it.par_level) - Number(it.in_stock));
-            return `<tr>
-              <td><strong>${it.name}</strong></td>
-              <td><span class="pill cat">${it.category}</span></td>
-              <td style="color:var(--danger);font-weight:700;">${Number(it.in_stock).toFixed(2)} ${it.unit}</td>
-              <td>${it.par_level} ${it.unit}</td>
-              <td><strong>${need.toFixed(2)} ${it.unit}</strong></td>
-              <td>${it.supplier || "-"}</td>
-            </tr>`;
-          }).join("")
-        : `<tr><td colspan="6" style="color:var(--success);font-weight:600;">ممتاز — لا توجد نواقص في هذا القسم حالياً.</td></tr>`;
-
-      document.getElementById("itemsBody").innerHTML = filtered.map(it => {
+      const filtered = activeLoc === "All" ? state.items : state.items.filter(i => i.loc === activeLoc);
+      document.getElementById("countCards").innerHTML = filtered.map(it => {
         const idx = state.items.indexOf(it);
-        const isLow = Number(it.in_stock) < Number(it.par_level);
-        return `<tr>
-          <td><strong>${it.name}</strong></td>
-          <td><span class="pill cat">${it.category}</span></td>
-          <td>${Number(it.in_stock).toFixed(2)} ${it.unit}</td>
-          <td>${it.par_level} ${it.unit}</td>
-          <td><span class="pill ${isLow ? 'low' : 'ok'}">${isLow ? 'اطلب الآن' : 'ممتاز'}</span></td>
-          <td>
-            <button class="btn sm outline" onclick="adjustItem(${idx}, 1)">+1</button>
-            <button class="btn sm outline" onclick="adjustItem(${idx}, -1)">-1</button>
-          </td>
-        </tr>`;
+        const tot = totalQty(it);
+        const isLow = tot < Number(it.par);
+        const tBtns = [0,0.2,0.4,0.5,0.6,0.8,0.9].map(v =>
+          `<button class="t-btn ${Math.abs(Number(it.part)-v)<0.05 ? 'active':''}" onclick="setPart(${idx}, ${v})">${v}</button>`
+        ).join("");
+        return `<div class="count-card">
+          <div class="bottle-wrap">${bottleSvg(it.part)}<span class="pill ${isLow?'low':'ok'}">${tot.toFixed(1)} ${it.unit}</span></div>
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <strong>${it.name}</strong><span class="pill cat">${it.loc}</span>
+            </div>
+            <div style="font-size:0.78rem;color:var(--muted);margin:3px 0;">Par: ${it.par} · كاملة: <strong>${it.full}</strong>
+              <button class="btn sm outline" onclick="adjFull(${idx},1)">+1</button>
+              <button class="btn sm outline" onclick="adjFull(${idx},-1)">-1</button>
+            </div>
+            <div class="tenths-bar">${tBtns}</div>
+          </div>
+        </div>`;
       }).join("");
 
+      // Supplier Orders
+      const bySup = {};
+      lows.forEach(i => {
+        const s = i.supplier || "General Supplier";
+        if (!bySup[s]) bySup[s] = [];
+        bySup[s].push(i);
+      });
+      document.getElementById("supplierOrders").innerHTML = Object.keys(bySup).length
+        ? Object.entries(bySup).map(([sup, arr]) => `
+            <div style="margin-bottom:14px;padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <strong>${sup}</strong>
+                <a class="btn sage sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Order for ' + sup + ':\n' + arr.map(x => `- ${x.name}: ${(x.par - totalQty(x)).toFixed(1)} ${x.unit}`).join('\n'))}">إرسال واتساب</a>
+              </div>
+              ${arr.map(x => `<div style="font-size:0.85rem;">• ${x.name}: المتاح <strong>${totalQty(x).toFixed(1)}</strong> / المطلوب <strong>${(x.par - totalQty(x)).toFixed(1)} ${x.unit}</strong></div>`).join("")}
+            </div>`).join("")
+        : `<p style="color:var(--success);font-weight:600;">كل الأصناف فوق حد الأمان!</p>`;
+
+      // Variance Table
+      document.getElementById("varBody").innerHTML = vRows.map(r => `<tr>
+        <td><strong>${r.name}</strong></td>
+        <td>${r.actual.toFixed(2)} ${r.unit}</td>
+        <td>${r.theo.toFixed(2)} ${r.unit}</td>
+        <td style="color:${r.diff > 0.1 ? 'var(--danger)' : 'var(--success)'};font-weight:700;">${r.diff > 0 ? '+' : ''}${r.diff.toFixed(2)} ${r.unit}</td>
+        <td>$${r.loss.toFixed(2)}</td>
+      </tr>`).join("");
+
+      // Selects & POS
       const opts = state.items.map(it => `<option value="${it.name}">${it.name} (${it.unit})</option>`).join("");
       document.getElementById("recItemSelect").innerHTML = opts;
       document.getElementById("wasteItemSelect").innerHTML = opts;
+      document.getElementById("delItem").innerHTML = opts;
 
-      document.getElementById("recipesBody").innerHTML = state.recipes.map((r, rIdx) => `<tr>
-        <td><strong>${r.drink}</strong></td>
-        <td>${r.ingredients.map(g => `${g.item}: ${g.qty}`).join(" · ")}</td>
-        <td><button class="btn sm danger" onclick="deleteRecipe(${rIdx})">حذف</button></td>
-      </tr>`).join("");
-
-      document.getElementById("posButtons").innerHTML = state.recipes.map((r, rIdx) => `
-        <button class="pos-card" onclick="sellOneDrink(${rIdx})">
+      document.getElementById("posButtons").innerHTML = state.recipes.map((r, idx) => `
+        <button class="pos-card" onclick="sellOne(${idx})">
           <strong>+1 ${r.drink}</strong>
           <span>المباع اليوم: ${state.salesToday[r.drink] || 0}</span>
-        </button>
-      `).join("");
+        </button>`).join("");
 
-      document.getElementById("batchSalesGrid").innerHTML = state.recipes.map((r, rIdx) =>
-        `<div><label>${r.drink}</label><input id="batch_${rIdx}" type="number" min="0" value="0" /></div>`
-      ).join("");
+      document.getElementById("recipesBody").innerHTML = state.recipes.map((r, idx) => `<tr>
+        <td><strong>${r.drink}</strong></td>
+        <td>${r.ingredients.map(g => `${g.item}: ${g.qty}`).join(" · ")}</td>
+        <td><button class="btn sm danger" onclick="state.recipes.splice(${idx},1);saveState()">حذف</button></td>
+      </tr>`).join("");
 
       document.getElementById("wasteBody").innerHTML = state.waste.map(w => `<tr>
         <td>${w.item_name}</td><td>${w.qty}</td><td>${w.reason}</td><td>$${Number(w.cost).toFixed(2)}</td>
@@ -640,38 +508,42 @@
       document.getElementById("cfgContact").value = state.payConfig.contact || "abedrefaiy5@gmail.com";
     }
 
+    function adjFull(idx, d) { state.items[idx].full = Math.max(0, Number(state.items[idx].full || 0) + d); saveState(); }
+    function setPart(idx, v) { state.items[idx].part = v; saveState(); }
+    function snapshotOpening() {
+      state.items.forEach(i => { i.opening = totalQty(i); i.delivered = 0; });
+      Object.keys(state.salesToday).forEach(k => state.salesToday[k] = 0);
+      saveState();
+      document.getElementById("countMsg").textContent = "تم حفظ الجرد الحالي كبداية وردية جديدة (Opening).";
+    }
+
     function addItem() {
       const name = document.getElementById("itemName").value.trim();
       if (!name) return;
+      const full = Number(document.getElementById("itemFull").value || 0);
+      const part = Number(document.getElementById("itemPart").value || 0);
       state.items.push({
-        name,
-        category: document.getElementById("itemCat").value,
-        in_stock: Number(document.getElementById("itemStock").value || 0),
-        par_level: Number(document.getElementById("itemPar").value || 0),
-        unit: document.getElementById("itemUnit").value,
-        cost_per_unit: Number(document.getElementById("itemCost").value || 0),
-        supplier: document.getElementById("itemSup").value.trim() || "-"
+        name, loc: document.getElementById("itemLoc").value, full, part, opening: full + part, delivered: 0,
+        par: Number(document.getElementById("itemPar").value || 0), unit: document.getElementById("itemUnit").value,
+        cost: Number(document.getElementById("itemCost").value || 0), supplier: document.getElementById("itemSup").value.trim() || "-"
       });
       document.getElementById("itemName").value = "";
       saveState();
     }
 
-    function adjustItem(idx, delta) {
-      state.items[idx].in_stock = Math.max(0, Number(state.items[idx].in_stock) + delta);
+    function sellOne(rIdx) {
+      const r = state.recipes[rIdx];
+      state.salesToday[r.drink] = (state.salesToday[r.drink] || 0) + 1;
+      r.ingredients.forEach(g => {
+        const it = state.items.find(i => i.name === g.item);
+        if (it) {
+          let tot = Math.max(0, totalQty(it) - Number(g.qty));
+          it.full = Math.floor(tot);
+          it.part = Number((tot - it.full).toFixed(2));
+        }
+      });
       saveState();
-    }
-
-    function copyRestockList() {
-      const lows = state.items.filter(i => Number(i.in_stock) < Number(i.par_level));
-      if (!lows.length) {
-        document.getElementById("restockMsg").textContent = "لا توجد نواقص للنسخ.";
-        return;
-      }
-      const txt = "Order Today (JIGGER by BarMX):\n" + lows.map(i =>
-        `- ${i.name} [${i.category}]: ${(Number(i.par_level) - Number(i.in_stock)).toFixed(2)} ${i.unit} (${i.supplier || "-"})`
-      ).join("\n");
-      navigator.clipboard?.writeText(txt);
-      document.getElementById("restockMsg").textContent = "تم نسخ طلبية النواقص (" + lows.length + " أصناف).";
+      document.getElementById("posMsg").textContent = `تم بيع +1 ${r.drink} وتحديث المخزون والـ Variance.`;
     }
 
     function addRecipeIngredient() {
@@ -679,136 +551,111 @@
       const item = document.getElementById("recItemSelect").value;
       const qty = Number(document.getElementById("recQty").value || 0);
       if (!drink || !item || qty <= 0) return;
-      let existing = state.recipes.find(r => r.drink.toLowerCase() === drink.toLowerCase());
-      if (!existing) { existing = { drink, ingredients: [] }; state.recipes.push(existing); }
-      existing.ingredients.push({ item, qty });
+      let ex = state.recipes.find(r => r.drink.toLowerCase() === drink.toLowerCase());
+      if (!ex) { ex = { drink, ingredients: [] }; state.recipes.push(ex); }
+      ex.ingredients.push({ item, qty });
       saveState();
     }
 
-    function deleteRecipe(idx) { state.recipes.splice(idx, 1); saveState(); }
-
-    function deductRecipe(recipe, count) {
-      const logs = [];
-      recipe.ingredients.forEach(ing => {
-        const t = state.items.find(i => i.name.toLowerCase() === ing.item.toLowerCase());
-        if (t) {
-          const used = ing.qty * count;
-          t.in_stock = Math.max(0, Number(t.in_stock) - used);
-          logs.push(`${t.name} -${used.toFixed(2)} ${t.unit}`);
-        }
-      });
-      state.salesToday[recipe.drink] = (state.salesToday[recipe.drink] || 0) + count;
-      return logs;
-    }
-
-    function sellOneDrink(rIdx) {
-      const recipe = state.recipes[rIdx];
-      const logs = deductRecipe(recipe, 1);
-      saveState();
-      document.getElementById("posMsg").textContent = `تم بيع 1 ${recipe.drink} وخصم: ${logs.join("، ")}`;
-    }
-
-    function applyBatchSales() {
-      let total = 0;
-      state.recipes.forEach((r, idx) => {
-        const c = Number(document.getElementById("batch_" + idx).value || 0);
-        if (c > 0) { deductRecipe(r, c); total += c; }
-      });
-      saveState();
-      document.getElementById("salesMsg").textContent = total ? `تم خصم مكونات ${total} مشروب من المخزون.` : "أدخل كمية.";
+    function addDelivery() {
+      const name = document.getElementById("delItem").value;
+      const qty = Number(document.getElementById("delQty").value || 0);
+      const it = state.items.find(i => i.name === name);
+      if (it && qty > 0) {
+        it.delivered = Number(it.delivered || 0) + qty;
+        const tot = totalQty(it) + qty;
+        it.full = Math.floor(tot); it.part = Number((tot - it.full).toFixed(2));
+        saveState();
+        document.getElementById("delMsg").textContent = `تم استلام ${qty} ${it.unit} من ${name}.`;
+      }
     }
 
     function addWaste() {
-      const item_name = document.getElementById("wasteItemSelect").value;
+      const name = document.getElementById("wasteItemSelect").value;
       const qty = Number(document.getElementById("wasteQty").value || 0);
-      if (!item_name || qty <= 0) return;
-      state.waste.unshift({ item_name, qty, reason: document.getElementById("wasteReason").value, cost: Number(document.getElementById("wasteCost").value || 0) });
-      const t = state.items.find(i => i.name === item_name);
-      if (t) t.in_stock = Math.max(0, Number(t.in_stock) - qty);
+      const it = state.items.find(i => i.name === name);
+      if (!it || qty <= 0) return;
+      state.waste.unshift({ item_name: name, qty, reason: document.getElementById("wasteReason").value, cost: qty * Number(it.cost || 0) });
+      const tot = Math.max(0, totalQty(it) - qty);
+      it.full = Math.floor(tot); it.part = Number((tot - it.full).toFixed(2));
       saveState();
+    }
+
+    function copySupplierWhatsApp() {
+      const lows = state.items.filter(i => totalQty(i) < Number(i.par));
+      const txt = lows.length ? "JIGGER Order:\n" + lows.map(i => `- ${i.name} (${i.supplier}): ${(i.par - totalQty(i)).toFixed(1)} ${i.unit}`).join("\n") : "No low items.";
+      navigator.clipboard?.writeText(txt);
+      alert("تم نسخ طلبية الموردين للواتساب!");
+    }
+
+    function exportCsv() {
+      const rows = [["Name", "Location", "Full", "Part", "Total", "Par", "Supplier"]].concat(
+        state.items.map(i => [i.name, i.loc, i.full, i.part, totalQty(i).toFixed(2), i.par, i.supplier])
+      );
+      const csv = rows.map(r => r.join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = "jigger_inventory.csv";
+      a.click();
     }
 
     async function runAiAnalysis() {
-      const engine = document.getElementById("aiEngine").value;
-      const key = document.getElementById("aiKeyInput").value.trim() || localStorage.getItem("jigger_ai_key_" + engine) || "";
-      if (!key) { document.getElementById("aiOutput").textContent = "أدخل مفتاح API أولاً."; return; }
-      localStorage.setItem("jigger_ai_key_" + engine, key);
+      const eng = document.getElementById("aiEngine").value;
+      const key = document.getElementById("aiKeyInput").value.trim() || localStorage.getItem("jigger_ai_key_" + eng) || "";
+      if (!key) return document.getElementById("aiOutput").textContent = "أدخل مفتاح API.";
+      localStorage.setItem("jigger_ai_key_" + eng, key);
       document.getElementById("aiOutput").textContent = "جاري التحليل...";
-      const url = engine === "groq" ? "https://api.groq.com/openai/v1/chat/completions" : "https://opencode.ai/inference/v1/chat/completions";
-      const model = engine === "groq" ? "openai/gpt-oss-120b" : "nemotron-3.5-lightning-free";
-      try {
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "Authorization": "Bearer " + key, "Content-Type": "application/json" },
-          body: JSON.stringify({ model, temperature: 0.2, messages: [{ role: "user", content: "أنت مستشار بار. حلل هذه البيانات بالعربية في 3 نقاط قصيرة:\n" + JSON.stringify({ items: state.items, waste: state.waste }) }] })
-        });
-        const data = await res.json();
-        document.getElementById("aiOutput").textContent = data.choices?.[0]?.message?.content || JSON.stringify(data);
-      } catch (e) { document.getElementById("aiOutput").textContent = "خطأ: " + e.message; }
+      const url = eng === "groq" ? "https://api.groq.com/openai/v1/chat/completions" : "https://opencode.ai/inference/v1/chat/completions";
+      const model = eng === "groq" ? "openai/gpt-oss-120b" : "nemotron-3.5-lightning-free";
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + key, "Content-Type": "application/json" },
+        body: JSON.stringify({ model, temperature: 0.2, messages: [{ role: "user", content: "حلل مخزون البار والفاقد في 3 نقاط سريعة بالعربية:\n" + JSON.stringify(computeVarianceRows()) }] })
+      });
+      const data = await res.json();
+      document.getElementById("aiOutput").textContent = data.choices?.[0]?.message?.content || JSON.stringify(data);
     }
 
     function savePaymentSettings() {
-      state.payConfig = {
-        network: document.getElementById("cfgNetwork").value,
-        wallet: document.getElementById("cfgWallet").value.trim(),
-        contact: document.getElementById("cfgContact").value.trim() || "abedrefaiy5@gmail.com"
-      };
+      state.payConfig = { network: document.getElementById("cfgNetwork").value, wallet: document.getElementById("cfgWallet").value.trim(), contact: document.getElementById("cfgContact").value.trim() };
       saveState();
-      document.getElementById("cfgMsg").textContent = "تم حفظ الإعدادات.";
+      document.getElementById("cfgMsg").textContent = "تم الحفظ.";
     }
 
     function openPayModal() { updatePayLinks(); document.getElementById("payModal").classList.remove("hidden"); }
     function closePayModal() { document.getElementById("payModal").classList.add("hidden"); }
 
     function updatePayLinks() {
-      const amount = document.getElementById("payPlan").value;
+      const amt = document.getElementById("payPlan").value;
       const net = state.payConfig.network || "Polygon";
-      const wallet = (state.payConfig.wallet || "").trim();
-      const contact = state.payConfig.contact || "abedrefaiy5@gmail.com";
-      document.getElementById("modalNetLabel").textContent = net;
-      document.getElementById("modalWalletText").textContent = wallet;
-      document.getElementById("txidMailBtn").href = `mailto:${contact}?subject=${encodeURIComponent(`JIGGER Pro ($${amount} USDT - ${net})`)}`;
+      const w = state.payConfig.wallet || "";
+      document.getElementById("modalWalletText").textContent = w;
       const netMap = { TRC20: "usdt_tron", BEP20: "usdt_bsc", Polygon: "usdt_polygon" };
-      document.getElementById("onramperBtn").href = `https://buy.onramper.com/?onlyCryptos=USDT&defaultCrypto=USDT&defaultAmount=${Math.max(20, Number(amount))}&wallets=${netMap[net]}:${encodeURIComponent(wallet)}`;
+      document.getElementById("onramperBtn").href = `https://buy.onramper.com/?onlyCryptos=USDT&defaultCrypto=USDT&defaultAmount=${Math.max(20, Number(amt))}&wallets=${netMap[net]}:${encodeURIComponent(w)}`;
     }
 
     async function payWithNowPayments() {
       const amount = Number(document.getElementById("payPlan").value || 19);
-      const sel = document.getElementById("payPlan");
-      const planName = sel.options[sel.selectedIndex]?.text || "JIGGER Pro";
       const st = document.getElementById("npStatus");
       st.textContent = "جاري إنشاء الفاتورة...";
-      try {
-        const res = await fetch(`${SUPABASE_URL}/functions/v1/create-invoice`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY },
-          body: JSON.stringify({ amount, planName })
-        });
-        const data = await res.json();
-        if (data.invoice_url) { st.textContent = "تم الإنشاء! جاري الفتح..."; window.open(data.invoice_url, "_blank", "noopener"); }
-        else st.textContent = "تعذر الإنشاء: استخدم الدفع المباشر بالأسفل.";
-      } catch (e) { st.textContent = "خطأ: " + e.message; }
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/create-invoice`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY },
+        body: JSON.stringify({ amount, planName: "JIGGER Pro" })
+      });
+      const data = await res.json();
+      if (data.invoice_url) { st.textContent = "جاري الفتح..."; window.open(data.invoice_url, "_blank", "noopener"); }
+      else st.textContent = "تعذر الإنشاء.";
     }
 
-    function copyModalWallet() {
-      navigator.clipboard?.writeText(state.payConfig.wallet || "");
-      alert("تم نسخ عنوان محفظة USDT!");
-    }
-
+    function copyModalWallet() { navigator.clipboard?.writeText(state.payConfig.wallet || ""); alert("تم النسخ!"); }
     async function signInSupabase() {
-      const { data, error } = await sb.auth.signInWithPassword({
-        email: document.getElementById("authEmail").value.trim(),
-        password: document.getElementById("authPass").value
-      });
-      document.getElementById("authResult").textContent = error ? error.message : "تم تسجيل الدخول: " + data.user.email;
+      const { data, error } = await sb.auth.signInWithPassword({ email: document.getElementById("authEmail").value.trim(), password: document.getElementById("authPass").value });
+      document.getElementById("authResult").textContent = error ? error.message : "تم الدخول: " + data.user.email;
     }
-
     async function signUpSupabase() {
-      const { data, error } = await sb.auth.signUp({
-        email: document.getElementById("authEmail").value.trim(),
-        password: document.getElementById("authPass").value
-      });
-      document.getElementById("authResult").textContent = error ? error.message : "تم إنشاء الحساب، تحقق من بريدك.";
+      const { error } = await sb.auth.signUp({ email: document.getElementById("authEmail").value.trim(), password: document.getElementById("authPass").value });
+      document.getElementById("authResult").textContent = error ? error.message : "تحقق من بريدك للتأكيد.";
     }
 
     renderAll();
