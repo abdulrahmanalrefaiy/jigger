@@ -3,449 +3,491 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JIGGER v2 — إدارة مخزون البار والوصفات والدفع بـ USDT</title>
+  <title>JIGGER by BarMX — Bar Inventory That Never Runs Dry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #070b14;
-      --panel: #111827;
-      --panel2: #162033;
-      --border: #1f2937;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --accent: #10b981;
-      --accent2: #3b82f6;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-      --purple: #8b5cf6;
+      --bg: hsl(40, 33%, 97%);
+      --fg: hsl(24, 20%, 12%);
+      --card: hsl(0, 0%, 100%);
+      --sidebar: hsl(40, 28%, 95%);
+      --secondary: hsl(34, 20%, 93%);
+      --muted: hsl(30, 8%, 36%);
+      --border: hsl(32, 14%, 85%);
+      --primary: hsl(32, 90%, 44%);
+      --primary-fg: hsl(40, 40%, 99%);
+      --success: hsl(152, 45%, 30%);
+      --danger: hsl(4, 74%, 46%);
+      --radius: 12px;
+      --font-display: "Fraunces", Georgia, serif;
+      --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+      font-family: var(--font-body);
       background: var(--bg);
-      color: var(--text);
+      color: var(--fg);
       line-height: 1.55;
-      padding: 16px;
     }
-    .wrap { max-width: 1040px; margin: 0 auto; }
-    header {
+    .app-shell {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      min-height: 100vh;
+    }
+    @media (max-width: 860px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { border-inline-end: none !important; border-bottom: 1px solid var(--border); padding: 14px 16px !important; }
+      .nav-list { flex-direction: row !important; overflow-x: auto; padding-bottom: 4px; }
+      .nav-item { white-space: nowrap; }
+    }
+    .sidebar {
+      background: var(--sidebar);
+      border-inline-end: 1px solid var(--border);
+      padding: 22px 16px;
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand h1 {
+      font-family: var(--font-display);
+      font-size: 1.65rem;
+      margin: 0;
+      letter-spacing: -0.02em;
+      color: var(--fg);
+    }
+    .brand h1 span { color: var(--primary); }
+    .brand small { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+    .nav-list { display: flex; flex-direction: column; gap: 6px; }
+    .nav-item {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 10px 12px;
+      border-radius: 10px;
+      text-align: start;
+      cursor: pointer;
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-item:hover { background: var(--secondary); color: var(--fg); }
+    .nav-item.active {
+      background: var(--card);
+      color: var(--fg);
+      border-color: var(--border);
+      box-shadow: 0 2px 8px rgba(36, 29, 24, 0.05);
+    }
+    .sidebar-foot {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .main { padding: 24px 26px; max-width: 1120px; width: 100%; margin: 0 auto; }
+    @media (max-width: 640px) { .main { padding: 16px; } }
+    .topbar {
+      display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 16px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
     }
-    .brand h1 { margin: 0; font-size: 1.45rem; }
-    .brand p { margin: 2px 0 0; color: var(--muted); font-size: 0.85rem; }
-    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .badge {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      background: rgba(16, 185, 129, 0.14);
-      color: var(--accent);
-      border: 1px solid rgba(16, 185, 129, 0.35);
+    .topbar h2 {
+      font-family: var(--font-display);
+      font-size: 1.55rem;
+      margin: 0;
     }
-    .kpi-grid {
+    .topbar-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .kpi-row {
       display: grid;
-      gap: 10px;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      margin-bottom: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
     }
     .kpi {
-      background: var(--panel);
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: 0 2px 6px rgba(36, 29, 24, 0.03);
     }
-    .kpi .k-label { font-size: 0.78rem; color: var(--muted); }
-    .kpi .k-val { font-size: 1.35rem; font-weight: 800; margin-top: 2px; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    .tab-btn {
-      background: var(--panel);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 9px;
-      cursor: pointer;
-      font-size: 0.88rem;
-    }
-    .tab-btn.active {
-      background: var(--accent);
-      color: #052e16;
-      font-weight: 700;
-      border-color: var(--accent);
-    }
+    .kpi .kl { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .kpi .kv { font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; margin-top: 2px; }
+    .kv.danger { color: var(--danger); }
+    .kv.ok { color: var(--success); }
+    .kv.amber { color: var(--primary); }
     .card {
-      background: var(--panel);
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: var(--radius);
       padding: 18px;
       margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(36, 29, 24, 0.03);
     }
-    .card h2 { margin-top: 0; font-size: 1.08rem; }
-    .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
-    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
-    input, select, textarea {
-      width: 100%;
-      background: #0b1220;
-      color: var(--text);
+    .card h3 {
+      font-family: var(--font-display);
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+    }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .chip {
+      background: var(--secondary);
+      color: var(--fg);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 10px;
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--fg); color: var(--primary-fg); border-color: var(--fg); }
+    .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+    label { display: block; font-size: 0.8rem; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+    input, select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
       margin-bottom: 10px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
+      font-family: inherit;
     }
     .btn {
-      background: var(--accent);
-      color: #052e16;
-      font-weight: 700;
+      background: var(--primary);
+      color: var(--primary-fg);
       border: none;
-      border-radius: 8px;
-      padding: 9px 15px;
+      border-radius: 9px;
+      padding: 9px 16px;
+      font-weight: 700;
+      font-size: 0.88rem;
       cursor: pointer;
-      font-size: 0.9rem;
       text-decoration: none;
       display: inline-block;
       text-align: center;
     }
-    .btn.secondary { background: var(--accent2); color: #eff6ff; }
-    .btn.purple { background: var(--purple); color: #f5f3ff; }
-    .btn.warn { background: var(--warn); color: #451a03; }
-    .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
-    .btn.sm { padding: 5px 10px; font-size: 0.8rem; }
+    .btn.dark { background: var(--fg); color: var(--primary-fg); }
+    .btn.sage { background: var(--success); color: #fff; }
+    .btn.danger { background: var(--danger); color: #fff; }
+    .btn.outline { background: var(--card); color: var(--fg); border: 1px solid var(--border); }
+    .btn.sm { padding: 5px 10px; font-size: 0.78rem; }
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: right; }
-    th { color: var(--muted); font-weight: 600; }
-    .low { color: var(--danger); font-weight: 700; }
-    .ok { color: var(--accent); font-weight: 700; }
-    .hidden { display: none !important; }
-    .status-bar { font-size: 0.84rem; color: var(--muted); margin: 6px 0 12px; }
-    .pos-grid {
-      display: grid;
-      gap: 10px;
-      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
-      margin-bottom: 12px;
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: start; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; }
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
     }
-    .pos-btn {
-      background: var(--panel2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      color: var(--text);
-      cursor: pointer;
-      text-align: right;
-      transition: border-color 0.15s;
-    }
-    .pos-btn:hover { border-color: var(--accent); }
-    .pos-btn strong { display: block; font-size: 0.96rem; }
-    .pos-btn span { font-size: 0.78rem; color: var(--muted); }
-    pre {
-      background: #0b1220;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px;
-      white-space: pre-wrap;
-      font-size: 0.85rem;
-    }
-    /* Payment Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(3, 7, 18, 0.78);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 999;
-    }
-    .modal-box {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      max-width: 560px;
-      width: 100%;
-      padding: 20px;
-      max-height: 92vh;
-      overflow-y: auto;
-    }
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-    .modal-head h2 { margin: 0; font-size: 1.15rem; }
-    .pay-option {
-      background: var(--panel2);
+    .pill.low { background: hsl(4, 74%, 94%); color: var(--danger); }
+    .pill.ok { background: hsl(152, 45%, 92%); color: var(--success); }
+    .pill.cat { background: var(--secondary); color: var(--fg); }
+    .pos-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); }
+    .pos-card {
+      background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 13px;
-      margin-bottom: 10px;
+      cursor: pointer;
+      text-align: start;
+      transition: border-color 0.15s, transform 0.1s;
     }
-    .pay-option h3 { margin: 0 0 6px; font-size: 0.96rem; }
-    .pay-option p { margin: 0 0 10px; font-size: 0.83rem; color: var(--muted); }
-    .mono {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      background: #0b1220;
-      padding: 7px 10px;
-      border-radius: 7px;
+    .pos-card:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .pos-card strong { display: block; font-size: 0.96rem; color: var(--fg); }
+    .pos-card span { font-size: 0.78rem; color: var(--muted); }
+    pre {
+      background: var(--bg);
       border: 1px solid var(--border);
-      font-size: 0.82rem;
-      word-break: break-all;
-      margin-bottom: 8px;
+      border-radius: 9px;
+      padding: 12px;
+      white-space: pre-wrap;
+      font-size: 0.84rem;
+    }
+    .hidden { display: none !important; }
+    .status { font-size: 0.83rem; color: var(--muted); margin: 6px 0 0; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(24, 18, 14, 0.58);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 999;
+    }
+    .modal-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      max-width: 540px; width: 100%; padding: 22px; max-height: 92vh; overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(24, 18, 14, 0.22);
+    }
+    .pay-opt {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 13px; margin-bottom: 10px;
+    }
+    .pay-opt h4 { margin: 0 0 4px; font-size: 0.95rem; }
+    .pay-opt p { margin: 0 0 8px; font-size: 0.82rem; color: var(--muted); }
+    .mono {
+      font-family: ui-monospace, Menlo, monospace; background: var(--card); padding: 7px 9px;
+      border-radius: 7px; border: 1px solid var(--border); font-size: 0.8rem; word-break: break-all; margin-bottom: 8px;
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
+  <div class="app-shell">
+    <aside class="sidebar">
       <div class="brand">
-        <h1>JIGGER v2 — جيكر</h1>
-        <p>إدارة مخزون البار، الخصم التلقائي بالوصفات، المبيعات، والدفع بـ USDT</p>
+        <h1>JIGGER<span>.</span></h1>
+        <small>by BarMX</small>
       </div>
-      <div class="header-actions">
-        <span id="connBadge" class="badge">جاهز محلياً + Supabase</span>
-        <button class="btn purple" onclick="openPayModal()">ترقية / دفع سريع</button>
+      <div class="nav-list">
+        <button class="nav-item active" onclick="showTab('order', this)" data-ar="اطلب اليوم (Order Today)" data-en="Order Today">اطلب اليوم (Order Today)</button>
+        <button class="nav-item" onclick="showTab('inventory', this)" data-ar="الجرد والمخزون" data-en="Stock Count">الجرد والمخزون</button>
+        <button class="nav-item" onclick="showTab('pos', this)" data-ar="نقطة البيع والخصم" data-en="POS &amp; Auto-Deduct">نقطة البيع والخصم</button>
+        <button class="nav-item" onclick="showTab('recipes', this)" data-ar="الوصفات (Recipes)" data-en="Recipes">الوصفات (Recipes)</button>
+        <button class="nav-item" onclick="showTab('waste', this)" data-ar="سجل الهدر (Waste)" data-en="Waste Log">سجل الهدر (Waste)</button>
+        <button class="nav-item" onclick="showTab('ai', this)" data-ar="مستشار Groq الذكي" data-en="AI Bar Advisor">مستشار Groq الذكي</button>
+        <button class="nav-item" onclick="showTab('settings', this)" data-ar="الإعدادات وSupabase" data-en="Settings &amp; Cloud">الإعدادات وSupabase</button>
       </div>
-    </header>
+      <div class="sidebar-foot">
+        <button class="btn" onclick="openPayModal()" data-ar="ترقية / دفع (USDT &amp; Crypto)" data-en="Upgrade / Pay (USDT)">ترقية / دفع (USDT &amp; Crypto)</button>
+        <button class="btn outline sm" onclick="toggleLang()" id="langBtn">English / العربية</button>
+      </div>
+    </aside>
 
-    <div class="kpi-grid">
-      <div class="kpi"><div class="k-label">إجمالي الأصناف</div><div class="k-val" id="kpiItems">0</div></div>
-      <div class="kpi"><div class="k-label">نواقص تحت حد الأمان</div><div class="k-val low" id="kpiLow">0</div></div>
-      <div class="kpi"><div class="k-label">تكلفة الهدر المسجل</div><div class="k-val" id="kpiWaste">$0.00</div></div>
-      <div class="kpi"><div class="k-label">مشروبات مباعة اليوم</div><div class="k-val ok" id="kpiDrinks">0</div></div>
-    </div>
-
-    <div class="tabs">
-      <button class="tab-btn active" onclick="showTab('inventory', this)">المخزون والجرد</button>
-      <button class="tab-btn" onclick="showTab('recipes', this)">الوصفات والخصم</button>
-      <button class="tab-btn" onclick="showTab('sales', this)">نقطة البيع اليومية</button>
-      <button class="tab-btn" onclick="showTab('waste', this)">سجل الهدر</button>
-      <button class="tab-btn" onclick="showTab('ai', this)">مساعد الذكاء المجاني</button>
-      <button class="tab-btn" onclick="showTab('billing', this)">بوابات الدفع (USDT)</button>
-      <button class="tab-btn" onclick="showTab('account', this)">الإعدادات وSupabase</button>
-    </div>
-
-    <!-- INVENTORY -->
-    <section id="tab-inventory" class="tab-panel">
-      <div class="card">
-        <h2>إضافة صنف للمخزون</h2>
-        <div class="grid">
-          <div><label>اسم الصنف</label><input id="itemName" placeholder="مثال: Espresso Beans" /></div>
-          <div><label>الكمية الحالية</label><input id="itemStock" type="number" step="0.01" value="5" /></div>
-          <div><label>حد الأمان (Par Level)</label><input id="itemPar" type="number" step="0.01" value="8" /></div>
-          <div>
-            <label>الوحدة</label>
-            <select id="itemUnit">
-              <option value="kg">kg</option><option value="L">L</option><option value="bottle">bottle</option>
-              <option value="pcs">pcs</option><option value="pack">pack</option><option value="box">box</option>
-            </select>
-          </div>
-          <div><label>التكلفة ($)</label><input id="itemCost" type="number" step="0.1" value="12" /></div>
+    <main class="main">
+      <div class="topbar">
+        <h2 id="pageTitle">اطلب اليوم — نواقص البار</h2>
+        <div class="topbar-actions">
+          <button class="btn dark sm" onclick="copyRestockList()">نسخ طلبية الموردين</button>
+          <a class="btn outline sm" href="./">الصفحة الرئيسية</a>
         </div>
-        <button class="btn" onclick="addItem()">إضافة الصنف</button>
-        <button class="btn ghost" onclick="copyRestockList()">نسخ قائمة النواقص للمورد</button>
-        <p id="restockMsg" class="status-bar"></p>
       </div>
-      <div class="card">
-        <h2>قائمة المخزون الحالية</h2>
-        <table>
-          <thead><tr><th>الصنف</th><th>المتاح</th><th>حد الأمان</th><th>الحالة</th><th>إجراء</th></tr></thead>
-          <tbody id="itemsBody"></tbody>
-        </table>
-      </div>
-    </section>
 
-    <!-- RECIPES -->
-    <section id="tab-recipes" class="tab-panel hidden">
-      <div class="card">
-        <h2>ربط وصفة مشروب بالمخزون (للخصم التلقائي)</h2>
-        <div class="grid">
-          <div><label>اسم المشروب</label><input id="recName" placeholder="مثال: Iced Spanish Latte" /></div>
-          <div><label>الصنف المخصوم من المخزون</label><select id="recItemSelect"></select></div>
-          <div><label>الكمية لكل كوب (بنفس وحدة الصنف)</label><input id="recQty" type="number" step="0.001" value="0.02" /></div>
+      <div class="kpi-row">
+        <div class="kpi"><div class="kl">الأصناف المسجلة</div><div class="kv" id="kpiItems">0</div></div>
+        <div class="kpi"><div class="kl">أصناف يجب طلبها اليوم</div><div class="kv danger" id="kpiLow">0</div></div>
+        <div class="kpi"><div class="kl">قيمة المخزون الحالي</div><div class="kv amber" id="kpiVal">$0</div></div>
+        <div class="kpi"><div class="kl">تكلفة الهدر المسجل</div><div class="kv danger" id="kpiWaste">$0.00</div></div>
+        <div class="kpi"><div class="kl">مشروبات مباعة اليوم</div><div class="kv ok" id="kpiDrinks">0</div></div>
+      </div>
+
+      <!-- ORDER TODAY -->
+      <section id="tab-order" class="panel">
+        <div class="card">
+          <h3>ما يجب طلبه اليوم (Order Today)</h3>
+          <div class="chips" id="orderCatChips"></div>
+          <table>
+            <thead><tr><th>الصنف</th><th>القسم</th><th>المتوفر</th><th>حد الأمان</th><th>المطلوب طلبه</th><th>المورد</th></tr></thead>
+            <tbody id="orderBody"></tbody>
+          </table>
+          <p id="restockMsg" class="status"></p>
         </div>
-        <button class="btn" onclick="addRecipeIngredient()">إضافة مكون للوصفة</button>
-      </div>
-      <div class="card">
-        <h2>الوصفات النشطة</h2>
-        <table>
-          <thead><tr><th>المشروب</th><th>المكونات المخصومة لكل طلب</th><th>إجراء</th></tr></thead>
-          <tbody id="recipesBody"></tbody>
-        </table>
-      </div>
-    </section>
+      </section>
 
-    <!-- SALES / POS -->
-    <section id="tab-sales" class="tab-panel hidden">
-      <div class="card">
-        <h2>بيع سريع بضغطة واحدة (يخصم من المخزون تلقائياً)</h2>
-        <div id="posButtons" class="pos-grid"></div>
-        <p id="posMsg" class="status-bar"></p>
-      </div>
-      <div class="card">
-        <h2>تقفيل مبيعات نهاية الوردية (خصم جماعي)</h2>
-        <div id="batchSalesGrid" class="grid"></div>
-        <button class="btn" onclick="applyBatchSales()">تسجيل المبيعات وخصم المخزون</button>
-        <p id="salesMsg" class="status-bar"></p>
-      </div>
-    </section>
-
-    <!-- WASTE -->
-    <section id="tab-waste" class="tab-panel hidden">
-      <div class="card">
-        <h2>تسجيل هدر جديد (يخصم من المخزون)</h2>
-        <div class="grid">
-          <div><label>الصنف</label><select id="wasteItemSelect"></select></div>
-          <div><label>الكمية المهدرة</label><input id="wasteQty" type="number" step="0.01" value="0.5" /></div>
-          <div>
-            <label>السبب</label>
-            <select id="wasteReason">
-              <option value="expired">منتهي الصلاحية</option>
-              <option value="spoiled">تلف</option>
-              <option value="breakage">كسر</option>
-              <option value="prep_error">خطأ تحضير</option>
-              <option value="overpour">سكب زائد</option>
-            </select>
+      <!-- INVENTORY / STOCK COUNT -->
+      <section id="tab-inventory" class="panel hidden">
+        <div class="card">
+          <h3>إضافة صنف جديد</h3>
+          <div class="grid">
+            <div><label>اسم الصنف</label><input id="itemName" placeholder="Espresso Beans" /></div>
+            <div>
+              <label>القسم</label>
+              <select id="itemCat">
+                <option value="Barista">Barista</option>
+                <option value="Bartender">Bartender</option>
+                <option value="Crepe">Crepe</option>
+              </select>
+            </div>
+            <div><label>الكمية الحالية</label><input id="itemStock" type="number" step="0.01" value="5" /></div>
+            <div><label>حد الأمان (Par Level)</label><input id="itemPar" type="number" step="0.01" value="8" /></div>
+            <div>
+              <label>الوحدة</label>
+              <select id="itemUnit">
+                <option value="kg">kg</option><option value="L">L</option><option value="bottle">bottle</option>
+                <option value="pcs">pcs</option><option value="pack">pack</option><option value="box">box</option>
+              </select>
+            </div>
+            <div><label>التكلفة للوحدة ($)</label><input id="itemCost" type="number" step="0.1" value="12" /></div>
+            <div><label>المورد</label><input id="itemSup" placeholder="Coffee Roasters LB" /></div>
           </div>
-          <div><label>التكلفة التقديرية ($)</label><input id="wasteCost" type="number" step="0.1" value="3.5" /></div>
+          <button class="btn" onclick="addItem()">إضافة الصنف للمخزون</button>
         </div>
-        <button class="btn warn" onclick="addWaste()">حفظ الهدر وخصمه</button>
-      </div>
-      <div class="card">
-        <h2>سجل الهدر</h2>
-        <table>
-          <thead><tr><th>الصنف</th><th>الكمية</th><th>السبب</th><th>التكلفة</th></tr></thead>
-          <tbody id="wasteBody"></tbody>
-        </table>
-      </div>
-    </section>
 
-    <!-- AI -->
-    <section id="tab-ai" class="tab-panel hidden">
-      <div class="card">
-        <h2>تحليل المخزون والهدر عبر Groq / OpenCode (مجاني)</h2>
-        <div class="grid">
-          <div>
-            <label>المحرك</label>
-            <select id="aiEngine">
-              <option value="groq">Groq (openai/gpt-oss-120b)</option>
-              <option value="opencode">OpenCode Free (nemotron-3.5-lightning-free)</option>
-            </select>
-          </div>
-          <div>
-            <label>مفتاح API الخاص بك (يُحفظ في متصفحك فقط)</label>
-            <input id="aiKeyInput" type="password" placeholder="gsk_... أو oc_sk_..." />
-          </div>
+        <div class="card">
+          <h3>جرد الرفوف (Stock Count)</h3>
+          <div class="chips" id="invCatChips"></div>
+          <table>
+            <thead><tr><th>الصنف</th><th>القسم</th><th>المتاح</th><th>حد الأمان</th><th>الحالة</th><th>تعديل سريع</th></tr></thead>
+            <tbody id="itemsBody"></tbody>
+          </table>
         </div>
-        <button class="btn secondary" onclick="runAiAnalysis()">تحليل المخزون والنواقص الآن</button>
-        <pre id="aiOutput" style="margin-top:12px;">اضغط الزر لتحليل النواقص وتوصيات الشراء وتقليل الهدر.</pre>
-      </div>
-    </section>
+      </section>
 
-    <!-- BILLING -->
-    <section id="tab-billing" class="tab-panel hidden">
-      <div class="card">
-        <h2>استقبال المدفوعات بـ USDT (أو بطاقة تتحول إلى USDT)</h2>
-        <p class="status-bar">اضبط عنوان محفظة الـ USDT الخاصة بك في تبويب الإعدادات ليظهر تلقائياً في نافذة الدفع السريع ورابط البطاقة.</p>
-        <button class="btn purple" onclick="openPayModal()">فتح نافذة الدفع السريع للعميل</button>
-      </div>
-    </section>
-
-    <!-- ACCOUNT & SETTINGS -->
-    <section id="tab-account" class="tab-panel hidden">
-      <div class="card">
-        <h2>إعدادات استلام USDT (تظهر في زر الدفع)</h2>
-        <div class="grid">
-          <div>
-            <label>الشبكة المفضلة</label>
-            <select id="cfgNetwork">
-              <option value="TRC20">USDT (TRC20 - Tron)</option>
-              <option value="BEP20">USDT (BEP20 - BSC)</option>
-              <option value="Polygon">USDT (Polygon)</option>
-            </select>
-          </div>
-          <div>
-            <label>عنوان محفظة USDT الخاصة بك</label>
-            <input id="cfgWallet" placeholder="أدخل عنوان محفظتك الحقيقي هنا..." />
-          </div>
-          <div>
-            <label>بريد أو رقم واتساب التأكيد</label>
-            <input id="cfgContact" value="abedrefaiy5@gmail.com" />
-          </div>
+      <!-- POS & AUTO DEDUCT -->
+      <section id="tab-pos" class="panel hidden">
+        <div class="card">
+          <h3>نقطة البيع السريعة (يخصم المكونات تلقائياً)</h3>
+          <div id="posButtons" class="pos-grid"></div>
+          <p id="posMsg" class="status"></p>
         </div>
-        <button class="btn" onclick="savePaymentSettings()">حفظ إعدادات الدفع</button>
-        <p id="cfgMsg" class="status-bar"></p>
-      </div>
-
-      <div class="card">
-        <h2>ربط الحساب السحابي بـ Supabase</h2>
-        <div class="grid">
-          <div><label>البريد الإلكتروني</label><input id="authEmail" type="email" placeholder="bar@example.com" /></div>
-          <div><label>كلمة المرور</label><input id="authPass" type="password" placeholder="••••••••" /></div>
+        <div class="card">
+          <h3>تقفيل مبيعات الوردية (Batch Sales)</h3>
+          <div id="batchSalesGrid" class="grid"></div>
+          <button class="btn sage" onclick="applyBatchSales()">تسجيل المبيعات وخصم المخزون</button>
+          <p id="salesMsg" class="status"></p>
         </div>
-        <button class="btn" onclick="signInSupabase()">تسجيل الدخول</button>
-        <button class="btn secondary" onclick="signUpSupabase()">إنشاء حساب بار جديد</button>
-        <p id="authResult" class="status-bar"></p>
-      </div>
-    </section>
+      </section>
+
+      <!-- RECIPES -->
+      <section id="tab-recipes" class="panel hidden">
+        <div class="card">
+          <h3>ربط وصفة بالمخزون</h3>
+          <div class="grid">
+            <div><label>اسم المشروب / الصنف</label><input id="recName" placeholder="Spanish Latte" /></div>
+            <div><label>المكون من المخزون</label><select id="recItemSelect"></select></div>
+            <div><label>الكمية لكل طلب</label><input id="recQty" type="number" step="0.001" value="0.02" /></div>
+          </div>
+          <button class="btn" onclick="addRecipeIngredient()">إضافة مكون للوصفة</button>
+        </div>
+        <div class="card">
+          <h3>الوصفات المعتمدة</h3>
+          <table>
+            <thead><tr><th>المشروب</th><th>المكونات المخصومة لكل كوب</th><th>إجراء</th></tr></thead>
+            <tbody id="recipesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- WASTE -->
+      <section id="tab-waste" class="panel hidden">
+        <div class="card">
+          <h3>تسجيل هدر (يخصم من المخزون)</h3>
+          <div class="grid">
+            <div><label>الصنف</label><select id="wasteItemSelect"></select></div>
+            <div><label>الكمية المهدرة</label><input id="wasteQty" type="number" step="0.01" value="0.5" /></div>
+            <div>
+              <label>السبب</label>
+              <select id="wasteReason">
+                <option value="expired">منتهي الصلاحية</option>
+                <option value="spoiled">تلف</option>
+                <option value="breakage">كسر</option>
+                <option value="prep_error">خطأ تحضير</option>
+                <option value="overpour">سكب زائد</option>
+              </select>
+            </div>
+            <div><label>التكلفة التقديرية ($)</label><input id="wasteCost" type="number" step="0.1" value="3.5" /></div>
+          </div>
+          <button class="btn danger" onclick="addWaste()">حفظ الهدر وخصمه</button>
+        </div>
+        <div class="card">
+          <h3>سجل الهدر</h3>
+          <table>
+            <thead><tr><th>الصنف</th><th>الكمية</th><th>السبب</th><th>التكلفة</th></tr></thead>
+            <tbody id="wasteBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- AI ADVISOR -->
+      <section id="tab-ai" class="panel hidden">
+        <div class="card">
+          <h3>تحليل النواقص والهدر عبر Groq / OpenCode (مجاني)</h3>
+          <div class="grid">
+            <div>
+              <label>محرك الذكاء الاصطناعي</label>
+              <select id="aiEngine">
+                <option value="groq">Groq (openai/gpt-oss-120b)</option>
+                <option value="opencode">OpenCode Free (nemotron-3.5-lightning-free)</option>
+              </select>
+            </div>
+            <div><label>مفتاح API الخاص بك (يُحفظ في متصفحك فقط)</label><input id="aiKeyInput" type="password" placeholder="gsk_... أو oc_sk_..." /></div>
+          </div>
+          <button class="btn dark" onclick="runAiAnalysis()">تحليل المخزون والهدر الآن</button>
+          <pre id="aiOutput" style="margin-top:12px;">اضغط الزر لتحصل على قائمة الطلب اليومية وتوصيات تقليل الهدر.</pre>
+        </div>
+      </section>
+
+      <!-- SETTINGS & SUPABASE -->
+      <section id="tab-settings" class="panel hidden">
+        <div class="card">
+          <h3>إعدادات استلام USDT</h3>
+          <div class="grid">
+            <div>
+              <label>الشبكة</label>
+              <select id="cfgNetwork">
+                <option value="Polygon">USDT (Polygon)</option>
+                <option value="TRC20">USDT (TRC20)</option>
+                <option value="BEP20">USDT (BEP20)</option>
+              </select>
+            </div>
+            <div><label>عنوان محفظة USDT</label><input id="cfgWallet" /></div>
+            <div><label>بريد التأكيد</label><input id="cfgContact" /></div>
+          </div>
+          <button class="btn" onclick="savePaymentSettings()">حفظ الإعدادات</button>
+          <p id="cfgMsg" class="status"></p>
+        </div>
+        <div class="card">
+          <h3>المزامنة السحابية مع Supabase</h3>
+          <div class="grid">
+            <div><label>البريد الإلكتروني</label><input id="authEmail" type="email" placeholder="bar@barmx.com" /></div>
+            <div><label>كلمة المرور</label><input id="authPass" type="password" placeholder="••••••••" /></div>
+          </div>
+          <button class="btn dark" onclick="signInSupabase()">تسجيل الدخول</button>
+          <button class="btn outline" onclick="signUpSupabase()">إنشاء حساب بار جديد</button>
+          <p id="authResult" class="status"></p>
+        </div>
+      </section>
+    </main>
   </div>
 
-  <!-- 1-TAP PAYMENT MODAL -->
+  <!-- PAYMENT MODAL -->
   <div id="payModal" class="modal-backdrop hidden" onclick="if(event.target===this) closePayModal()">
     <div class="modal-box">
-      <div class="modal-head">
-        <h2>تفعيل JIGGER Pro — الدفع السريع</h2>
-        <button class="btn ghost sm" onclick="closePayModal()">إغلاق</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="margin:0;font-family:var(--font-display);">تفعيل JIGGER Pro</h3>
+        <button class="btn outline sm" onclick="closePayModal()">إغلاق</button>
+      </div>
+      <label>اختر الباقة</label>
+      <select id="payPlan" onchange="updatePayLinks()">
+        <option value="19">JIGGER Pro شهري — $19</option>
+        <option value="49">إعداد بار كامل + وصفات — $49</option>
+        <option value="25">خدمة مخصصة — $25</option>
+      </select>
+
+      <div class="pay-opt">
+        <h4>1. دفع فوري عبر NOWPayments (340+ عملة ← USDT)</h4>
+        <p>يفتح فاتورة حية تدفع فيها بأي عملة رقمية وتصلك فوراً كـ USDT.</p>
+        <button class="btn sm" onclick="payWithNowPayments()">إنشاء فاتورة NOWPayments الآن</button>
+        <p id="npStatus" class="status"></p>
       </div>
 
-      <div class="grid">
-        <div>
-          <label>اختر الباقة</label>
-          <select id="payPlan" onchange="updatePayLinks()">
-            <option value="19">JIGGER Pro شهري — $19</option>
-            <option value="49">إعداد بار كامل + وصفات — $49</option>
-            <option value="25">دعم / خدمة مخصصة — $25</option>
-          </select>
-        </div>
+      <div class="pay-opt">
+        <h4>2. دفع بالبطاقة / Apple Pay ← يصلك USDT (Onramper)</h4>
+        <p>مناسب لمبالغ 20$+ بالفيزا أو Apple Pay وتصل مباشرة لمحفظتك.</p>
+        <a id="onramperBtn" class="btn dark sm" href="#" target="_blank" rel="noopener">الدفع بالبطاقة عبر Onramper</a>
       </div>
 
-      <div class="pay-option">
-        <h3>1. الدفع الفوري عبر NOWPayments (340+ عملة رقمية ← USDT)</h3>
-        <p>يدفع العميل بأي عملة رقمية (BTC, ETH, SOL, USDT...) وتصلك مباشرة كـ USDT لمحفظتك.</p>
-        <button class="btn" onclick="payWithNowPayments()">إنشاء فاتورة NOWPayments والدفع الآن</button>
-        <p id="npStatus" class="status-bar"></p>
+      <div class="pay-opt">
+        <h4>3. تحويل USDT مباشر (0% عمولة)</h4>
+        <p>الشبكة: <strong id="modalNetLabel">Polygon</strong></p>
+        <div class="mono" id="modalWalletText"></div>
+        <button class="btn outline sm" onclick="copyModalWallet()">نسخ العنوان</button>
+        <a id="txidMailBtn" class="btn outline sm" href="#">إرسال TXID بالبريد</a>
       </div>
 
-      <div class="pay-option">
-        <h3>2. دفع USDT مباشر (عمولة 0%)</h3>
-        <p>الشبكة المعتمدة: <strong id="modalNetLabel">TRC20</strong></p>
-        <div class="mono" id="modalWalletText">لم يتم إدخال عنوان المحفظة بعد — أضفه من تبويب الإعدادات.</div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-          <button class="btn sm" onclick="copyModalWallet()">نسخ العنوان</button>
-        </div>
-        <label>أدخل رقم العملية (TXID) لتأكيد التفعيل</label>
-        <input id="payTxid" placeholder="ألصق رقم العملية هنا..." />
-        <a id="txidMailBtn" class="btn secondary sm" href="#">إرسال تأكيد الدفع بالبريد</a>
-      </div>
-
-      <div class="pay-option">
-        <h3>3. الدفع بالبطاقة / Apple Pay ← يصلك USDT</h3>
-        <p>يدفع العميل بالفيزا أو الماستركارد أو Apple Pay عبر Onramper وتصل الـ USDT مباشرة لمحفظتك (مناسب لمبالغ 20$+).</p>
-        <a id="onramperBtn" class="btn purple" href="#" target="_blank" rel="noopener">الدفع بالبطاقة عبر Onramper</a>
-        <p id="onramperWarn" class="status-bar"></p>
-      </div>
-
-      <div class="pay-option">
-        <h3>4. الدفع بالبطاقة (للمبالغ الصغيرة والمنتجات الرقمية)</h3>
-        <p>دفع فوري بالبطاقة عبر متجر Zero Capital على Getly.</p>
-        <a class="btn warn" href="https://www.getly.store/store/zero-capital-mxcr84x9?sref=zero-capital-mxcr84x9" target="_blank" rel="noopener">الدفع عبر متجر Getly</a>
+      <div class="pay-opt">
+        <h4>4. الدفع بالبطاقة عبر متجر Getly</h4>
+        <a class="btn sage sm" href="https://www.getly.store/store/zero-capital-mxcr84x9?sref=zero-capital-mxcr84x9" target="_blank" rel="noopener">فتح متجر Getly</a>
       </div>
     </div>
   </div>
@@ -457,98 +499,143 @@
 
     const DEFAULT_STATE = {
       items: [
-        { name: "Espresso Beans", in_stock: 4.5, par_level: 8, unit: "kg", cost_per_unit: 18 },
-        { name: "Fresh Whole Milk", in_stock: 14, par_level: 10, unit: "L", cost_per_unit: 2.2 },
-        { name: "Vanilla Syrup", in_stock: 2.5, par_level: 4, unit: "bottle", cost_per_unit: 9 },
-        { name: "Mango Puree", in_stock: 6, par_level: 5, unit: "L", cost_per_unit: 5.5 }
+        { name: "Espresso Beans", category: "Barista", in_stock: 3.5, par_level: 8, unit: "kg", cost_per_unit: 18, supplier: "Roastery LB" },
+        { name: "Fresh Whole Milk", category: "Barista", in_stock: 14, par_level: 10, unit: "L", cost_per_unit: 2.2, supplier: "Dairy Direct" },
+        { name: "Vanilla Syrup", category: "Barista", in_stock: 2, par_level: 4, unit: "bottle", cost_per_unit: 9, supplier: "Monin Dist." },
+        { name: "White Rum", category: "Bartender", in_stock: 2.5, par_level: 6, unit: "bottle", cost_per_unit: 22, supplier: "Beverage Co" },
+        { name: "Lime Juice", category: "Bartender", in_stock: 5, par_level: 4, unit: "L", cost_per_unit: 3.5, supplier: "Fresh Market" },
+        { name: "Crepe Mix & Nutella", category: "Crepe", in_stock: 3, par_level: 5, unit: "kg", cost_per_unit: 11, supplier: "Pastry Supply" }
       ],
       recipes: [
-        { drink: "Frappe", ingredients: [{ item: "Espresso Beans", qty: 0.02 }, { item: "Fresh Whole Milk", qty: 0.2 }, { item: "Vanilla Syrup", qty: 0.03 }] },
         { drink: "Iced Latte", ingredients: [{ item: "Espresso Beans", qty: 0.02 }, { item: "Fresh Whole Milk", qty: 0.22 }] },
-        { drink: "Mango Smoothie", ingredients: [{ item: "Mango Puree", qty: 0.25 }, { item: "Fresh Whole Milk", qty: 0.1 }] }
+        { drink: "Frappe", ingredients: [{ item: "Espresso Beans", qty: 0.02 }, { item: "Fresh Whole Milk", qty: 0.2 }, { item: "Vanilla Syrup", qty: 0.03 }] },
+        { drink: "Mojito", ingredients: [{ item: "White Rum", qty: 0.06 }, { item: "Lime Juice", qty: 0.04 }] },
+        { drink: "Nutella Crepe", ingredients: [{ item: "Crepe Mix & Nutella", qty: 0.18 }] }
       ],
       waste: [
         { item_name: "Fresh Whole Milk", qty: 1.5, reason: "expired", cost: 3.3 }
       ],
-      salesToday: { "Frappe": 0, "Iced Latte": 0, "Mango Smoothie": 0 },
+      salesToday: { "Iced Latte": 0, "Frappe": 0, "Mojito": 0, "Nutella Crepe": 0 },
       payConfig: { network: "Polygon", wallet: "0x406dab82a4eBC9409Cc97851af51B4BCce49e9A5", contact: "abedrefaiy5@gmail.com" }
     };
 
     let state = JSON.parse(localStorage.getItem("jigger_v2_state") || "null") || DEFAULT_STATE;
     if (!state.recipes) state.recipes = DEFAULT_STATE.recipes;
     if (!state.salesToday) state.salesToday = DEFAULT_STATE.salesToday;
-    if (!state.payConfig) state.payConfig = DEFAULT_STATE.payConfig;
-    if (!state.payConfig.wallet) { state.payConfig.wallet = DEFAULT_STATE.payConfig.wallet; state.payConfig.network = DEFAULT_STATE.payConfig.network; }
+    if (!state.payConfig || !state.payConfig.wallet) state.payConfig = DEFAULT_STATE.payConfig;
+    state.items.forEach(i => { if (!i.category) i.category = "Barista"; if (!i.supplier) i.supplier = "-"; });
+
+    let activeCat = "All";
+    let lang = "ar";
 
     function saveState() {
       localStorage.setItem("jigger_v2_state", JSON.stringify(state));
       renderAll();
     }
 
+    function toggleLang() {
+      lang = lang === "ar" ? "en" : "ar";
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.querySelectorAll(".nav-item").forEach(b => {
+        b.textContent = b.dataset[lang];
+      });
+    }
+
     function showTab(name, btn) {
-      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.add("hidden"));
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
       document.getElementById("tab-" + name).classList.remove("hidden");
       btn.classList.add("active");
+      document.getElementById("pageTitle").textContent = btn.textContent;
+    }
+
+    function setCat(cat) {
+      activeCat = cat;
+      renderAll();
+    }
+
+    function renderChips(containerId) {
+      const cats = ["All", "Barista", "Bartender", "Crepe"];
+      document.getElementById(containerId).innerHTML = cats.map(c =>
+        `<button class="chip ${activeCat === c ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`
+      ).join("");
     }
 
     function renderAll() {
-      const lowCount = state.items.filter(i => Number(i.in_stock) < Number(i.par_level)).length;
+      const lows = state.items.filter(i => Number(i.in_stock) < Number(i.par_level));
+      const invVal = state.items.reduce((s, i) => s + Number(i.in_stock) * Number(i.cost_per_unit || 0), 0);
       const wasteTotal = state.waste.reduce((s, w) => s + Number(w.cost || 0), 0);
       const drinksTotal = Object.values(state.salesToday).reduce((s, v) => s + Number(v || 0), 0);
 
       document.getElementById("kpiItems").textContent = state.items.length;
-      document.getElementById("kpiLow").textContent = lowCount;
+      document.getElementById("kpiLow").textContent = lows.length;
+      document.getElementById("kpiVal").textContent = "$" + invVal.toFixed(0);
       document.getElementById("kpiWaste").textContent = "$" + wasteTotal.toFixed(2);
       document.getElementById("kpiDrinks").textContent = drinksTotal;
 
-      // Inventory Table
-      document.getElementById("itemsBody").innerHTML = state.items.map((it, idx) => {
+      renderChips("orderCatChips");
+      renderChips("invCatChips");
+
+      const filtered = activeCat === "All" ? state.items : state.items.filter(i => i.category === activeCat);
+      const filteredLow = filtered.filter(i => Number(i.in_stock) < Number(i.par_level));
+
+      document.getElementById("orderBody").innerHTML = filteredLow.length
+        ? filteredLow.map(it => {
+            const need = Math.max(0, Number(it.par_level) - Number(it.in_stock));
+            return `<tr>
+              <td><strong>${it.name}</strong></td>
+              <td><span class="pill cat">${it.category}</span></td>
+              <td style="color:var(--danger);font-weight:700;">${Number(it.in_stock).toFixed(2)} ${it.unit}</td>
+              <td>${it.par_level} ${it.unit}</td>
+              <td><strong>${need.toFixed(2)} ${it.unit}</strong></td>
+              <td>${it.supplier || "-"}</td>
+            </tr>`;
+          }).join("")
+        : `<tr><td colspan="6" style="color:var(--success);font-weight:600;">ممتاز — لا توجد نواقص في هذا القسم حالياً.</td></tr>`;
+
+      document.getElementById("itemsBody").innerHTML = filtered.map(it => {
+        const idx = state.items.indexOf(it);
         const isLow = Number(it.in_stock) < Number(it.par_level);
         return `<tr>
-          <td>${it.name}</td>
+          <td><strong>${it.name}</strong></td>
+          <td><span class="pill cat">${it.category}</span></td>
           <td>${Number(it.in_stock).toFixed(2)} ${it.unit}</td>
           <td>${it.par_level} ${it.unit}</td>
-          <td class="${isLow ? 'low' : 'ok'}">${isLow ? 'نقص - اطلب الآن' : 'ممتاز'}</td>
-          <td><button class="btn sm secondary" onclick="adjustItem(${idx}, 1)">+1</button>
-              <button class="btn sm warn" onclick="adjustItem(${idx}, -1)">-1</button></td>
+          <td><span class="pill ${isLow ? 'low' : 'ok'}">${isLow ? 'اطلب الآن' : 'ممتاز'}</span></td>
+          <td>
+            <button class="btn sm outline" onclick="adjustItem(${idx}, 1)">+1</button>
+            <button class="btn sm outline" onclick="adjustItem(${idx}, -1)">-1</button>
+          </td>
         </tr>`;
       }).join("");
 
-      // Item Selects
-      const itemOpts = state.items.map(it => `<option value="${it.name}">${it.name} (${it.unit})</option>`).join("");
-      document.getElementById("recItemSelect").innerHTML = itemOpts;
-      document.getElementById("wasteItemSelect").innerHTML = itemOpts;
+      const opts = state.items.map(it => `<option value="${it.name}">${it.name} (${it.unit})</option>`).join("");
+      document.getElementById("recItemSelect").innerHTML = opts;
+      document.getElementById("wasteItemSelect").innerHTML = opts;
 
-      // Recipes Table
-      document.getElementById("recipesBody").innerHTML = state.recipes.map((r, rIdx) => {
-        const desc = r.ingredients.map(g => `${g.item}: ${g.qty}`).join(" | ");
-        return `<tr>
-          <td><strong>${r.drink}</strong></td>
-          <td>${desc}</td>
-          <td><button class="btn sm warn" onclick="deleteRecipe(${rIdx})">حذف</button></td>
-        </tr>`;
-      }).join("");
+      document.getElementById("recipesBody").innerHTML = state.recipes.map((r, rIdx) => `<tr>
+        <td><strong>${r.drink}</strong></td>
+        <td>${r.ingredients.map(g => `${g.item}: ${g.qty}`).join(" · ")}</td>
+        <td><button class="btn sm danger" onclick="deleteRecipe(${rIdx})">حذف</button></td>
+      </tr>`).join("");
 
-      // POS Buttons & Batch Grid
       document.getElementById("posButtons").innerHTML = state.recipes.map((r, rIdx) => `
-        <button class="pos-btn" onclick="sellOneDrink(${rIdx})">
+        <button class="pos-card" onclick="sellOneDrink(${rIdx})">
           <strong>+1 ${r.drink}</strong>
           <span>المباع اليوم: ${state.salesToday[r.drink] || 0}</span>
         </button>
       `).join("");
 
-      document.getElementById("batchSalesGrid").innerHTML = state.recipes.map((r, rIdx) => `
-        <div><label>${r.drink}</label><input id="batch_${rIdx}" type="number" min="0" value="0" /></div>
-      `).join("");
+      document.getElementById("batchSalesGrid").innerHTML = state.recipes.map((r, rIdx) =>
+        `<div><label>${r.drink}</label><input id="batch_${rIdx}" type="number" min="0" value="0" /></div>`
+      ).join("");
 
-      // Waste Table
       document.getElementById("wasteBody").innerHTML = state.waste.map(w => `<tr>
         <td>${w.item_name}</td><td>${w.qty}</td><td>${w.reason}</td><td>$${Number(w.cost).toFixed(2)}</td>
       </tr>`).join("");
 
-      // Settings fields
-      document.getElementById("cfgNetwork").value = state.payConfig.network || "TRC20";
+      document.getElementById("cfgNetwork").value = state.payConfig.network || "Polygon";
       document.getElementById("cfgWallet").value = state.payConfig.wallet || "";
       document.getElementById("cfgContact").value = state.payConfig.contact || "abedrefaiy5@gmail.com";
     }
@@ -558,10 +645,12 @@
       if (!name) return;
       state.items.push({
         name,
+        category: document.getElementById("itemCat").value,
         in_stock: Number(document.getElementById("itemStock").value || 0),
         par_level: Number(document.getElementById("itemPar").value || 0),
         unit: document.getElementById("itemUnit").value,
-        cost_per_unit: Number(document.getElementById("itemCost").value || 0)
+        cost_per_unit: Number(document.getElementById("itemCost").value || 0),
+        supplier: document.getElementById("itemSup").value.trim() || "-"
       });
       document.getElementById("itemName").value = "";
       saveState();
@@ -575,13 +664,13 @@
     function copyRestockList() {
       const lows = state.items.filter(i => Number(i.in_stock) < Number(i.par_level));
       if (!lows.length) {
-        document.getElementById("restockMsg").textContent = "كل الأصناف فوق حد الأمان حالياً.";
+        document.getElementById("restockMsg").textContent = "لا توجد نواقص للنسخ.";
         return;
       }
-      const text = "طلبية نواقص البار (JIGGER):\n" + lows.map(i =>
-        `- ${i.name}: اطلب ${(Number(i.par_level) - Number(i.in_stock)).toFixed(2)} ${i.unit}`
+      const txt = "Order Today (JIGGER by BarMX):\n" + lows.map(i =>
+        `- ${i.name} [${i.category}]: ${(Number(i.par_level) - Number(i.in_stock)).toFixed(2)} ${i.unit} (${i.supplier || "-"})`
       ).join("\n");
-      navigator.clipboard?.writeText(text);
+      navigator.clipboard?.writeText(txt);
       document.getElementById("restockMsg").textContent = "تم نسخ طلبية النواقص (" + lows.length + " أصناف).";
     }
 
@@ -591,27 +680,21 @@
       const qty = Number(document.getElementById("recQty").value || 0);
       if (!drink || !item || qty <= 0) return;
       let existing = state.recipes.find(r => r.drink.toLowerCase() === drink.toLowerCase());
-      if (!existing) {
-        existing = { drink, ingredients: [] };
-        state.recipes.push(existing);
-      }
+      if (!existing) { existing = { drink, ingredients: [] }; state.recipes.push(existing); }
       existing.ingredients.push({ item, qty });
       saveState();
     }
 
-    function deleteRecipe(idx) {
-      state.recipes.splice(idx, 1);
-      saveState();
-    }
+    function deleteRecipe(idx) { state.recipes.splice(idx, 1); saveState(); }
 
     function deductRecipe(recipe, count) {
       const logs = [];
       recipe.ingredients.forEach(ing => {
-        const target = state.items.find(i => i.name.toLowerCase() === ing.item.toLowerCase());
-        if (target) {
+        const t = state.items.find(i => i.name.toLowerCase() === ing.item.toLowerCase());
+        if (t) {
           const used = ing.qty * count;
-          target.in_stock = Math.max(0, Number(target.in_stock) - used);
-          logs.push(`${target.name} -${used.toFixed(2)} ${target.unit}`);
+          t.in_stock = Math.max(0, Number(t.in_stock) - used);
+          logs.push(`${t.name} -${used.toFixed(2)} ${t.unit}`);
         }
       });
       state.salesToday[recipe.drink] = (state.salesToday[recipe.drink] || 0) + count;
@@ -626,66 +709,42 @@
     }
 
     function applyBatchSales() {
-      let totalSold = 0;
-      state.recipes.forEach((r, rIdx) => {
-        const c = Number(document.getElementById("batch_" + rIdx).value || 0);
-        if (c > 0) {
-          deductRecipe(r, c);
-          totalSold += c;
-        }
+      let total = 0;
+      state.recipes.forEach((r, idx) => {
+        const c = Number(document.getElementById("batch_" + idx).value || 0);
+        if (c > 0) { deductRecipe(r, c); total += c; }
       });
       saveState();
-      document.getElementById("salesMsg").textContent = totalSold
-        ? `تم تسجيل ${totalSold} مشروب وخصم مكوناتهم من المخزون تلقائياً.`
-        : "أدخل كمية واحدة على الأقل.";
+      document.getElementById("salesMsg").textContent = total ? `تم خصم مكونات ${total} مشروب من المخزون.` : "أدخل كمية.";
     }
 
     function addWaste() {
       const item_name = document.getElementById("wasteItemSelect").value;
       const qty = Number(document.getElementById("wasteQty").value || 0);
       if (!item_name || qty <= 0) return;
-      state.waste.unshift({
-        item_name,
-        qty,
-        reason: document.getElementById("wasteReason").value,
-        cost: Number(document.getElementById("wasteCost").value || 0)
-      });
-      const target = state.items.find(i => i.name === item_name);
-      if (target) target.in_stock = Math.max(0, Number(target.in_stock) - qty);
+      state.waste.unshift({ item_name, qty, reason: document.getElementById("wasteReason").value, cost: Number(document.getElementById("wasteCost").value || 0) });
+      const t = state.items.find(i => i.name === item_name);
+      if (t) t.in_stock = Math.max(0, Number(t.in_stock) - qty);
       saveState();
     }
 
     async function runAiAnalysis() {
       const engine = document.getElementById("aiEngine").value;
       const key = document.getElementById("aiKeyInput").value.trim() || localStorage.getItem("jigger_ai_key_" + engine) || "";
-      if (!key) {
-        document.getElementById("aiOutput").textContent = "أدخل مفتاح API أولاً لتشغيل التحليل.";
-        return;
-      }
+      if (!key) { document.getElementById("aiOutput").textContent = "أدخل مفتاح API أولاً."; return; }
       localStorage.setItem("jigger_ai_key_" + engine, key);
       document.getElementById("aiOutput").textContent = "جاري التحليل...";
-      const url = engine === "groq"
-        ? "https://api.groq.com/openai/v1/chat/completions"
-        : "https://opencode.ai/inference/v1/chat/completions";
+      const url = engine === "groq" ? "https://api.groq.com/openai/v1/chat/completions" : "https://opencode.ai/inference/v1/chat/completions";
       const model = engine === "groq" ? "openai/gpt-oss-120b" : "nemotron-3.5-lightning-free";
       try {
         const res = await fetch(url, {
           method: "POST",
           headers: { "Authorization": "Bearer " + key, "Content-Type": "application/json" },
-          body: JSON.stringify({
-            model,
-            temperature: 0.2,
-            messages: [{
-              role: "user",
-              content: "أنت مستشار إدارة بار. حلل هذه البيانات بالعربية في 3 نقاط قصيرة (الأصناف الواجب طلبها، الهدر، وتوصية لليوم):\n" + JSON.stringify({ items: state.items, waste: state.waste, salesToday: state.salesToday })
-            }]
-          })
+          body: JSON.stringify({ model, temperature: 0.2, messages: [{ role: "user", content: "أنت مستشار بار. حلل هذه البيانات بالعربية في 3 نقاط قصيرة:\n" + JSON.stringify({ items: state.items, waste: state.waste }) }] })
         });
         const data = await res.json();
         document.getElementById("aiOutput").textContent = data.choices?.[0]?.message?.content || JSON.stringify(data);
-      } catch (err) {
-        document.getElementById("aiOutput").textContent = "تعذر الاتصال: " + err.message;
-      }
+      } catch (e) { document.getElementById("aiOutput").textContent = "خطأ: " + e.message; }
     }
 
     function savePaymentSettings() {
@@ -695,7 +754,22 @@
         contact: document.getElementById("cfgContact").value.trim() || "abedrefaiy5@gmail.com"
       };
       saveState();
-      document.getElementById("cfgMsg").textContent = "تم حفظ عنوان محفظة USDT وإعدادات الدفع بنجاح.";
+      document.getElementById("cfgMsg").textContent = "تم حفظ الإعدادات.";
+    }
+
+    function openPayModal() { updatePayLinks(); document.getElementById("payModal").classList.remove("hidden"); }
+    function closePayModal() { document.getElementById("payModal").classList.add("hidden"); }
+
+    function updatePayLinks() {
+      const amount = document.getElementById("payPlan").value;
+      const net = state.payConfig.network || "Polygon";
+      const wallet = (state.payConfig.wallet || "").trim();
+      const contact = state.payConfig.contact || "abedrefaiy5@gmail.com";
+      document.getElementById("modalNetLabel").textContent = net;
+      document.getElementById("modalWalletText").textContent = wallet;
+      document.getElementById("txidMailBtn").href = `mailto:${contact}?subject=${encodeURIComponent(`JIGGER Pro ($${amount} USDT - ${net})`)}`;
+      const netMap = { TRC20: "usdt_tron", BEP20: "usdt_bsc", Polygon: "usdt_polygon" };
+      document.getElementById("onramperBtn").href = `https://buy.onramper.com/?onlyCryptos=USDT&defaultCrypto=USDT&defaultAmount=${Math.max(20, Number(amount))}&wallets=${netMap[net]}:${encodeURIComponent(wallet)}`;
     }
 
     async function payWithNowPayments() {
@@ -703,86 +777,38 @@
       const sel = document.getElementById("payPlan");
       const planName = sel.options[sel.selectedIndex]?.text || "JIGGER Pro";
       const st = document.getElementById("npStatus");
-      st.textContent = "جاري إنشاء رابط الفاتورة...";
+      st.textContent = "جاري إنشاء الفاتورة...";
       try {
         const res = await fetch(`${SUPABASE_URL}/functions/v1/create-invoice`, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "apikey": SUPABASE_KEY,
-            "Authorization": "Bearer " + SUPABASE_KEY
-          },
+          headers: { "Content-Type": "application/json", "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY },
           body: JSON.stringify({ amount, planName })
         });
         const data = await res.json();
-        if (data.invoice_url) {
-          st.textContent = "تم إنشاء الفاتورة! جاري الفتح...";
-          window.open(data.invoice_url, "_blank", "noopener");
-        } else {
-          st.textContent = "فعّل Edge Function (create-invoice) في Supabase أو استخدم الدفع المباشر بالأسفل.";
-        }
-      } catch (e) {
-        st.textContent = "تعذر الاتصال بالسيرفر: " + e.message;
-      }
+        if (data.invoice_url) { st.textContent = "تم الإنشاء! جاري الفتح..."; window.open(data.invoice_url, "_blank", "noopener"); }
+        else st.textContent = "تعذر الإنشاء: استخدم الدفع المباشر بالأسفل.";
+      } catch (e) { st.textContent = "خطأ: " + e.message; }
     }
-
-    function openPayModal() {
-      updatePayLinks();
-      document.getElementById("payModal").classList.remove("hidden");
-    }
-
-    function closePayModal() {
-      document.getElementById("payModal").classList.add("hidden");
-    }
-
-    function updatePayLinks() {
-      const amount = document.getElementById("payPlan").value;
-      const net = state.payConfig.network || "TRC20";
-      const wallet = (state.payConfig.wallet || "").trim();
-      const contact = state.payConfig.contact || "abedrefaiy5@gmail.com";
-
-      document.getElementById("modalNetLabel").textContent = net;
-      document.getElementById("modalWalletText").textContent = wallet || "لم يتم إدخال عنوان المحفظة بعد — أضفه من تبويب الإعدادات.";
-
-      const txid = (document.getElementById("payTxid").value || "").trim();
-      const subj = encodeURIComponent(`JIGGER Pro Payment ($${amount} USDT - ${net})`);
-      const body = encodeURIComponent(`Plan: $${amount}\nNetwork: ${net}\nTXID: ${txid || "Pending"}\n`);
-      document.getElementById("txidMailBtn").href = `mailto:${contact}?subject=${subj}&body=${body}`;
-
-      const netMap = { TRC20: "usdt_tron", BEP20: "usdt_bsc", Polygon: "usdt_polygon" };
-      const onramperBtn = document.getElementById("onramperBtn");
-      const onramperWarn = document.getElementById("onramperWarn");
-      if (wallet) {
-        const minAmt = Math.max(20, Number(amount));
-        onramperBtn.href = `https://buy.onramper.com/?onlyCryptos=USDT&defaultCrypto=USDT&defaultAmount=${minAmt}&wallets=${netMap[net]}:${encodeURIComponent(wallet)}`;
-        onramperWarn.textContent = "";
-      } else {
-        onramperBtn.href = "#";
-        onramperWarn.textContent = "أدخل عنوان محفظة USDT في تبويب الإعدادات لتفعيل رابط Onramper تلقائياً.";
-      }
-    }
-
-    document.getElementById("payTxid")?.addEventListener("input", updatePayLinks);
 
     function copyModalWallet() {
-      const w = (state.payConfig.wallet || "").trim();
-      if (!w) return alert("أضف عنوان المحفظة أولاً في تبويب الإعدادات.");
-      navigator.clipboard?.writeText(w);
+      navigator.clipboard?.writeText(state.payConfig.wallet || "");
       alert("تم نسخ عنوان محفظة USDT!");
     }
 
     async function signInSupabase() {
-      const email = document.getElementById("authEmail").value.trim();
-      const password = document.getElementById("authPass").value;
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      const { data, error } = await sb.auth.signInWithPassword({
+        email: document.getElementById("authEmail").value.trim(),
+        password: document.getElementById("authPass").value
+      });
       document.getElementById("authResult").textContent = error ? error.message : "تم تسجيل الدخول: " + data.user.email;
     }
 
     async function signUpSupabase() {
-      const email = document.getElementById("authEmail").value.trim();
-      const password = document.getElementById("authPass").value;
-      const { data, error } = await sb.auth.signUp({ email, password });
-      document.getElementById("authResult").textContent = error ? error.message : "تم إنشاء الحساب، تحقق من بريدك لتأكيد التسجيل.";
+      const { data, error } = await sb.auth.signUp({
+        email: document.getElementById("authEmail").value.trim(),
+        password: document.getElementById("authPass").value
+      });
+      document.getElementById("authResult").textContent = error ? error.message : "تم إنشاء الحساب، تحقق من بريدك.";
     }
 
     renderAll();
