@@ -250,21 +250,41 @@
         </div>
       </div>
     </div>
+
+    <div class="card" style="margin-top:16px;" id="marketingStudio">
+      <div class="section-title">
+        <span>🎬 استوديو فريق التسويق والريلز (YouTube • Instagram • TikTok • Facebook — 0 نقاط)</span>
+        <span class="pill pill-p1">Groq AI + Supabase</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px;">
+        <select id="reelTopicSelect" style="flex:1;min-width:240px;padding:9px 12px;border:1px solid var(--border);border-radius:10px;font-family:inherit;font-size:0.88rem;">
+          <option value="Over-pouring waste (losing 15-20% profit every shift) solved by -45ml live tracking">هدر السكب العشوائي (خسارة 15–20% من الأرباح)</option>
+          <option value="Counting open bottles in 1/4, 1/2, 3/4 fractions in under 2 minutes instead of messy spreadsheets">عدّ الزجاجات بالكسور (1/4، 1/2، 3/4) بدلاً من Excel</option>
+          <option value="Cocktail Pour Cost % and Gross Margin % calculation in real time">حساب تكلفة السكب Pour Cost % والربح الصافي لكل كوكتيل</option>
+          <option value="Par-level restock alerts before running out on busy Friday night shifts">تنبيهات Par Alert قبل نفاد الأصناف وقت الذروة</option>
+        </select>
+        <input id="reelTopicCustom" type="text" placeholder="أو اكتب فكرة ريل مخصصة بالإنجليزية أو العربية..." style="flex:1;min-width:220px;padding:9px 12px;border:1px solid var(--border);border-radius:10px;font-family:inherit;font-size:0.88rem;" />
+        <button class="btn btn-primary" id="genReelsBtn" onclick="generateMarketingReels()">توليد 4 ريلز احترافية الآن</button>
+        <button class="btn" id="sendReelsTgBtn" onclick="sendReelsToTelegram()" style="display:none;">إرسال الـ 4 ريلز إلى تليغرام</button>
+      </div>
+      <div id="reelsGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;"></div>
+    </div>
   </div>
 
   <script>
     const SUPA_URL = "https://gwhwevsjfrqewvoeaquz.supabase.co";
     const SUPA_KEY = "sb_publishable_7j9qE_gBJ7QmpTEw5bIJXg_NmuLvmur";
-    const STORAGE_KEY = "barmx_control_center_v2";
+    const STORAGE_KEY = "barmx_control_center_v3";
 
     const DEFAULT_NODES = [
       { id: "n1", icon: "🌐", title: "بوابة العملاء", sub: "barmx.pages.dev", meta: "تجربة 30ث + نموذج", status: "active", x: 30, y: 40, notes: "الصفحة الترحيبية ونموذج الإعداد المجاني.", action: "ping_site", next: ["n2", "n6"] },
       { id: "n2", icon: "🍸", title: "تطبيق JIGGER", sub: "المخزون والوصفات", meta: "تصدير CSV + جولة", status: "active", x: 270, y: 40, notes: "تطبيق الحساب الدقيق وتكلفة السكب.", action: "ping_app", next: ["n7"] },
-      { id: "n3", icon: "⚡", title: "محرك pg_cron", sub: "Supabase 24/7", meta: "كل 8 ساعات (0 نقاط)", status: "active", x: 30, y: 240, notes: "يشغل growth-autopilot تلقائياً.", action: "run_autopilot", next: ["n4"] },
+      { id: "n3", icon: "⚡", title: "محرك pg_cron", sub: "Supabase 24/7", meta: "كل 8 ساعات (0 نقاط)", status: "active", x: 30, y: 240, notes: "يشغل growth-autopilot تلقائياً.", action: "run_autopilot", next: ["n4", "n8"] },
       { id: "n4", icon: "🤖", title: "توليد العملاء وAI", sub: "Groq + البحث اليومي", meta: "5–8 عملاء / يوم", status: "active", x: 270, y: 240, notes: "يبحث عن بارات ومقاهٍ ويجهز المسودات.", action: "run_autopilot", next: ["n5", "n6"] },
       { id: "n5", icon: "📧", title: "مرسل البريد الآمن", sub: "send-email + Script", meta: "1 بريد / 30 دقيقة", status: "active", x: 520, y: 150, notes: "إرسال متباعد لحماية سمعة البريد.", action: "ping_email", next: ["n6"] },
       { id: "n6", icon: "📲", title: "تنبيهات تليغرام", sub: "@Abedrefbot", meta: "إشعارات فورية", status: "active", x: 770, y: 150, notes: "يرسل تقارير الحملة وطلبات العملاء.", action: "ping_tg", next: [] },
-      { id: "n7", icon: "💳", title: "الدفع وGetly", sub: "NOWPayments + Store", meta: "$19/mo | $49", status: "active", x: 520, y: 310, notes: "استلام USDT Polygon ومتابعة متجر Getly.", action: "ping_site", next: ["n6"] }
+      { id: "n7", icon: "💳", title: "الدفع وGetly", sub: "NOWPayments + Store", meta: "$19/mo | $49", status: "active", x: 520, y: 310, notes: "استلام USDT Polygon ومتابعة متجر Getly.", action: "ping_site", next: ["n6"] },
+      { id: "n8", icon: "🎬", title: "فريق التسويق AI", sub: "YT • IG • TikTok • FB", meta: "4 ريلز بضغطة (0 نقاط)", status: "active", x: 770, y: 310, notes: "يولد ريلز احترافية عبر Groq على Supabase مجاناً.", action: "run_marketing", next: ["n6"] }
     ];
 
     const DEFAULT_TASKS = [
@@ -297,7 +317,105 @@
       state = { nodes: JSON.parse(JSON.stringify(DEFAULT_NODES)), tasks: JSON.parse(JSON.stringify(DEFAULT_TASKS)) };
       selectedNodeId = "n1";
       saveState();
-      renderAll();
+  
+    let lastReelsKit = null;
+
+    async function generateMarketingReels() {
+      const custom = (document.getElementById("reelTopicCustom").value || "").trim();
+      const topic = custom || document.getElementById("reelTopicSelect").value;
+      const btn = document.getElementById("genReelsBtn");
+      const grid = document.getElementById("reelsGrid");
+      btn.disabled = true;
+      btn.textContent = "جاري توليد 4 ريلز...";
+      grid.innerHTML = '<div style="color:var(--muted);font-size:0.9rem;">فريق التسويق يكتب سكريبتات YouTube وInstagram وTikTok وFacebook...</div>';
+      addLog("Calling marketing-team Edge Function (0 Gemini credits)...", "info");
+      try {
+        const r = await fetch(SUPA_URL + "/functions/v1/marketing-team", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + SUPA_KEY },
+          body: JSON.stringify({ topic })
+        });
+        const data = await r.json();
+        if (!r.ok || !data.ok || !data.kit) throw new Error(data.error || "Failed");
+        lastReelsKit = { topic, kit: data.kit };
+        renderReelsCards(data.kit);
+        document.getElementById("sendReelsTgBtn").style.display = "inline-flex";
+        addLog("Generated 4 platform Reels successfully!", "ok");
+      } catch (e) {
+        grid.innerHTML = '<div style="color:var(--red);">تعذر التوليد: ' + e.message + '</div>';
+        addLog("marketing-team error: " + e.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "توليد 4 ريلز احترافية الآن";
+      }
+    }
+
+    function renderReelsCards(kit) {
+      const grid = document.getElementById("reelsGrid");
+      const platforms = [
+        { key: "youtube", name: "YouTube Shorts", icon: "▶️" },
+        { key: "instagram", name: "Instagram Reels", icon: "📸" },
+        { key: "tiktok", name: "TikTok", icon: "🎵" },
+        { key: "facebook", name: "Facebook Reels", icon: "📘" }
+      ];
+      grid.innerHTML = "";
+      platforms.forEach(p => {
+        const item = kit[p.key] || {};
+        const fullText = [
+          item.title ? "TITLE: " + item.title : "",
+          "HOOK: " + (item.hook || ""),
+          "SCRIPT:\n" + (item.script || ""),
+          "CAPTION:\n" + (item.caption || "")
+        ].filter(Boolean).join("\n\n");
+        const card = document.createElement("div");
+        card.style.cssText = "border:1px solid var(--border);border-radius:12px;padding:12px;background:#fcfcfd;display:flex;flex-direction:column;gap:8px;";
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>${p.icon} ${p.name}</strong>
+            <button class="btn btn-sm" onclick="copyPlatformText('${p.key}')">نسخ الكل</button>
+          </div>
+          ${item.title ? `<div style="font-size:0.8rem;color:var(--teal);font-weight:700;direction:ltr;text-align:left;">${escapeHtml(item.title)}</div>` : ""}
+          <div style="font-size:0.8rem;direction:ltr;text-align:left;"><strong>Hook:</strong> ${escapeHtml(item.hook || "")}</div>
+          <div style="font-size:0.78rem;color:var(--muted);white-space:pre-wrap;direction:ltr;text-align:left;"><strong>Script:</strong>\n${escapeHtml(item.script || "")}</div>
+          <div style="font-size:0.76rem;color:var(--muted);white-space:pre-wrap;direction:ltr;text-align:left;"><strong>Caption:</strong>\n${escapeHtml(item.caption || "")}</div>
+        `;
+        card.dataset.copy = fullText;
+        card.id = "reel_card_" + p.key;
+        grid.appendChild(card);
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    }
+
+    function copyPlatformText(key) {
+      const el = document.getElementById("reel_card_" + key);
+      if (!el) return;
+      navigator.clipboard.writeText(el.dataset.copy || "");
+      addLog("Copied " + key + " Reel kit to clipboard.", "ok");
+    }
+
+    async function sendReelsToTelegram() {
+      if (!lastReelsKit) return;
+      const k = lastReelsKit.kit;
+      const msg = "🎬 *حزمة 4 ريلز جاهزة للنشر — BarMX / JIGGER*\n"
+        + "الموضوع: " + lastReelsKit.topic + "\n\n"
+        + "▶️ *YouTube Shorts:* " + (k.youtube?.title || "") + "\nHook: " + (k.youtube?.hook || "") + "\n\n"
+        + "📸 *Instagram:* " + (k.instagram?.hook || "") + "\n\n"
+        + "🎵 *TikTok:* " + (k.tiktok?.hook || "") + "\n\n"
+        + "📘 *Facebook:* " + (k.facebook?.hook || "") + "\n\n"
+        + "🔗 افتح الاستوديو لنسخ النصوص الكاملة: https://barmx.pages.dev/status.html#marketingStudio";
+      addLog("Sending 4-platform Reels kit to Telegram...", "info");
+      const r = await fetch(SUPA_URL + "/functions/v1/notify-telegram", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + SUPA_KEY },
+        body: JSON.stringify({ message: msg })
+      });
+      addLog("Telegram Reels kit HTTP " + r.status, r.ok ? "ok" : "err");
+    }
+
+    renderAll();
       addLog("Reset workspace to default BarMX + Getly architecture.", "info");
     }
 
@@ -434,6 +552,7 @@
       if (!n) return;
       addLog(`Executing node [${n.title}]...`, "info");
       if (n.action === "run_autopilot") return triggerAutopilotNow();
+      if (n.action === "run_marketing") return generateMarketingReels();
       if (n.action === "ping_tg") return sendStatusToTelegram();
       return runLiveChecks();
     }
