@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JIGGER by BarMX — جرد البار السريع وحاسبة الوصفات</title>
+  <title>JIGGER by BarMX — Precision Bar Inventory & Recipe Costing</title>
   <meta name="theme-color" content="#0f766e" />
   <link rel="icon" type="image/jpeg" href="./logo.jpg" />
   <link rel="apple-touch-icon" href="./logo.jpg" />
@@ -32,13 +32,12 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: "Tajawal", "Inter", Tahoma, Arial, sans-serif;
+      font-family: "Inter", "Tajawal", -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }
-    .ltr { font-family: "Inter", "Tajawal", sans-serif; direction: ltr; unicode-bidi: embed; }
     .wrap { max-width: 980px; margin: 0 auto; padding: 14px; }
     header {
       background: var(--card);
@@ -131,13 +130,14 @@
       border-radius: 999px;
       font-size: 0.76rem;
       font-weight: 700;
+      margin-left: 6px;
     }
     .badge.low { background: var(--danger-soft); color: var(--danger); }
     .badge.ok { background: var(--ok-soft); color: var(--ok); }
     .badge.soft { background: var(--primary-soft); color: var(--primary); }
     .controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .qty-box {
-      min-width: 92px;
+      min-width: 96px;
       text-align: center;
       font-weight: 800;
       font-size: 0.96rem;
@@ -236,7 +236,6 @@
       font-size: 0.79rem;
       word-break: break-all;
       margin: 6px 0;
-      direction: ltr;
     }
   </style>
 </head>
@@ -247,36 +246,36 @@
         <img src="./logo.jpg" alt="JIGGER by BarMX" />
         <div>
           <h1>JIGGER <span>by BarMX</span></h1>
-          <p>جرد البار الدقيق · خصم الوصفات بالمللي والغرام · حساب نسبة التكلفة</p>
+          <p>Precision Bar Inventory · ml/g Pour Deductions · Live Pour Cost %</p>
         </div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-        <button class="btn" onclick="openPay()">الاشتراك والدفع</button>
-        <a class="btn light" href="./jigger-landing.html">الرئيسية</a>
+        <button class="btn" onclick="openPay()">Upgrade & Pay</button>
+        <a class="btn light" href="./index.html">Home</a>
       </div>
     </header>
 
     <div class="stats">
-      <div class="stat"><span>الأصناف الكلية</span><strong id="kTotal">0</strong></div>
-      <div class="stat"><span>نواقص يجب طلبها</span><strong id="kLow" style="color:var(--danger);">0</strong></div>
-      <div class="stat"><span>قيمة المخزون</span><strong id="kVal" style="color:var(--primary);">$0.00</strong></div>
-      <div class="stat"><span>إجمالي الهدر اليوم</span><strong id="kWaste" style="color:var(--danger);">$0.00</strong></div>
+      <div class="stat"><span>Total SKUs</span><strong id="kTotal">0</strong></div>
+      <div class="stat"><span>Low Stock Alerts</span><strong id="kLow" style="color:var(--danger);">0</strong></div>
+      <div class="stat"><span>Inventory Value</span><strong id="kVal" style="color:var(--primary);">$0.00</strong></div>
+      <div class="stat"><span>Waste Logged</span><strong id="kWaste" style="color:var(--danger);">$0.00</strong></div>
     </div>
 
     <div class="tabs">
-      <button class="tab-btn active" onclick="goTab('stock', this)">المخزون الدقيق</button>
-      <button class="tab-btn" onclick="goTab('recipes', this)">حاسبة الوصفات والتكلفة</button>
-      <button class="tab-btn" onclick="goTab('orders', this)">قائمة الطلبات</button>
-      <button class="tab-btn" onclick="goTab('waste', this)">تسجيل هدر</button>
-      <button class="tab-btn" onclick="goTab('account', this)">الحساب والسحابة</button>
+      <button class="tab-btn active" onclick="goTab('stock', this)">Precision Stock</button>
+      <button class="tab-btn" onclick="goTab('recipes', this)">Recipes & Pour Cost %</button>
+      <button class="tab-btn" onclick="goTab('orders', this)">Order List</button>
+      <button class="tab-btn" onclick="goTab('waste', this)">Waste Log</button>
+      <button class="tab-btn" onclick="goTab('account', this)">Cloud Sync</button>
     </div>
 
     <!-- 1. STOCK -->
     <section id="tab-stock" class="panel">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-          <h2 style="margin:0;">جرد الأصناف وخصم السكب (Pour Deduction)</h2>
-          <button class="btn soft sm" onclick="runSmartAdvice()">توصية ذكية بضغطة زر</button>
+          <h2 style="margin:0;">Bar Stock & 1-Tap Pour Deduction</h2>
+          <button class="btn soft sm" onclick="runSmartAdvice()">1-Tap AI Bar Advisor</button>
         </div>
         <div class="chips" id="catChips"></div>
         <div id="stockList"></div>
@@ -284,33 +283,33 @@
       </div>
 
       <div class="card">
-        <h2>إضافة صنف جديد بحجم وحدة دقيق</h2>
+        <h2>Add New Item with Exact Unit Size</h2>
         <div class="grid">
-          <div><label>اسم الصنف</label><input id="nName" placeholder="مثال: جيمسون ويسكي" /></div>
+          <div><label>Item Name</label><input id="nName" placeholder="e.g. Jameson Irish Whiskey" /></div>
           <div>
-            <label>القسم</label>
+            <label>Station / Category</label>
             <select id="nCat">
-              <option value="باريستا">باريستا</option>
-              <option value="بارتندر">بارتندر</option>
-              <option value="كريب">كريب</option>
+              <option value="Barista">Barista</option>
+              <option value="Bartender">Bartender</option>
+              <option value="Crepe & Kitchen">Crepe & Kitchen</option>
             </select>
           </div>
           <div>
-            <label>الوحدة</label>
+            <label>Unit Type</label>
             <select id="nUnit" onchange="syncDefaultUnitSize()">
-              <option value="bottle">bottle (قنينة)</option>
-              <option value="L">L (لتر 1000ml)</option>
-              <option value="kg">kg (كغ 1000g)</option>
-              <option value="jar">jar (علبة)</option>
-              <option value="pcs">pcs (حبة)</option>
+              <option value="bottle">bottle (750ml / 1000ml)</option>
+              <option value="L">L (1000ml)</option>
+              <option value="kg">kg (1000g)</option>
+              <option value="jar">jar (750g)</option>
+              <option value="pcs">pcs (1 pc)</option>
             </select>
           </div>
-          <div><label>حجم الوحدة (ml / g / pcs)</label><input id="nUnitSize" type="number" step="1" min="1" value="750" /></div>
-          <div><label>الكمية الحالية</label><input id="nQty" type="number" step="0.001" min="0" value="3" /></div>
-          <div><label>الحد الأدنى (Par)</label><input id="nPar" type="number" step="0.001" min="0" value="5" /></div>
-          <div><label>سعر الوحدة ($)</label><input id="nCost" type="number" step="0.01" min="0" value="24" /></div>
+          <div><label>Unit Size (ml / g / pcs)</label><input id="nUnitSize" type="number" step="1" min="1" value="750" /></div>
+          <div><label>Current Stock</label><input id="nQty" type="number" step="0.001" min="0" value="3" /></div>
+          <div><label>Par Level</label><input id="nPar" type="number" step="0.001" min="0" value="5" /></div>
+          <div><label>Unit Cost ($)</label><input id="nCost" type="number" step="0.01" min="0" value="24" /></div>
         </div>
-        <button class="btn" onclick="addItem()">إضافة للمخزون</button>
+        <button class="btn" onclick="addItem()">Add to Inventory</button>
       </div>
     </section>
 
@@ -318,45 +317,45 @@
     <section id="tab-recipes" class="panel hidden">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-          <h2 style="margin:0;">حاسبة تكلفة الوصفة و Pour Cost %</h2>
-          <button class="btn sm" onclick="deductActiveRecipe()">خصم 1 طلب من المخزون</button>
+          <h2 style="margin:0;">Recipe Costing & Pour Cost %</h2>
+          <button class="btn sm" onclick="deductActiveRecipe()">Deduct 1 Serve from Stock</button>
         </div>
         <div class="grid">
           <div>
-            <label>اختر الوصفة</label>
+            <label>Select Recipe</label>
             <select id="rSelect" onchange="renderRecipes()"></select>
           </div>
           <div>
-            <label>سعر البيع في المنيو ($)</label>
+            <label>Menu Price ($)</label>
             <input id="rMenuPrice" type="number" step="0.01" min="0" onchange="updateRecipePrice()" />
           </div>
         </div>
         <div class="recipe-kpis">
-          <div class="rkpi"><span>تكلفة المشروب / الطلب</span><strong id="rkCost">$0.00</strong></div>
-          <div class="rkpi"><span>سعر البيع</span><strong id="rkPrice">$0.00</strong></div>
-          <div class="rkpi"><span>نسبة التكلفة (Pour Cost %)</span><strong id="rkPourPct">0%</strong></div>
-          <div class="rkpi"><span>الربح الإجمالي (Gross Margin)</span><strong id="rkMargin" style="color:var(--ok);">0%</strong></div>
+          <div class="rkpi"><span>Cost per Serve</span><strong id="rkCost">$0.00</strong></div>
+          <div class="rkpi"><span>Menu Price</span><strong id="rkPrice">$0.00</strong></div>
+          <div class="rkpi"><span>Pour Cost %</span><strong id="rkPourPct">0%</strong></div>
+          <div class="rkpi"><span>Gross Margin</span><strong id="rkMargin" style="color:var(--ok);">0%</strong></div>
         </div>
         <div id="recipeIngList"></div>
         <p id="recipeMsg" style="font-size:0.86rem;color:var(--ok);font-weight:700;margin:8px 0 0;"></p>
       </div>
 
       <div class="card">
-        <h2>إضافة مكون للوصفة الحالية</h2>
+        <h2>Add Ingredient to Active Recipe</h2>
         <div class="grid">
-          <div><label>الصنف من المخزون</label><select id="riItem"></select></div>
-          <div><label>الكمية المستخدمة (ml / g / pcs)</label><input id="riAmount" type="number" step="1" min="1" value="45" /></div>
+          <div><label>Inventory Item</label><select id="riItem"></select></div>
+          <div><label>Pour / Weight (ml / g / pcs)</label><input id="riAmount" type="number" step="1" min="1" value="45" /></div>
         </div>
-        <button class="btn light" onclick="addRecipeIngredient()">إضافة مكون للوصفة</button>
+        <button class="btn light" onclick="addRecipeIngredient()">Add Ingredient</button>
       </div>
 
       <div class="card">
-        <h2>إنشاء وصفة جديدة</h2>
+        <h2>Create New Recipe</h2>
         <div class="grid">
-          <div><label>اسم الوصفة</label><input id="nrName" placeholder="مثال: موهيتو كلاسيك" /></div>
-          <div><label>سعر البيع ($)</label><input id="nrPrice" type="number" step="0.01" min="0" value="8.00" /></div>
+          <div><label>Recipe Name</label><input id="nrName" placeholder="e.g. Classic Mojito" /></div>
+          <div><label>Menu Price ($)</label><input id="nrPrice" type="number" step="0.01" min="0" value="8.00" /></div>
         </div>
-        <button class="btn" onclick="createRecipe()">إنشاء الوصفة</button>
+        <button class="btn" onclick="createRecipe()">Create Recipe</button>
       </div>
     </section>
 
@@ -364,8 +363,8 @@
     <section id="tab-orders" class="panel hidden">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-          <h2 style="margin:0;">الأصناف المطلوب شراؤها اليوم</h2>
-          <button class="btn sm" onclick="copyOrder()">نسخ للواتساب</button>
+          <h2 style="margin:0;">Restock Order List (Below Par)</h2>
+          <button class="btn sm" onclick="copyOrder()">Copy for WhatsApp</button>
         </div>
         <div id="ordersList"></div>
         <p id="orderMsg" style="font-size:0.86rem;color:var(--ok);font-weight:700;"></p>
@@ -375,24 +374,24 @@
     <!-- 4. WASTE -->
     <section id="tab-waste" class="panel hidden">
       <div class="card">
-        <h2>تسجيل هدر أو كسر (يُخصم فوراً من المخزون)</h2>
+        <h2>Log Waste or Breakage (Auto-Deducts Stock)</h2>
         <div class="grid">
-          <div><label>الصنف</label><select id="wItem"></select></div>
-          <div><label>الكمية المهدرة (بنفس وحدة الصنف)</label><input id="wQty" type="number" step="0.001" min="0.001" value="0.5" /></div>
+          <div><label>Item</label><select id="wItem"></select></div>
+          <div><label>Quantity Lost (in item units)</label><input id="wQty" type="number" step="0.001" min="0.001" value="0.5" /></div>
           <div>
-            <label>السبب</label>
+            <label>Reason</label>
             <select id="wReason">
-              <option value="expired">انتهاء صلاحية</option>
-              <option value="spoiled">تلف</option>
-              <option value="breakage">كسر</option>
-              <option value="overpour">سكب زائد</option>
+              <option value="expired">Expired</option>
+              <option value="spoiled">Spoiled</option>
+              <option value="breakage">Breakage</option>
+              <option value="overpour">Overpour / Spill</option>
             </select>
           </div>
         </div>
-        <button class="btn danger" onclick="addWaste()">حفظ الهدر</button>
+        <button class="btn danger" onclick="addWaste()">Save Waste Log</button>
       </div>
       <div class="card">
-        <h2>سجل الهدر</h2>
+        <h2>Waste History</h2>
         <div id="wasteList"></div>
       </div>
     </section>
@@ -400,18 +399,18 @@
     <!-- 5. ACCOUNT & CLOUD SYNC -->
     <section id="tab-account" class="panel hidden">
       <div class="card">
-        <h2>حفظ ومزامنة البيانات على السحابة (Supabase)</h2>
+        <h2>Cloud Backup & Sync (Supabase)</h2>
         <div class="grid">
-          <div><label>البريد الإلكتروني</label><input id="aEmail" type="email" placeholder="bar@example.com" /></div>
-          <div><label>كلمة المرور</label><input id="aPass" type="password" placeholder="••••••" /></div>
-          <div><label>اسم البار / الكافيه</label><input id="aBarName" placeholder="BarMX Lounge" value="BarMX Lounge" /></div>
+          <div><label>Email</label><input id="aEmail" type="email" placeholder="bar@example.com" /></div>
+          <div><label>Password</label><input id="aPass" type="password" placeholder="••••••" /></div>
+          <div><label>Venue Name</label><input id="aBarName" placeholder="BarMX Lounge" value="BarMX Lounge" /></div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn" onclick="loginSb()">تسجيل الدخول</button>
-          <button class="btn light" onclick="signupSb()">إنشاء حساب</button>
-          <button class="btn soft" onclick="syncToCloud()">مزامنة للسحابة</button>
-          <button class="btn light" onclick="pullFromCloud()">جلب من السحابة</button>
-          <button class="btn light" onclick="logoutSb()">تسجيل الخروج</button>
+          <button class="btn" onclick="loginSb()">Sign In</button>
+          <button class="btn light" onclick="signupSb()">Create Account</button>
+          <button class="btn soft" onclick="syncToCloud()">Sync to Cloud</button>
+          <button class="btn light" onclick="pullFromCloud()">Pull from Cloud</button>
+          <button class="btn light" onclick="logoutSb()">Sign Out</button>
         </div>
         <p id="aMsg" style="font-size:0.86rem;color:var(--muted);margin-top:10px;font-weight:600;"></p>
       </div>
@@ -422,32 +421,32 @@
   <div id="payModal" class="modal-bg hidden" onclick="if(event.target===this) closePay()">
     <div class="modal">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <h2 style="margin:0;">اشتراك JIGGER Pro</h2>
-        <button class="btn light sm" onclick="closePay()">إغلاق</button>
+        <h2 style="margin:0;">Upgrade to JIGGER Pro</h2>
+        <button class="btn light sm" onclick="closePay()">Close</button>
       </div>
-      <label>الباقة</label>
+      <label>Select Plan</label>
       <select id="payPlan" onchange="updatePay()">
-        <option value="19">شهري — $19</option>
-        <option value="49">إعداد بار كامل — $49</option>
+        <option value="19">Monthly Pro — $19</option>
+        <option value="49">Full Bar Setup — $49</option>
       </select>
       <div class="pay-box">
-        <strong>1. دفع فوري بالعملات الرقمية (NOWPayments)</strong>
-        <p style="margin:4px 0 8px;font-size:0.83rem;color:var(--muted);">يولّد فاتورة رسمية ويصلك إشعار تليغرام فور الدفع.</p>
-        <button class="btn sm" onclick="payNow()">فتح فاتورة NOWPayments</button>
+        <strong>1. Instant Crypto Checkout (NOWPayments)</strong>
+        <p style="margin:4px 0 8px;font-size:0.83rem;color:var(--muted);">Generates an official invoice across 300+ coins with instant confirmation.</p>
+        <button class="btn sm" onclick="payNow()">Open NOWPayments Invoice</button>
         <p id="npMsg" style="font-size:0.82rem;margin:6px 0 0;color:var(--primary);font-weight:600;"></p>
       </div>
       <div class="pay-box">
-        <strong>2. الدفع بالبطاقة / Apple Pay ← يصلك USDT</strong>
-        <div style="margin-top:6px;"><a id="onramperLink" class="btn sm" href="#" target="_blank" rel="noopener">الدفع بالبطاقة عبر Onramper</a></div>
+        <strong>2. Card / Apple Pay via Onramper</strong>
+        <div style="margin-top:6px;"><a id="onramperLink" class="btn sm" href="#" target="_blank" rel="noopener">Pay by Card (Onramper)</a></div>
       </div>
       <div class="pay-box">
-        <strong>3. تحويل USDT مباشر (شبكة Polygon)</strong>
+        <strong>3. Direct USDT Transfer (Polygon Network)</strong>
         <div class="mono">0x406dab82a4eBC9409Cc97851af51B4BCce49e9A5</div>
-        <button class="btn light sm" onclick="copyWallet()">نسخ العنوان</button>
+        <button class="btn light sm" onclick="copyWallet()">Copy Wallet Address</button>
       </div>
       <div class="pay-box">
-        <strong>4. متجر Getly</strong>
-        <div style="margin-top:6px;"><a class="btn soft sm" href="https://www.getly.store/store/zero-capital-mxcr84x9?sref=zero-capital-mxcr84x9" target="_blank" rel="noopener">فتح المتجر</a></div>
+        <strong>4. Getly Digital Store</strong>
+        <div style="margin-top:6px;"><a class="btn soft sm" href="https://www.getly.store/store/zero-capital-mxcr84x9?sref=zero-capital-mxcr84x9" target="_blank" rel="noopener">Open Getly Store</a></div>
       </div>
     </div>
   </div>
@@ -505,64 +504,64 @@
     }
 
     const UNIT_META = {
-      bottle: { label: "قنينة", defaultSize: 750, baseUnit: "ml" },
-      L: { label: "لتر", defaultSize: 1000, baseUnit: "ml" },
-      kg: { label: "كغ", defaultSize: 1000, baseUnit: "g" },
-      jar: { label: "علبة", defaultSize: 750, baseUnit: "g" },
-      pcs: { label: "حبة", defaultSize: 1, baseUnit: "pcs" }
+      bottle: { label: "bottle", defaultSize: 750, baseUnit: "ml" },
+      L: { label: "L", defaultSize: 1000, baseUnit: "ml" },
+      kg: { label: "kg", defaultSize: 1000, baseUnit: "g" },
+      jar: { label: "jar", defaultSize: 750, baseUnit: "g" },
+      pcs: { label: "pcs", defaultSize: 1, baseUnit: "pcs" }
     };
 
     const REASON_LABELS = {
-      expired: "انتهاء صلاحية",
-      spoiled: "تلف",
-      breakage: "كسر",
-      overpour: "سكب زائد"
+      expired: "Expired",
+      spoiled: "Spoiled",
+      breakage: "Breakage",
+      overpour: "Overpour / Spill"
     };
 
     const DEFAULT_DATA = {
       items: [
-        { name: "بن إسبريسو", cat: "باريستا", qty: 3.5, par: 8, unit: "kg", unitSize: 1000, baseUnit: "g", cost: 18 },
-        { name: "حليب طازج", cat: "باريستا", qty: 12, par: 10, unit: "L", unitSize: 1000, baseUnit: "ml", cost: 2 },
-        { name: "سيروب فانيلا", cat: "باريستا", qty: 2, par: 4, unit: "bottle", unitSize: 750, baseUnit: "ml", cost: 9 },
-        { name: "جيمسون ويسكي", cat: "بارتندر", qty: 3, par: 5, unit: "bottle", unitSize: 750, baseUnit: "ml", cost: 24 },
-        { name: "فودكا هاوس", cat: "بارتندر", qty: 3, par: 6, unit: "bottle", unitSize: 1000, baseUnit: "ml", cost: 14 },
-        { name: "عجينة كريب جاهزة", cat: "كريب", qty: 3, par: 5, unit: "kg", unitSize: 1000, baseUnit: "g", cost: 6 },
-        { name: "نوتيلا", cat: "كريب", qty: 2, par: 4, unit: "jar", unitSize: 750, baseUnit: "g", cost: 11 }
+        { name: "Espresso Beans", cat: "Barista", qty: 3.5, par: 8, unit: "kg", unitSize: 1000, baseUnit: "g", cost: 18 },
+        { name: "Fresh Milk", cat: "Barista", qty: 12, par: 10, unit: "L", unitSize: 1000, baseUnit: "ml", cost: 2 },
+        { name: "Vanilla Syrup", cat: "Barista", qty: 2, par: 4, unit: "bottle", unitSize: 750, baseUnit: "ml", cost: 9 },
+        { name: "Jameson Irish Whiskey", cat: "Bartender", qty: 3, par: 5, unit: "bottle", unitSize: 750, baseUnit: "ml", cost: 24 },
+        { name: "House Vodka", cat: "Bartender", qty: 3, par: 6, unit: "bottle", unitSize: 1000, baseUnit: "ml", cost: 14 },
+        { name: "Crepe Batter Mix", cat: "Crepe & Kitchen", qty: 3, par: 5, unit: "kg", unitSize: 1000, baseUnit: "g", cost: 6 },
+        { name: "Nutella Spread", cat: "Crepe & Kitchen", qty: 2, par: 4, unit: "jar", unitSize: 750, baseUnit: "g", cost: 11 }
       ],
       recipes: [
         {
-          name: "جيمسون ساور (Whiskey Sour)",
+          name: "Jameson Whiskey Sour",
           menuPrice: 9.0,
           ingredients: [
-            { itemName: "جيمسون ويسكي", amount: 45 },
-            { itemName: "سيروب فانيلا", amount: 15 }
+            { itemName: "Jameson Irish Whiskey", amount: 45 },
+            { itemName: "Vanilla Syrup", amount: 15 }
           ]
         },
         {
-          name: "لاتيه فانيلا (Vanilla Latte)",
+          name: "Iced Vanilla Latte",
           menuPrice: 4.5,
           ingredients: [
-            { itemName: "بن إسبريسو", amount: 18 },
-            { itemName: "حليب طازج", amount: 220 },
-            { itemName: "سيروب فانيلا", amount: 15 }
+            { itemName: "Espresso Beans", amount: 18 },
+            { itemName: "Fresh Milk", amount: 220 },
+            { itemName: "Vanilla Syrup", amount: 15 }
           ]
         },
         {
-          name: "كريب نوتيلا (Nutella Crepe)",
+          name: "Nutella Crepe",
           menuPrice: 6.5,
           ingredients: [
-            { itemName: "عجينة كريب جاهزة", amount: 120 },
-            { itemName: "نوتيلا", amount: 60 }
+            { itemName: "Crepe Batter Mix", amount: 120 },
+            { itemName: "Nutella Spread", amount: 60 }
           ]
         }
       ],
-      waste: [{ name: "حليب طازج", qty: 1, unit: "L", reason: "expired", costCents: 200 }]
+      waste: [{ name: "Fresh Milk", qty: 1, unit: "L", reason: "expired", costCents: 200 }]
     };
 
-    const STORAGE_KEY = "jigger_barmx_v5";
+    const STORAGE_KEY = "jigger_barmx_en_v5";
     let data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || DEFAULT_DATA;
     if (!data.recipes) data.recipes = DEFAULT_DATA.recipes;
-    let activeCat = "الكل";
+    let activeCat = "All";
     let activeRecipeIdx = 0;
 
     function save() {
@@ -602,12 +601,12 @@
       document.getElementById("kVal").textContent = "$" + fromCents(invCents);
       document.getElementById("kWaste").textContent = "$" + fromCents(wasteCents);
 
-      const cats = ["الكل", "باريستا", "بارتندر", "كريب"];
+      const cats = ["All", "Barista", "Bartender", "Crepe & Kitchen"];
       document.getElementById("catChips").innerHTML = cats
         .map((c) => `<button class="chip ${activeCat === c ? "active" : ""}" onclick="activeCat='${c}';render()">${c}</button>`)
         .join("");
 
-      const list = activeCat === "الكل" ? data.items : data.items.filter((i) => i.cat === activeCat);
+      const list = activeCat === "All" ? data.items : data.items.filter((i) => i.cat === activeCat);
       document.getElementById("stockList").innerHTML = list
         .map((it) => {
           const idx = data.items.indexOf(it);
@@ -615,8 +614,8 @@
           const quickPour = it.baseUnit === "ml" ? 45 : it.baseUnit === "g" ? 30 : 1;
           return `<div class="item-row">
             <div class="item-info">
-              <strong>${it.name} <span class="badge ${low ? "low" : "ok"}">${low ? "ناقص" : "متوفر"}</span></strong>
-              <small>${it.cat} · الحد الأدنى: ${formatQty(it.par)} ${unitLabel(it.unit)} · حجم الوحدة: ${it.unitSize} ${it.baseUnit} · $${fromCents(toCents(it.cost))}</small>
+              <strong>${it.name} <span class="badge ${low ? "low" : "ok"}">${low ? "Low" : "In Stock"}</span></strong>
+              <small>${it.cat} · Par: ${formatQty(it.par)} ${unitLabel(it.unit)} · Size: ${it.unitSize} ${it.baseUnit} · $${fromCents(toCents(it.cost))}</small>
             </div>
             <div class="controls">
               <button class="btn light sm" onclick="chg(${idx}, 0.5)">+0.5</button>
@@ -636,12 +635,12 @@
               const deficit = calcParDeficit(i.par, i.qty);
               const estCents = Math.round(deficit * toCents(i.cost));
               return `<div class="item-row">
-                <div class="item-info"><strong>${i.name}</strong><small>${i.cat} · المتاح: ${formatQty(i.qty)} ${unitLabel(i.unit)} · التكلفة المقدرة: $${fromCents(estCents)}</small></div>
-                <div><strong style="color:var(--danger);">اطلب ${formatQty(deficit)} ${unitLabel(i.unit)}</strong></div>
+                <div class="item-info"><strong>${i.name}</strong><small>${i.cat} · On Hand: ${formatQty(i.qty)} ${unitLabel(i.unit)} · Est. Cost: $${fromCents(estCents)}</small></div>
+                <div><strong style="color:var(--danger);">Order ${formatQty(deficit)} ${unitLabel(i.unit)}</strong></div>
               </div>`;
             })
             .join("")
-        : `<p style="color:var(--ok);font-weight:700;">ممتاز، لا توجد نواقص اليوم.</p>`;
+        : `<p style="color:var(--ok);font-weight:700;">All items are above par level today.</p>`;
 
       const itemOptions = data.items.map((i) => `<option value="${i.name}">${i.name} (${unitLabel(i.unit)} · ${i.unitSize}${i.baseUnit})</option>`).join("");
       document.getElementById("wItem").innerHTML = itemOptions;
@@ -682,11 +681,11 @@
         .map((ln, idx) => `<div class="item-row">
           <div class="item-info">
             <strong>${ln.itemName}</strong>
-            <small>الكمية: ${ln.amount} ${ln.baseUnit} · الخصم: ${formatQty(ln.deductUnits)} ${ln.item ? unitLabel(ln.item.unit) : ""}</small>
+            <small>Amount: ${ln.amount} ${ln.baseUnit} · Deducts: ${formatQty(ln.deductUnits)} ${ln.item ? unitLabel(ln.item.unit) : ""}</small>
           </div>
           <div class="controls">
             <span class="badge soft">$${fromCents(ln.costCents)}</span>
-            <button class="btn light sm" onclick="removeRecipeIng(${idx})">حذف</button>
+            <button class="btn light sm" onclick="removeRecipeIng(${idx})">Remove</button>
           </div>
         </div>`)
         .join("");
@@ -765,7 +764,7 @@
           ln.item.qty = applyDelta(ln.item.qty, -ln.deductUnits);
         }
       });
-      document.getElementById("recipeMsg").textContent = `تم خصم مكونات (${recipe.name}) بتكلفة $${fromCents(m.totalCostCents)} بدقة كاملة.`;
+      document.getElementById("recipeMsg").textContent = `Deducted 1 serve of ${recipe.name} (Cost: $${fromCents(m.totalCostCents)}).`;
       save();
     }
 
@@ -788,26 +787,26 @@
 
     function copyOrder() {
       const lows = data.items.filter((i) => toMilli(i.qty) < toMilli(i.par));
-      if (!lows.length) return (document.getElementById("orderMsg").textContent = "لا توجد نواقص.");
-      const txt = "طلبية اليوم (JIGGER by BarMX):\n" + lows.map((i) => `- ${i.name}: ${formatQty(calcParDeficit(i.par, i.qty))} ${unitLabel(i.unit)}`).join("\n");
+      if (!lows.length) return (document.getElementById("orderMsg").textContent = "No items below par.");
+      const txt = "Today's Restock Order (JIGGER by BarMX):\n" + lows.map((i) => `- ${i.name}: ${formatQty(calcParDeficit(i.par, i.qty))} ${unitLabel(i.unit)}`).join("\n");
       navigator.clipboard?.writeText(txt);
-      document.getElementById("orderMsg").textContent = "تم نسخ الطلبية (" + lows.length + " أصناف).";
+      document.getElementById("orderMsg").textContent = "Copied order list (" + lows.length + " items).";
     }
 
     async function runSmartAdvice() {
       const box = document.getElementById("aiBox");
       box.classList.remove("hidden");
-      box.textContent = "جاري تجهيز التوصية...";
+      box.textContent = "Generating AI bar insights...";
       try {
         const res = await fetch(`${SUPABASE_URL}/functions/v1/ai-advisor`, {
           method: "POST",
           headers: { "Content-Type": "application/json", "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY },
-          body: JSON.stringify({ items: data.items, waste: data.waste, recipes: data.recipes })
+          body: JSON.stringify({ items: data.items, waste: data.waste, recipes: data.recipes, language: "en" })
         });
         const r = await res.json();
-        box.textContent = r.reply || "تعذر جلب التوصية حالياً.";
+        box.textContent = r.reply || "Unable to fetch advice right now.";
       } catch (e) {
-        box.textContent = "تعذر الاتصال بالسيرفر.";
+        box.textContent = "Unable to reach the advisor server.";
       }
     }
 
@@ -820,13 +819,13 @@
 
     function copyWallet() {
       navigator.clipboard?.writeText(WALLET);
-      alert("تم نسخ عنوان USDT Polygon");
+      alert("Copied USDT Polygon address");
     }
 
     async function payNow() {
       const amount = Number(document.getElementById("payPlan").value);
       const m = document.getElementById("npMsg");
-      m.textContent = "جاري إنشاء الفاتورة...";
+      m.textContent = "Creating invoice...";
       try {
         const res = await fetch(`${SUPABASE_URL}/functions/v1/create-invoice`, {
           method: "POST",
@@ -834,10 +833,10 @@
           body: JSON.stringify({ amount, planName: "JIGGER Pro" })
         });
         const r = await res.json();
-        if (r.invoice_url) { m.textContent = "تم الإنشاء!"; window.open(r.invoice_url, "_blank", "noopener"); }
-        else m.textContent = "استخدم خيار USDT أو Getly بالأسفل.";
+        if (r.invoice_url) { m.textContent = "Invoice ready!"; window.open(r.invoice_url, "_blank", "noopener"); }
+        else m.textContent = "Please use USDT or Getly below.";
       } catch (e) {
-        m.textContent = "تعذر الاتصال ببوابة الدفع.";
+        m.textContent = "Unable to connect to payment gateway.";
       }
     }
 
@@ -846,7 +845,7 @@
         email: document.getElementById("aEmail").value.trim(),
         password: document.getElementById("aPass").value
       });
-      document.getElementById("aMsg").textContent = error ? error.message : "تم الدخول: " + d.user.email;
+      document.getElementById("aMsg").textContent = error ? error.message : "Signed in as: " + d.user.email;
     }
 
     async function signupSb() {
@@ -854,12 +853,12 @@
         email: document.getElementById("aEmail").value.trim(),
         password: document.getElementById("aPass").value
       });
-      document.getElementById("aMsg").textContent = error ? error.message : "تحقق من بريدك الإلكتروني لتأكيد الحساب.";
+      document.getElementById("aMsg").textContent = error ? error.message : "Check your email to confirm your account.";
     }
 
     async function logoutSb() {
       await sb.auth.signOut();
-      document.getElementById("aMsg").textContent = "تم تسجيل الخروج.";
+      document.getElementById("aMsg").textContent = "Signed out.";
     }
 
     async function ensureUserBar(user) {
@@ -869,7 +868,7 @@
       if (bars && bars.length) return bars[0];
       const { data: created, error: createErr } = await sb
         .from("bars")
-        .insert({ owner_id: user.id, name: barName, owner_email: user.email, language: "ar" })
+        .insert({ owner_id: user.id, name: barName, owner_email: user.email, language: "en" })
         .select()
         .single();
       if (createErr) throw createErr;
@@ -879,8 +878,8 @@
     async function syncToCloud() {
       const msg = document.getElementById("aMsg");
       const { data: authData } = await sb.auth.getUser();
-      if (!authData?.user) return (msg.textContent = "سجّل الدخول أولاً للمزامنة مع السحابة.");
-      msg.textContent = "جاري المزامنة...";
+      if (!authData?.user) return (msg.textContent = "Please sign in first to sync with the cloud.");
+      msg.textContent = "Syncing to cloud...";
       try {
         const bar = await ensureUserBar(authData.user);
         await sb.from("items").delete().eq("bar_id", bar.id);
@@ -912,17 +911,17 @@
           const { error: wErr } = await sb.from("waste_logs").insert(wasteRows);
           if (wErr) throw wErr;
         }
-        msg.textContent = `تمت المزامنة بنجاح (${data.items.length} صنف و ${data.waste.length} سجل هدر) إلى ${bar.name}.`;
+        msg.textContent = `Synced ${data.items.length} items and ${data.waste.length} waste logs to ${bar.name}.`;
       } catch (e) {
-        msg.textContent = "خطأ في المزامنة: " + e.message;
+        msg.textContent = "Sync error: " + e.message;
       }
     }
 
     async function pullFromCloud() {
       const msg = document.getElementById("aMsg");
       const { data: authData } = await sb.auth.getUser();
-      if (!authData?.user) return (msg.textContent = "سجّل الدخول أولاً لجلب البيانات.");
-      msg.textContent = "جاري الجلب من السحابة...";
+      if (!authData?.user) return (msg.textContent = "Please sign in first to pull data.");
+      msg.textContent = "Pulling from cloud...";
       try {
         const bar = await ensureUserBar(authData.user);
         const { data: cloudItems, error: iErr } = await sb.from("items").select("*").eq("bar_id", bar.id).order("shelf_order");
@@ -933,8 +932,8 @@
           data.items = cloudItems.map((ci) => {
             const meta = UNIT_META[ci.unit] || UNIT_META.bottle;
             return {
-              name: ci.name_ar || ci.name,
-              cat: ci.category || "بارتندر",
+              name: ci.name || ci.name_ar,
+              cat: ci.category || "Bartender",
               qty: round3(ci.in_stock),
               par: round3(ci.par_level),
               unit: ci.unit,
@@ -954,9 +953,9 @@
           }));
         }
         save();
-        msg.textContent = `تم جلب ${data.items.length} صنف من السحابة.`;
+        msg.textContent = `Pulled ${data.items.length} items from cloud.`;
       } catch (e) {
-        msg.textContent = "خطأ في الجلب: " + e.message;
+        msg.textContent = "Pull error: " + e.message;
       }
     }
 
