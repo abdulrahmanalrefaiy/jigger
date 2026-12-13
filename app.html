@@ -417,7 +417,14 @@
       </div>
 
       <div class="pay-option">
-        <h3>1. دفع USDT مباشر (عمولة 0%)</h3>
+        <h3>1. الدفع الفوري عبر NOWPayments (340+ عملة رقمية ← USDT)</h3>
+        <p>يدفع العميل بأي عملة رقمية (BTC, ETH, SOL, USDT...) وتصلك مباشرة كـ USDT لمحفظتك.</p>
+        <button class="btn" onclick="payWithNowPayments()">إنشاء فاتورة NOWPayments والدفع الآن</button>
+        <p id="npStatus" class="status-bar"></p>
+      </div>
+
+      <div class="pay-option">
+        <h3>2. دفع USDT مباشر (عمولة 0%)</h3>
         <p>الشبكة المعتمدة: <strong id="modalNetLabel">TRC20</strong></p>
         <div class="mono" id="modalWalletText">لم يتم إدخال عنوان المحفظة بعد — أضفه من تبويب الإعدادات.</div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
@@ -429,14 +436,14 @@
       </div>
 
       <div class="pay-option">
-        <h3>2. الدفع بالبطاقة / Apple Pay ← يصلك USDT</h3>
+        <h3>3. الدفع بالبطاقة / Apple Pay ← يصلك USDT</h3>
         <p>يدفع العميل بالفيزا أو الماستركارد أو Apple Pay عبر Onramper وتصل الـ USDT مباشرة لمحفظتك (مناسب لمبالغ 20$+).</p>
         <a id="onramperBtn" class="btn purple" href="#" target="_blank" rel="noopener">الدفع بالبطاقة عبر Onramper</a>
         <p id="onramperWarn" class="status-bar"></p>
       </div>
 
       <div class="pay-option">
-        <h3>3. الدفع بالبطاقة (للمبالغ الصغيرة والمنتجات الرقمية)</h3>
+        <h3>4. الدفع بالبطاقة (للمبالغ الصغيرة والمنتجات الرقمية)</h3>
         <p>دفع فوري بالبطاقة عبر متجر Zero Capital على Getly.</p>
         <a class="btn warn" href="https://www.getly.store/store/zero-capital-mxcr84x9?sref=zero-capital-mxcr84x9" target="_blank" rel="noopener">الدفع عبر متجر Getly</a>
       </div>
@@ -688,6 +695,34 @@
       };
       saveState();
       document.getElementById("cfgMsg").textContent = "تم حفظ عنوان محفظة USDT وإعدادات الدفع بنجاح.";
+    }
+
+    async function payWithNowPayments() {
+      const amount = Number(document.getElementById("payPlan").value || 19);
+      const sel = document.getElementById("payPlan");
+      const planName = sel.options[sel.selectedIndex]?.text || "JIGGER Pro";
+      const st = document.getElementById("npStatus");
+      st.textContent = "جاري إنشاء رابط الفاتورة...";
+      try {
+        const res = await fetch(`${SUPABASE_URL}/functions/v1/create-invoice`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_KEY,
+            "Authorization": "Bearer " + SUPABASE_KEY
+          },
+          body: JSON.stringify({ amount, planName })
+        });
+        const data = await res.json();
+        if (data.invoice_url) {
+          st.textContent = "تم إنشاء الفاتورة! جاري الفتح...";
+          window.open(data.invoice_url, "_blank", "noopener");
+        } else {
+          st.textContent = "فعّل Edge Function (create-invoice) في Supabase أو استخدم الدفع المباشر بالأسفل.";
+        }
+      } catch (e) {
+        st.textContent = "تعذر الاتصال بالسيرفر: " + e.message;
+      }
     }
 
     function openPayModal() {
