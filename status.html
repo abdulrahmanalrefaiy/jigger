@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BarMX / JIGGER — لوحة المتابعة الحية وخطة الأولويات</title>
+  <title>BarMX / JIGGER — مركز التحكم البصري والأتمتة الحية</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -15,12 +15,15 @@
       --text: #0f172a;
       --muted: #475569;
       --teal: #0f766e;
+      --teal-dark: #0d5e58;
       --teal-soft: #ccfbf1;
       --amber: #b45309;
       --amber-soft: #fef3c7;
-      --slate-soft: #f1f5f9;
       --green: #15803d;
       --green-soft: #dcfce7;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --slate-soft: #f1f5f9;
     }
     * { box-sizing: border-box; }
     body {
@@ -28,161 +31,131 @@
       font-family: 'Tajawal', 'Inter', system-ui, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.55;
     }
-    .wrap {
-      max-width: 1040px;
-      margin: 0 auto;
-      padding: 24px 16px 56px;
-    }
+    .wrap { max-width: 1220px; margin: 0 auto; padding: 18px 16px 56px; }
     .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px 22px;
-      margin-bottom: 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px 20px; margin-bottom: 16px;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .pulse-dot {
+      width: 12px; height: 12px; border-radius: 50%; background: #10b981;
+      box-shadow: 0 0 0 0 rgba(16,185,129,0.55); animation: pulse 2s infinite;
     }
-    .badge-dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: #10b981;
-      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
-    }
-    h1 { margin: 0; font-size: 1.35rem; font-weight: 800; }
-    .sub { color: var(--muted); font-size: 0.92rem; margin: 2px 0 0; }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(16,185,129,0.55); } 70% { box-shadow: 0 0 0 10px rgba(16,185,129,0); } 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); } }
+    h1 { margin: 0; font-size: 1.25rem; font-weight: 800; }
+    .sub { color: var(--muted); font-size: 0.85rem; margin: 2px 0 0; }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; }
     .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 9px 14px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      text-decoration: none;
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-family: inherit;
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 10px;
+      font-size: 0.86rem; font-weight: 700; text-decoration: none; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text); font-family: inherit;
     }
-    .btn-primary {
-      background: var(--teal);
-      border-color: var(--teal);
-      color: #fff;
+    .btn:hover { background: #f8fafc; }
+    .btn-primary { background: var(--teal); border-color: var(--teal); color: #fff; }
+    .btn-primary:hover { background: var(--teal-dark); }
+    .btn-danger { background: var(--red-soft); border-color: #fecaca; color: var(--red); }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; border-radius: 8px; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+    .stat-label { color: var(--muted); font-size: 0.82rem; font-weight: 600; }
+    .stat-val { font-size: 1.35rem; font-weight: 800; margin: 3px 0; color: var(--teal); }
+    .stat-note { font-size: 0.78rem; color: var(--muted); }
+
+    /* Workflow Canvas (Make / n8n style) */
+    .canvas-shell {
+      display: grid; grid-template-columns: 1fr 330px; gap: 14px; margin-bottom: 16px;
     }
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
+    @media (max-width: 960px) { .canvas-shell { grid-template-columns: 1fr; } }
+    .canvas-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+      display: flex; flex-direction: column;
     }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
+    .canvas-head {
+      padding: 12px 16px; border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .stat-label { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
-    .stat-val { font-size: 1.45rem; font-weight: 800; margin: 4px 0; color: var(--teal); }
-    .stat-note { font-size: 0.82rem; color: var(--muted); }
-    .section-title {
-      font-size: 1.1rem;
-      font-weight: 800;
-      margin: 0 0 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    .canvas-board {
+      position: relative; height: 470px; overflow: auto;
+      background-color: #f8fafc;
+      background-image: radial-gradient(#cbd5e1 1.2px, transparent 1.2px);
+      background-size: 22px 22px;
+      user-select: none;
     }
-    .pill {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
+    .canvas-inner { position: relative; width: 1080px; height: 460px; }
+    svg.wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .wire-path { fill: none; stroke: #94a3b8; stroke-width: 2.5; }
+    .wire-active { fill: none; stroke: var(--teal); stroke-width: 2.5; stroke-dasharray: 7 7; animation: flow 1.1s linear infinite; }
+    @keyframes flow { to { stroke-dashoffset: -14; } }
+
+    .node {
+      position: absolute; width: 195px; background: #fff; border: 2px solid var(--border);
+      border-radius: 14px; padding: 10px 12px; cursor: grab;
+      box-shadow: 0 4px 14px rgba(15,23,42,0.06); transition: border-color .15s, box-shadow .15s;
     }
+    .node:active { cursor: grabbing; }
+    .node.selected { border-color: var(--teal); box-shadow: 0 0 0 4px rgba(15,118,110,0.14); }
+    .node.paused { opacity: 0.65; border-style: dashed; }
+    .node-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+    .node-icon { font-size: 1.1rem; }
+    .node-status {
+      font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      background: var(--green-soft); color: var(--green);
+    }
+    .node.paused .node-status { background: var(--slate-soft); color: var(--muted); }
+    .node-title { font-weight: 800; font-size: 0.88rem; }
+    .node-sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .node-meta { font-size: 0.72rem; color: var(--teal); font-weight: 700; margin-top: 6px; }
+
+    .inspector label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--muted); margin: 10px 0 4px; }
+    .inspector input, .inspector select, .inspector textarea {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px;
+      font-family: inherit; font-size: 0.86rem; background: #fff;
+    }
+
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; margin-top: 16px; }
+    .section-title { font-size: 1.05rem; font-weight: 800; margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
     .pill-p1 { background: var(--teal-soft); color: var(--teal); }
     .pill-p2 { background: var(--amber-soft); color: var(--amber); }
     .pill-p3 { background: var(--green-soft); color: var(--green); }
     .pill-paused { background: var(--slate-soft); color: var(--muted); }
-    .list { display: flex; flex-direction: column; gap: 10px; }
-    .row {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: #fcfcfd;
+
+    .task-row {
+      border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      background: #fcfcfd; margin-bottom: 8px;
     }
-    .row-main { max-width: 720px; }
-    .row-title { font-weight: 700; font-size: 0.98rem; }
-    .row-desc { font-size: 0.87rem; color: var(--muted); margin-top: 2px; }
-    .two-col {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 16px;
-      margin-top: 18px;
+    .task-row.is-paused { opacity: 0.6; }
+    .log-box {
+      background: #0f172a; color: #e2e8f0; border-radius: 12px; padding: 12px;
+      font-family: 'Inter', monospace; font-size: 0.78rem; height: 240px; overflow: auto;
+      direction: ltr; text-align: left;
     }
-    .links-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 10px;
-    }
-    .link-box {
-      display: block;
-      padding: 12px 14px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      text-decoration: none;
-      color: var(--text);
-      background: #fcfcfd;
-      font-weight: 700;
-      font-size: 0.9rem;
-    }
-    .link-box span {
-      display: block;
-      font-weight: 400;
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-    .timeline-item {
-      border-right: 3px solid var(--teal);
-      padding-right: 12px;
-      margin-bottom: 12px;
-    }
-    .timeline-date { font-size: 0.78rem; color: var(--teal); font-weight: 700; }
-    .timeline-text { font-size: 0.9rem; margin-top: 2px; }
+    .log-line { margin-bottom: 5px; }
+    .log-ok { color: #34d399; }
+    .log-info { color: #38bdf8; }
+    .log-err { color: #f87171; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="topbar">
       <div class="brand">
-        <div class="badge-dot" id="liveDot"></div>
+        <div class="pulse-dot"></div>
         <div>
-          <h1>لوحة المتابعة الحية — BarMX / JIGGER &amp; Getly</h1>
+          <h1>مركز التحكم البصري والأتمتة الحية — BarMX / JIGGER</h1>
           <p class="sub">آخر فحص حي: <span id="lastCheck">جاري الفحص...</span></p>
         </div>
       </div>
       <div class="actions">
-        <button class="btn btn-primary" onclick="runLiveChecks()">تحديث الفحص الحي</button>
-        <a class="btn" href="https://barmx.pages.dev/" target="_blank">الصفحة الترحيبية</a>
-        <a class="btn" href="https://barmx.pages.dev/app.html" target="_blank">تطبيق JIGGER</a>
+        <button class="btn btn-primary" onclick="runLiveChecks()">فحص حي شامل الآن</button>
+        <button class="btn" onclick="triggerAutopilotNow()">تشغيل محرك النمو (Groq + Telegram)</button>
+        <a class="btn" href="https://barmx.pages.dev/" target="_blank">الموقع</a>
+        <a class="btn" href="https://barmx.pages.dev/app.html" target="_blank">التطبيق</a>
       </div>
     </div>
 
@@ -193,106 +166,87 @@
         <div class="stat-note">barmx.pages.dev + /app.html</div>
       </div>
       <div class="card">
-        <div class="stat-label">الأتمتة الخارجية 24/7</div>
-        <div class="stat-val">نشطة (0 نقاط)</div>
-        <div class="stat-note">Supabase pg_cron كل 8 ساعات</div>
+        <div class="stat-label">العقد النشطة في سير العمل</div>
+        <div class="stat-val" id="activeNodesStat">7 / 7</div>
+        <div class="stat-note">تعمل خارجياً بدون استهلاك نقاط</div>
       </div>
       <div class="card">
-        <div class="stat-label">البارات المسجلة بقاعدة البيانات</div>
+        <div class="stat-label">البارات المسجلة (Supabase)</div>
         <div class="stat-val" id="barsCount">...</div>
-        <div class="stat-note">جدول bars في Supabase</div>
+        <div class="stat-note">جدول bars المباشر</div>
       </div>
       <div class="card">
-        <div class="stat-label">حملة التواصل الحالية</div>
-        <div class="stat-val">15 مسودة جاهزة</div>
-        <div class="stat-note">إرسال متباعد: رسالة كل 30 دقيقة</div>
+        <div class="stat-label">وتيرة الإرسال الآمنة</div>
+        <div class="stat-val" id="cadenceStat">1 / 30 دقيقة</div>
+        <div class="stat-note">15 مسودة ضيافة جاهزة</div>
       </div>
     </div>
 
-    <div class="card">
-      <div class="section-title">
-        <span>ترتيب المهام حسب الأولوية (الأعلى عائداً أولاً)</span>
-        <span class="pill pill-p1">الهدف: أول عميل مدفوع</span>
+    <div class="canvas-shell">
+      <div class="canvas-card">
+        <div class="canvas-head">
+          <div>
+            <strong>خريطة سير العمل المؤتمتة (اسحب العقد أو اضغط على أي عقدة للتحكم بها)</strong>
+          </div>
+          <div class="actions">
+            <button class="btn btn-sm btn-primary" onclick="addNewNode()">+ إضافة عقدة</button>
+            <button class="btn btn-sm" onclick="resetWorkspace()">إعادة ضبط الافتراضي</button>
+          </div>
+        </div>
+        <div class="canvas-board" id="canvasBoard">
+          <div class="canvas-inner" id="canvasInner">
+            <svg class="wires" id="wiresSvg"></svg>
+          </div>
+        </div>
       </div>
-      <div class="list">
-        <div class="row">
-          <div class="row-main">
-            <div class="row-title">1. التشغيل الخارجي المستمر (Supabase pg_cron + Groq + Telegram)</div>
-            <div class="row-desc">يفحص الموقع والتطبيق كل 8 ساعات ويولد رسائل مبيعات ومحتوى تسويقي ويرسلها إلى تليغرام بصفر استهلاك نقاط.</div>
-          </div>
-          <span class="pill pill-p1">أولوية 1 • كل 8 ساعات</span>
+
+      <div class="card inspector">
+        <div class="section-title">
+          <span>لوحة تحكم العقدة</span>
+          <span class="pill pill-p1" id="inspBadge">نشطة</span>
         </div>
-        <div class="row">
-          <div class="row-main">
-            <div class="row-title">2. استقطاب عملاء BarMX وتجهيز المسودات</div>
-            <div class="row-desc">يبحث يومياً عن 5–8 بارات ولاونجات ومقاهٍ جديدة ببريد عام، يمنع التكرار، ويضع مسودات إنجليزية مخصصة في Gmail لتخرج بمعدل رسالة كل 30 دقيقة.</div>
+        <div id="inspectorEmpty" style="color:var(--muted);font-size:0.88rem;">اضغط على أي عقدة في الخريطة لتعديلها أو تشغيلها أو إيقافها.</div>
+        <div id="inspectorForm" style="display:none;">
+          <label>اسم العقدة</label>
+          <input id="inspTitle" type="text" oninput="updateSelectedNode()" />
+          <label>الوصف المختصر</label>
+          <input id="inspSub" type="text" oninput="updateSelectedNode()" />
+          <label>الحالة</label>
+          <select id="inspStatus" onchange="updateSelectedNode()">
+            <option value="active">نشطة (Active)</option>
+            <option value="paused">متوقفة مؤقتاً (Paused)</option>
+          </select>
+          <label>المعدل / القيمة (مثلاً: كل 30 دقيقة، 8 عملاء)</label>
+          <input id="inspMeta" type="text" oninput="updateSelectedNode()" />
+          <label>ملاحظات التنفيذ</label>
+          <textarea id="inspNotes" rows="3" oninput="updateSelectedNode()"></textarea>
+          <div class="actions" style="margin-top:12px;">
+            <button class="btn btn-sm btn-primary" onclick="runSelectedNode()">تشغيل / اختبار هذه العقدة</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteSelectedNode()">حذف العقدة</button>
           </div>
-          <span class="pill pill-p1">أولوية 1 • يومياً</span>
-        </div>
-        <div class="row">
-          <div class="row-main">
-            <div class="row-title">3. متابعة بريد Getly وBarMX وإشعار تليغرام</div>
-            <div class="row-desc">يرصد أي رد من عميل محتمل أو إشعار دفع/طلب جديد، يحدّث Google Sheets، ويجهز مسودة الرد مع تنبيه فوري على تليغرام.</div>
-          </div>
-          <span class="pill pill-p1">أولوية 1 • يومياً</span>
-        </div>
-        <div class="row">
-          <div class="row-main">
-            <div class="row-title">4. حزمة النمو المرئي (JIGGER Real-Demo Social Kit)</div>
-            <div class="row-desc">تجهيز سكريبت ديمو 20 ثانية من داخل التطبيق + جرافيك تسويقي + نصوص YouTube Shorts / Reels مرتين أسبوعياً.</div>
-          </div>
-          <span class="pill pill-p2">أولوية 2 • الأحد والأربعاء</span>
-        </div>
-        <div class="row">
-          <div class="row-main">
-            <div class="row-title">5. متابعة وإقناع العملاء المترددين</div>
-            <div class="row-desc">مراسلة العملاء الذين لم يردوا خلال 3–7 أيام بعرض التجربة المجانية 30 ثانية أو كوبون ZEROCAP20.</div>
-          </div>
-          <span class="pill pill-p2">أولوية 2 • الثلاثاء والجمعة</span>
-        </div>
-        <div class="row">
-          <div class="row-main">
-            <div class="row-title">6. استكمال خطة متجر Getly (Zero Capital)</div>
-            <div class="row-desc">استقطاب عملاء الخدمات الرقمية (الإثنين والخميس)، مقال SEO + منشورات LinkedIn (الأربعاء)، مراقبة المنتجين المعلقين EU AI Act وDORA (السبت)، ومراجعة الأرباح (1 و15 من الشهر).</div>
-          </div>
-          <span class="pill pill-p3">أولوية 3 • أسبوعياً</span>
-        </div>
-        <div class="row">
-          <div class="row-main">
-            <div class="row-title">7. مهام منخفضة العائد تم إيقافها مؤقتاً لتوفير النقاط</div>
-            <div class="row-desc">توليد منتجات رقمية جديدة، إطلاق كوبونات دورية، واستقطاب Etsy/يوتيوب/بودكاست — تُستأنف بعد وصول أول مبيعات.</div>
-          </div>
-          <span class="pill pill-paused">موقوفة مؤقتاً</span>
         </div>
       </div>
     </div>
 
     <div class="two-col">
       <div class="card">
-        <div class="section-title"><span>سجل آخر التحديثات المنفذة</span></div>
-        <div class="timeline-item">
-          <div class="timeline-date">13 ديسمبر 2026 — ترقية SaaS التجارية</div>
-          <div class="timeline-text">إضافة تجربة حية 30 ثانية (`#live-demo`) ونموذج طلب إعداد مجاني يرسل لتليغرام على الصفحة الترحيبية، وجولة 3 خطوات + تصدير CSV وطباعة تقارير الشفت داخل التطبيق.</div>
+        <div class="section-title">
+          <span>مدير المهام والأولويات (إضافة / تعديل / زيادة / نقصان)</span>
+          <button class="btn btn-sm btn-primary" onclick="addTask()">+ مهمة جديدة</button>
         </div>
-        <div class="timeline-item">
-          <div class="timeline-date">13 ديسمبر 2026 — الإرسال التلقائي + قاعدة 30 دقيقة</div>
-          <div class="timeline-text">ربط `send-email` على Supabase بـ Google Apps Script (`200 OK`)، وتجهيز 15 مسودة ضيافة مخصصة في Gmail مع جدولة يومية مستمرة.</div>
-        </div>
-        <div class="timeline-item">
-          <div class="timeline-date">13 ديسمبر 2026 — الأتمتة الخارجية 24/7</div>
-          <div class="timeline-text">تفعيل `pg_cron` (`barmx_growth_autopilot`) كل 8 ساعات على Supabase لتقليل استهلاك النقاط إلى الصفر في المهام الدورية.</div>
-        </div>
+        <div id="tasksList"></div>
       </div>
 
       <div class="card">
-        <div class="section-title"><span>روابط العمل المباشرة</span></div>
-        <div class="links-grid">
-          <a class="link-box" href="https://barmx.pages.dev/" target="_blank">الصفحة الترحيبية (JIGGER)<span>التجربة الحية + نموذج الإعداد</span></a>
-          <a class="link-box" href="https://barmx.pages.dev/app.html" target="_blank">تطبيق JIGGER الكامل<span>الجرد والوصفات وتكلفة السكب</span></a>
-          <a class="link-box" href="https://www.getly.store/store/zero-capital-mxcr84x9?sref=zero-capital-mxcr84x9" target="_blank">متجر Zero Capital على Getly<span>أكواد: ZEROCAP20 / LINKEDIN20</span></a>
-          <a class="link-box" href="https://docs.google.com/spreadsheets/d/1miG1aRpz87DfnwbfnMRqjHLLq7ey81Pw6hq5fl9Dbuw/edit" target="_blank">جدول المتابعة (Google Sheets)<span>المبيعات والعملاء والمحتوى</span></a>
-          <a class="link-box" href="https://mail.google.com/mail/?authuser=abedrefaiy5@gmail.com#drafts" target="_blank">مسودات Gmail الجاهزة<span>15 عرض ضيافة + 4 B2B</span></a>
-          <a class="link-box" href="https://github.com/abdulrahmanalrefaiy/jigger" target="_blank">مستودع GitHub الرسمي<span>النسخة الاحتياطية والكود المصدري</span></a>
+        <div class="section-title">
+          <span>سجل سير العمل المباشر (Live Execution Stream)</span>
+          <button class="btn btn-sm" onclick="clearLogs()">مسح السجل</button>
+        </div>
+        <div class="log-box" id="liveLogs"></div>
+        <div class="actions" style="margin-top:10px;">
+          <button class="btn btn-sm" onclick="sendStatusToTelegram()">إرسال ملخص اللوحة إلى تليغرام</button>
+          <a class="btn btn-sm" href="https://mail.google.com/mail/?authuser=abedrefaiy5@gmail.com#drafts" target="_blank">فتح مسودات Gmail</a>
+          <a class="btn btn-sm" href="https://docs.google.com/spreadsheets/d/1miG1aRpz87DfnwbfnMRqjHLLq7ey81Pw6hq5fl9Dbuw/edit" target="_blank">Google Sheets</a>
         </div>
       </div>
     </div>
@@ -301,38 +255,318 @@
   <script>
     const SUPA_URL = "https://gwhwevsjfrqewvoeaquz.supabase.co";
     const SUPA_KEY = "sb_publishable_7j9qE_gBJ7QmpTEw5bIJXg_NmuLvmur";
+    const STORAGE_KEY = "barmx_control_center_v2";
+
+    const DEFAULT_NODES = [
+      { id: "n1", icon: "🌐", title: "بوابة العملاء", sub: "barmx.pages.dev", meta: "تجربة 30ث + نموذج", status: "active", x: 30, y: 40, notes: "الصفحة الترحيبية ونموذج الإعداد المجاني.", action: "ping_site", next: ["n2", "n6"] },
+      { id: "n2", icon: "🍸", title: "تطبيق JIGGER", sub: "المخزون والوصفات", meta: "تصدير CSV + جولة", status: "active", x: 270, y: 40, notes: "تطبيق الحساب الدقيق وتكلفة السكب.", action: "ping_app", next: ["n7"] },
+      { id: "n3", icon: "⚡", title: "محرك pg_cron", sub: "Supabase 24/7", meta: "كل 8 ساعات (0 نقاط)", status: "active", x: 30, y: 240, notes: "يشغل growth-autopilot تلقائياً.", action: "run_autopilot", next: ["n4"] },
+      { id: "n4", icon: "🤖", title: "توليد العملاء وAI", sub: "Groq + البحث اليومي", meta: "5–8 عملاء / يوم", status: "active", x: 270, y: 240, notes: "يبحث عن بارات ومقاهٍ ويجهز المسودات.", action: "run_autopilot", next: ["n5", "n6"] },
+      { id: "n5", icon: "📧", title: "مرسل البريد الآمن", sub: "send-email + Script", meta: "1 بريد / 30 دقيقة", status: "active", x: 520, y: 150, notes: "إرسال متباعد لحماية سمعة البريد.", action: "ping_email", next: ["n6"] },
+      { id: "n6", icon: "📲", title: "تنبيهات تليغرام", sub: "@Abedrefbot", meta: "إشعارات فورية", status: "active", x: 770, y: 150, notes: "يرسل تقارير الحملة وطلبات العملاء.", action: "ping_tg", next: [] },
+      { id: "n7", icon: "💳", title: "الدفع وGetly", sub: "NOWPayments + Store", meta: "$19/mo | $49", status: "active", x: 520, y: 310, notes: "استلام USDT Polygon ومتابعة متجر Getly.", action: "ping_site", next: ["n6"] }
+    ];
+
+    const DEFAULT_TASKS = [
+      { id: "t1", title: "التشغيل الخارجي Supabase pg_cron + Groq", cadence: "كل 8 ساعات", priority: "P1", status: "active", count: 1 },
+      { id: "t2", title: "استقطاب عملاء BarMX وتجهيز المسودات", cadence: "يومياً، خلال النهار", priority: "P1", status: "active", count: 8 },
+      { id: "t3", title: "متابعة بريد Getly وBarMX وإشعار تليغرام", cadence: "يومياً، خلال النهار", priority: "P1", status: "active", count: 1 },
+      { id: "t4", title: "حزمة النمو المرئي (Real-Demo Shorts)", cadence: "الأحد والأربعاء", priority: "P2", status: "active", count: 2 },
+      { id: "t5", title: "متابعة وإقناع العملاء المترددين", cadence: "الثلاثاء والجمعة", priority: "P2", status: "active", count: 5 },
+      { id: "t6", title: "خطة متجر Getly (مقالات، LinkedIn، مراقبة)", cadence: "أسبوعياً + 1 و15", priority: "P3", status: "active", count: 3 },
+      { id: "t7", title: "توليد منتجات رقمية جديدة + كوبونات + Etsy", cadence: "مؤجلة لتوفير النقاط", priority: "P3", status: "paused", count: 0 }
+    ];
+
+    let state = loadState();
+    let selectedNodeId = "n1";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { nodes: JSON.parse(JSON.stringify(DEFAULT_NODES)), tasks: JSON.parse(JSON.stringify(DEFAULT_TASKS)) };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function resetWorkspace() {
+      state = { nodes: JSON.parse(JSON.stringify(DEFAULT_NODES)), tasks: JSON.parse(JSON.stringify(DEFAULT_TASKS)) };
+      selectedNodeId = "n1";
+      saveState();
+      renderAll();
+      addLog("Reset workspace to default BarMX + Getly architecture.", "info");
+    }
+
+    function addLog(msg, type = "info") {
+      const box = document.getElementById("liveLogs");
+      const line = document.createElement("div");
+      line.className = "log-line " + (type === "ok" ? "log-ok" : type === "err" ? "log-err" : "log-info");
+      line.textContent = `[${new Date().toLocaleTimeString("en-GB")}] ${msg}`;
+      box.prepend(line);
+    }
+    function clearLogs() { document.getElementById("liveLogs").innerHTML = ""; }
+
+    function renderCanvas() {
+      const inner = document.getElementById("canvasInner");
+      const svg = document.getElementById("wiresSvg");
+      Array.from(inner.querySelectorAll(".node")).forEach(el => el.remove());
+
+      state.nodes.forEach(n => {
+        const el = document.createElement("div");
+        el.className = "node" + (n.id === selectedNodeId ? " selected" : "") + (n.status === "paused" ? " paused" : "");
+        el.style.left = n.x + "px";
+        el.style.top = n.y + "px";
+        el.innerHTML = `
+          <div class="node-top">
+            <span class="node-icon">${n.icon || "⚙️"}</span>
+            <span class="node-status">${n.status === "active" ? "نشطة" : "متوقفة"}</span>
+          </div>
+          <div class="node-title">${n.title}</div>
+          <div class="node-sub">${n.sub}</div>
+          <div class="node-meta">${n.meta}</div>
+        `;
+        el.addEventListener("mousedown", (ev) => startDrag(ev, n.id));
+        el.addEventListener("click", (ev) => { ev.stopPropagation(); selectNode(n.id); });
+        inner.appendChild(el);
+      });
+
+      drawWires(svg);
+    }
+
+    function drawWires(svg) {
+      svg.innerHTML = "";
+      state.nodes.forEach(src => {
+        (src.next || []).forEach(tid => {
+          const dst = state.nodes.find(x => x.id === tid);
+          if (!dst) return;
+          const x1 = src.x + 195, y1 = src.y + 48;
+          const x2 = dst.x, y2 = dst.y + 48;
+          const cx = (x1 + x2) / 2;
+          const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          path.setAttribute("d", `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`);
+          path.setAttribute("class", src.status === "active" && dst.status === "active" ? "wire-active" : "wire-path");
+          svg.appendChild(path);
+        });
+      });
+    }
+
+    let dragCtx = null;
+    function startDrag(e, id) {
+      const n = state.nodes.find(x => x.id === id);
+      if (!n) return;
+      selectNode(id);
+      dragCtx = { id, startX: e.clientX, startY: e.clientY, origX: n.x, origY: n.y };
+      window.addEventListener("mousemove", onDrag);
+      window.addEventListener("mouseup", stopDrag);
+    }
+    function onDrag(e) {
+      if (!dragCtx) return;
+      const n = state.nodes.find(x => x.id === dragCtx.id);
+      if (!n) return;
+      n.x = Math.max(10, Math.min(860, dragCtx.origX + (e.clientX - dragCtx.startX)));
+      n.y = Math.max(10, Math.min(350, dragCtx.origY + (e.clientY - dragCtx.startY)));
+      renderCanvas();
+    }
+    function stopDrag() {
+      if (dragCtx) saveState();
+      dragCtx = null;
+      window.removeEventListener("mousemove", onDrag);
+      window.removeEventListener("mouseup", stopDrag);
+    }
+
+    function selectNode(id) {
+      selectedNodeId = id;
+      const n = state.nodes.find(x => x.id === id);
+      if (!n) return;
+      document.getElementById("inspectorEmpty").style.display = "none";
+      document.getElementById("inspectorForm").style.display = "block";
+      document.getElementById("inspTitle").value = n.title;
+      document.getElementById("inspSub").value = n.sub;
+      document.getElementById("inspStatus").value = n.status;
+      document.getElementById("inspMeta").value = n.meta;
+      document.getElementById("inspNotes").value = n.notes || "";
+      const b = document.getElementById("inspBadge");
+      b.textContent = n.status === "active" ? "نشطة" : "متوقفة";
+      b.className = "pill " + (n.status === "active" ? "pill-p1" : "pill-paused");
+      renderCanvas();
+    }
+
+    function updateSelectedNode() {
+      const n = state.nodes.find(x => x.id === selectedNodeId);
+      if (!n) return;
+      n.title = document.getElementById("inspTitle").value;
+      n.sub = document.getElementById("inspSub").value;
+      n.status = document.getElementById("inspStatus").value;
+      n.meta = document.getElementById("inspMeta").value;
+      n.notes = document.getElementById("inspNotes").value;
+      saveState();
+      selectNode(selectedNodeId);
+    }
+
+    function addNewNode() {
+      const id = "n" + Date.now();
+      const newNode = {
+        id, icon: "✨", title: "عقدة أتمتة جديدة", sub: "مهمة مخصصة", meta: "جاهزة",
+        status: "active", x: 140 + (state.nodes.length * 25) % 450, y: 130, notes: "", action: "ping_site", next: ["n6"]
+      };
+      state.nodes.push(newNode);
+      saveState();
+      selectNode(id);
+      addLog(`Added new node: ${newNode.title}`, "info");
+    }
+
+    function deleteSelectedNode() {
+      if (state.nodes.length <= 1) return;
+      state.nodes = state.nodes.filter(x => x.id !== selectedNodeId);
+      state.nodes.forEach(x => { x.next = (x.next || []).filter(tid => tid !== selectedNodeId); });
+      selectedNodeId = state.nodes[0].id;
+      saveState();
+      selectNode(selectedNodeId);
+      addLog("Removed selected node from workflow.", "info");
+    }
+
+    async function runSelectedNode() {
+      const n = state.nodes.find(x => x.id === selectedNodeId);
+      if (!n) return;
+      addLog(`Executing node [${n.title}]...`, "info");
+      if (n.action === "run_autopilot") return triggerAutopilotNow();
+      if (n.action === "ping_tg") return sendStatusToTelegram();
+      return runLiveChecks();
+    }
+
+    function renderTasks() {
+      const box = document.getElementById("tasksList");
+      box.innerHTML = "";
+      state.tasks.forEach((t, idx) => {
+        const div = document.createElement("div");
+        div.className = "task-row" + (t.status === "paused" ? " is-paused" : "");
+        const pClass = t.priority === "P1" ? "pill-p1" : t.priority === "P2" ? "pill-p2" : "pill-p3";
+        div.innerHTML = `
+          <div style="flex:1;min-width:210px;">
+            <div style="font-weight:700;font-size:0.9rem;">${idx + 1}. ${t.title}</div>
+            <div style="font-size:0.78rem;color:var(--muted);">${t.cadence} • الحجم/الهدف: <strong>${t.count}</strong></div>
+          </div>
+          <div class="actions">
+            <span class="pill ${pClass}">${t.priority}</span>
+            <button class="btn btn-sm" onclick="changeTaskCount('${t.id}', 1)">+1</button>
+            <button class="btn btn-sm" onclick="changeTaskCount('${t.id}', -1)">-1</button>
+            <button class="btn btn-sm" onclick="cyclePriority('${t.id}')">أولوية</button>
+            <button class="btn btn-sm" onclick="toggleTask('${t.id}')">${t.status === "active" ? "إيقاف" : "تفعيل"}</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteTask('${t.id}')">حذف</button>
+          </div>
+        `;
+        box.appendChild(div);
+      });
+    }
+
+    function changeTaskCount(id, delta) {
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.count = Math.max(0, (t.count || 0) + delta);
+      saveState(); renderTasks();
+      addLog(`Updated target count for "${t.title}" -> ${t.count}`, "info");
+    }
+    function cyclePriority(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.priority = t.priority === "P1" ? "P2" : t.priority === "P2" ? "P3" : "P1";
+      saveState(); renderTasks();
+    }
+    function toggleTask(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.status = t.status === "active" ? "paused" : "active";
+      saveState(); renderTasks();
+      addLog(`Task "${t.title}" -> ${t.status}`, "info");
+    }
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter(x => x.id !== id);
+      saveState(); renderTasks();
+    }
+    function addTask() {
+      const title = prompt("اسم المهمة الجديدة:");
+      if (!title) return;
+      state.tasks.unshift({ id: "t" + Date.now(), title, cadence: "يومياً", priority: "P1", status: "active", count: 5 });
+      saveState(); renderTasks();
+      addLog(`Added new task: ${title}`, "ok");
+    }
+
+    function updateStats() {
+      const activeNodes = state.nodes.filter(n => n.status === "active").length;
+      document.getElementById("activeNodesStat").textContent = `${activeNodes} / ${state.nodes.length}`;
+    }
 
     async function runLiveChecks() {
-      const lastEl = document.getElementById("lastCheck");
-      const siteEl = document.getElementById("siteStatus");
-      const barsEl = document.getElementById("barsCount");
-      lastEl.textContent = new Date().toLocaleString("ar-EG");
-
+      document.getElementById("lastCheck").textContent = new Date().toLocaleString("ar-EG");
+      addLog("Checking https://barmx.pages.dev/ and /app.html...", "info");
       try {
         const [r1, r2] = await Promise.all([
           fetch("https://barmx.pages.dev/", { cache: "no-store" }),
           fetch("https://barmx.pages.dev/app.html", { cache: "no-store" })
         ]);
-        siteEl.textContent = (r1.ok && r2.ok) ? "شغال 200 OK" : "يحتاج فحص";
+        const ok = r1.ok && r2.ok;
+        document.getElementById("siteStatus").textContent = ok ? "شغال 200 OK" : "يحتاج فحص";
+        addLog(`Site HTTP ${r1.status}, App HTTP ${r2.status}`, ok ? "ok" : "err");
       } catch (e) {
-        siteEl.textContent = "تعذر الاتصال";
+        document.getElementById("siteStatus").textContent = "تعذر الاتصال";
+        addLog("Site check error: " + e.message, "err");
       }
-
       try {
         const r = await fetch(SUPA_URL + "/rest/v1/bars?select=id", {
           headers: { apikey: SUPA_KEY, Authorization: "Bearer " + SUPA_KEY }
         });
-        if (r.ok) {
-          const rows = await r.json();
-          barsEl.textContent = String(rows.length);
-        } else {
-          barsEl.textContent = "0";
-        }
+        const rows = r.ok ? await r.json() : [];
+        document.getElementById("barsCount").textContent = String(rows.length);
+        addLog(`Supabase bars count: ${rows.length}`, "ok");
       } catch (e) {
-        barsEl.textContent = "0";
+        addLog("Supabase bars query error: " + e.message, "err");
       }
     }
 
+    async function triggerAutopilotNow() {
+      addLog("Triggering Supabase growth-autopilot...", "info");
+      try {
+        const r = await fetch(SUPA_URL + "/functions/v1/growth-autopilot", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + SUPA_KEY },
+          body: "{}"
+        });
+        const txt = await r.text();
+        addLog(`growth-autopilot HTTP ${r.status}: ${txt}`, r.ok ? "ok" : "err");
+      } catch (e) {
+        addLog("growth-autopilot error: " + e.message, "err");
+      }
+    }
+
+    async function sendStatusToTelegram() {
+      const activeNodes = state.nodes.filter(n => n.status === "active").length;
+      const activeTasks = state.tasks.filter(t => t.status === "active").length;
+      const msg = `📊 تحديث من لوحة التحكم الحية (barmx.pages.dev/status.html)\n• العقد النشطة: ${activeNodes}/${state.nodes.length}\n• المهام المفعلة: ${activeTasks}/${state.tasks.length}\n• حالة الموقع: ${document.getElementById("siteStatus").textContent}`;
+      addLog("Sending live summary to Telegram...", "info");
+      try {
+        const r = await fetch(SUPA_URL + "/functions/v1/notify-telegram", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + SUPA_KEY },
+          body: JSON.stringify({ message: msg })
+        });
+        addLog(`Telegram HTTP ${r.status}`, r.ok ? "ok" : "err");
+      } catch (e) {
+        addLog("Telegram error: " + e.message, "err");
+      }
+    }
+
+    function renderAll() {
+      renderCanvas();
+      selectNode(selectedNodeId);
+      renderTasks();
+      updateStats();
+    }
+
+    renderAll();
     runLiveChecks();
   </script>
 </body>
