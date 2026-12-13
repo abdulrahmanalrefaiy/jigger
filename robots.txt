@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Allow: /app.html
+Disallow: /status.html
+
+Sitemap: https://barmx.pages.dev/sitemap.xml
