@@ -15,6 +15,12 @@ WORK = Path("/tmp/athar_cloud_story")
 WORK.mkdir(parents=True, exist_ok=True)
 OUT_MP4 = WORK / "athar_v3_shami.mp4"
 
+
+SIGNATURE_OUTRO = (
+    "في أثر، لا نروي الحكايات لنملأ الصمت، بل لنفتح فيه باباً هادئاً نحو النوم العميق. "
+    "إن تركت هذه الحكاية أثراً في ليلك، شاركنا في التعليقات ما بقي في ذهنك قبل أن تغمض عينيك."
+)
+
 PILLAR_QUEUE = [
     {
         "pillar": "أساطير قديمة برؤية إنسانية",
@@ -85,7 +91,7 @@ def build_shami_story(ep):
     {{"heading": "الفصل الرابع: المعنى المخفي", "text": "...", "visual_prompt": "..."}},
     {{"heading": "الفصل الخامس: شو منستفيد نحنا؟", "text": "...", "visual_prompt": "..."}},
     {{"heading": "الفصل السادس: السكون", "text": "...", "visual_prompt": "..."}},
-    {{"heading": "خاتمة قبل النوم", "text": "كلمات مطمئنة وناعمة تودع المستمع لنوم عميق...", "visual_prompt": "cozy quiet bedroom window at night with soft moonlight and distant stars, peaceful oil painting, no text"}}
+    {{"heading": "خاتمة قبل النوم", "text": "كلمات مطمئنة وناعمة تودع المستمع لنوم عميق وتختم بعبارة: وهكذا يترك كل إنسان أثراً صامتاً في هذا الليل... تصبحون على سكينة.", "visual_prompt": "cozy quiet bedroom window at night with soft moonlight and distant stars, peaceful oil painting, no text"}}
   ]
 }}"""}
     ])
@@ -231,7 +237,9 @@ def upload_athar(mp4: Path, title: str, desc: str, timestamps):
         ["curl", "-sS", "-X", "POST", "https://oauth2.googleapis.com/token", "-H", "Content-Type: application/x-www-form-urlencoded", "-d", data],
         capture_output=True, text=True, check=True
     ).stdout)["access_token"]
-    full_desc = desc + "\n\nفصول الحلقة:\n" + "\n".join(timestamps) + "\n\n#أثر #قصص_قبل_النوم #لهجة_شامية #فلسفة #أساطير #نوم_عميق"
+    prev_ep = PILLAR_QUEUE[(datetime.datetime.utcnow().timetuple().tm_yday - 1) % len(PILLAR_QUEUE)]
+    thread_note = f"\n\n🔗 خيط الحكاية المتصل: إذا أعجبتك هذه الرحلة، استمع أيضاً إلى الحلقة السابقة: {prev_ep['title']}"
+    full_desc = desc + thread_note + "\n\n" + SIGNATURE_OUTRO + "\n\nفصول الحلقة:\n" + "\n".join(timestamps) + "\n\n#أثر #قصص_قبل_النوم #لهجة_شامية #فلسفة #أساطير #نوم_عميق"
     meta = {
         "snippet": {
             "title": title[:98],
