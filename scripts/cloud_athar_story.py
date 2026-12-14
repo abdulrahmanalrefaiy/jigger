@@ -345,9 +345,29 @@ def upload_athar(mp4: Path, title: str, desc: str, timestamps):
     return f"https://youtu.be/{vid}"
 
 
+
+def fetch_approved_topic(default_ep):
+    svc = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
+    if not svc:
+        return default_ep
+    try:
+        r = subprocess.run([
+            "curl", "-sS",
+            "https://gwhwevsjfrqewvoeaquz.supabase.co/rest/v1/production_ledger?project=eq.athar&department=eq.%D8%A7%D9%84%D8%A3%D8%A8%D8%AD%D8%A7%D8%AB&status=eq.approved&order=id.desc&limit=1",
+            "-H", f"apikey: {svc}", "-H", f"Authorization: Bearer {svc}"
+        ], capture_output=True, text=True, check=True)
+        rows = json.loads(r.stdout)
+        if isinstance(rows, list) and rows and rows[0].get("research_notes"):
+            ep = dict(default_ep)
+            ep["topic"] = rows[0]["research_notes"][:180]
+            return ep
+    except Exception:
+        pass
+    return default_ep
+
 def main():
     day_idx = datetime.datetime.utcnow().timetuple().tm_yday
-    ep = PILLAR_QUEUE[day_idx % len(PILLAR_QUEUE)]
+    ep = fetch_approved_topic(PILLAR_QUEUE[day_idx % len(PILLAR_QUEUE)])
     title, desc, chapters = build_clear_story(ep)
     timestamps, total_sec = asyncio.run(build_chapters_media(chapters))
     verify_media_qa(OUT_MP4, min_dur=240.0)
