@@ -15,6 +15,7 @@ jobs:
           python-version: '3.11'
       - name: Install dependencies
         run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-hosny-amiri
           pip install -q pillow edge-tts arabic-reshaper python-bidi
       - name: Generate & Publish Bedtime Story
         env:
