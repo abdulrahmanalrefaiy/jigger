@@ -58,18 +58,23 @@ def clean_spoken_arabic(text: str) -> str:
 
 def groq_chat(messages):
     key = os.environ["GROQ_API_KEY"]
-    payload = {
-        "model": "llama-3.3-70b-versatile",
-        "messages": messages,
-        "temperature": 0.72,
-        "response_format": {"type": "json_object"},
-    }
-    r = subprocess.run(
-        ["curl", "-sS", "-X", "POST", "https://api.groq.com/openai/v1/chat/completions",
-         "-H", f"Authorization: Bearer {key}", "-H", "Content-Type: application/json", "-d", json.dumps(payload)],
-        capture_output=True, text=True, check=True,
-    )
-    return json.loads(json.loads(r.stdout)["choices"][0]["message"]["content"])
+    for model in ("llama-3.3-70b-versatile", "openai/gpt-oss-120b"):
+        payload = {
+            "model": model,
+            "messages": messages,
+            "temperature": 0.72,
+            "response_format": {"type": "json_object"},
+        }
+        r = subprocess.run(
+            ["curl", "-sS", "-X", "POST", "https://api.groq.com/openai/v1/chat/completions",
+             "-H", f"Authorization: Bearer {key}", "-H", "Content-Type: application/json", "-d", json.dumps(payload)],
+            capture_output=True, text=True, check=True,
+        )
+        raw = json.loads(r.stdout)
+        if "choices" in raw:
+            return json.loads(raw["choices"][0]["message"]["content"])
+        print(f"Groq fallback from {model}:", raw)
+    raise RuntimeError("All Groq models failed")
 
 
 def build_clear_story(ep):
