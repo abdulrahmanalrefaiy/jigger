@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import asyncio, json, math, os, random, struct, subprocess, urllib.parse, wave
+import asyncio, datetime, json, math, os, random, struct, subprocess, urllib.parse, wave
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
@@ -7,6 +7,7 @@ W, H, FPS = 1080, 1920, 30
 WORK = Path("/tmp/jigger_cloud_reel")
 WORK.mkdir(parents=True, exist_ok=True)
 OUT_MP4 = WORK / "jigger_short.mp4"
+SB_URL = "https://gwhwevsjfrqewvoeaquz.supabase.co"
 
 TOPICS = [
     "3 numbers every bar manager checks before locking up at 2 AM (speed-rail variance, top-5 par levels, 30-sec bottle log)",
@@ -15,11 +16,67 @@ TOPICS = [
     "Why Sunday night Excel inventory sheets are always wrong — and the 2-minute shift fix",
 ]
 
+
+def fetch_approved_topic():
+    svc = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
+    if not svc:
+        return None
+    try:
+        url = f"{SB_URL}/rest/v1/production_ledger?department=eq.%D8%A7%D9%84%D8%A3%D8%A8%D8%AD%D8%A7%D8%AB&project=eq.jigger&status=eq.approved&order=created_at.desc&limit=1"
+        r = subprocess.run(
+            ["curl", "-sS", url, "-H", f"apikey: {svc}", "-H", f"Authorization: Bearer {svc}"],
+            capture_output=True, text=True, check=True,
+        )
+        rows = json.loads(r.stdout)
+        if isinstance(rows, list) and rows:
+            notes = (rows[0].get("research_notes") or "").strip()
+            if notes:
+                print(f"Using approved research topic from ledger: {notes[:80]}")
+                return notes
+    except Exception as e:
+        print("fetch_approved_topic fallback:", e)
+    return None
+
+
+def log_production(title: str, yt_url: str, qa_summary: str):
+    svc = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
+    if not svc:
+        return
+    now_iso = datetime.datetime.utcnow().isoformat() + "Z"
+    try:
+        entry = [{
+            "department": "الإنتاج",
+            "agent_id": "media-jigger-reels",
+            "project": "jigger",
+            "task_title": f"نشر شورتس جيكر: {title[:75]}",
+            "research_notes": f"{yt_url} | {qa_summary}",
+            "metrics": {"url": yt_url, "qa": qa_summary},
+            "cost_usd": 0,
+            "revenue_usd": 0,
+            "status": "published",
+        }]
+        subprocess.run(
+            ["curl", "-sS", "-X", "POST", f"{SB_URL}/rest/v1/production_ledger",
+             "-H", f"apikey: {svc}", "-H", f"Authorization: Bearer {svc}",
+             "-H", "Content-Type: application/json", "-H", "Prefer: return=minimal",
+             "-d", json.dumps(entry, ensure_ascii=False)],
+            check=True,
+        )
+        subprocess.run(
+            ["curl", "-sS", "-X", "PATCH", f"{SB_URL}/rest/v1/agent_roster?id=eq.media-jigger-reels",
+             "-H", f"apikey: {svc}", "-H", f"Authorization: Bearer {svc}",
+             "-H", "Content-Type: application/json", "-H", "Prefer: return=minimal",
+             "-d", json.dumps({"last_run_at": now_iso, "last_summary": f"نشر شورتس جيكر ({qa_summary})"}, ensure_ascii=False)],
+            check=True,
+        )
+    except Exception as e:
+        print("log_production warning:", e)
+
+
 def groq_story():
     key = os.environ["GROQ_API_KEY"]
-    topic = random.choice(TOPICS)
-    payload = {
-        "model": "openai/gpt-oss-120b",
+    topic = fetch_approved_topic() or random.choice(TOPICS)
+    payload_base = {
         "messages": [
             {"role": "system", "content": "Return strict JSON only. Sound like a real veteran bar manager talking naturally to peers."},
             {"role": "user", "content": f"""Write a 35-second YouTube Short script on: "{topic}".
@@ -39,12 +96,18 @@ Return JSON:
         "temperature": 0.7,
         "response_format": {"type": "json_object"},
     }
-    r = subprocess.run(
-        ["curl", "-sS", "-X", "POST", "https://api.groq.com/openai/v1/chat/completions",
-         "-H", f"Authorization: Bearer {key}", "-H", "Content-Type: application/json", "-d", json.dumps(payload)],
-        capture_output=True, text=True, check=True
-    )
-    return json.loads(json.loads(r.stdout)["choices"][0]["message"]["content"])
+    for model in ("openai/gpt-oss-120b", "llama-3.1-8b-instant"):
+        payload = {"model": model, **payload_base}
+        r = subprocess.run(
+            ["curl", "-sS", "-X", "POST", "https://api.groq.com/openai/v1/chat/completions",
+             "-H", f"Authorization: Bearer {key}", "-H", "Content-Type: application/json", "-d", json.dumps(payload)],
+            capture_output=True, text=True, check=True,
+        )
+        raw = json.loads(r.stdout)
+        if "choices" in raw:
+            return json.loads(raw["choices"][0]["message"]["content"])
+    raise RuntimeError("Groq failed for all models")
+
 
 def make_lofi_music(path: Path, dur: float):
     sr = 44100
@@ -69,6 +132,7 @@ def make_lofi_music(path: Path, dur: float):
             frames += struct.pack("<h", int(s * 32767))
         wf.writeframes(frames)
 
+
 async def capture_app_screens():
     try:
         from playwright.async_api import async_playwright
@@ -84,6 +148,7 @@ async def capture_app_screens():
             await b.close()
     except Exception as e:
         print("Playwright fallback:", e)
+
 
 async def build_tts(beats):
     import edge_tts
@@ -104,6 +169,36 @@ async def build_tts(beats):
     voice = WORK / "voice.mp3"
     subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(ct), "-c", "copy", str(voice)], check=True)
     return voice, cur_t, cues
+
+
+def verify_media_qa(mp4: Path):
+    info = json.loads(subprocess.run(
+        ["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(mp4)],
+        capture_output=True, text=True, check=True,
+    ).stdout)
+    streams = info.get("streams", [])
+    v = next((s for s in streams if s.get("codec_type") == "video"), None)
+    a = next((s for s in streams if s.get("codec_type") == "audio"), None)
+    if not v or not a:
+        raise RuntimeError("QA FAILED: missing video or audio stream")
+    w, h = int(v.get("width", 0)), int(v.get("height", 0))
+    dur = float(info.get("format", {}).get("duration", 0))
+    if w != W or h != H or dur < 15.0:
+        raise RuntimeError(f"QA FAILED: invalid dimensions/duration {w}x{h} {dur:.1f}s")
+    vol = subprocess.run(
+        ["ffmpeg", "-i", str(mp4), "-af", "volumedetect", "-f", "null", "-"],
+        capture_output=True, text=True,
+    ).stderr
+    mean_db = -30.0
+    for ln in vol.splitlines():
+        if "mean_volume:" in ln:
+            mean_db = float(ln.split("mean_volume:")[1].split("dB")[0].strip())
+    if mean_db < -55.0:
+        raise RuntimeError(f"QA FAILED: audio too quiet ({mean_db} dB)")
+    qa_summary = f"{w}x{h}, dur={dur:.1f}s, mean_vol={mean_db:.1f} dB, size={mp4.stat().st_size // 1024} KB"
+    print(f"QA PASSED: {qa_summary}")
+    return qa_summary
+
 
 def upload_youtube(mp4: Path, title: str):
     data = urllib.parse.urlencode({
@@ -137,6 +232,7 @@ def upload_youtube(mp4: Path, title: str):
         capture_output=True, text=True, check=True
     ).stdout)
     return f"https://youtube.com/shorts/{up['id']}"
+
 
 def main():
     story = groq_story()
@@ -202,13 +298,17 @@ def main():
         pass
     proc.wait()
 
+    qa_summary = verify_media_qa(OUT_MP4)
     yt_url = upload_youtube(OUT_MP4, story["title"])
+    log_production(story["title"], yt_url, qa_summary)
+
     tg_tok, tg_chat = os.environ["TELEGRAM_BOT_TOKEN"], os.environ["TELEGRAM_CHAT_ID"]
     subprocess.run([
         "curl", "-sS", "-X", "POST", f"https://api.telegram.org/bot{tg_tok}/sendVideo",
         "-F", f"chat_id={tg_chat}", "-F", f"video=@{OUT_MP4}",
-        "-F", f"caption=🍹 تم نشر شورتس جديد على قناة BarMX JIGGER:\n{yt_url}\n\n{story['title']}"
+        "-F", f"caption=🍹 تم نشر شورتس جديد على قناة BarMX JIGGER:\n{yt_url}\n\n{story['title']}\n✅ {qa_summary}"
     ], check=True)
+
 
 if __name__ == "__main__":
     main()
