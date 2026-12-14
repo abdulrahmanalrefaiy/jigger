@@ -192,8 +192,14 @@ def main():
         for li, ln in enumerate(lines):
             bb = d.textbbox((0, 0), ln, font=fs)
             d.text((W // 2 - (bb[2] - bb[0]) // 2, by + 18 + li * 44), ln, font=fs, fill=(248, 250, 252))
-        proc.stdin.write(img.tobytes())
-    proc.stdin.close()
+        try:
+            proc.stdin.write(img.tobytes())
+        except BrokenPipeError:
+            break
+    try:
+        proc.stdin.close()
+    except Exception:
+        pass
     proc.wait()
 
     yt_url = upload_youtube(OUT_MP4, story["title"])
