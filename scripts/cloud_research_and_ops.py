@@ -208,7 +208,7 @@ def main():
         f"🔬 تطوير R&D: {brief.get('rd_jigger_upgrade', '-')}\n\n"
         "✅ للاعتماد أو الرفض: https://barmx.pages.dev/status.html"
     )
-    subprocess.run(["curl", "-sS", "-X", "POST", f"https://api.telegram.org/bot{tg_tok}/sendMessage", "-d", f"chat_id={tg_chat}", "-d", f"text={msg}"], check=True)
+    subprocess.run(["curl", "-sSf", "-X", "POST", f"https://api.telegram.org/bot{tg_tok}/sendMessage", "-d", f"chat_id={tg_chat}", "--data-urlencode", f"text={msg}"], check=True)
 
 
 if __name__ == "__main__":
