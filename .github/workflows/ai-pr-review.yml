@@ -1,0 +1,51 @@
+name: AI PR Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: ai-pr-review-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run AI review
+        id: ai_review
+        env:
+          GIGGER_API_URL: ${{ secrets.GIGGER_API_URL }}
+          GIGGER_API_KEY: ${{ secrets.GIGGER_API_KEY }}
+          GIGGER_API_MODEL: ${{ vars.GIGGER_API_MODEL || 'kai-9000' }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 scripts/ai_pr_review.py
+
+      - name: Add pull request comment
+        if: github.event_name == 'pull_request' && steps.ai_review.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh pr comment "${{ github.event.pull_request.number }}" --repo "${{ github.repository }}" --body-file ai-review.md
+
+      - name: Publish review summary
+        run: cat ai-review.md >> "$GITHUB_STEP_SUMMARY"
