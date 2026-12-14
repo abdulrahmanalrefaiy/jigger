@@ -59,9 +59,11 @@ def groq_short(ep):
         "ممنوع تماماً استخدام عبارات الذكاء الاصطناعي المستهلكة مثل: (دعونا نغوص، في خضم، في نهاية المطاف، "
         "تجدر الإشارة، رحلة عبر الزمن، عالم يتسارع). أعد JSON فقط."
     )
+    models = ["llama-3.3-70b-versatile", "openai/gpt-oss-120b", "llama-3.1-8b-instant"]
+    res = {}
     for attempt in range(3):
         payload = {
-            "model": "llama-3.3-70b-versatile",
+            "model": models[attempt % len(models)],
             "messages": [
                 {"role": "system", "content": system_msg},
                 {"role": "user", "content": (
@@ -82,7 +84,11 @@ def groq_short(ep):
              "-H", f"Authorization: Bearer {key}", "-H", "Content-Type: application/json", "-d", json.dumps(payload)],
             capture_output=True, text=True, check=True,
         )
-        res = json.loads(json.loads(r.stdout)["choices"][0]["message"]["content"])
+        raw = json.loads(r.stdout)
+        if "choices" not in raw:
+            print("Groq error:", raw)
+            continue
+        res = json.loads(raw["choices"][0]["message"]["content"])
         script = clean_spoken_arabic(res.get("script", ""))
         if len(script.split()) >= 55 and not any(b in script for b in BANNED_AI_PHRASES):
             res["script"] = script
