@@ -7,7 +7,7 @@ Athar (أثر) V2 Vertical YouTube Shorts (1080x1920, 35-50s)
 """
 import asyncio, datetime, glob, json, math, os, random, re, struct, subprocess, time, urllib.parse, wave
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageStat
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageStat, features
 
 W, H, FPS = 1080, 1920, 24
 WORK = Path("/tmp/athar_short")
@@ -44,7 +44,11 @@ def find_arabic_font():
     return "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
 
+HAS_RAQM = features.check("raqm")
+
 def shape_ar(text: str) -> str:
+    if HAS_RAQM:
+        return text
     try:
         import arabic_reshaper
         from bidi.algorithm import get_display
@@ -176,23 +180,29 @@ def apply_arabic_overlay(scene_path: Path, hook: str, beat_text: str, out_path: 
     od.rectangle((0, H - 520, W, H), fill=(8, 10, 20, 175))
 
     font_path = find_arabic_font()
-    f_brand = ImageFont.truetype(font_path, 34)
-    f_hook = ImageFont.truetype(font_path, 58)
-    f_sub = ImageFont.truetype(font_path, 42)
+    dir_kw = {"direction": "rtl"} if HAS_RAQM else {}
 
-    brand_txt = shape_ar("أثَـر  ·  قصص قبل النوم")
-    bb_b = od.textbbox((0, 0), brand_txt, font=f_brand)
-    od.text((W // 2 - (bb_b[2] - bb_b[0]) // 2, 110), brand_txt, font=f_brand, fill=(245, 194, 107, 240))
+    def fit_font(txt, start_size, max_w):
+        for sz in range(start_size, 24, -2):
+            ft = ImageFont.truetype(font_path, sz)
+            bb = od.textbbox((0, 0), txt, font=ft, **dir_kw)
+            if (bb[2] - bb[0]) <= max_w:
+                return ft, bb
+        ft = ImageFont.truetype(font_path, 24)
+        return ft, od.textbbox((0, 0), txt, font=ft, **dir_kw)
+
+    brand_txt = shape_ar("أثَر · قصص قبل النوم")
+    f_brand, bb_b = fit_font(brand_txt, 34, W - 120)
+    od.text((W // 2 - (bb_b[2] - bb_b[0]) // 2, 110), brand_txt, font=f_brand, fill=(245, 194, 107, 240), **dir_kw)
 
     hook_txt = shape_ar(hook[:45])
-    bb_h = od.textbbox((0, 0), hook_txt, font=f_hook)
-    od.text((W // 2 - (bb_h[2] - bb_h[0]) // 2, 185), hook_txt, font=f_hook, fill=(248, 250, 252, 255))
+    f_hook, bb_h = fit_font(hook_txt, 52, W - 120)
+    od.text((W // 2 - (bb_h[2] - bb_h[0]) // 2, 185), hook_txt, font=f_hook, fill=(248, 250, 252, 255), **dir_kw)
 
-    # Wrap beat_text into max 3 readable Arabic lines
     words = beat_text.split()
     lines, cur = [], ""
     for w in words:
-        if len(cur + " " + w) <= 34:
+        if len(cur + " " + w) <= 32:
             cur = (cur + " " + w).strip()
         else:
             lines.append(cur)
@@ -200,11 +210,11 @@ def apply_arabic_overlay(scene_path: Path, hook: str, beat_text: str, out_path: 
     if cur:
         lines.append(cur)
     lines = lines[:3]
-    start_y = H - 440
+    start_y = H - 430
     for idx, ln in enumerate(lines):
         shaped = shape_ar(ln)
-        bb = od.textbbox((0, 0), shaped, font=f_sub)
-        od.text((W // 2 - (bb[2] - bb[0]) // 2, start_y + idx * 66), shaped, font=f_sub, fill=(241, 245, 249, 255))
+        f_sub, bb = fit_font(shaped, 40, W - 120)
+        od.text((W // 2 - (bb[2] - bb[0]) // 2, start_y + idx * 66), shaped, font=f_sub, fill=(241, 245, 249, 255), **dir_kw)
 
     Image.alpha_composite(im, overlay).convert("RGB").save(out_path)
 
