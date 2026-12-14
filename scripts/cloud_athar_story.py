@@ -7,7 +7,7 @@ Athar (أثر) V4 — Cinematic Arabic Bedtime Story Generator (1920x1080 Full H
 """
 import asyncio, datetime, json, math, os, random, re, struct, subprocess, time, urllib.parse, wave
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFilter, ImageStat
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageStat
 
 W, H, FPS = 1920, 1080, 15
 WORK = Path("/tmp/athar_cloud_story")
@@ -58,7 +58,7 @@ def clean_spoken_arabic(text: str) -> str:
 
 def groq_chat(messages):
     key = os.environ["GROQ_API_KEY"]
-    for model in ("llama-3.3-70b-versatile", "openai/gpt-oss-120b"):
+    for model in ("openai/gpt-oss-120b", "llama-3.1-8b-instant"):
         payload = {
             "model": model,
             "messages": messages,
@@ -294,6 +294,35 @@ def verify_media_qa(mp4: Path, min_dur: float = 240.0):
     print(f"QA PASSED: {W}x{H}, dur={dur:.1f}s, mean_vol={m_mean.group(1)} dB, size={mp4.stat().st_size//1024} KB")
 
 
+
+def create_and_upload_thumbnail(at: str, vid: str, scene_png: Path, title: str):
+    try:
+        import arabic_reshaper
+        from bidi.algorithm import get_display
+        shaped = get_display(arabic_reshaper.reshape(title.split("|")[0].strip()[:48]))
+    except Exception:
+        shaped = title[:40]
+    try:
+        im = Image.open(scene_png).convert("RGBA").resize((1280, 720))
+        ov = Image.new("RGBA", (1280, 720), (0, 0, 0, 0))
+        d = ImageDraw.Draw(ov)
+        d.rectangle((0, 0, 1280, 720), fill=(8, 12, 24, 110))
+        d.rectangle((60, 470, 1220, 660), fill=(10, 14, 28, 190))
+        font_p = "/usr/share/fonts/truetype/hosny-amiri/Amiri-Bold.ttf"
+        if not os.path.exists(font_p):
+            font_p = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+        f_t = ImageFont.truetype(font_p, 54)
+        bb = d.textbbox((0, 0), shaped, font=f_t)
+        d.text((640 - (bb[2] - bb[0]) // 2, 530), shaped, font=f_t, fill=(248, 224, 160, 255))
+        thumb_jpg = WORK / "thumb.jpg"
+        Image.alpha_composite(im, ov).convert("RGB").save(thumb_jpg, quality=92)
+        subprocess.run([
+            "curl", "-sS", "-X", "POST", f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={vid}",
+            "-H", f"Authorization: Bearer {at}", "-H", "Content-Type: image/jpeg", "--data-binary", f"@{thumb_jpg}"
+        ], check=False)
+    except Exception as e:
+        print("Thumbnail warning:", e)
+
 def upload_athar(mp4: Path, title: str, desc: str, timestamps):
     data = urllib.parse.urlencode({
         "client_id": os.environ["YOUTUBE_CLIENT_ID"],
@@ -341,6 +370,7 @@ def upload_athar(mp4: Path, title: str, desc: str, timestamps):
     st = item.get("status", {}).get("uploadStatus", "unknown")
     if st in ("rejected", "failed", "deleted"):
         raise RuntimeError(f"YouTube post-upload check failed: {item}")
+    create_and_upload_thumbnail(at, vid, WORK / "scene_0.png", title)
     print("YouTube upload verified:", vid, "uploadStatus=", st)
     return f"https://youtu.be/{vid}"
 
