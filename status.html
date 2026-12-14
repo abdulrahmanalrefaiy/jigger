@@ -860,9 +860,13 @@ async function loadTeamOpsBoard() {
             <strong style="color:#f1f5f9;">${x.task_title}</strong>
             <div style="color:#94a3b8;font-size:12px;margin-top:3px;">${(x.research_notes || '').slice(0, 180)}</div>
           </div>
-          <div style="text-align:left;white-space:nowrap;">
-            <span style="background:${x.status==='approved'?'#065f46':'#78350f'};color:#fff;padding:2px 8px;border-radius:99px;font-size:11px;">${x.status}</span>
-            <div style="color:#64748b;font-size:11px;margin-top:4px;">$${Number(x.cost_usd||0).toFixed(2)}</div>
+          <div style="text-align:left;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+            <span id="st-${x.id}" style="background:${x.status==='approved'?'#065f46':(x.status==='rejected'?'#7f1d1d':'#78350f')};color:#fff;padding:2px 8px;border-radius:99px;font-size:11px;">${x.status}</span>
+            <div style="display:flex;gap:4px;">
+              <button onclick="setLedgerStatus(${x.id},'approved')" style="cursor:pointer;background:#059669;color:#fff;border:none;border-radius:6px;padding:3px 8px;font-size:11px;">✅ اعتماد</button>
+              <button onclick="setLedgerStatus(${x.id},'rejected')" style="cursor:pointer;background:#dc2626;color:#fff;border:none;border-radius:6px;padding:3px 8px;font-size:11px;">❌ رفض</button>
+            </div>
+            <div style="color:#64748b;font-size:11px;">$${Number(x.cost_usd||0).toFixed(2)}</div>
           </div>
         </div>`).join("");
     }
