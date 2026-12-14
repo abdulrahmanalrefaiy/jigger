@@ -450,6 +450,8 @@
             </label>
             <button class="btn light sm" onclick="exportStockCsv()">Export CSV</button>
             <button class="btn light sm" onclick="printShiftSheet()">Print Shift Sheet</button>
+                        <span id="barHealthBadge" style="padding:6px 12px;border-radius:999px;font-size:0.8rem;font-weight:800;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;">Bar Health: --/100</span>
+            <button class="btn soft sm" onclick="openSmartReorder()">Smart Reorder</button>
             <button class="btn soft sm" onclick="runSmartAdvice()">AI Bar Advisor</button>
             <button class="btn light sm" onclick="resetDemoData()">Reset Demo</button>
           </div>
@@ -457,6 +459,16 @@
         <div id="tgStatusMsg" class="status-banner hidden"></div>
         <div class="chips" id="catChips"></div>
         <div id="stockList"></div>
+                <div id="smartReorderBox" class="hidden" style="margin-top:12px;padding:14px;border-radius:12px;background:#fffbeb;border:1px solid #fde68a;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <strong style="color:#92400e;">Smart Reorder Draft (Low-Par Items)</strong>
+            <div style="display:flex;gap:6px;">
+              <button class="btn soft sm" onclick="copyReorderDraft()">Copy Order</button>
+              <a id="waReorderLink" class="btn sm" style="background:#16a34a;color:#fff;text-decoration:none;" target="_blank">WhatsApp Supplier</a>
+            </div>
+          </div>
+          <pre id="smartReorderText" style="margin:0;white-space:pre-wrap;font-size:0.84rem;color:#451a03;"></pre>
+        </div>
         <pre id="aiBox" class="hidden" style="margin-top:12px;"></pre>
       </div>
 
@@ -1669,5 +1681,55 @@
     render();
     renderTour();
   </script>
+<script>
+function computeLocalBarHealth() {
+  try {
+    const items = (typeof data !== 'undefined' && Array.isArray(data.items)) ? data.items : [];
+    const waste = (typeof data !== 'undefined' && Array.isArray(data.waste)) ? data.waste : [];
+    const total = Math.max(1, items.length);
+    const low = items.filter(it => Number(it.qty ?? it.stock ?? 0) <= Number(it.par ?? it.min ?? 2));
+    const score = Math.max(15, Math.min(100, Math.round(100 - (low.length / total) * 55 - Math.min(25, waste.length * 3))));
+    const badge = document.getElementById('barHealthBadge');
+    if (badge) {
+      badge.textContent = `Bar Health: ${score}/100`;
+      badge.style.background = score >= 80 ? '#ecfdf5' : score >= 55 ? '#fffbeb' : '#fef2f2';
+      badge.style.color = score >= 80 ? '#065f46' : score >= 55 ? '#92400e' : '#991b1b';
+      badge.style.borderColor = score >= 80 ? '#a7f3d0' : score >= 55 ? '#fde68a' : '#fecaca';
+    }
+    return { score, low };
+  } catch (e) { return { score: 85, low: [] }; }
+}
+function openSmartReorder() {
+  const box = document.getElementById('smartReorderBox');
+  const txt = document.getElementById('smartReorderText');
+  const wa = document.getElementById('waReorderLink');
+  const { low } = computeLocalBarHealth();
+  if (!box || !txt) return;
+  box.classList.remove('hidden');
+  if (!low.length) {
+    txt.textContent = 'All stock items are currently above par levels. No urgent reorder needed.';
+    if (wa) wa.style.display = 'none';
+    return;
+  }
+  const lines = ['BarMX JIGGER — Supplier Restock Order:'];
+  low.forEach((it, i) => {
+    const qty = Number(it.qty ?? it.stock ?? 0);
+    const par = Number(it.par ?? it.min ?? 2);
+    const orderQty = Math.max(1, Math.ceil(par * 2 - qty));
+    lines.push(`${i + 1}. ${it.name} — Order: ${orderQty} units (Current: ${qty}, Par: ${par})`);
+  });
+  const draft = lines.join('\n');
+  txt.textContent = draft;
+  if (wa) {
+    wa.style.display = 'inline-flex';
+    wa.href = 'https://wa.me/?text=' + encodeURIComponent(draft);
+  }
+}
+function copyReorderDraft() {
+  const txt = document.getElementById('smartReorderText')?.textContent || '';
+  if (txt) { navigator.clipboard?.writeText(txt); alert('Copied supplier order draft!'); }
+}
+document.addEventListener('DOMContentLoaded', () => { setTimeout(computeLocalBarHealth, 350); });
+</script>
 </body>
 </html>
