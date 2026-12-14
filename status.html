@@ -817,5 +817,59 @@ async function loadLiveAnalytics() {
 }
 document.addEventListener("DOMContentLoaded", loadLiveAnalytics);
 </script>
+
+<div id="teamOpsBoard" style="max-width:1100px;margin:28px auto;padding:24px;background:rgba(15,23,42,.88);border:1px solid rgba(56,189,248,.3);border-radius:18px;color:#e2e8f0;font-family:system-ui,sans-serif;direction:rtl;">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+    <div>
+      <h2 style="margin:0;font-size:20px;color:#38bdf8;">🏢 لوحة الرقابة وفريق العمل الموزّع (8 وكلاء + دفتر المحاسبة والأبحاث)</h2>
+      <p style="margin:4px 0 0;font-size:13px;color:#94a3b8;">الأقسام: الأبحاث · التجارة · البرمجة · التسويق · الإنتاج · الجودة · المحاسبة · الرقابة</p>
+    </div>
+    <span id="opsCostBadge" style="background:#064e3b;color:#6ee7b7;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;">تكلفة التشغيل: $0.00</span>
+  </div>
+  <div id="rosterGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-bottom:20px;">جاري تحميل فريق الوكلاء...</div>
+  <h3 style="margin:0 0 10px;font-size:15px;color:#fbbf24;">📒 آخر سجلات الأبحاث والمحاسبة (للمراجعة)</h3>
+  <div id="ledgerList" style="display:grid;gap:8px;font-size:13px;">جاري تحميل دفتر العمليات...</div>
+</div>
+<script>
+async function loadTeamOpsBoard() {
+  const H = { "apikey": "sb_publishable_7j9qE_gBJ7QmpTEw5bIJXg_NmuLvmur", "Authorization": "Bearer sb_publishable_7j9qE_gBJ7QmpTEw5bIJXg_NmuLvmur" };
+  try {
+    const [roster, ledger] = await Promise.all([
+      fetch("https://gwhwevsjfrqewvoeaquz.supabase.co/rest/v1/agent_roster?select=*&order=department", { headers: H }).then(r => r.json()),
+      fetch("https://gwhwevsjfrqewvoeaquz.supabase.co/rest/v1/production_ledger?select=*&order=id.desc&limit=12", { headers: H }).then(r => r.json())
+    ]);
+    if (Array.isArray(roster)) {
+      document.getElementById("rosterGrid").innerHTML = roster.map(a => `
+        <div style="background:rgba(30,41,59,.9);border:1px solid rgba(148,163,184,.2);border-radius:12px;padding:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <strong style="color:#f8fafc;font-size:13px;">${a.name_ar}</strong>
+            <span style="background:#0f766e;color:#ccfbf1;padding:2px 8px;border-radius:99px;font-size:11px;">${a.department}</span>
+          </div>
+          <div style="font-size:11px;color:#94a3b8;margin-bottom:6px;">${a.scope}</div>
+          <div style="font-size:12px;color:#38bdf8;">${a.last_summary || ''}</div>
+        </div>`).join("");
+    }
+    if (Array.isArray(ledger)) {
+      const totalCost = ledger.reduce((s, x) => s + Number(x.cost_usd || 0), 0);
+      const totalRev = ledger.reduce((s, x) => s + Number(x.revenue_usd || 0), 0);
+      document.getElementById("opsCostBadge").textContent = `التكلفة: $${totalCost.toFixed(2)} | الإيراد: $${totalRev.toFixed(2)}`;
+      document.getElementById("ledgerList").innerHTML = ledger.map(x => `
+        <div style="background:rgba(15,23,42,.95);border:1px solid rgba(148,163,184,.18);border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <div>
+            <span style="color:#fbbf24;font-weight:700;">[${x.department}]</span>
+            <strong style="color:#f1f5f9;">${x.task_title}</strong>
+            <div style="color:#94a3b8;font-size:12px;margin-top:3px;">${(x.research_notes || '').slice(0, 180)}</div>
+          </div>
+          <div style="text-align:left;white-space:nowrap;">
+            <span style="background:${x.status==='approved'?'#065f46':'#78350f'};color:#fff;padding:2px 8px;border-radius:99px;font-size:11px;">${x.status}</span>
+            <div style="color:#64748b;font-size:11px;margin-top:4px;">$${Number(x.cost_usd||0).toFixed(2)}</div>
+          </div>
+        </div>`).join("");
+    }
+  } catch (e) {}
+}
+document.addEventListener("DOMContentLoaded", loadTeamOpsBoard);
+</script>
+
 </body>
 </html>
