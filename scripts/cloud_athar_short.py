@@ -228,8 +228,28 @@ def upload_short(mp4: Path, title: str, desc: str):
     return f"https://youtube.com/shorts/{vid}"
 
 
+
+def fetch_approved_topic(default_ep):
+    svc = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
+    if not svc:
+        return default_ep
+    try:
+        r = subprocess.run([
+            "curl", "-sS",
+            "https://gwhwevsjfrqewvoeaquz.supabase.co/rest/v1/production_ledger?project=eq.athar&department=eq.%D8%A7%D9%84%D8%A3%D8%A8%D8%AD%D8%A7%D8%AB&status=eq.approved&order=id.desc&limit=1",
+            "-H", f"apikey: {svc}", "-H", f"Authorization: Bearer {svc}"
+        ], capture_output=True, text=True, check=True)
+        rows = json.loads(r.stdout)
+        if isinstance(rows, list) and rows and rows[0].get("research_notes"):
+            ep = dict(default_ep)
+            ep["topic"] = rows[0]["research_notes"][:180]
+            return ep
+    except Exception:
+        pass
+    return default_ep
+
 def main():
-    ep = PILLARS[datetime.datetime.utcnow().timetuple().tm_yday % len(PILLARS)]
+    ep = fetch_approved_topic(PILLARS[datetime.datetime.utcnow().timetuple().tm_yday % len(PILLARS)])
     data = groq_short(ep)
     mp3 = WORK / "voice.mp3"
     asyncio.run(synth_voice(data["script"], mp3))
