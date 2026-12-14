@@ -127,7 +127,7 @@ def sb_request(path, method="POST", body=None):
     cmd = [
         "curl", "-sS", "-X", method, f"{SB_URL}{path}",
         "-H", f"apikey: {svc}", "-H", f"Authorization: Bearer {svc}",
-        "-H", "Content-Type": "application/json", "-H", "Prefer: return=minimal",
+        "-H", "Content-Type: application/json", "-H", "Prefer: return=minimal",
     ]
     if body is not None:
         cmd += ["-d", json.dumps(body, ensure_ascii=False)]
@@ -202,16 +202,10 @@ def main():
 
     tg_tok, tg_chat = os.environ["TELEGRAM_BOT_TOKEN"], os.environ["TELEGRAM_CHAT_ID"]
     msg = (
-        "📊 تقرير الحلقة المغلقة (يوتيوب + أبحاث + تطوير + محاسبة):
-
-"
-        f"🌙 أثر: {yt_athar.get('subscribers', '?')} مشترك | {yt_athar.get('total_views', '?')} مشاهدة
-"
-        f"🍹 جيكر: {yt_jigger.get('total_views', '?')} مشاهدة | الأعلى: {yt_jigger.get('top_video', {}).get('views', '?')} مشاهدة
-"
-        f"🔬 تطوير R&D: {brief.get('rd_jigger_upgrade', '-')}
-
-"
+        "📊 تقرير الحلقة المغلقة (يوتيوب + أبحاث + تطوير + محاسبة):\n\n"
+        f"🌙 أثر: {yt_athar.get('subscribers', '?')} مشترك | {yt_athar.get('total_views', '?')} مشاهدة\n"
+        f"🍹 جيكر: {yt_jigger.get('total_views', '?')} مشاهدة | الأعلى: {yt_jigger.get('top_video', {}).get('views', '?')} مشاهدة\n"
+        f"🔬 تطوير R&D: {brief.get('rd_jigger_upgrade', '-')}\n\n"
         "✅ للاعتماد أو الرفض: https://barmx.pages.dev/status.html"
     )
     subprocess.run(["curl", "-sS", "-X", "POST", f"https://api.telegram.org/bot{tg_tok}/sendMessage", "-d", f"chat_id={tg_chat}", "-d", f"text={msg}"], check=True)
