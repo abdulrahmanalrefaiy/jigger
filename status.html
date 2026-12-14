@@ -386,11 +386,11 @@
       <div class="card">
         <div class="sec-head">
           <h2 class="sec-title">🎛️ أزرار التشغيل والتحكم المباشر</h2>
-          <span class="badge b-emerald">Kai 9000 متصل</span>
+          <span class="badge b-emerald">8 مزودين ذكاء متصلين</span>
         </div>
         <div class="explain-box">
           <span>🎮</span>
-          <span>اضغط أي زر لتشغيل المهمة فوراً في السحابة، أو اكتب طلبك بالعربي لـ Kai 9000 لينفّذه عنك حتى لو كان رصيدي منتهياً.</span>
+          <span>اضغط أي زر لتشغيل المهمة فوراً في السحابة، أو اكتب طلبك بالعربي لمساعد القيادة الذكي لينفّذه عنك فوراً على مدار الساعة.</span>
         </div>
 
         <div class="ctrl-grid">
@@ -422,7 +422,7 @@
 
         <div class="kai-box">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-            <strong style="font-size:0.9rem; color:#67e8f9;">🤖 تكلّم مع Kai 9000 مباشرة</strong>
+            <strong style="font-size:0.9rem; color:#67e8f9;">🤖 💬 مساعد القيادة الذكي (متعدد المزودين — لا ينتهي رصيده)</strong>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button class="btn btn-sm" onclick="quickKai('اعطني ملخص واضح لما أنجزه الفريق اليوم')">ملخص اليوم</button>
               <button class="btn btn-sm" onclick="quickKai('اقترح فكرة جديدة لزيادة مشاهدات أثر ومبيعات جيكر')">فكرة جديدة</button>
@@ -493,7 +493,7 @@
   <script>
     const SUPA_URL = "https://gwhwevsjfrqewvoeaquz.supabase.co";
     const SUPA_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd3aHdldnNqZnJxZXd2b2VhcXV6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMTU1NjMsImV4cCI6MjExMjY5MTU2M30.z4OD5mPZ_EN0Zn9jVMFXaWODeFMIJRrw28MhSsIkeiU";
-    const KAI_URL = `${SUPA_URL}/functions/v1/kai-bridge`;
+    const KAI_URL = `${SUPA_URL}/functions/v1/command-center`;
     const SB_HEADERS = { "apikey": SUPA_KEY, "Authorization": `Bearer ${SUPA_KEY}`, "Content-Type": "application/json" };
 
     let allLedger = [];
@@ -666,7 +666,7 @@
           showToast(`⚠️ تعذر التشغيل: ${data.status || "خطأ"}`);
         }
       } catch (e) {
-        showToast("⚠️ خطأ في الاتصال بـ Kai 9000");
+        showToast("⚠️ خطأ في الاتصال بمركز الأوامر");
       }
     }
 
@@ -695,6 +695,7 @@
       sendKai();
     }
 
+    let chatHistory = [];
     async function sendKai() {
       const inp = document.getElementById("kaiInput");
       const btn = document.getElementById("kaiSendBtn");
@@ -703,22 +704,32 @@
       if (!cmd) return;
       btn.disabled = true;
       box.style.display = "block";
-      box.textContent = "🤖 Kai 9000 يفكر وينفذ طلبك...";
+      chatHistory.push({ role: "user", content: cmd });
+      box.innerHTML = chatHistory.map(m =>
+        `<div style="margin-bottom:8px; padding:7px 10px; border-radius:8px; background:${m.role === "user" ? "rgba(6,182,212,0.12)" : "rgba(16,185,129,0.1)"};"><strong>${m.role === "user" ? "أنت:" : "المساعد:"}</strong> ${escapeHtml(m.content)}</div>`
+      ).join("") + '<div style="color:var(--muted);">🧠 جاري التنفيذ والاختيار التلقائي للمزود...</div>';
+      box.scrollTop = box.scrollHeight;
+      inp.value = "";
       try {
         const res = await fetch(KAI_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ command: cmd }),
+          body: JSON.stringify({ command: cmd, history: chatHistory.slice(-6) }),
         });
         const data = await res.json();
-        const toolNote = data.tool_executed && data.tool_executed !== "none" ? `\n\n[تم تنفيذ: ${data.tool_executed}]` : "";
-        box.textContent = (data.reply || JSON.stringify(data)) + toolNote;
-        inp.value = "";
+        const prov = data.provider_used ? ` (${data.provider_used})` : "";
+        const toolNote = data.tool_executed && data.tool_executed !== "none" ? `\n[تم تنفيذ: ${data.tool_executed}]` : "";
+        const replyText = (data.reply || JSON.stringify(data)) + toolNote;
+        chatHistory.push({ role: "assistant", content: replyText });
+        box.innerHTML = chatHistory.map((m, idx) =>
+          `<div style="margin-bottom:8px; padding:8px 10px; border-radius:8px; background:${m.role === "user" ? "rgba(6,182,212,0.12)" : "rgba(16,185,129,0.1)"};"><strong>${m.role === "user" ? "أنت:" : "المساعد" + (idx === chatHistory.length - 1 ? prov : "") + ":"}</strong> ${escapeHtml(m.content)}</div>`
+        ).join("");
+        box.scrollTop = box.scrollHeight;
         if (data.tool_executed && data.tool_executed !== "none") {
           setTimeout(refreshAll, 2500);
         }
       } catch (e) {
-        box.textContent = "⚠️ حدث خطأ أثناء التواصل مع Kai 9000.";
+        box.innerHTML += '<div style="color:#fda4af;">⚠️ حدث خطأ أثناء التواصل مع المساعد الذكي.</div>';
       } finally {
         btn.disabled = false;
       }
