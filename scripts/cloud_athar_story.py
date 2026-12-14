@@ -7,7 +7,7 @@ Athar (أثر) V4 — Cinematic Arabic Bedtime Story Generator (1920x1080 Full H
 """
 import asyncio, datetime, json, math, os, random, re, struct, subprocess, time, urllib.parse, wave
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageStat
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageStat, features
 
 W, H, FPS = 1920, 1080, 15
 WORK = Path("/tmp/athar_cloud_story")
@@ -296,12 +296,19 @@ def verify_media_qa(mp4: Path, min_dur: float = 240.0):
 
 
 def create_and_upload_thumbnail(at: str, vid: str, scene_png: Path, title: str):
-    try:
-        import arabic_reshaper
-        from bidi.algorithm import get_display
-        shaped = get_display(arabic_reshaper.reshape(title.split("|")[0].strip()[:48]))
-    except Exception:
-        shaped = title[:40]
+    has_raqm = features.check("raqm")
+    raw_t = title.split("|")[0].strip()[:48]
+    if has_raqm:
+        shaped = raw_t
+        dir_kw = {"direction": "rtl"}
+    else:
+        try:
+            import arabic_reshaper
+            from bidi.algorithm import get_display
+            shaped = get_display(arabic_reshaper.reshape(raw_t))
+        except Exception:
+            shaped = raw_t
+        dir_kw = {}
     try:
         im = Image.open(scene_png).convert("RGBA").resize((1280, 720))
         ov = Image.new("RGBA", (1280, 720), (0, 0, 0, 0))
@@ -311,9 +318,13 @@ def create_and_upload_thumbnail(at: str, vid: str, scene_png: Path, title: str):
         font_p = "/usr/share/fonts/truetype/hosny-amiri/Amiri-Bold.ttf"
         if not os.path.exists(font_p):
             font_p = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-        f_t = ImageFont.truetype(font_p, 54)
-        bb = d.textbbox((0, 0), shaped, font=f_t)
-        d.text((640 - (bb[2] - bb[0]) // 2, 530), shaped, font=f_t, fill=(248, 224, 160, 255))
+        f_t = ImageFont.truetype(font_p, 48)
+        for sz in range(52, 26, -2):
+            f_t = ImageFont.truetype(font_p, sz)
+            bb = d.textbbox((0, 0), shaped, font=f_t, **dir_kw)
+            if (bb[2] - bb[0]) <= 1080:
+                break
+        d.text((640 - (bb[2] - bb[0]) // 2, 530), shaped, font=f_t, fill=(248, 224, 160, 255), **dir_kw)
         thumb_jpg = WORK / "thumb.jpg"
         Image.alpha_composite(im, ov).convert("RGB").save(thumb_jpg, quality=92)
         subprocess.run([
