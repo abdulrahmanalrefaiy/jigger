@@ -251,7 +251,28 @@
       </div>
     </div>
 
-        <div class="card" style="margin-top:16px;" id="youtubeChannelsHub">
+            <div class="card" style="margin-top:16px;" id="liveAnalyticsCard">
+      <div class="card-title">
+        <span>📊 إحصائيات الزوار المباشرة (Live Web Analytics)</span>
+        <button class="btn sm" onclick="loadLiveAnalytics()">🔄 تحديث</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;">
+        <div style="background:rgba(255,255,255,0.03);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.08);">
+          <div style="font-size:0.8rem;color:var(--muted);">إجمالي الزيارات</div>
+          <strong id="anTotal" style="font-size:1.5rem;">--</strong>
+        </div>
+        <div style="background:rgba(255,255,255,0.03);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.08);">
+          <div style="font-size:0.8rem;color:var(--muted);">زيارات الصفحة الرئيسية (/)</div>
+          <strong id="anHome" style="font-size:1.5rem;">--</strong>
+        </div>
+        <div style="background:rgba(255,255,255,0.03);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.08);">
+          <div style="font-size:0.8rem;color:var(--muted);">زيارات التطبيق (app.html)</div>
+          <strong id="anApp" style="font-size:1.5rem;">--</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;" id="youtubeChannelsHub">
       <div class="card-title">
         <span>📺 مركز القنوات التلقائي (YouTube — 0 نقاط)</span>
         <button class="btn sm" onclick="checkAllChannels()">🔄 فحص القناتين</button>
@@ -280,6 +301,18 @@
         </div>
       </div>
       <div id="ytHubStatus" style="margin-top:10px;font-size:0.84rem;color:var(--muted);"></div>
+    </div>
+
+        <div class="card" style="margin-top:16px;" id="kaiBridgeBox">
+      <div class="card-title">
+        <span>🤖 جسر Kai 9000 التنفيذي (0 نقاط)</span>
+        <span style="font-size:0.78rem;color:#4ade80;">نشط سحابياً ✅</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <input id="kaiCmdInput" type="text" placeholder="اكتب أمراً تقنياً لـ Kai 9000 (مثلاً: راجع حالة المسودات أو خطة التحسين)..." style="flex:1;min-width:240px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:rgba(0,0,0,0.3);color:#fff;">
+        <button class="btn sm primary" onclick="sendKaiCommand()">⚡ إرسال لـ Kai</button>
+      </div>
+      <pre id="kaiCmdOut" style="margin-top:10px;white-space:pre-wrap;font-size:0.83rem;color:var(--muted);background:rgba(0,0,0,0.22);padding:10px;border-radius:10px;display:none;"></pre>
     </div>
 
     <div class="card" style="margin-top:16px;" id="marketingStudio">
@@ -750,6 +783,39 @@ async function runChannelAutopilot(ch) {
     if (st) st.textContent = 'خطأ: ' + e;
   }
 }
+</script>
+<script>
+async function sendKaiCommand() {
+  const inp = document.getElementById('kaiCmdInput');
+  const out = document.getElementById('kaiCmdOut');
+  const cmd = (inp?.value || '').trim();
+  if (!cmd) return;
+  out.style.display = 'block';
+  out.textContent = 'جاري تنفيذ الأمر عبر kai-bridge...';
+  try {
+    const r = await fetch('https://gwhwevsjfrqewvoeaquz.supabase.co/functions/v1/kai-bridge', {
+      method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({command: cmd})
+    }).then(x=>x.json());
+    out.textContent = r.reply || JSON.stringify(r.response || r, null, 2);
+  } catch (e) {
+    out.textContent = 'خطأ: ' + e;
+  }
+}
+</script>
+<script>
+async function loadLiveAnalytics() {
+  try {
+    const rows = await fetch("https://gwhwevsjfrqewvoeaquz.supabase.co/rest/v1/analytics_events?select=page&limit=1000", {
+      headers: { "apikey": "sb_publishable_7j9qE_gBJ7QmpTEw5bIJXg_NmuLvmur", "Authorization": "Bearer sb_publishable_7j9qE_gBJ7QmpTEw5bIJXg_NmuLvmur" }
+    }).then(r => r.json());
+    if (Array.isArray(rows)) {
+      document.getElementById("anTotal").textContent = rows.length;
+      document.getElementById("anHome").textContent = rows.filter(x => x.page === "/" || x.page === "/index.html").length;
+      document.getElementById("anApp").textContent = rows.filter(x => x.page.includes("app")).length;
+    }
+  } catch(e) {}
+}
+document.addEventListener("DOMContentLoaded", loadLiveAnalytics);
 </script>
 </body>
 </html>
