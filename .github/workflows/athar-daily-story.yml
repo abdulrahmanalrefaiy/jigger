@@ -15,7 +15,7 @@ jobs:
           python-version: '3.11'
       - name: Install dependencies
         run: |
-          pip install -q pillow edge-tts
+          pip install -q pillow edge-tts arabic-reshaper python-bidi
       - name: Generate & Publish Bedtime Story
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
