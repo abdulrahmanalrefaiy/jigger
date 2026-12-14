@@ -251,6 +251,37 @@
       </div>
     </div>
 
+        <div class="card" style="margin-top:16px;" id="youtubeChannelsHub">
+      <div class="card-title">
+        <span>📺 مركز القنوات التلقائي (YouTube — 0 نقاط)</span>
+        <button class="btn sm" onclick="checkAllChannels()">🔄 فحص القناتين</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;">
+        <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:1rem;">🍹 قناة BarMX JIGGER (@barmx-d8r)</strong>
+            <span id="ytJiggerBadge" style="font-size:0.75rem;padding:3px 8px;border-radius:99px;background:rgba(34,197,94,0.18);color:#4ade80;">متصل</span>
+          </div>
+          <p style="font-size:0.84rem;color:var(--muted);margin:0 0 10px;">فيديوهات Shorts إنجليزية (كل 8 ساعات) عن إدارة البارات والمقاهي وتكلفة السكب.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn sm primary" onclick="runChannelAutopilot('jigger')">⚡ تشغيل الآن</button>
+            <a class="btn sm" href="https://www.youtube.com/@barmx-d8r" target="_blank">🔗 فتح القناة</a>
+          </div>
+        </div>
+        <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:1rem;">🌙 قناة أثر — قصص قبل النوم (عربي)</strong>
+            <span id="ytAtharBadge" style="font-size:0.75rem;padding:3px 8px;border-radius:99px;background:rgba(34,197,94,0.18);color:#4ade80;">متصل · يومي 8م</span>
+          </div>
+          <p style="font-size:0.84rem;color:var(--muted);margin:0 0 10px;">جدولة يومية (8:00 مساءً بتوقيت لبنان) لقصص قبل النوم الطويلة بالعربية بأسلوب هادئ ودافئ.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn sm primary" onclick="runChannelAutopilot('athar')">🌙 توليد قصة اليوم لتيليغرام</button>
+          </div>
+        </div>
+      </div>
+      <div id="ytHubStatus" style="margin-top:10px;font-size:0.84rem;color:var(--muted);"></div>
+    </div>
+
     <div class="card" style="margin-top:16px;" id="marketingStudio">
       <div class="section-title">
         <span>🎬 استوديو فريق التسويق والريلز (YouTube • Instagram • TikTok • Facebook — 0 نقاط)</span>
@@ -688,5 +719,37 @@
     renderAll();
     runLiveChecks();
   </script>
+<script>
+async function checkAllChannels() {
+  const st = document.getElementById('ytHubStatus');
+  if (st) st.textContent = 'جاري فحص اتصال قناتي جيكر وأثر...';
+  try {
+    const [jRes, aRes] = await Promise.all([
+      fetch('https://gwhwevsjfrqewvoeaquz.supabase.co/functions/v1/youtube-upload', {
+        method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({action:'check', channel:'jigger'})
+      }).then(r=>r.json()),
+      fetch('https://gwhwevsjfrqewvoeaquz.supabase.co/functions/v1/youtube-upload', {
+        method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({action:'check', channel:'athar'})
+      }).then(r=>r.json())
+    ]);
+    if (st) st.textContent = `جيكر: ${jRes.ok ? 'متصل ✅' : 'غير متصل ❌'} | أثر: ${aRes.ok ? 'متصل ✅' : 'غير متصل ❌'}`;
+  } catch (e) {
+    if (st) st.textContent = 'تعذر الفحص: ' + e;
+  }
+}
+async function runChannelAutopilot(ch) {
+  const st = document.getElementById('ytHubStatus');
+  const fn = ch === 'athar' ? 'athar-autopilot' : 'growth-autopilot';
+  if (st) st.textContent = ch === 'athar' ? 'جاري تأليف قصة قبل النوم وإرسالها لتيليغرام...' : 'جاري تشغيل محرك جيكر...';
+  try {
+    const r = await fetch(`https://gwhwevsjfrqewvoeaquz.supabase.co/functions/v1/${fn}`, {
+      method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({})
+    }).then(x=>x.json());
+    if (st) st.textContent = r.ok ? `تم التنفيذ بنجاح وإرسال الإشعار إلى تيليغرام ✅` : ('خطأ: ' + (r.error || 'غير معروف'));
+  } catch (e) {
+    if (st) st.textContent = 'خطأ: ' + e;
+  }
+}
+</script>
 </body>
 </html>
