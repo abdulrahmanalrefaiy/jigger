@@ -1731,5 +1731,22 @@ function copyReorderDraft() {
 }
 document.addEventListener('DOMContentLoaded', () => { setTimeout(computeLocalBarHealth, 350); });
 </script>
+<script>
+(function(){
+  try {
+    fetch("https://gwhwevsjfrqewvoeaquz.supabase.co/rest/v1/analytics_events", {
+      method: "POST",
+      keepalive: true,
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": "sb_publishable_7j9qE_gBJ7QmpTEw5bIJXg_NmuLvmur",
+        "Authorization": "Bearer sb_publishable_7j9qE_gBJ7QmpTEw5bIJXg_NmuLvmur",
+        "Prefer": "return=minimal"
+      },
+      body: JSON.stringify({ page: location.pathname || "/", event: "pageview", ref: document.referrer || "" })
+    }).catch(function(){});
+  } catch(e) {}
+})();
+</script>
 </body>
 </html>
