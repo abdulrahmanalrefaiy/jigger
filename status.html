@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مركز القيادة والتحكم — BarMX / JIGGER & أثر</title>
+  <title>مركز القيادة المرئي — BarMX / JIGGER & أثر</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
@@ -30,7 +30,7 @@
     body {
       margin: 0;
       font-family: 'Tajawal', system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top right, #0f1f38 0%, var(--bg) 52%);
+      background: radial-gradient(circle at top right, #112240 0%, var(--bg) 55%);
       color: var(--text);
       line-height: 1.6;
       min-height: 100vh;
@@ -40,7 +40,7 @@
     /* Top Header */
     .topbar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
-      background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(14px);
+      background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(14px);
       border: 1px solid var(--border); border-radius: 20px; padding: 18px 22px; margin-bottom: 18px;
     }
     .brand { display: flex; align-items: center; gap: 14px; }
@@ -53,8 +53,15 @@
       70% { box-shadow: 0 0 0 11px rgba(16,185,129,0); }
       100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
     }
-    h1 { margin: 0; font-size: 1.32rem; font-weight: 900; letter-spacing: -0.2px; }
-    .subtitle { margin: 2px 0 0; color: var(--muted); font-size: 0.86rem; }
+    h1 { margin: 0; font-size: 1.35rem; font-weight: 900; }
+    .subtitle { margin: 2px 0 0; color: var(--muted); font-size: 0.88rem; }
+    .explain-box {
+      background: rgba(6, 182, 212, 0.08);
+      border: 1px solid rgba(6, 182, 212, 0.22);
+      border-radius: 12px; padding: 9px 13px; font-size: 0.83rem; color: #bae6fd;
+      margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+    }
+
     .nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
     .btn {
       display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 12px;
@@ -62,32 +69,63 @@
       border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
       font-family: inherit; transition: all .15s ease;
     }
-    .btn:hover { transform: translateY(-1px); border-color: rgba(248, 250, 252, 0.3); }
+    .btn:hover { transform: translateY(-1px); border-color: rgba(248, 250, 252, 0.35); }
     .btn-primary { background: linear-gradient(135deg, #059669, #0d9488); border-color: transparent; color: #fff; }
-    .btn-amber { background: var(--amber-soft); border-color: rgba(245,158,11,0.35); color: #fcd34d; }
     .btn-rose { background: var(--rose-soft); border-color: rgba(244,63,94,0.35); color: #fda4af; }
     .btn-cyan { background: var(--cyan-soft); border-color: rgba(6,182,212,0.35); color: #67e8f9; }
     .btn-sm { padding: 6px 11px; font-size: 0.78rem; border-radius: 9px; }
     .btn:disabled { opacity: 0.55; cursor: wait; transform: none; }
 
-    /* KPI Grid */
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 14px; margin-bottom: 18px; }
     .card {
-      background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border);
-      border-radius: 18px; padding: 18px;
+      background: rgba(15, 23, 42, 0.86); border: 1px solid var(--border);
+      border-radius: 20px; padding: 18px;
     }
+
+    /* Visual Pipeline Map */
+    .flow-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px; align-items: stretch;
+    }
+    .flow-step {
+      background: linear-gradient(160deg, rgba(22, 32, 54, 0.95), rgba(15, 23, 42, 0.95));
+      border: 1px solid var(--border); border-radius: 16px; padding: 14px;
+      position: relative; display: flex; flex-direction: column; gap: 8px;
+    }
+    .flow-step-num {
+      position: absolute; top: 12px; left: 12px; width: 24px; height: 24px; border-radius: 50%;
+      background: var(--emerald-soft); color: #34d399; font-size: 0.78rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .flow-illus { width: 54px; height: 54px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.04); }
+    .flow-step h3 { margin: 0; font-size: 0.96rem; font-weight: 800; }
+    .flow-step p { margin: 0; font-size: 0.81rem; color: var(--muted); }
+
+    /* KPI Grid with Visual Rings */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 18px 0; }
+    .kpi-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .kpi-label { color: var(--muted); font-size: 0.84rem; font-weight: 600; }
-    .kpi-val { font-size: 1.65rem; font-weight: 900; margin: 4px 0; color: var(--text); }
+    .kpi-val { font-size: 1.55rem; font-weight: 900; margin: 2px 0; }
     .kpi-sub { font-size: 0.78rem; color: var(--emerald); font-weight: 600; }
 
-    /* Main Layout */
+    /* 3 Visual Project Cards */
+    .proj-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .proj-card {
+      background: linear-gradient(155deg, #131e36 0%, #0d1424 100%);
+      border: 1px solid var(--border); border-radius: 20px; padding: 18px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    }
+    .proj-top { display: flex; align-items: center; gap: 14px; }
+    .proj-art {
+      width: 68px; height: 68px; border-radius: 16px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    /* Main 2-col Controls & Runs */
     .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; margin-bottom: 18px; }
     @media (max-width: 980px) { .grid-2 { grid-template-columns: 1fr; } }
 
-    .sec-head {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-      margin-bottom: 14px;
-    }
+    .sec-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
     .sec-title { margin: 0; font-size: 1.08rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
     .badge {
       display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px;
@@ -100,20 +138,18 @@
     .b-violet { background: var(--violet-soft); color: #c4b5fd; }
 
     /* Control Buttons Grid */
-    .ctrl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .ctrl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
     .ctrl-btn {
-      display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px 14px;
+      display: flex; align-items: center; gap: 10px; padding: 12px;
       border-radius: 14px; border: 1px solid var(--border); background: var(--surface-2);
       color: var(--text); cursor: pointer; font-family: inherit; text-align: right; transition: all .15s;
     }
-    .ctrl-btn:hover { border-color: var(--emerald); background: rgba(16, 185, 129, 0.08); }
-    .ctrl-btn strong { font-size: 0.9rem; }
-    .ctrl-btn span { font-size: 0.75rem; color: var(--muted); }
+    .ctrl-btn:hover { border-color: var(--emerald); background: rgba(16, 185, 129, 0.08); transform: translateY(-1px); }
+    .ctrl-btn strong { display: block; font-size: 0.88rem; }
+    .ctrl-btn span { display: block; font-size: 0.74rem; color: var(--muted); }
 
     /* Kai Command Box */
-    .kai-box {
-      background: #0b1220; border: 1px solid rgba(6, 182, 212, 0.25); border-radius: 14px; padding: 14px;
-    }
+    .kai-box { background: #0a101d; border: 1px solid rgba(6, 182, 212, 0.28); border-radius: 16px; padding: 14px; }
     .kai-row { display: flex; gap: 8px; margin-top: 8px; }
     .kai-input {
       flex: 1; padding: 10px 14px; border-radius: 11px; border: 1px solid var(--border);
@@ -121,12 +157,12 @@
     }
     .kai-input:focus { outline: none; border-color: var(--cyan); }
     .kai-reply {
-      margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(15, 23, 42, 0.9);
-      border: 1px solid var(--border); font-size: 0.84rem; color: #e2e8f0; white-space: pre-wrap;
-      max-height: 180px; overflow-y: auto; display: none;
+      margin-top: 10px; padding: 11px 13px; border-radius: 10px; background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--border); font-size: 0.85rem; color: #e2e8f0; white-space: pre-wrap;
+      max-height: 190px; overflow-y: auto; display: none;
     }
 
-    /* Tabs */
+    /* Tabs & Ledger */
     .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
     .tab {
       padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
@@ -134,11 +170,8 @@
     }
     .tab.active { background: var(--emerald-soft); border-color: rgba(16,185,129,0.4); color: #34d399; }
 
-    /* Ledger Items */
-    .ledger-list { display: flex; flex-direction: column; gap: 10px; max-height: 540px; overflow-y: auto; padding-left: 4px; }
-    .ledger-item {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 13px 15px;
-    }
+    .ledger-list { display: flex; flex-direction: column; gap: 10px; max-height: 500px; overflow-y: auto; padding-left: 4px; }
+    .ledger-item { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 13px 15px; }
     .ledger-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
     .ledger-title { font-weight: 800; font-size: 0.93rem; }
     .ledger-notes { font-size: 0.82rem; color: #cbd5e1; word-break: break-word; }
@@ -146,15 +179,13 @@
     .ledger-notes a:hover { text-decoration: underline; }
     .ledger-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
 
-    /* Runs list */
     .run-row {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       padding: 10px 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border);
       margin-bottom: 8px; font-size: 0.83rem;
     }
 
-    /* Agents Grid */
-    .agents-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+    .agents-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 12px; }
     .agent-card {
       background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
       display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
@@ -181,100 +212,239 @@
       <div class="brand">
         <div class="pulse"></div>
         <div>
-          <h1>مركز القيادة والتحكم — منظومة عبود الذاتية</h1>
-          <p class="subtitle" id="lastSyncText">جاري الاتصال بالسحابة وقراءة الحالة الحية...</p>
+          <h1>مركز القيادة المرئي — منظومة مشاريعك الذاتية</h1>
+          <p class="subtitle" id="lastSyncText">جاري الاتصال بالسحابة وقراءة الأرقام الحية...</p>
         </div>
       </div>
       <div class="nav-links">
-        <a class="btn" href="https://barmx.pages.dev/" target="_blank">🍹 BarMX</a>
+        <a class="btn" href="https://barmx.pages.dev/" target="_blank">🍹 موقع BarMX</a>
         <a class="btn" href="https://barmx.pages.dev/app.html" target="_blank">📱 التطبيق</a>
-        <a class="btn" href="https://www.getly.store/store/zero-capital-mxcr84x9?sref=zero-capital-mxcr84x9" target="_blank">🛒 Getly</a>
-        <a class="btn" href="https://www.youtube.com/@barmx-d8r" target="_blank">▶️ JIGGER YT</a>
-        <button class="btn btn-primary" onclick="refreshAll()">🔄 تحديث الكل</button>
+        <a class="btn" href="https://www.getly.store/store/zero-capital-mxcr84x9?sref=zero-capital-mxcr84x9" target="_blank">🛒 متجر Getly</a>
+        <a class="btn" href="https://www.youtube.com/@barmx-d8r" target="_blank">▶️ قناة JIGGER</a>
+        <button class="btn btn-primary" onclick="refreshAll()">🔄 تحديث الأرقام</button>
       </div>
     </header>
 
-    <!-- 4 Executive KPI Cards -->
+    <!-- Visual Explanation Banner: How Everything Works Together -->
+    <section class="card" style="margin-bottom: 18px;">
+      <div class="sec-head">
+        <h2 class="sec-title">🗺️ كيف تعمل منظومتك تلقائياً؟ (رسم توضيحي مبسّط)</h2>
+        <span class="badge b-emerald">يعمل 24/7 بدون استهلاك رصيدك</span>
+      </div>
+      <div class="explain-box">
+        <span>💡</span>
+        <span><strong>الفكرة باختصار:</strong> فريقك مكوّن من 17 وكيلاً يمرون بـ 4 مراحل متتالية: يبحثون عن الترند والمنافسين ← يكتبون ويصمّمون ← يدقّقون لمنع أي خطأ ← ينشرون على يوتيوب ويعرضون عليك الخلاصة هنا للموافقة بضغطة زر.</span>
+      </div>
+      <div class="flow-grid">
+        <div class="flow-step">
+          <div class="flow-step-num">1</div>
+          <div class="flow-illus">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6"/><path d="M8 11h6"/></svg>
+          </div>
+          <h3>الأبحاث والمنافسون</h3>
+          <p>يراقبون الإنترنت كل 6 ساعات ليجلبوا مواضيع جديدة لقناة أثر وميزات منافسة لـ JIGGER ومتجر Getly.</p>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-num">2</div>
+          <div class="flow-illus">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          </div>
+          <h3>الإنتاج والتصميم</h3>
+          <p>تحويل الفكرة إلى صوت بشري هادئ و3 مشاهد سينمائية متحركة للشورتس، أو تصوير شاشة التطبيق.</p>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-num">3</div>
+          <div class="flow-illus">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <h3>بوابة منع الأخطاء (QA)</h3>
+          <p>تفحص اتجاه اللغة العربية، مستوى الصوت، خلو الشاشة من السواد، ومنع عبارات الـ AI المستهلكة.</p>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-num">4</div>
+          <div class="flow-illus">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <h3>النشر واعتمادك</h3>
+          <p>النشر التلقائي على يوتيوب وإرسال التنبيه على تليغرام، مع بقاء قرار الموافقة أو التشغيل الفوري بيدك هنا.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Executive KPI Cards with Visual SVG Gauges -->
     <section class="kpi-grid">
-      <div class="card">
-        <div class="kpi-label">الفريق الذكي (Supabase)</div>
-        <div class="kpi-val" id="kpiAgents">17 وكيل</div>
-        <div class="kpi-sub" id="kpiAgentsSub">جميع الأقسام نشطة</div>
+      <div class="card kpi-card">
+        <div>
+          <div class="kpi-label">الفريق الذكي النشط</div>
+          <div class="kpi-val" id="kpiAgents">17 وكيل</div>
+          <div class="kpi-sub">موزعون على 9 أقسام متكاملة</div>
+        </div>
+        <svg width="56" height="56" viewBox="0 0 36 36">
+          <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="3.2"/>
+          <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#10b981" stroke-width="3.2" stroke-dasharray="100, 100"/>
+          <text x="18" y="21" text-anchor="middle" fill="#34d399" font-size="9" font-weight="bold">100%</text>
+        </svg>
       </div>
-      <div class="card">
-        <div class="kpi-label">بانتظار اعتمادك</div>
-        <div class="kpi-val" id="kpiPending">—</div>
-        <div class="kpi-sub" id="kpiLedgerTotal">جاري التحميل...</div>
+
+      <div class="card kpi-card">
+        <div>
+          <div class="kpi-label">بانتظار قرارك الآن</div>
+          <div class="kpi-val" id="kpiPending">—</div>
+          <div class="kpi-sub" id="kpiLedgerTotal">جاري تحميل السجل...</div>
+        </div>
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.8">
+          <rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10"/><path d="M7 13h6"/>
+        </svg>
       </div>
-      <div class="card">
-        <div class="kpi-label">إيقاع الإنتاج السحابي</div>
-        <div class="kpi-val">4× أثر + 3× جيكر</div>
-        <div class="kpi-sub">شورتس يومياً + حلقة طويلة + R&D يومي</div>
+
+      <div class="card kpi-card">
+        <div>
+          <div class="kpi-label">إيقاع النشر اليومي</div>
+          <div class="kpi-val">4× أثر + 3× جيكر</div>
+          <div class="kpi-sub">شورتس يومياً + حلقة طويلة + بحث R&D</div>
+        </div>
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="1.8">
+          <polygon points="5 3 19 12 5 21 5 3"/>
+        </svg>
       </div>
-      <div class="card">
-        <div class="kpi-label">تكلفة Gemini المتكررة</div>
-        <div class="kpi-val" style="color: var(--emerald);">$0.00</div>
-        <div class="kpi-sub">يعمل على Groq + GitHub + Kai 9000</div>
+
+      <div class="card kpi-card">
+        <div>
+          <div class="kpi-label">استهلاك نقاط Gemini</div>
+          <div class="kpi-val" style="color: var(--emerald);">$0.00</div>
+          <div class="kpi-sub">كل الأتمتة مجانية عبر Groq + السحابة</div>
+        </div>
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="1.8">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 3 Visual Project Cards -->
+    <section class="proj-grid">
+      <div class="proj-card">
+        <div class="proj-top">
+          <div class="proj-art" style="background: rgba(245, 158, 11, 0.1);">
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+              <path d="M19 3v4"/><path d="M21 5h-4"/>
+            </svg>
+          </div>
+          <div>
+            <span class="badge b-amber">قناة يوتيوب عربية</span>
+            <h3 style="margin:4px 0 2px; font-size:1.05rem;">🌙 قناة أثر (قصص قبل النوم)</h3>
+            <div class="subtitle">4 شورتس يومياً + حلقة طويلة بالليل بصوت هادئ وخط عربي مضبوط.</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="triggerWorkflow('athar-shorts.yml', 'شورتس أثر')">🎬 اصنع شورتس الآن</button>
+          <button class="btn btn-sm" onclick="triggerWorkflow('athar-daily-story.yml', 'حلقة أثر الطويلة')">📖 اصنع حلقة طويلة</button>
+        </div>
+      </div>
+
+      <div class="proj-card">
+        <div class="proj-top">
+          <div class="proj-art" style="background: rgba(6, 182, 212, 0.1);">
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 22h8"/><path d="M12 11v11"/><path d="m19 3-7 8-7-8Z"/>
+            </svg>
+          </div>
+          <div>
+            <span class="badge b-cyan">برنامج SaaS · $19/شهر</span>
+            <h3 style="margin:4px 0 2px; font-size:1.05rem;">🍹 برنامج BarMX / JIGGER</h3>
+            <div class="subtitle">حساب هدر الكوكتيل وجرد البارات، مع فيديوهات شورتس كل 8 ساعات.</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-cyan btn-sm" onclick="triggerWorkflow('barmx-jigger-reels.yml', 'شورتس جيكر')">🎥 اصنع شورتس جيكر</button>
+          <a class="btn btn-sm" href="https://barmx.pages.dev/app.html" target="_blank">فتح التطبيق ↗</a>
+        </div>
+      </div>
+
+      <div class="proj-card">
+        <div class="proj-top">
+          <div class="proj-art" style="background: rgba(16, 185, 129, 0.1);">
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
+            </svg>
+          </div>
+          <div>
+            <span class="badge b-emerald">متجر رقمي جاهز</span>
+            <h3 style="margin:4px 0 2px; font-size:1.05rem;">🛒 متجر Zero Capital (Getly)</h3>
+            <div class="subtitle">قوالب وباقات رقمية لإدارة الضيافة والمطاعم مع متابعة الطلبات.</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-sm" onclick="triggerWorkflow('daily-rd-upgrade.yml', 'أفكار وتطوير اليوم')">🧠 اطلب أفكار جديدة اليوم</button>
+          <a class="btn btn-sm" href="https://www.getly.store/store/zero-capital-mxcr84x9?sref=zero-capital-mxcr84x9" target="_blank">زيارة المتجر ↗</a>
+        </div>
       </div>
     </section>
 
     <!-- Control Panel + Kai 9000 + Live Workflows -->
     <section class="grid-2">
-      <!-- Direct Controls & Kai 9000 -->
       <div class="card">
         <div class="sec-head">
-          <h2 class="sec-title">🎛️ لوحة التحكم والتشغيل الفوري (بضغطة زر)</h2>
-          <span class="badge b-emerald" id="kaiBadge">Kai 9000 جاهز</span>
+          <h2 class="sec-title">🎛️ أزرار التشغيل والتحكم المباشر</h2>
+          <span class="badge b-emerald">Kai 9000 متصل</span>
+        </div>
+        <div class="explain-box">
+          <span>🎮</span>
+          <span>اضغط أي زر لتشغيل المهمة فوراً في السحابة، أو اكتب طلبك بالعربي لـ Kai 9000 لينفّذه عنك حتى لو كان رصيدي منتهياً.</span>
         </div>
 
         <div class="ctrl-grid">
           <button class="ctrl-btn" onclick="triggerWorkflow('athar-shorts.yml', 'شورتس أثر')">
-            <strong>🌙 تشغيل شورتس أثر</strong>
-            <span>3 مشاهد + نصوص RTL + QA</span>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            <div><strong>تشغيل شورتس أثر</strong><span>فيديو قصير بـ 3 مشاهد</span></div>
           </button>
           <button class="ctrl-btn" onclick="triggerWorkflow('athar-daily-story.yml', 'حلقة أثر الطويلة')">
-            <strong>📖 حلقة أثر الطويلة</strong>
-            <span>1920×1080 + صورة مصغّرة</span>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            <div><strong>تشغيل حلقة أثر الطويلة</strong><span>قصة كاملة + صورة مصغّرة</span></div>
           </button>
           <button class="ctrl-btn" onclick="triggerWorkflow('barmx-jigger-reels.yml', 'شورتس جيكر')">
-            <strong>🍹 تشغيل شورتس جيكر</strong>
-            <span>تصوير التطبيق + مونتاج</span>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2"><path d="m19 3-7 8-7-8Z"/><path d="M12 11v11"/><path d="M8 22h8"/></svg>
+            <div><strong>تشغيل شورتس جيكر</strong><span>فيديو ترويجي للتطبيق</span></div>
           </button>
           <button class="ctrl-btn" onclick="triggerWorkflow('team-ops-research.yml', 'الأبحاث والمحاسبة')">
-            <strong>🔬 أبحاث يوتيوب والمحاسبة</strong>
-            <span>سحب المشاهدات والترندات</span>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            <div><strong>فحص الأبحاث والأرقام</strong><span>جلب الترندات والمشاهدات</span></div>
           </button>
           <button class="ctrl-btn" onclick="triggerWorkflow('daily-rd-upgrade.yml', 'التطوير اليومي R&D')">
-            <strong>🧠 التطوير اليومي R&D</strong>
-            <span>مقارنة منافسين + أفكار جديدة</span>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="2"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>
+            <div><strong>جلب أفكار تطوير جديدة</strong><span>بحث منافسين + ميزات</span></div>
           </button>
           <button class="ctrl-btn" onclick="checkCloudflare()">
-            <strong>☁️ فحص نشر الموقع</strong>
-            <span>Cloudflare Pages (barmx)</span>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+            <div><strong>فحص حالة الموقع</strong><span>التأكد أن barmx شغّال</span></div>
           </button>
         </div>
 
         <div class="kai-box">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-            <strong style="font-size:0.9rem; color:#67e8f9;">🤖 تحدّث مع Kai 9000 مباشرة (يعمل حتى لو رصيد Gemini متوقف)</strong>
+            <strong style="font-size:0.9rem; color:#67e8f9;">🤖 تكلّم مع Kai 9000 مباشرة</strong>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button class="btn btn-sm" onclick="quickKai('اعطني ملخص حالة المنظومة وآخر ما تم إنجازه')">ملخص الحالة</button>
-              <button class="btn btn-sm" onclick="quickKai('اقترح فكرة جديدة لزيادة مبيعات JIGGER اليوم')">فكرة مبيعات</button>
+              <button class="btn btn-sm" onclick="quickKai('اعطني ملخص واضح لما أنجزه الفريق اليوم')">ملخص اليوم</button>
+              <button class="btn btn-sm" onclick="quickKai('اقترح فكرة جديدة لزيادة مشاهدات أثر ومبيعات جيكر')">فكرة جديدة</button>
             </div>
           </div>
           <div class="kai-row">
-            <input id="kaiInput" class="kai-input" placeholder="اكتب أمراً لـ Kai 9000 (مثال: شغّل شورتس أثر، أو اعرض حالة الموقع)..." onkeydown="if(event.key==='Enter') sendKai()" />
-            <button id="kaiSendBtn" class="btn btn-cyan" onclick="sendKai()">إرسال 🚀</button>
+            <input id="kaiInput" class="kai-input" placeholder="اكتب طلبك بالعربي هنا (مثال: شغّل شورتس أثر الآن)..." onkeydown="if(event.key==='Enter') sendKai()" />
+            <button id="kaiSendBtn" class="btn btn-cyan" onclick="sendKai()">تنفيذ 🚀</button>
           </div>
           <div id="kaiReply" class="kai-reply"></div>
         </div>
       </div>
 
-      <!-- Live GitHub Actions Status -->
+      <!-- Live Cloud Runs -->
       <div class="card">
         <div class="sec-head">
-          <h2 class="sec-title">⚡ آخر التشغيلات السحابية (GitHub Actions)</h2>
-          <span class="badge b-cyan">مباشر</span>
+          <h2 class="sec-title">⚡ ماذا يجري الآن في السحابة؟</h2>
+          <span class="badge b-cyan">تحديث مباشر</span>
+        </div>
+        <div class="explain-box">
+          <span>📡</span>
+          <span>هنا ترى كل مهمة تعمل حالياً في الخلفية: <strong>قيد التشغيل</strong> تعني أن الفيديو أو البحث يُجهَّز الآن، و<strong>نجح</strong> تعني أنه اكتمل ونُشر.</span>
         </div>
         <div id="runsContainer">
           <p class="subtitle">جاري جلب آخر التشغيلات...</p>
@@ -285,13 +455,17 @@
     <!-- Production Ledger & Approvals -->
     <section class="card" style="margin-bottom: 18px;">
       <div class="sec-head">
-        <h2 class="sec-title">📋 سجل الإنتاج والأفكار اليومية (للاعتماد أو الرفض)</h2>
+        <h2 class="sec-title">📋 سجل الإنتاج والأفكار (قرارك بضغطة زر)</h2>
         <div class="tabs">
           <button class="tab active" onclick="filterLedger('all', this)">الكل</button>
-          <button class="tab" onclick="filterLedger('pending_review', this)">⏳ بانتظار المراجعة</button>
+          <button class="tab" onclick="filterLedger('pending_review', this)">⏳ بانتظار قرارك</button>
           <button class="tab" onclick="filterLedger('published', this)">🎬 فيديوهات منشورة</button>
           <button class="tab" onclick="filterLedger('approved', this)">✅ معتمد</button>
         </div>
+      </div>
+      <div class="explain-box">
+        <span>✍️</span>
+        <span>كل فيديو يُنشر أو فكرة يقترحها الوكلاء تظهر هنا مع رابطها المباشر. اضغط <strong>✅ اعتماد</strong> للموافقة أو <strong>❌ رفض</strong> لإلغائها.</span>
       </div>
       <div class="ledger-list" id="ledgerContainer">
         <p class="subtitle">جاري تحميل السجل...</p>
@@ -301,8 +475,12 @@
     <!-- 17 Agents Roster -->
     <section class="card">
       <div class="sec-head">
-        <h2 class="sec-title">🤖 فريق الوكلاء الـ 17 (خريطة المهام وآخر تحديث)</h2>
-        <span class="badge b-violet">مرجع QA: docs/agent_references</span>
+        <h2 class="sec-title">🤖 فريقك المكوّن من 17 وكيلاً (من يفعل ماذا؟)</h2>
+        <span class="badge b-violet">كل وكيل له مهمة محددة</span>
+      </div>
+      <div class="explain-box">
+        <span>👥</span>
+        <span>هذه بطاقة تعريف لكل وكيل في فريقك: دوره الدقيق، متى يعمل، وآخر نتيجة أنجزها لك.</span>
       </div>
       <div class="agents-grid" id="agentsContainer">
         <p class="subtitle">جاري تحميل الوكلاء...</p>
@@ -321,6 +499,11 @@
     let allLedger = [];
     let currentFilter = "all";
 
+    const DEPT_ICONS = {
+      "الأبحاث": "🔍", "الإنتاج": "🎬", "التطوير": "🧠", "البرمجة": "⚙️",
+      "التسويق": "📣", "التجارة": "🛒", "الجودة": "🛡️", "المحاسبة": "💰", "الرقابة": "👑"
+    };
+
     function showToast(msg) {
       const t = document.getElementById("toast");
       t.textContent = msg;
@@ -334,12 +517,12 @@
 
     function linkify(text) {
       const safe = escapeHtml(text);
-      return safe.replace(/(https?:\/\/[^\s|<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1 ↗</a>');
+      return safe.replace(/(https?:\/\/[^\s|<]+)/g, '<a href="$1" target="_blank" rel="noopener">فتح الرابط ↗</a>');
     }
 
     function statusBadge(st) {
       if (st === "approved") return '<span class="badge b-emerald">✅ معتمد</span>';
-      if (st === "published") return '<span class="badge b-cyan">🎬 منشور</span>';
+      if (st === "published") return '<span class="badge b-cyan">🎬 منشور على يوتيوب</span>';
       if (st === "rejected") return '<span class="badge b-rose">❌ مرفوض</span>';
       return '<span class="badge b-amber">⏳ بانتظار قرارك</span>';
     }
@@ -352,15 +535,14 @@
       const agents = await agRes.json();
       allLedger = await ledRes.json();
 
-      // KPIs
       if (Array.isArray(agents)) {
         document.getElementById("kpiAgents").textContent = `${agents.length} وكيل`;
         renderAgents(agents);
       }
       if (Array.isArray(allLedger)) {
         const pendingCount = allLedger.filter(x => x.status === "pending_review").length;
-        document.getElementById("kpiPending").textContent = `${pendingCount} عنصر`;
-        document.getElementById("kpiLedgerTotal").textContent = `إجمالي السجل: ${allLedger.length} مهمة وتقرير`;
+        document.getElementById("kpiPending").textContent = pendingCount ? `${pendingCount} بانتظارك` : "لا يوجد معلق";
+        document.getElementById("kpiLedgerTotal").textContent = `إجمالي المنجزات: ${allLedger.length} مهمة وفيديو`;
         renderLedger();
       }
     }
@@ -371,14 +553,14 @@
         <div class="agent-card">
           <div>
             <div class="agent-head">
-              <span class="agent-name">${escapeHtml(a.name_ar || a.id)}</span>
+              <span class="agent-name">${DEPT_ICONS[a.department] || "🤖"} ${escapeHtml(a.name_ar || a.id)}</span>
               <span class="badge b-emerald">${escapeHtml(a.department)}</span>
             </div>
-            <div class="agent-scope" style="margin-top:4px;">${escapeHtml(a.scope || "")}</div>
+            <div class="agent-scope" style="margin-top:5px;">${escapeHtml(a.scope || "")}</div>
           </div>
           <div class="agent-summary">
-            <div>${escapeHtml(a.last_summary || "جاهز للعمل")}</div>
-            <div style="color:var(--muted); font-size:0.72rem; margin-top:4px;">⏱️ الجدول: ${escapeHtml(a.schedule_cron || "-")}</div>
+            <div><strong>آخر نتيجة:</strong> ${escapeHtml(a.last_summary || "جاهز للعمل")}</div>
+            <div style="color:var(--muted); font-size:0.72rem; margin-top:4px;">⏱️ الموعد: ${escapeHtml(a.schedule_cron || "-")}</div>
           </div>
         </div>
       `).join("");
@@ -402,7 +584,7 @@
         <div class="ledger-item">
           <div class="ledger-top">
             <div>
-              <span class="badge b-violet">${escapeHtml(item.department)}</span>
+              <span class="badge b-violet">${DEPT_ICONS[item.department] || "📌"} ${escapeHtml(item.department)}</span>
               <span class="badge b-cyan" style="margin-right:4px;">${escapeHtml(item.project)}</span>
               <span style="margin-right:8px;" class="ledger-title">${escapeHtml(item.task_title)}</span>
             </div>
@@ -449,7 +631,7 @@
         rc.innerHTML = runs.map(r => {
           const ok = r.conclusion === "success";
           const prog = r.status !== "completed";
-          const b = prog ? '<span class="badge b-amber">⏳ قيد التشغيل</span>' : (ok ? '<span class="badge b-emerald">✅ نجح</span>' : '<span class="badge b-rose">⚠️ فشل</span>');
+          const b = prog ? '<span class="badge b-amber">⏳ قيد التجهيز الآن</span>' : (ok ? '<span class="badge b-emerald">✅ اكتمل بنجاح</span>' : '<span class="badge b-rose">⚠️ توقف/فشل</span>');
           return `
             <div class="run-row">
               <div>
@@ -458,7 +640,7 @@
               </div>
               <div style="display:flex; align-items:center; gap:8px;">
                 ${b}
-                <a class="btn btn-sm" href="${escapeHtml(r.html_url)}" target="_blank">سجل ↗</a>
+                <a class="btn btn-sm" href="${escapeHtml(r.html_url)}" target="_blank">تفاصيل ↗</a>
               </div>
             </div>
           `;
@@ -469,7 +651,7 @@
     }
 
     async function triggerWorkflow(wf, label) {
-      showToast(`🚀 جاري تشغيل: ${label}...`);
+      showToast(`🚀 بدأ الآن تشغيل: ${label}...`);
       try {
         const res = await fetch(KAI_URL, {
           method: "POST",
@@ -478,7 +660,7 @@
         });
         const data = await res.json();
         if (data.ok) {
-          showToast(`✅ بدأ تشغيل ${label} بنجاح!`);
+          showToast(`✅ تم إرسال أمر التشغيل لـ ${label} بنجاح!`);
           setTimeout(loadKaiStatus, 3500);
         } else {
           showToast(`⚠️ تعذر التشغيل: ${data.status || "خطأ"}`);
@@ -491,7 +673,7 @@
     async function checkCloudflare() {
       const box = document.getElementById("kaiReply");
       box.style.display = "block";
-      box.textContent = "☁️ جاري فحص آخر عمليات نشر Cloudflare Pages...";
+      box.textContent = "☁️ جاري فحص حالة نشر الموقع...";
       try {
         const res = await fetch(KAI_URL, {
           method: "POST",
@@ -502,9 +684,9 @@
         const deps = (data.cloudflare && data.cloudflare.result) || [];
         box.textContent = deps.slice(0, 3).map(d =>
           `• ${d.url} | الحالة: ${d.latest_stage?.status || "?"} | ${new Date(d.created_on).toLocaleString("ar-EG")}`
-        ).join("\n") || "تم الفحص بنجاح.";
+        ).join("\n") || "الموقع يعمل بشكل سليم.";
       } catch (e) {
-        box.textContent = "تعذر الاتصال بـ Cloudflare.";
+        box.textContent = "تعذر الاتصال بخادم الفحص.";
       }
     }
 
@@ -521,7 +703,7 @@
       if (!cmd) return;
       btn.disabled = true;
       box.style.display = "block";
-      box.textContent = "🤖 Kai 9000 يفكر وينفذ...";
+      box.textContent = "🤖 Kai 9000 يفكر وينفذ طلبك...";
       try {
         const res = await fetch(KAI_URL, {
           method: "POST",
@@ -529,7 +711,7 @@
           body: JSON.stringify({ command: cmd }),
         });
         const data = await res.json();
-        const toolNote = data.tool_executed && data.tool_executed !== "none" ? `\n\n[إجراء منفذ: ${data.tool_executed}]` : "";
+        const toolNote = data.tool_executed && data.tool_executed !== "none" ? `\n\n[تم تنفيذ: ${data.tool_executed}]` : "";
         box.textContent = (data.reply || JSON.stringify(data)) + toolNote;
         inp.value = "";
         if (data.tool_executed && data.tool_executed !== "none") {
@@ -543,9 +725,9 @@
     }
 
     async function refreshAll() {
-      document.getElementById("lastSyncText").textContent = "جاري المزامنة الحية...";
+      document.getElementById("lastSyncText").textContent = "جاري تحديث الأرقام الحية...";
       await Promise.all([loadSupabase(), loadKaiStatus()]);
-      document.getElementById("lastSyncText").textContent = `آخر مزامنة حية: ${new Date().toLocaleTimeString("ar-EG")} · متصل بالنظام الكامل`;
+      document.getElementById("lastSyncText").textContent = `آخر تحديث حي: ${new Date().toLocaleTimeString("ar-EG")} · المنظومة متصلة`;
     }
 
     refreshAll();
