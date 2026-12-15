@@ -1,12 +1,25 @@
+#!/usr/bin/env python3
+"""
+Refaiy Gaming V3 — High-Res Viral Gaming Shorts (1080x1920, 30 FPS)
+- Strict deduplication against Supabase production_ledger (project in gaming/viral_gaming)
+- Unique per-beat neon gaming scenes (Flux + LANCZOS + CRF 19)
+- Fast two-speaker debate/banter with natural reactions, explosive 1-second hook & arcade/whoosh SFX
+- Consumes approved gaming research rows and updates agent_roster
+"""
 import asyncio
+import datetime
 import json
+import math
 import os
 import random
+import re
+import struct
 import subprocess
 import time
 import urllib.parse
 import urllib.request
-from PIL import Image, ImageDraw, ImageFont
+import wave
+from PIL import Image, ImageDraw, ImageFont, ImageStat
 import edge_tts
 from gtts import gTTS
 
@@ -24,9 +37,30 @@ VOICE_B = "en-US-GuyNeural"
 WORK_DIR = "/tmp/viral_short"
 os.makedirs(WORK_DIR, exist_ok=True)
 
+TOPICS = [
+    "Why GTA 6 AI NPCs might actually remember every crime you commit",
+    "The secret Minecraft physics trick that breaks the game engine",
+    "Why modern AAA games feel emptier than 2012 games",
+    "How AI anti-cheat catches pro gamers using mouse micro-movements",
+    "The creepy reason horror games use fake loading screens",
+    "Why speedrunners intentionally crash the game audio to skip levels",
+    "The hidden psychology trick mobile games use to make you spend",
+    "How one solo indie dev beat billion-dollar studios on Steam",
+    "Why open-world maps are secretly smaller than they look",
+    "The banned Elden Ring strategy developers had to patch in 24 hours",
+    "How AI bots are now pretending to be real teammates in ranked matches",
+    "The weird reason PS2 games still feel smoother than some new releases",
+    "Why game studios hide secret rooms outside the playable map",
+    "How sound designers trick your brain into panicking in boss fights",
+    "The 1-line code bug that turned a harmless NPC into an unstoppable boss",
+    "Why FPS games secretly help your aim even when you turn aim assist off",
+    "How Minecraft seeds can mathematically recreate real-world landmarks",
+    "The dark reason battle pass timers are designed around sleep cycles",
+]
+
 
 def http_json(url, method="GET", data=None, headers=None, timeout=30):
-    hdrs = {"User-Agent": "BarMX-ViralEngine/1.0"}
+    hdrs = {"User-Agent": "BarMX-ViralEngine/3.0"}
     if headers:
         hdrs.update(headers)
     body = json.dumps(data).encode("utf-8") if data is not None else None
@@ -38,85 +72,182 @@ def http_json(url, method="GET", data=None, headers=None, timeout=30):
         return json.loads(txt) if txt else {}
 
 
-def generate_script():
-    topics = [
-        "Why GTA 6 AI NPCs might actually remember every crime you commit",
-        "The secret Minecraft physics trick that breaks the game engine",
-        "Why modern AAA games feel emptier than 2012 games",
-        "How AI anti-cheat catches pro gamers using mouse micro-movements",
-        "The creepy reason horror games use fake loading screens",
-        "Why speedrunners intentionally crash the game audio to skip levels",
-        "The hidden psychology trick mobile games use to make you spend",
-        "How one solo indie dev beat billion-dollar studios on Steam",
-        "Why open-world maps are secretly smaller than they look",
-        "The banned Elden Ring strategy developers had to patch in 24 hours",
-        "How AI bots are now pretending to be real teammates in ranked matches",
-        "The weird reason PS2 games still feel smoother than some new releases",
-        "Why game studios hide secret rooms outside the playable map",
-        "How sound designers trick your brain into panicking in boss fights",
-        "The 1-line code bug that turned a harmless NPC into an unstoppable boss",
-        "Why FPS games secretly help your aim even when you turn aim assist off",
-        "How Minecraft seeds can mathematically recreate real-world landmarks",
-        "The dark reason battle pass timers are designed around sleep cycles",
-    ]
-    chosen = random.choice(topics)
+def normalize_words(txt):
+    cleaned = re.sub(r"[^\w\s]", " ", txt.lower())
+    return {w for w in cleaned.split() if len(w) > 2}
+
+
+def is_similar(candidate, published_list):
+    c_words = normalize_words(candidate)
+    if not c_words:
+        return False
+    for prev in published_list:
+        p_words = normalize_words(prev)
+        if not p_words:
+            continue
+        overlap = len(c_words & p_words) / max(1, min(len(c_words), len(p_words)))
+        if overlap >= 0.45:
+            return True
+    return False
+
+
+def fetch_published_history():
+    try:
+        rows = http_json(
+            f"{SUPA_URL}/rest/v1/production_ledger?project=in.(gaming,viral_gaming)&status=eq.published&select=task_title,research_notes&order=id.desc&limit=35",
+            headers={"apikey": SUPA_KEY, "Authorization": f"Bearer {SUPA_KEY}"},
+        )
+        if isinstance(rows, list):
+            return [f"{r.get('task_title', '')} {r.get('research_notes', '')}" for r in rows]
+    except Exception as e:
+        print("fetch_published_history warning:", e)
+    return []
+
+
+def mark_research_consumed(row_id):
+    if not row_id:
+        return
+    try:
+        http_json(
+            f"{SUPA_URL}/rest/v1/production_ledger?id=eq.{row_id}",
+            method="PATCH",
+            headers={"apikey": SUPA_KEY, "Authorization": f"Bearer {SUPA_KEY}", "Prefer": "return=minimal"},
+            data={"status": "consumed"},
+        )
+    except Exception:
+        pass
+
+
+def select_fresh_topic(published_list):
+    try:
+        rows = http_json(
+            f"{SUPA_URL}/rest/v1/production_ledger?project=in.(gaming,viral_gaming)&department=eq.%D8%A7%D9%84%D8%A3%D8%A8%D8%AD%D8%A7%D8%AB&status=eq.approved&order=id.desc&limit=10",
+            headers={"apikey": SUPA_KEY, "Authorization": f"Bearer {SUPA_KEY}"},
+        )
+        if isinstance(rows, list):
+            for row in rows:
+                notes = (row.get("research_notes") or "").strip()
+                if notes and not is_similar(notes, published_list):
+                    print(f"Using fresh approved gaming research #{row.get('id')}: {notes[:80]}")
+                    return notes, row.get("id")
+    except Exception as e:
+        print("approved gaming lookup warning:", e)
+
+    fresh = [t for t in TOPICS if not is_similar(t, published_list)]
+    pool = fresh if fresh else TOPICS
+    chosen = random.choice(pool)
+    print(f"Selected fresh gaming topic: {chosen[:80]}")
+    return chosen, None
+
+
+def generate_script(chosen, published_list):
+    recent = " | ".join(p.split("|")[0][:55] for p in published_list[:10])
     prompt = f"""Write a super punchy, viral 35-45 second English YouTube Short script as a fast two-person debate/banter (Speaker A: curious/skeptical, Speaker B: sharp insider dropping mind-blowing facts).
 Topic: {chosen}
+DO NOT repeat any of these recently published titles: [{recent}]
 
 Rules:
-- 8 to 10 short, punchy dialogue lines total (each line 6 to 13 words max so it sounds fast and natural).
+- 8 to 10 short, punchy dialogue lines total (each line 6 to 13 words max) forming ONE cohesive story with natural human reactions ("Wait, seriously?!", "No way they actually coded that...").
 - Line 1 MUST be an explosive 1-second hook that stops scrolling.
 - Last line MUST end with a sharp cliffhanger or question for comments ("Drop your take below").
-- Also provide 3 distinct vertical 9:16 visual prompts (cinematic neon gaming art, no text in image) and an SEO YouTube Shorts title (<65 chars, include #Shorts).
+- Provide 5 distinct vertical 9:16 visual prompts (one for every 2 lines of the story: cinematic neon gaming art, ultra detailed, no text in image) and an SEO YouTube Shorts title (<65 chars, include #Shorts).
 
 Return ONLY valid JSON:
 {{
   "title": "...",
   "description": "...",
-  "visual_prompts": ["...", "...", "..."],
+  "visual_prompts": ["...", "...", "...", "...", "..."],
   "lines": [
     {{"speaker": "A", "text": "..."}},
     {{"speaker": "B", "text": "..."}}
   ]
 }}"""
 
-    res = http_json(
-        "https://api.groq.com/openai/v1/chat/completions",
-        method="POST",
-        headers={"Authorization": f"Bearer {GROQ_KEY}"},
-        data={
-            "model": "openai/gpt-oss-120b",
-            "messages": [{"role": "user", "content": prompt}],
-            "temperature": 0.75,
-            "response_format": {"type": "json_object"},
-        },
-        timeout=35,
-    )
-    return json.loads(res["choices"][0]["message"]["content"])
+    last_err = None
+    for model in ("openai/gpt-oss-120b", "llama-3.3-70b-versatile", "llama-3.1-8b-instant"):
+        try:
+            res = http_json(
+                "https://api.groq.com/openai/v1/chat/completions",
+                method="POST",
+                headers={"Authorization": f"Bearer {GROQ_KEY}"},
+                data={
+                    "model": model,
+                    "messages": [{"role": "user", "content": prompt}],
+                    "temperature": 0.78,
+                    "response_format": {"type": "json_object"},
+                },
+                timeout=40,
+            )
+            content = (res["choices"][0]["message"]["content"] or "").strip()
+            content = re.sub(r"^```(?:json)?\s*|\s*```$", "", content, flags=re.IGNORECASE | re.DOTALL).strip()
+            return json.loads(content)
+        except Exception as e:
+            last_err = e
+            print(f"Gaming Groq {model} error:", e)
+            time.sleep(2.0)
+    raise RuntimeError(f"Gaming Groq failed: {last_err}")
+
+
+def make_gaming_bed(path, dur):
+    """Energetic subtle dark-synth bass pulse + atmospheric room texture."""
+    sr = 44100
+    notes = [55.0, 55.0, 65.41, 73.42]
+    with wave.open(path, "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        frames = bytearray()
+        for i in range(int(sr * dur)):
+            t = i / sr
+            freq = notes[int(t / 1.5) % len(notes)]
+            beat = t % 0.375
+            pulse = math.sin(2 * math.pi * freq * t) * math.exp(-beat * 6.5) * 0.24
+            sub = math.sin(2 * math.pi * (freq * 2) * t) * 0.06
+            s = max(-0.9, min(0.9, (pulse + sub) * 0.65))
+            frames += struct.pack("<h", int(s * 32767))
+        wf.writeframes(frames)
+
+
+def make_pop_whoosh(path, dur=0.22):
+    sr = 44100
+    lp = 0.0
+    with wave.open(path, "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        frames = bytearray()
+        for i in range(int(sr * dur)):
+            t = i / sr
+            lp = lp * 0.8 + (random.random() * 2 - 1) * 0.2
+            env = math.sin(math.pi * (t / dur))
+            pop = math.sin(2 * math.pi * (240 + 480 * (t / dur)) * t) * 0.12 * env
+            s = max(-0.9, min(0.9, lp * 0.22 * env + pop))
+            frames += struct.pack("<h", int(s * 32767))
+        wf.writeframes(frames)
 
 
 def fetch_bg_image(prompt_txt, idx):
     out_path = os.path.join(WORK_DIR, f"bg_{idx}.png")
-    seed = random.randint(1000, 999999)
+    seed = random.randint(1000, 999999) + idx * 37
     q = urllib.parse.quote(
-        f"{prompt_txt}, vertical 9:16, vibrant neon gaming atmosphere, ultra detailed, no text, no watermark"
+        f"{prompt_txt}, vertical 9:16, vibrant neon gaming cinema art, unreal engine 5 lighting, ultra detailed, no text, no watermark"
     )
-    url = f"https://image.pollinations.ai/prompt/{q}?width=1080&height=1920&nologo=true&seed={seed}"
+    url = f"https://image.pollinations.ai/prompt/{q}?width=1080&height=1920&model=flux&enhance=true&nologo=true&seed={seed}"
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=25) as resp:
+        with urllib.request.urlopen(req, timeout=35) as resp:
             data = resp.read()
-        if len(data) > 10000:
+        if len(data) > 15000:
             raw_path = os.path.join(WORK_DIR, f"bg_raw_{idx}.jpg")
             with open(raw_path, "wb") as f:
                 f.write(data)
-            im = Image.open(raw_path).convert("RGB").resize((1080, 1920))
-            im.save(out_path)
-            return out_path
+            im = Image.open(raw_path).convert("RGB").resize((1080, 1920), Image.Resampling.LANCZOS)
+            if max(ImageStat.Stat(im).stddev) > 8.0:
+                im.save(out_path, quality=95)
+                return out_path
     except Exception as e:
         print(f"Procedural neon bg for {idx}: {e}")
 
-    # Rich cyber-neon procedural background (never plain)
     palettes = [
         ((10, 14, 30), (0, 245, 212), (99, 102, 241)),
         ((18, 10, 32), (244, 63, 94), (139, 92, 246)),
@@ -125,28 +256,16 @@ def fetch_bg_image(prompt_txt, idx):
     base, c1, c2 = palettes[idx % len(palettes)]
     im = Image.new("RGB", (1080, 1920), base)
     draw = ImageDraw.Draw(im)
-
-    # Radial glow
     for r in range(650, 40, -25):
         t = 1 - (r / 650)
         col = tuple(int(base[k] + (c1[k] - base[k]) * t * 0.42) for k in range(3))
         draw.ellipse([540 - r, 760 - r, 540 + r, 760 + r], fill=col)
-
-    # Perspective cyber grid at bottom
     horizon = 1120
     for gx in range(-1200, 2300, 140):
         draw.line([(540, horizon), (gx, 1920)], fill=c2, width=2)
     for gy in range(0, 14):
         y = horizon + int((gy / 13) ** 2 * (1920 - horizon))
         draw.line([(0, y), (1080, y)], fill=c1, width=2)
-
-    # Floating geometric HUD accents
-    for k in range(6):
-        rx = random.randint(80, 920)
-        ry = random.randint(150, 1050)
-        sz = random.randint(40, 140)
-        draw.rectangle([rx, ry, rx + sz, ry + sz], outline=c1, width=2)
-
     im.save(out_path)
     return out_path
 
@@ -169,8 +288,7 @@ def make_caption_overlay(text, speaker, idx):
     font = find_font(68)
 
     words = text.strip().split()
-    lines = []
-    cur = []
+    lines, cur = [], []
     for w in words:
         test = " ".join(cur + [w])
         bbox = draw.textbbox((0, 0), test, font=font)
@@ -184,7 +302,6 @@ def make_caption_overlay(text, speaker, idx):
 
     accent = (0, 245, 212, 255) if speaker == "B" else (255, 214, 10, 255)
     y_start = 840 - (len(lines) * 45)
-
     for li, line_words in enumerate(lines):
         widths = [draw.textbbox((0, 0), w + " ", font=font)[2] for w in line_words]
         total_w = sum(widths)
@@ -209,42 +326,28 @@ def synth_line(text, speaker, idx):
     out_mp3 = os.path.join(WORK_DIR, f"line_{idx}.mp3")
     voice = VOICE_A if speaker == "A" else VOICE_B
     rate = "+8%" if speaker == "A" else "+11%"
-
     for attempt in range(2):
         try:
             asyncio.run(_edge_save(text, voice, rate, out_mp3))
             if os.path.exists(out_mp3) and os.path.getsize(out_mp3) > 1000:
                 return out_mp3
         except Exception as e:
-            print(f"edge-tts attempt {attempt+1} failed: {e}")
+            print(f"edge-tts attempt {attempt + 1} failed: {e}")
             time.sleep(1.2)
-
-    # Reliable gTTS fallback with distinct pitch/speed per speaker
     raw_mp3 = os.path.join(WORK_DIR, f"line_raw_{idx}.mp3")
     tld = "com" if speaker == "A" else "co.uk"
     gTTS(text=text, lang="en", tld=tld).save(raw_mp3)
     tempo = "1.18" if speaker == "A" else "1.24"
     subprocess.run(
         ["ffmpeg", "-y", "-i", raw_mp3, "-filter:a", f"atempo={tempo}", out_mp3],
-        check=True,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
+        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
     return out_mp3
 
 
 def get_duration(path):
     res = subprocess.check_output(
-        [
-            "ffprobe",
-            "-v",
-            "error",
-            "-show_entries",
-            "format=duration",
-            "-of",
-            "default=noprint_wrappers=1:nokey=1",
-            path,
-        ]
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", path]
     ).decode().strip()
     return float(res)
 
@@ -255,8 +358,15 @@ def build_video(script_data):
         "futuristic gaming setup neon",
         "cyberpunk city night",
         "glowing AI neural core",
+        "esports arena glowing stage",
+        "dark horror hallway flashlight",
     ]
-    bgs = [fetch_bg_image(prompts[i % len(prompts)], i) for i in range(3)]
+    bgs = [fetch_bg_image(prompts[i % len(prompts)], i) for i in range(min(5, max(3, len(prompts))))]
+
+    bed_wav = os.path.join(WORK_DIR, "gaming_bed.wav")
+    make_gaming_bed(bed_wav, 60.0)
+    sfx_wav = os.path.join(WORK_DIR, "pop_whoosh.wav")
+    make_pop_whoosh(sfx_wav)
 
     seg_paths = []
     for i, item in enumerate(lines):
@@ -265,59 +375,40 @@ def build_video(script_data):
         if not text:
             continue
         mp3 = synth_line(text, speaker, i)
-        dur = max(1.4, get_duration(mp3) + 0.12)
+        dur = max(1.4, get_duration(mp3) + 0.14)
         cap_png = make_caption_overlay(text, speaker, i)
-        bg_png = bgs[i % len(bgs)]
+        bg_png = bgs[(i // 2) % len(bgs)]
         seg_mp4 = os.path.join(WORK_DIR, f"seg_{i}.mp4")
 
         frames = int(dur * 30) + 2
         zoom_expr = (
-            "min(zoom+0.0014,1.16)"
+            "min(zoom+0.0015,1.16)"
             if i % 2 == 0
-            else "if(lte(zoom,1.0),1.13,max(1.0,zoom-0.0014))"
+            else "if(lte(zoom,1.0),1.14,max(1.0,zoom-0.0015))"
         )
         fc = (
-            f"[0:v]scale=1200:2133,zoompan=z='{zoom_expr}':d={frames}:s=1080x1920:fps=30,"
-            f"eq=brightness=-0.06:contrast=1.10[bg];"
-            f"[bg][1:v]overlay=0:0:shortest=1[v]"
+            f"[0:v]scale=1240:2204,zoompan=z='{zoom_expr}':d={frames}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=30,"
+            f"eq=brightness=-0.06:contrast=1.12[bg];"
+            f"[bg][1:v]overlay=0:0:shortest=1[v];"
+            f"[2:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=1.08[sp];"
+            f"[3:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.22[bed];"
+            f"[4:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.38[sfx];"
+            f"[sp][bed][sfx]amix=inputs=3:duration=first:normalize=0[a]"
         )
         subprocess.run(
             [
-                "ffmpeg",
-                "-y",
-                "-loop",
-                "1",
-                "-i",
-                bg_png,
-                "-loop",
-                "1",
-                "-i",
-                cap_png,
-                "-i",
-                mp3,
-                "-filter_complex",
-                fc,
-                "-map",
-                "[v]",
-                "-map",
-                "2:a",
-                "-t",
-                f"{dur:.2f}",
-                "-c:v",
-                "libx264",
-                "-preset",
-                "fast",
-                "-pix_fmt",
-                "yuv420p",
-                "-c:a",
-                "aac",
-                "-b:a",
-                "192k",
-                seg_mp4,
+                "ffmpeg", "-y",
+                "-loop", "1", "-i", bg_png,
+                "-loop", "1", "-i", cap_png,
+                "-i", mp3,
+                "-stream_loop", "-1", "-i", bed_wav,
+                "-i", sfx_wav,
+                "-filter_complex", fc,
+                "-map", "[v]", "-map", "[a]", "-t", f"{dur:.2f}",
+                "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
+                "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2", seg_mp4,
             ],
-            check=True,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
+            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         )
         seg_paths.append(seg_mp4)
 
@@ -329,65 +420,38 @@ def build_video(script_data):
     final_mp4 = os.path.join(WORK_DIR, "viral_final.mp4")
     subprocess.run(
         [
-            "ffmpeg",
-            "-y",
-            "-f",
-            "concat",
-            "-safe",
-            "0",
-            "-i",
-            concat_txt,
-            "-c:v",
-            "libx264",
-            "-preset",
-            "medium",
-            "-crf",
-            "21",
-            "-af",
-            "loudnorm=I=-16:TP=-1.5:LRA=11",
-            "-c:a",
-            "aac",
-            "-b:a",
-            "192k",
-            "-movflags",
-            "+faststart",
-            final_mp4,
+            "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", concat_txt,
+            "-c:v", "copy", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
+            "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", final_mp4,
         ],
-        check=True,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
+        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
     return final_mp4
 
 
 def upload_youtube(video_path, title, description):
-    tok_data = urllib.parse.urlencode(
-        {
-            "client_id": YT_CLIENT_ID,
-            "client_secret": YT_CLIENT_SECRET,
-            "refresh_token": YT_REFRESH_TOKEN,
-            "grant_type": "refresh_token",
-        }
-    ).encode()
+    tok_data = urllib.parse.urlencode({
+        "client_id": YT_CLIENT_ID,
+        "client_secret": YT_CLIENT_SECRET,
+        "refresh_token": YT_REFRESH_TOKEN,
+        "grant_type": "refresh_token",
+    }).encode()
     req = urllib.request.Request("https://oauth2.googleapis.com/token", data=tok_data, method="POST")
     with urllib.request.urlopen(req, timeout=20) as r:
         access_token = json.loads(r.read().decode())["access_token"]
 
-    meta = json.dumps(
-        {
-            "snippet": {
-                "title": title[:95],
-                "description": description + "\n\n#Shorts #Gaming #AI",
-                "categoryId": "20",
-            },
-            "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False},
-        }
-    ).encode("utf-8")
+    meta = json.dumps({
+        "snippet": {
+            "title": title[:95],
+            "description": description + "\n\n#Shorts #Gaming #AI",
+            "categoryId": "20",
+        },
+        "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False},
+    }).encode("utf-8")
 
     init_req = urllib.request.Request(
         "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
-        data=meta,
-        method="POST",
+        data=meta, method="POST",
         headers={
             "Authorization": f"Bearer {access_token}",
             "Content-Type": "application/json; charset=UTF-8",
@@ -401,38 +465,38 @@ def upload_youtube(video_path, title, description):
         video_bytes = f.read()
 
     up_req = urllib.request.Request(
-        upload_url,
-        data=video_bytes,
-        method="PUT",
+        upload_url, data=video_bytes, method="PUT",
         headers={"Content-Type": "video/mp4", "Content-Length": str(len(video_bytes))},
     )
     with urllib.request.urlopen(up_req, timeout=180) as r:
         res = json.loads(r.read().decode())
-    vid = res["id"]
-    return f"https://youtube.com/shorts/{vid}"
+    return f"https://youtube.com/shorts/{res['id']}"
 
 
-def notify_and_log(title, yt_url, lines=None):
+def notify_and_log(title, topic, yt_url, lines=None):
+    now_iso = datetime.datetime.utcnow().isoformat() + "Z"
     try:
         http_json(
             f"{SUPA_URL}/rest/v1/production_ledger",
             method="POST",
-            headers={
-                "apikey": SUPA_KEY,
-                "Authorization": f"Bearer {SUPA_KEY}",
-                "Prefer": "return=minimal",
-            },
+            headers={"apikey": SUPA_KEY, "Authorization": f"Bearer {SUPA_KEY}", "Prefer": "return=minimal"},
             data={
                 "department": "الإنتاج",
                 "agent_id": "media-viral-gaming",
                 "project": "viral_gaming",
                 "task_title": f"نشر شورتس Refaiy gaming: {title}",
-                "research_notes": yt_url,
-                "metrics": {"url": yt_url},
+                "research_notes": f"{topic[:90]} | {yt_url}",
+                "metrics": {"url": yt_url, "format": "viral_gaming_v3"},
                 "cost_usd": 0,
                 "revenue_usd": 0,
                 "status": "published",
             },
+        )
+        http_json(
+            f"{SUPA_URL}/rest/v1/agent_roster?id=eq.media-viral-gaming",
+            method="PATCH",
+            headers={"apikey": SUPA_KEY, "Authorization": f"Bearer {SUPA_KEY}", "Prefer": "return=minimal"},
+            data={"last_run_at": now_iso, "last_summary": f"نشر شورتس Refaiy Gaming: {title[:60]}"},
         )
     except Exception as e:
         print("Ledger log warning:", e)
@@ -447,20 +511,21 @@ def notify_and_log(title, yt_url, lines=None):
             http_json(
                 f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage",
                 method="POST",
-                data={
-                    "chat_id": TG_CHAT,
-                    "text": msg[:4000],
-                },
+                data={"chat_id": TG_CHAT, "text": msg[:4000]},
             )
         except Exception as e:
             print("Telegram warning:", e)
 
 
 if __name__ == "__main__":
-    script = generate_script()
+    published_list = fetch_published_history()
+    topic, approved_row_id = select_fresh_topic(published_list)
+    script = generate_script(topic, published_list)
     print("TITLE:", script["title"])
     mp4 = build_video(script)
     print("VIDEO_DUR:", get_duration(mp4))
     url = upload_youtube(mp4, script["title"], script.get("description", ""))
     print("PUBLISHED:", url)
-    notify_and_log(script["title"], url, script.get("lines", []))
+    notify_and_log(script["title"], topic, url, script.get("lines", []))
+    if approved_row_id:
+        mark_research_consumed(approved_row_id)

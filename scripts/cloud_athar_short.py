@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """
-Athar (أثر) V2 Vertical YouTube Shorts (1080x1920, 35-50s)
-- Multi-agent closed loop: Research & SEO -> Storytelling -> 3-Scene Visual Design -> QA Gate -> Publish & Log
-- Crisp Arabic typography (Amiri-Bold + arabic-reshaper + python-bidi) for Hook & Subtitles
-- 3 distinct 9:16 scenes with smooth Ken Burns motion + 44.1kHz stereo audio
+Athar (أثر) V3 — High-Res Historical Anime Vertical Shorts (1080x1920, 24 FPS)
+- Strict deduplication against Supabase production_ledger (project=athar)
+- Unique per-video & per-beat historical anime visual prompts (Flux + LANCZOS + CRF 19)
+- Cohesive multi-beat storytelling, natural human pacing, emotional reactions & realistic ambient SFX
+- Cross-fade motion transitions + Arabic typography (Amiri-Bold + raqm/reshaper)
 """
 import asyncio, datetime, glob, json, math, os, random, re, struct, subprocess, time, urllib.parse, wave
 from pathlib import Path
@@ -22,14 +23,22 @@ BANNED_AI_PHRASES = [
 ]
 
 PILLARS = [
-    {"topic": "لحظة طيران إيكاروس واقترابه من الشمس — تأمل إنساني هادئ عن الطموح والحدود", "prompts": ["vertical 9:16 oil painting of Icarus flying above dark Aegean sea under golden moonlight, cinematic", "vertical 9:16 dramatic close up of melting wax feathers in warm amber light over dark sea", "vertical 9:16 calm dark starry ocean horizon at night with soft moonlight reflection, peaceful"]},
-    {"topic": "كيف حوّل كافكا خوفه ووحدته في ليالي براغ إلى كتابة صادقة تداوي الروح", "prompts": ["vertical 9:16 moody oil painting of foggy Prague cobblestone street with warm streetlamp at night", "vertical 9:16 antique wooden desk by candlelit window with handwritten pages and inkwell at midnight", "vertical 9:16 peaceful misty European skyline at dawn with soft warm light, serene painting"]},
-    {"topic": "لماذا ننسى ما نحب ونذكر ما يؤلمنا؟ سر الذاكرة البشرية في سكون الليل", "prompts": ["vertical 9:16 peaceful starry night window with glowing dust particles and moonlight, oil painting", "vertical 9:16 surreal glowing hourglass with golden sand floating in dark blue cosmos, moody art", "vertical 9:16 quiet silhouette looking at calm moonlit lake, deep atmospheric blue and gold"]},
-    {"topic": "ما الذي ضاع للأبد ليلة حريق مكتبة الإسكندرية القديمة؟", "prompts": ["vertical 9:16 ancient grand library of Alexandria with tall stone pillars and warm candlelight", "vertical 9:16 glowing ancient papyrus scrolls illuminated by warm amber firelight, atmospheric painting", "vertical 9:16 starry Mediterranean sea at night from ancient marble balcony, serene oil painting"]},
-    {"topic": "قصة دوستويفسكي واللحظة التي غيّرت نظرته للحياة قبل الإعدام بثوانٍ", "prompts": ["vertical 9:16 snowy 19th century St Petersburg square at twilight, moody cinematic painting", "vertical 9:16 warm glowing lantern in dark winter fog, deep emotional oil painting", "vertical 9:16 quiet open book beside warm tea cup and snowy window at night, peaceful"]},
-    {"topic": "لماذا يبدو الزمن أسرع كلما كبرنا؟ تفسير فلسفي وعلمي مذهل", "prompts": ["vertical 9:16 antique brass pocket watch resting on dark velvet under moonlight, cinematic", "vertical 9:16 winding autumn forest path under starry night sky with warm lantern glow", "vertical 9:16 calm crescent moon above silent mountain peaks, deep indigo and gold painting"]},
-    {"topic": "رسالة سينيكا الخالدة عن القلق: نحن نعاني في خيالنا أكثر مما نعاني في الواقع", "prompts": ["vertical 9:16 ancient Roman marble courtyard under starry night sky with warm torchlight", "vertical 9:16 stormy dark sea waves viewed from calm stone cliff at night, oil painting", "vertical 9:16 tranquil olive tree under soft silver moonlight, peaceful classical painting"]},
-    {"topic": "سر الفانوس المضيء في لوحة فان جوخ: كيف صنع الجمال من قلب العزلة؟", "prompts": ["vertical 9:16 swirling starry night sky over quiet village in expressive oil painting style", "vertical 9:16 small warm yellow cafe terrace glowing at midnight on cobblestone street", "vertical 9:16 peaceful wheat field under calm moonlight, poetic oil painting"]},
+    "قصة الحسن بن الهيثم في القاهرة الفاطمية: كيف اكتشف سر الضوء والعدسات وهو تحت الإقامة الجبرية",
+    "ليلة حصار القسطنطينية: كيف عَبَرت السفن الخشبية فوق الجبال لتغيير مجرى التاريخ",
+    "رحلة ابن بطوطة من طنجة: اللحظة التي قرر فيها شاب بعمر 21 عاماً ألا يعود قبل رؤية العالم",
+    "قصة الخوارزمي في بيت الحكمة ببغداد: كيف وُلد الجبر من مسألة إرث يومية بسيطة",
+    "معركة ذات الصواري في البحر المتوسط: كيف تحوّلت أشرعة بسيطة إلى أسطورة بحرية",
+    "أبو بكر الرازي واختياره لموقع مستشفى بغداد باستخدام قطع اللحم الطازج — ذكاء طبي سبق عصره",
+    "قصة مريم الإسطرلابية في حلب: المرأة التي صنعت أجهزة تحسب مواقع النجوم بدقة مذهلة",
+    "لحظة دخول طارق بن زياد إلى الأندلس: ما الذي دار في ذهن القائد وهو ينظر إلى البحر خلفه",
+    "حكاية عباس بن فرناس في قرطبة: تجربة الطيران الأولى فوق تلال الأندلس وما علّمنا إياه السقوط",
+    "سر مدينة البتراء المنحوتة في الصخر: كيف حوّل الأنباط صحراء قاحلة إلى واحة مائية مزدهرة",
+    "رسالة القائد صلاح الدين الأيوبي عن الفروسية والأخلاق في أصعب لحظات الحصار",
+    "ليلة سقوط غرناطة وزفرة آخر ملوكها: حين التفت أبو عبد الله الصغير ليلقي النظرة الأخيرة",
+    "قصة الفيلسوف الكندي والموسيقى والطب: كيف استخدم الألحان لتخفيف آلام المرضى في بغداد",
+    "أسطورة مكتبة قرطبة الكبرى: أكثر من أربعمائة ألف مخطوطة في زمن كانت فيه أوروبا تغرق في الظلام",
+    "حكاية جابر بن حيان في مختبره بالكوفة: كيف حوّل الخيمياء الغامضة إلى علم تجريبي دقيق",
+    "رحلة أحمد بن فضلان إلى بلاد الفايكنغ: لقاء حضارتين مختلفتين تماماً عند ضفاف نهر الفولغا",
 ]
 
 
@@ -45,6 +54,7 @@ def find_arabic_font():
 
 
 HAS_RAQM = features.check("raqm")
+
 
 def shape_ar(text: str) -> str:
     if HAS_RAQM:
@@ -63,121 +73,271 @@ def clean_spoken_arabic(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
-def fetch_approved_topic(default_ep):
+def normalize_words(txt: str) -> set:
+    cleaned = re.sub(r"[^\w\s\u0600-\u06FF]", " ", txt.lower())
+    return {w for w in cleaned.split() if len(w) > 2}
+
+
+def is_similar(candidate: str, published_list: list) -> bool:
+    c_words = normalize_words(candidate)
+    if not c_words:
+        return False
+    for prev in published_list:
+        p_words = normalize_words(prev)
+        if not p_words:
+            continue
+        overlap = len(c_words & p_words) / max(1, min(len(c_words), len(p_words)))
+        if overlap >= 0.45:
+            return True
+    return False
+
+
+def fetch_published_history() -> list:
     svc = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
     if not svc:
-        return default_ep
+        return []
     try:
         r = subprocess.run([
             "curl", "-sS",
-            f"{SB_URL}/rest/v1/production_ledger?project=eq.athar&department=eq.%D8%A7%D9%84%D8%A3%D8%A8%D8%AD%D8%A7%D8%AB&status=eq.approved&order=id.desc&limit=1",
-            "-H", f"apikey: {svc}", "-H", f"Authorization: Bearer {svc}"
+            f"{SB_URL}/rest/v1/production_ledger?project=eq.athar&status=eq.published&select=task_title,research_notes&order=id.desc&limit=35",
+            "-H", f"apikey: {svc}", "-H", f"Authorization: Bearer {svc}",
         ], capture_output=True, text=True, check=True)
         rows = json.loads(r.stdout)
-        if isinstance(rows, list) and rows and rows[0].get("research_notes"):
-            ep = dict(default_ep)
-            # Rotate between approved research and rich pillar variety by hour
-            if datetime.datetime.utcnow().hour in (9, 21):
-                ep["topic"] = rows[0]["research_notes"][:180]
-            return ep
+        if isinstance(rows, list):
+            return [f"{row.get('task_title', '')} {row.get('research_notes', '')}" for row in rows]
+    except Exception as e:
+        print("fetch_published_history warning:", e)
+    return []
+
+
+def mark_research_consumed(row_id: int):
+    svc = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
+    if not (svc and row_id):
+        return
+    try:
+        subprocess.run([
+            "curl", "-sS", "-X", "PATCH",
+            f"{SB_URL}/rest/v1/production_ledger?id=eq.{row_id}",
+            "-H", f"apikey: {svc}", "-H", f"Authorization: Bearer {svc}",
+            "-H", "Content-Type: application/json", "-H", "Prefer: return=minimal",
+            "-d", json.dumps({"status": "consumed"}),
+        ], check=False)
     except Exception:
         pass
-    return default_ep
 
 
-def groq_short(ep):
+def select_fresh_topic(published_list: list):
+    svc = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
+    if svc:
+        try:
+            r = subprocess.run([
+                "curl", "-sS",
+                f"{SB_URL}/rest/v1/production_ledger?project=eq.athar&department=eq.%D8%A7%D9%84%D8%A3%D8%A8%D8%AD%D8%A7%D8%AB&status=eq.approved&order=id.desc&limit=10",
+                "-H", f"apikey: {svc}", "-H", f"Authorization: Bearer {svc}",
+            ], capture_output=True, text=True, check=True)
+            rows = json.loads(r.stdout)
+            if isinstance(rows, list):
+                for row in rows:
+                    notes = (row.get("research_notes") or "").strip()
+                    if notes and not is_similar(notes, published_list):
+                        print(f"Using fresh approved research #{row.get('id')}: {notes[:80]}")
+                        return notes, row.get("id")
+        except Exception as e:
+            print("approved lookup warning:", e)
+
+    fresh_pillars = [p for p in PILLARS if not is_similar(p, published_list)]
+    pool = fresh_pillars if fresh_pillars else PILLARS
+    chosen = random.choice(pool)
+    print(f"Selected fresh pillar: {chosen[:80]}")
+    return chosen, None
+
+
+
+def robust_groq_json(messages, temperature=0.72):
     key = os.environ["GROQ_API_KEY"]
-    system_msg = (
-        "أنت كاتب سيناريو ومخرج محتوى لقناة «أثر» العربية. تكتب بأسلوب عربي فصيح معاصر وبسيط جداً، "
-        "قريب من القلب، يشد الانتباه في أول 3 ثوانٍ بسؤال أو حقيقة غير متوقعة، ثم يقدم قصة عميقة وهادئة. "
-        "ممنوع تماماً عبارات الذكاء الاصطناعي المستهلكة (دعونا نغوص، في خضم، في نهاية المطاف، تجدر الإشارة، رحلة عبر الزمن، عالم يتسارع). أعد JSON فقط."
-    )
-    models = ["openai/gpt-oss-120b", "llama-3.1-8b-instant"]
-    res = {}
-    for attempt in range(3):
+    models = ("openai/gpt-oss-120b", "llama-3.3-70b-versatile", "llama-3.1-8b-instant")
+    last_err = None
+    for attempt in range(len(models) * 2):
+        model = models[attempt % len(models)]
         payload = {
-            "model": models[attempt % len(models)],
-            "messages": [
-                {"role": "system", "content": system_msg},
-                {"role": "user", "content": (
-                    f"اكتب نصاً قصيراً (85 إلى 105 كلمات مقسمة على 3 مشاهد مترابطة) لقصة قبل النوم حول:\n{ep['topic']}\n\n"
-                    "القواعد:\n"
-                    "1. `title`: عنوان يوتيوب شورتس جذاب جداً يثير الفضول (أقل من 75 حرفاً، ينتهي بـ | أثر #Shorts).\n"
-                    "2. `hook`: عبارة قصيرة جداً من 3 إلى 5 كلمات تظهر أعلى الشاشة طوال الفيديو.\n"
-                    "3. `beats`: مصفوفة من 3 جمل سردية متصلة (الأولى خطاف يجذب الانتباه فوراً، الثانية قلب القصة، الثالثة حكمة هادئة مع دعوة لطيفة: القصة الكاملة على قناة أثر... تصبحون على سكينة).\n"
-                    "4. `description`: وصف عربي مشوّق من سطرين مع كلمات مفتاحية طبيعية.\n"
-                    'أعد JSON فقط: {"title": "...", "hook": "...", "beats": ["...", "...", "..."], "description": "..."}'
-                )},
-            ],
-            "temperature": 0.75,
+            "model": model,
+            "messages": messages,
+            "temperature": temperature,
             "response_format": {"type": "json_object"},
         }
-        r = subprocess.run(
-            ["curl", "-sS", "-X", "POST", "https://api.groq.com/openai/v1/chat/completions",
-             "-H", f"Authorization: Bearer {key}", "-H", "Content-Type: application/json", "-d", json.dumps(payload)],
-            capture_output=True, text=True, check=True,
-        )
-        raw = json.loads(r.stdout)
-        if "choices" not in raw:
+        try:
+            r = subprocess.run(
+                ["curl", "-sS", "--max-time", "45", "-X", "POST", "https://api.groq.com/openai/v1/chat/completions",
+                 "-H", f"Authorization: Bearer {key}", "-H", "Content-Type: application/json", "-d", json.dumps(payload)],
+                capture_output=True, text=True, check=True,
+            )
+            raw = json.loads(r.stdout)
+            if "choices" not in raw:
+                last_err = raw.get("error", raw)
+                print(f"Groq {model} non-choice:", str(last_err)[:180])
+                time.sleep(2.0)
+                continue
+            content = (raw["choices"][0]["message"]["content"] or "").strip()
+            content = re.sub(r"^```(?:json)?\s*|\s*```$", "", content, flags=re.IGNORECASE | re.DOTALL).strip()
+            try:
+                return json.loads(content)
+            except json.JSONDecodeError:
+                m = re.search(r"\{.*\}", content, re.DOTALL)
+                if m:
+                    return json.loads(m.group(0))
+                raise
+        except Exception as e:
+            last_err = e
+            print(f"Groq {model} attempt {attempt+1} error:", e)
+            time.sleep(2.0)
+    raise RuntimeError(f"All Groq models failed: {last_err}")
+
+
+def groq_short(topic: str, published_list: list):
+    key = os.environ["GROQ_API_KEY"]
+    recent_titles = " | ".join(p.split("|")[0][:55] for p in published_list[:10])
+    system_msg = (
+        "أنت كاتب سيناريو ومخرج أنمي تاريخي لقناة «أثر» العربية. "
+        "تكتب قصة متكاملة ومترابطة في 4 مشاهد قصيرة، بأسلوب عربي فصيح معاصر دافئ وقريب من القلب، "
+        "مع ردّات فعل طبيعية وإنسانية (تساؤل، دهشة، تأمل) ووقفات نفس حقيقية (... و ،). "
+        "لكل مشهد برومبت بصري خاص وفريد بأسلوب أنمي تاريخي سينمائي عالي الدقة (وليس صور ثابتة مكررة). "
+        "ممنوع تماماً عبارات الذكاء الاصطناعي المستهلكة (دعونا نغوص، في خضم، في نهاية المطاف، تجدر الإشارة، رحلة عبر الزمن). أعد JSON فقط."
+    )
+    for attempt in range(2):
+        try:
+            res = robust_groq_json([
+                {"role": "system", "content": system_msg},
+                {"role": "user", "content": (
+                    f"اكتب نصاً قصيراً (95 إلى 115 كلمة مقسمة على 4 مشاهد مترابطة تشكل قصة كاملة) حول:\n{topic}\n\n"
+                    f"ممنوع تكرار هذه المواضيع المنشورة سابقاً: [{recent_titles}]\n\n"
+                    "القواعد:\n"
+                    "1. `title`: عنوان يوتيوب شورتس مشوّق جداً يثير الفضول (أقل من 75 حرفاً، ينتهي بـ | أثر #Shorts).\n"
+                    "2. `hook`: عبارة قصيرة جداً من 3 إلى 5 كلمات تظهر أعلى الشاشة طوال الفيديو.\n"
+                    "3. `beats`: مصفوفة من 4 جمل سردية متصلة (هوك قوي -> تصاعد الحدث -> ذروة القصة -> خاتمة دافئة: القصة الكاملة على قناة أثر... تصبحون على سكينة).\n"
+                    "4. `scene_prompts`: مصفوفة من 4 برومبتات إنجليزية فريدة (أنمي تاريخي سينمائي، no text).\n"
+                    "5. `mood`: night_wind | ember_hearth | ocean_voyage | quiet_rain\n"
+                    "6. `description`: وصف عربي مشوّق من سطرين.\n"
+                    'أعد JSON فقط: {"title": "...", "hook": "...", "mood": "night_wind", "beats": ["...", "...", "...", "..."], "scene_prompts": ["...", "...", "...", "..."], "description": "..."}'
+                )},
+            ], temperature=0.76)
+        except Exception as e:
+            print("groq_short attempt error:", e)
             continue
-        res = json.loads(raw["choices"][0]["message"]["content"])
         beats = [clean_spoken_arabic(b) for b in res.get("beats", []) if clean_spoken_arabic(b)]
+        prompts = [str(p).strip() for p in res.get("scene_prompts", []) if str(p).strip()]
         full = " ".join(beats)
-        if len(beats) >= 3 and len(full.split()) >= 50 and not any(b in full for b in BANNED_AI_PHRASES):
-            res["beats"] = beats[:3]
-            res["hook"] = clean_spoken_arabic(res.get("hook", "حكاية قبل النوم"))
+        if len(beats) >= 4 and len(prompts) >= 4 and len(full.split()) >= 55 and not any(b in full for b in BANNED_AI_PHRASES):
+            res["beats"] = beats[:4]
+            res["scene_prompts"] = prompts[:4]
+            res["hook"] = clean_spoken_arabic(res.get("hook", "حكاية من التاريخ"))
             return res
-    beats = [clean_spoken_arabic(b) for b in res.get("beats", []) if clean_spoken_arabic(b)] or [clean_spoken_arabic(ep["topic"])]
-    res["beats"] = beats[:3]
+
+    beats = [clean_spoken_arabic(b) for b in res.get("beats", []) if clean_spoken_arabic(b)] or [clean_spoken_arabic(topic)]
+    while len(beats) < 4:
+        beats.append("القصة الكاملة في قناة أثر، تصبحون على سكينة.")
+    prompts = [str(p).strip() for p in res.get("scene_prompts", []) if str(p).strip()]
+    while len(prompts) < 4:
+        prompts.append("historical anime film scene, atmospheric warm lantern light in ancient Arab courtyard at dusk, expressive character silhouette, cel-shaded detail")
+    res["beats"] = beats[:4]
+    res["scene_prompts"] = prompts[:4]
     res["hook"] = clean_spoken_arabic(res.get("hook", "تأملات أثر"))
     return res
 
 
-def make_music(path: Path, dur: float):
+def make_cinematic_soundscape(path: Path, dur: float, mood: str = "night_wind"):
+    """Ambient musical pad + realistic environmental texture (wind/rain/hearth/ocean) + gentle beat cues."""
     sr = 44100
-    chords = [[220.0, 261.63, 329.63], [174.61, 220.0, 261.63], [130.81, 196.0, 246.94]]
+    chords = [[220.0, 261.63, 329.63], [174.61, 220.0, 261.63], [130.81, 196.0, 246.94], [196.0, 246.94, 293.66]]
+    lp_prev = 0.0
     with wave.open(str(path), "wb") as wf:
-        wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(sr)
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
         frames = bytearray()
         for i in range(int(sr * dur)):
             t = i / sr
-            chord = chords[int(t / 5.0) % 3]
+            chord = chords[int(t / 5.0) % 4]
             lt = t % 5.0
             env = math.sin(min(1.0, lt / 1.0) * math.pi / 2) * math.exp(-lt * 0.25)
-            pad = sum(math.sin(2 * math.pi * f * t) * 0.15 for f in chord) * env
-            rain = (random.random() * 2 - 1) * 0.012
-            s = max(-0.9, min(0.9, (pad + rain) * 0.85))
+            pad = sum(math.sin(2 * math.pi * f * t) * 0.13 for f in chord) * env
+            bass = math.sin(2 * math.pi * (chord[0] * 0.5) * t) * 0.08 * env
+
+            noise = random.random() * 2 - 1
+            lp_prev = lp_prev * 0.94 + noise * 0.06
+            if mood == "ocean_voyage":
+                swell = 0.5 + 0.5 * math.sin(2 * math.pi * 0.16 * t)
+                env_sfx = lp_prev * 0.11 * swell
+            elif mood == "ember_hearth":
+                crackle = (random.random() * 0.16) if random.random() < 0.0025 else 0.0
+                env_sfx = lp_prev * 0.04 + crackle
+            elif mood == "quiet_rain":
+                env_sfx = lp_prev * 0.09 + noise * 0.014
+            else:  # night_wind
+                gust = 0.4 + 0.6 * math.sin(2 * math.pi * 0.12 * t)
+                env_sfx = lp_prev * 0.10 * gust
+
+            s = max(-0.92, min(0.92, (pad + bass + env_sfx) * 0.85))
             frames += struct.pack("<h", int(s * 32767))
         wf.writeframes(frames)
 
 
-def fetch_vertical_scene(prompt: str, out_png: Path, seed_offset: int = 0):
-    url = f"https://image.pollinations.ai/prompt/{urllib.parse.quote(prompt + ', no text, no watermark')}?width=1080&height=1920&nologo=true&seed={random.randint(100,9999) + seed_offset}"
-    try:
-        r = subprocess.run(["curl", "-sL", "--max-time", "45", "-o", str(out_png), "-w", "%{http_code}", url], capture_output=True, text=True)
-        if r.stdout.strip() == "200" and out_png.exists() and out_png.stat().st_size > 20000:
-            im = Image.open(out_png).convert("RGB").resize((W, H))
-            if max(ImageStat.Stat(im).stddev) > 8.0:
-                im.save(out_png)
-                return
-    except Exception:
-        pass
+def make_transition_chime(path: Path, dur: float = 0.7):
+    """Soft cinematic whoosh-chime cue between story beats."""
+    sr = 44100
+    lp = 0.0
+    with wave.open(str(path), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        frames = bytearray()
+        for i in range(int(sr * dur)):
+            t = i / sr
+            env = math.sin(min(1.0, t / 0.08) * math.pi / 2) * math.exp(-t * 4.8)
+            chime = (math.sin(2 * math.pi * 528.0 * t) * 0.14 + math.sin(2 * math.pi * 792.0 * t) * 0.06) * env
+            lp = lp * 0.88 + (random.random() * 2 - 1) * 0.12
+            whoosh = lp * 0.10 * math.sin(math.pi * (t / dur))
+            s = max(-0.9, min(0.9, chime + whoosh))
+            frames += struct.pack("<h", int(s * 32767))
+        wf.writeframes(frames)
+
+
+def fetch_vertical_anime_scene(prompt: str, out_png: Path, seed_offset: int = 0):
+    anime_style = (
+        f"{prompt}, high quality historical anime cinema frame, Studio Ghibli and Makoto Shinkai inspired aesthetic, "
+        "vertical 9:16 composition, rich atmospheric lighting, ultra sharp 4k cel-shaded anime art, no text, no watermark, no subtitles"
+    )
+    url = (
+        f"https://image.pollinations.ai/prompt/{urllib.parse.quote(anime_style)}"
+        f"?width=1080&height=1920&model=flux&enhance=true&nologo=true&seed={random.randint(1000, 99999) + seed_offset}"
+    )
+    for _ in range(2):
+        try:
+            r = subprocess.run(
+                ["curl", "-sL", "--max-time", "55", "-o", str(out_png), "-w", "%{http_code}", url],
+                capture_output=True, text=True,
+            )
+            if r.stdout.strip() == "200" and out_png.exists() and out_png.stat().st_size > 25000:
+                im = Image.open(out_png).convert("RGB").resize((W, H), Image.Resampling.LANCZOS)
+                if max(ImageStat.Stat(im).stddev) > 8.0:
+                    im.save(out_png, quality=95)
+                    return
+        except Exception:
+            pass
     bg = Image.new("RGB", (W, H), (10, 14, 28))
     glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     gd = ImageDraw.Draw(glow)
-    for r, a in [(420, 34), (260, 44), (120, 52)]:
-        gd.ellipse((W // 2 - r, H // 2 - r + seed_offset * 40, W // 2 + r, H // 2 + r + seed_offset * 40), fill=(245, 178, 82, a))
-    bg = Image.alpha_composite(bg.convert("RGBA"), glow.filter(ImageFilter.GaussianBlur(80))).convert("RGB")
+    for r, a in [(440, 36), (270, 48), (130, 58)]:
+        gd.ellipse((W // 2 - r, H // 2 - r + seed_offset * 30, W // 2 + r, H // 2 + r + seed_offset * 30), fill=(245, 178, 82, a))
+    bg = Image.alpha_composite(bg.convert("RGBA"), glow.filter(ImageFilter.GaussianBlur(75))).convert("RGB")
     bg.save(out_png)
 
 
-def apply_arabic_overlay(scene_path: Path, hook: str, beat_text: str, out_path: Path):
-    im = Image.open(scene_path).convert("RGBA")
+def make_subtitle_overlay(hook: str, beat_text: str, out_png: Path):
+    """Transparent RGBA overlay so the anime background can pan/zoom independently underneath."""
     overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     od = ImageDraw.Draw(overlay)
-    # Top & bottom subtle cinematic vignette bands
-    od.rectangle((0, 0, W, 380), fill=(8, 10, 20, 150))
-    od.rectangle((0, H - 520, W, H), fill=(8, 10, 20, 175))
+    od.rectangle((0, 0, W, 360), fill=(8, 10, 20, 145))
+    od.rectangle((0, H - 510, W, H), fill=(8, 10, 20, 175))
 
     font_path = find_arabic_font()
     dir_kw = {"direction": "rtl"} if HAS_RAQM else {}
@@ -191,13 +351,13 @@ def apply_arabic_overlay(scene_path: Path, hook: str, beat_text: str, out_path: 
         ft = ImageFont.truetype(font_path, 24)
         return ft, od.textbbox((0, 0), txt, font=ft, **dir_kw)
 
-    brand_txt = shape_ar("أثَر · قصص قبل النوم")
+    brand_txt = shape_ar("أثَر · أنمي تاريخي")
     f_brand, bb_b = fit_font(brand_txt, 34, W - 120)
-    od.text((W // 2 - (bb_b[2] - bb_b[0]) // 2, 110), brand_txt, font=f_brand, fill=(245, 194, 107, 240), **dir_kw)
+    od.text((W // 2 - (bb_b[2] - bb_b[0]) // 2, 105), brand_txt, font=f_brand, fill=(245, 194, 107, 245), **dir_kw)
 
     hook_txt = shape_ar(hook[:45])
     f_hook, bb_h = fit_font(hook_txt, 52, W - 120)
-    od.text((W // 2 - (bb_h[2] - bb_h[0]) // 2, 185), hook_txt, font=f_hook, fill=(248, 250, 252, 255), **dir_kw)
+    od.text((W // 2 - (bb_h[2] - bb_h[0]) // 2, 178), hook_txt, font=f_hook, fill=(248, 250, 252, 255), **dir_kw)
 
     words = beat_text.split()
     lines, cur = [], ""
@@ -210,20 +370,20 @@ def apply_arabic_overlay(scene_path: Path, hook: str, beat_text: str, out_path: 
     if cur:
         lines.append(cur)
     lines = lines[:3]
-    start_y = H - 430
+    start_y = H - 425
     for idx, ln in enumerate(lines):
         shaped = shape_ar(ln)
         f_sub, bb = fit_font(shaped, 40, W - 120)
         od.text((W // 2 - (bb[2] - bb[0]) // 2, start_y + idx * 66), shaped, font=f_sub, fill=(241, 245, 249, 255), **dir_kw)
 
-    Image.alpha_composite(im, overlay).convert("RGB").save(out_path)
+    overlay.save(out_png)
 
 
 async def synth_voice(text: str, out_mp3: Path):
     import edge_tts
     for voice in ("ar-LB-RamiNeural", "ar-SA-HamedNeural", "ar-SY-LaithNeural"):
         try:
-            await edge_tts.Communicate(text, voice=voice, rate="-5%", pitch="-1Hz").save(str(out_mp3))
+            await edge_tts.Communicate(text, voice=voice, rate="-4%", pitch="-1Hz").save(str(out_mp3))
             if out_mp3.exists() and out_mp3.stat().st_size > 3000:
                 return voice
         except Exception as e:
@@ -232,7 +392,7 @@ async def synth_voice(text: str, out_mp3: Path):
 
 
 def verify_media_qa(mp4: Path, min_dur: float = 20.0):
-    if not mp4.exists() or mp4.stat().st_size < 400_000:
+    if not mp4.exists() or mp4.stat().st_size < 500_000:
         raise RuntimeError("QA Failed: MP4 missing or too small")
     probe = json.loads(subprocess.run(
         ["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,width,height", "-show_entries", "format=duration", "-of", "json", str(mp4)],
@@ -249,10 +409,10 @@ def verify_media_qa(mp4: Path, min_dur: float = 20.0):
     if not m_mean or float(m_mean.group(1)) < -45.0:
         raise RuntimeError("QA Failed: Audio silent")
     frame_check = WORK / "qa_frame.png"
-    subprocess.run(["ffmpeg", "-y", "-ss", f"{min(5.0, dur/2):.1f}", "-i", str(mp4), "-vframes", "1", str(frame_check)], capture_output=True, check=True)
+    subprocess.run(["ffmpeg", "-y", "-ss", f"{min(5.0, dur / 2):.1f}", "-i", str(mp4), "-vframes", "1", str(frame_check)], capture_output=True, check=True)
     if max(ImageStat.Stat(Image.open(frame_check).convert("RGB")).stddev) < 4.0:
         raise RuntimeError("QA Failed: Blank frame")
-    qa_str = f"{W}x{H}, dur={dur:.1f}s, mean_vol={m_mean.group(1)} dB, size={mp4.stat().st_size//1024} KB"
+    qa_str = f"{W}x{H} 24fps, dur={dur:.1f}s, mean_vol={m_mean.group(1)} dB, size={mp4.stat().st_size // 1024} KB"
     print("QA PASSED:", qa_str)
     return qa_str
 
@@ -271,8 +431,8 @@ def upload_short(mp4: Path, title: str, desc: str):
     meta = {
         "snippet": {
             "title": title[:98],
-            "description": desc + "\n\nاشترك في قناة أثر واستمع للقصة الكاملة قبل النوم 🌙\n#أثر #قصص_قبل_النوم #shorts #فلسفة #تأملات",
-            "tags": ["أثر", "قصص_قبل_النوم", "shorts", "فلسفة", "أساطير", "تطوير_الذات", "هدوء"],
+            "description": desc + "\n\nاشترك في قناة أثر واستمع للقصة الكاملة قبل النوم 🌙\n#أثر #أنمي_تاريخي #قصص_قبل_النوم #shorts #تاريخ",
+            "tags": ["أثر", "أنمي_تاريخي", "قصص_قبل_النوم", "shorts", "تاريخ", "فلسفة", "هدوء"],
             "categoryId": "24",
             "defaultLanguage": "ar",
         },
@@ -303,7 +463,7 @@ def upload_short(mp4: Path, title: str, desc: str):
     return f"https://youtube.com/shorts/{vid}"
 
 
-def log_athar_agents(title: str, yt_url: str, qa_str: str):
+def log_athar_agents(title: str, topic: str, yt_url: str, qa_str: str):
     svc = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
     if not svc:
         return
@@ -314,8 +474,8 @@ def log_athar_agents(title: str, yt_url: str, qa_str: str):
             "agent_id": "production-athar-media",
             "project": "athar",
             "task_title": f"نشر شورتس أثر: {title[:75]}",
-            "research_notes": f"{yt_url} | {qa_str}",
-            "metrics": {"url": yt_url, "qa": qa_str},
+            "research_notes": f"{topic[:100]} | {yt_url} | {qa_str}",
+            "metrics": {"url": yt_url, "qa": qa_str, "format": "historical_anime_short"},
             "cost_usd": 0,
             "revenue_usd": 0,
             "status": "published",
@@ -327,7 +487,7 @@ def log_athar_agents(title: str, yt_url: str, qa_str: str):
             "-d", json.dumps(entry, ensure_ascii=False),
         ], check=True)
         for aid, msg in [
-            ("production-athar-media", f"نشر شورتس أثر (3 مشاهد + نص عربي): {title[:60]}"),
+            ("production-athar-media", f"نشر شورتس أنمي تاريخي أثر (4 مشاهد مترابطة): {title[:60]}"),
             ("qa-script-media-critic", f"اعتماد جودة شورتس أثر ({qa_str})"),
             ("research-competitor-seo", f"عنوان SEO معتمد لأثر: {title[:60]}"),
         ]:
@@ -342,18 +502,29 @@ def log_athar_agents(title: str, yt_url: str, qa_str: str):
 
 
 def main():
-    slot = (datetime.datetime.utcnow().timetuple().tm_yday * 4 + datetime.datetime.utcnow().hour // 6) % len(PILLARS)
-    ep = fetch_approved_topic(PILLARS[slot])
-    data = groq_short(ep)
-    title = data.get("title") or "حكاية قصيرة قبل النوم | أثر #Shorts"
+    published_list = fetch_published_history()
+    topic, approved_row_id = select_fresh_topic(published_list)
+    data = groq_short(topic, published_list)
+
+    title = data.get("title") or "حكاية أنمي تاريخي | أثر #Shorts"
     hook = data.get("hook") or "تأملات أثر"
+    mood = data.get("mood") or "night_wind"
     beats = data["beats"]
+    scene_prompts = data["scene_prompts"]
+
+    music = WORK / "music.wav"
+    make_cinematic_soundscape(music, 40.0, mood=mood)
+    chime = WORK / "chime.wav"
+    make_transition_chime(chime)
+
+    motion_presets = [
+        "z='min(zoom+0.0008,1.12)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'",
+        "z='if(lte(zoom,1.0),1.12,max(1.0,zoom-0.0008))':x='iw/2-(iw/zoom/2)+t*12':y='ih/2-(ih/zoom/2)'",
+        "z='min(zoom+0.0007,1.10)':x='iw/2-(iw/zoom/2)-t*10':y='ih/2-(ih/zoom/2)+t*6'",
+        "z='if(lte(zoom,1.0),1.10,max(1.0,zoom-0.0006))':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)-t*8'",
+    ]
 
     seg_videos = []
-    music = WORK / "music.wav"
-    make_music(music, 25.0)
-    prompts = ep.get("prompts", PILLARS[0]["prompts"])
-
     for idx, beat_txt in enumerate(beats):
         mp3 = WORK / f"beat_{idx}.mp3"
         asyncio.run(synth_voice(beat_txt, mp3))
@@ -361,39 +532,61 @@ def main():
             ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(mp3)],
             capture_output=True, text=True, check=True,
         ).stdout.strip())
+
         raw_scene = WORK / f"raw_scene_{idx}.png"
-        styled_scene = WORK / f"scene_{idx}.png"
-        fetch_vertical_scene(prompts[idx % len(prompts)], raw_scene, seed_offset=idx * 31)
-        apply_arabic_overlay(raw_scene, hook, beat_txt, styled_scene)
+        sub_overlay = WORK / f"overlay_{idx}.png"
+        fetch_vertical_anime_scene(scene_prompts[idx % len(scene_prompts)], raw_scene, seed_offset=idx * 41)
+        make_subtitle_overlay(hook, beat_txt, sub_overlay)
 
         seg_mp4 = WORK / f"seg_{idx}.mp4"
-        seg_dur = dur + 0.6
-        frames = int(seg_dur * FPS)
-        vf = f"scale=1188:2112,zoompan=z='min(zoom+0.00045,1.08)':d={frames}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s={W}x{H}:fps={FPS},setsar=1"
-        af = "[1:a]aformat=sample_rates=44100:channel_layouts=stereo,apad=pad_dur=0.8,volume=1.0[v];[2:a]aformat=sample_rates=44100:channel_layouts=stereo,lowpass=f=2400,volume=0.28[m];[v][m]amix=inputs=2:duration=first:normalize=0[a]"
+        seg_dur = dur + 0.55
+        frames = int(seg_dur * FPS) + 2
+        zp = motion_presets[idx % len(motion_presets)]
+        vf = (
+            f"[0:v]scale=1240:2204,zoompan={zp}:d={frames}:s={W}x{H}:fps={FPS},setsar=1,"
+            f"fade=t=in:st=0:d=0.35,fade=t=out:st={max(0.2, seg_dur - 0.35):.2f}:d=0.35[bg];"
+            f"[bg][1:v]overlay=0:0:shortest=1[vid]"
+        )
+        af = (
+            "[2:a]aformat=sample_rates=44100:channel_layouts=stereo,apad=pad_dur=0.8,volume=1.05[v];"
+            "[3:a]aformat=sample_rates=44100:channel_layouts=stereo,lowpass=f=2400,volume=0.26[m];"
+            "[4:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.35[sfx];"
+            "[v][m][sfx]amix=inputs=3:duration=first:normalize=0[a]"
+        )
         subprocess.run([
-            "ffmpeg", "-y", "-loop", "1", "-i", str(styled_scene), "-i", str(mp3), "-stream_loop", "-1", "-i", str(music),
-            "-filter_complex", f"[0:v]{vf}[vid];{af}",
+            "ffmpeg", "-y",
+            "-loop", "1", "-i", str(raw_scene),
+            "-loop", "1", "-i", str(sub_overlay),
+            "-i", str(mp3),
+            "-stream_loop", "-1", "-i", str(music),
+            "-i", str(chime),
+            "-filter_complex", f"{vf};{af}",
             "-map", "[vid]", "-map", "[a]", "-t", f"{seg_dur:.2f}",
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-video_track_timescale", "12288",
-            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2", str(seg_mp4),
+            "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-video_track_timescale", "12288",
+            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2", str(seg_mp4),
         ], check=True)
         seg_videos.append(seg_mp4)
 
     ct = WORK / "concat.txt"
     ct.write_text("\n".join(f"file '{v}'" for v in seg_videos))
-    subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(ct), "-c", "copy", "-movflags", "+faststart", str(OUT_MP4)], check=True)
+    subprocess.run([
+        "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(ct),
+        "-c:v", "copy", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "160k",
+        "-movflags", "+faststart", str(OUT_MP4),
+    ], check=True)
 
     qa_str = verify_media_qa(OUT_MP4, min_dur=20.0)
     yt_url = upload_short(OUT_MP4, title, data.get("description", ""))
-    log_athar_agents(title, yt_url, qa_str)
+    log_athar_agents(title, topic, yt_url, qa_str)
+    if approved_row_id:
+        mark_research_consumed(approved_row_id)
 
     tg_tok, tg_chat = os.environ["TELEGRAM_BOT_TOKEN"], os.environ["TELEGRAM_CHAT_ID"]
-    msg = f"🌙 تم نشر شورتس أثر المطور (3 مشاهد + نصوص عربية + تدقيق QA ✅):\n{yt_url}\n\n📌 {title}"
+    msg = f"🌙 تم نشر شورتس أنمي تاريخي جديد على أثر (جودة عالية + قصة متكاملة ✅):\n{yt_url}\n\n📌 {title}"
     subprocess.run([
         "curl", "-sS", "-X", "POST", f"https://api.telegram.org/bot{tg_tok}/sendMessage",
         "-d", f"chat_id={tg_chat}", "--data-urlencode", f"text={msg}",
-    ], check=True)
+    ], check=False)
 
 
 if __name__ == "__main__":

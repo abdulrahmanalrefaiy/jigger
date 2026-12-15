@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 """
-Athar (أثر) V4 — Cinematic Arabic Bedtime Story Generator (1920x1080 Full HD)
-- Clear, warm, human-sounding Arabic storytelling (no AI clichés, no garbled dialect)
-- Uniform 44.1kHz stereo AAC + uniform SAR/FPS/timebase across all chapters & outro (fixes broken concat!)
-- Strict Pre-Publish QA Gate (ffprobe streams, audio volumedetect, frame stddev, YouTube uploadStatus)
+Athar (أثر) V5 — High-Res Historical Anime Story Generator (1920x1080 Full HD, 24 FPS)
+- Strict deduplication against Supabase production_ledger (project=athar)
+- Unique per-chapter historical anime visual prompts (Flux + LANCZOS + CRF 19)
+- Alternating pan/zoom motion, smooth crossfades, ambient soundscape & natural Arabic narration
+- Logs published stories to production_ledger & updates agent_roster
 """
-import asyncio, datetime, json, math, os, random, re, struct, subprocess, time, urllib.parse, wave
+import asyncio, datetime, glob, json, math, os, random, re, struct, subprocess, time, urllib.parse, wave
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageStat, features
 
-W, H, FPS = 1920, 1080, 15
+W, H, FPS = 1920, 1080, 24
 WORK = Path("/tmp/athar_cloud_story")
 WORK.mkdir(parents=True, exist_ok=True)
-OUT_MP4 = WORK / "athar_v4_story.mp4"
+OUT_MP4 = WORK / "athar_v5_story.mp4"
+SB_URL = "https://gwhwevsjfrqewvoeaquz.supabase.co"
 
 BANNED_AI_PHRASES = [
     "دعونا نغوص", "في خضم", "في نهاية المطاف", "تجدر الإشارة",
@@ -27,24 +29,44 @@ SIGNATURE_OUTRO = (
 
 PILLAR_QUEUE = [
     {
-        "pillar": "أساطير قديمة برؤية إنسانية",
-        "title": "أجنحة من شمع: لماذا يسقط الحالمون حين يقتربون من الشمس؟ | قصة إيكاروس قبل النوم",
-        "topic": "أسطورة إيكاروس وديدالوس في متاهة كريت، التحليق فوق البحر، والحدود الخفية بين الطموح والهلاك.",
+        "pillar": "التاريخ والعلوم الإسلامية",
+        "title": "الغرفة المظلمة التي غيّرت تاريخ البشرية: حكاية الحسن بن الهيثم في القاهرة | قصة قبل النوم",
+        "topic": "قصة الحسن بن الهيثم في القاهرة الفاطمية، عزلته الطويلة، واكتشافه لقوانين الضوء والعدسات وسط الصمت.",
     },
     {
-        "pillar": "الأدب العالمي والسرد النفسي",
-        "title": "الرجل الذي خاف من كل شيء... فكتب ما لم يجرؤ أحد على قوله | حكاية كافكا لنوم عميق",
-        "topic": "الحكاية النفسية والإنسانية لفرانز كافكا في شوارع براغ الليلية، رسائله، وبحثه عن الأمان الداخلي عبر الكتابة.",
+        "pillar": "رحلات وأسفار تاريخية",
+        "title": "الشاب الذي غادر طنجة ليعود بعد ثلاثين عاماً: رحلة ابن بطوطة | قصة أنمي تاريخي قبل النوم",
+        "topic": "الليالي الأولى لابن بطوطة خارج طنجة، مخاوفه، شغفه باكتشاف المدن، وكيف صاغته الأسفار الطويلة.",
     },
     {
-        "pillar": "فلسفة وتساؤلات وجودية",
-        "title": "لماذا ننسى ما نحب ونذكر ما يؤلمنا؟ رحلة هادئة في فلسفة النسيان قبل النوم",
-        "topic": "رحلة فلسفية وتأملية عميقة حول الذاكرة والنسيان، وكيف يرتب العقل ذكرياتنا ليلاً.",
+        "pillar": "حكايات الأندلس",
+        "title": "ليلة سقوط قرطبة والذاكرة المضيئة: حكاية عباس بن فرناس وحلم الطيران | قصة قبل النوم",
+        "topic": "الحياة العلمية والشعرية في قرطبة، شغف عباس بن فرناس بصناعة الأجنحة فوق تلال الرصافة.",
     },
     {
-        "pillar": "التاريخ والفكر",
-        "title": "ليلة احترقت فيها ذاكرة العالم: ماذا ضاع للأبد في مكتبة الإسكندرية؟ | قصة قبل النوم",
-        "topic": "رحلة تاريخية تأملية داخل أروقة مكتبة الإسكندرية القديمة، اللفائف المفقودة، وقيمة المعرفة.",
+        "pillar": "التاريخ الإنساني والطب",
+        "title": "أبو بكر الرازي وذكاء اختيار مستشفى بغداد: حكاية الطبيب الذي أحبّ الإنسان | قصة قبل النوم",
+        "topic": "حكاية أبو بكر الرازي في بغداد، طريقته العبقرية في اختيار أنقى هواء لبناء البيمارستان.",
+    },
+    {
+        "pillar": "التاريخ القديم",
+        "title": "مدينة الورد المنحوتة في الجبال: كيف بنى الأنباط معجزة البتراء وسط الصحراء | قصة قبل النوم",
+        "topic": "رحلة هادئة داخل سيق البتراء، هندسة المياه عند الأنباط، وكيف ازدهرت حضارة كاملة في قلب الصخر.",
+    },
+    {
+        "pillar": "الفلك والنجوم",
+        "title": "مريم الإسطرلابية في حلب: المرأة التي قرأت خرائط السماء في ليالي الشام | قصة قبل النوم",
+        "topic": "سيرة مريم العجلية الإسطرلابية في حلب، دقتها في صناعة الإسطرلاب المعقد وتأملها في القبة السماوية.",
+    },
+    {
+        "pillar": "التاريخ البحري",
+        "title": "ليلة عبرت السفن فوق الجبال: القصة الكاملة لحصار القسطنطينية | أنمي تاريخي قبل النوم",
+        "topic": "التفاصيل الإنسانية والعزيمة في الليلة التي جُرّت فيها السفن الخشبية على ألواح مدهونة فوق التلال.",
+    },
+    {
+        "pillar": "الفلسفة والطب النفسي القديم",
+        "title": "حين تداوى المرضى بالموسيقى في بغداد: حكاية الفيلسوف الكندي | قصة هادئة قبل النوم",
+        "topic": "فكر يعقوب بن إسحاق الكندي في بيت الحكمة، واكتشافه أثر النغمات الهادئة على تهدئة الروح.",
     },
 ]
 
@@ -52,53 +74,163 @@ PILLAR_QUEUE = [
 def clean_spoken_arabic(text: str) -> str:
     text = re.sub(r"[*_#`\[\]()\"«»]", " ", text)
     text = re.sub(r"[A-Za-z]+", " ", text)
-    text = re.sub(r"\s+", " ", text).strip()
-    return text
+    return re.sub(r"\s+", " ", text).strip()
 
 
-def groq_chat(messages):
+def normalize_words(txt: str) -> set:
+    cleaned = re.sub(r"[^\w\s\u0600-\u06FF]", " ", txt.lower())
+    return {w for w in cleaned.split() if len(w) > 2}
+
+
+def is_similar(candidate: str, published_list: list) -> bool:
+    c_words = normalize_words(candidate)
+    if not c_words:
+        return False
+    for prev in published_list:
+        p_words = normalize_words(prev)
+        if not p_words:
+            continue
+        overlap = len(c_words & p_words) / max(1, min(len(c_words), len(p_words)))
+        if overlap >= 0.45:
+            return True
+    return False
+
+
+def fetch_published_history() -> list:
+    svc = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
+    if not svc:
+        return []
+    try:
+        r = subprocess.run([
+            "curl", "-sS",
+            f"{SB_URL}/rest/v1/production_ledger?project=eq.athar&status=eq.published&select=task_title,research_notes&order=id.desc&limit=35",
+            "-H", f"apikey: {svc}", "-H", f"Authorization: Bearer {svc}",
+        ], capture_output=True, text=True, check=True)
+        rows = json.loads(r.stdout)
+        if isinstance(rows, list):
+            return [f"{row.get('task_title', '')} {row.get('research_notes', '')}" for row in rows]
+    except Exception as e:
+        print("fetch_published_history warning:", e)
+    return []
+
+
+def mark_research_consumed(row_id: int):
+    svc = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
+    if not (svc and row_id):
+        return
+    try:
+        subprocess.run([
+            "curl", "-sS", "-X", "PATCH",
+            f"{SB_URL}/rest/v1/production_ledger?id=eq.{row_id}",
+            "-H", f"apikey: {svc}", "-H", f"Authorization: Bearer {svc}",
+            "-H", "Content-Type: application/json", "-H", "Prefer: return=minimal",
+            "-d", json.dumps({"status": "consumed"}),
+        ], check=False)
+    except Exception:
+        pass
+
+
+def select_fresh_episode(published_list: list):
+    svc = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
+    if svc:
+        try:
+            r = subprocess.run([
+                "curl", "-sS",
+                f"{SB_URL}/rest/v1/production_ledger?project=eq.athar&department=eq.%D8%A7%D9%84%D8%A3%D8%A8%D8%AD%D8%A7%D8%AB&status=eq.approved&order=id.desc&limit=10",
+                "-H", f"apikey: {svc}", "-H", f"Authorization: Bearer {svc}",
+            ], capture_output=True, text=True, check=True)
+            rows = json.loads(r.stdout)
+            if isinstance(rows, list):
+                for row in rows:
+                    notes = (row.get("research_notes") or "").strip()
+                    if notes and not is_similar(notes, published_list):
+                        print(f"Using fresh approved research #{row.get('id')}: {notes[:80]}")
+                        return {
+                            "pillar": "أبحاث حية معتمدة",
+                            "title": f"{notes[:68]} | أنمي تاريخي قبل النوم",
+                            "topic": notes[:220],
+                        }, row.get("id")
+        except Exception as e:
+            print("approved lookup warning:", e)
+
+    fresh = [ep for ep in PILLAR_QUEUE if not is_similar(ep["title"] + " " + ep["topic"], published_list)]
+    pool = fresh if fresh else PILLAR_QUEUE
+    chosen = random.choice(pool)
+    print(f"Selected fresh pillar story: {chosen['title'][:75]}")
+    return dict(chosen), None
+
+
+
+def robust_groq_json(messages, temperature=0.72):
     key = os.environ["GROQ_API_KEY"]
-    for model in ("openai/gpt-oss-120b", "llama-3.1-8b-instant"):
+    models = ("openai/gpt-oss-120b", "llama-3.3-70b-versatile", "llama-3.1-8b-instant")
+    last_err = None
+    for attempt in range(len(models) * 2):
+        model = models[attempt % len(models)]
         payload = {
             "model": model,
             "messages": messages,
-            "temperature": 0.72,
+            "temperature": temperature,
             "response_format": {"type": "json_object"},
         }
-        r = subprocess.run(
-            ["curl", "-sS", "-X", "POST", "https://api.groq.com/openai/v1/chat/completions",
-             "-H", f"Authorization: Bearer {key}", "-H", "Content-Type: application/json", "-d", json.dumps(payload)],
-            capture_output=True, text=True, check=True,
-        )
-        raw = json.loads(r.stdout)
-        if "choices" in raw:
-            return json.loads(raw["choices"][0]["message"]["content"])
-        print(f"Groq fallback from {model}:", raw)
-    raise RuntimeError("All Groq models failed")
+        try:
+            r = subprocess.run(
+                ["curl", "-sS", "--max-time", "45", "-X", "POST", "https://api.groq.com/openai/v1/chat/completions",
+                 "-H", f"Authorization: Bearer {key}", "-H", "Content-Type: application/json", "-d", json.dumps(payload)],
+                capture_output=True, text=True, check=True,
+            )
+            raw = json.loads(r.stdout)
+            if "choices" not in raw:
+                last_err = raw.get("error", raw)
+                print(f"Groq {model} non-choice:", str(last_err)[:180])
+                time.sleep(2.0)
+                continue
+            content = (raw["choices"][0]["message"]["content"] or "").strip()
+            content = re.sub(r"^```(?:json)?\s*|\s*```$", "", content, flags=re.IGNORECASE | re.DOTALL).strip()
+            try:
+                return json.loads(content)
+            except json.JSONDecodeError:
+                m = re.search(r"\{.*\}", content, re.DOTALL)
+                if m:
+                    return json.loads(m.group(0))
+                raise
+        except Exception as e:
+            last_err = e
+            print(f"Groq {model} attempt {attempt+1} error:", e)
+            time.sleep(2.0)
+    raise RuntimeError(f"All Groq models failed: {last_err}")
 
 
-def build_clear_story(ep):
+def groq_chat(messages):
+    return robust_groq_json(messages, temperature=0.72)
+
+
+def build_clear_story(ep, published_list):
+    recent_titles = " | ".join(p.split("|")[0][:55] for p in published_list[:10])
     sys_msg = (
-        "أنت راوي قصص إنساني دافئ لقناة «أثر». تكتب بأسلوب عربي فصيح معاصر وبسيط جداً، "
-        "قريب من القلب والحديث الهادئ، بجمل قصيرة وموزونة، وبتشكيل خفيف على الكلمات الملتبسة لضمان وضوح النطق الصوتي. "
-        "تجنب تماماً العامية المكسّرة التي تشوّه النطق، وتجنب كلياً عبارات الذكاء الاصطناعي المستهلكة مثل "
-        "(دعونا نغوص، في خضم، في نهاية المطاف، تجدر الإشارة، رحلة عبر الزمن، تُنسج خيوط). أعد JSON فقط."
+        "أنت راوي قصص ومخرج أنمي تاريخي دافئ لقناة «أثر». تكتب بأسلوب عربي فصيح معاصر وبسيط جداً، "
+        "مع ردّات فعل إنسانية طبيعية (تساؤل هادئ، دهشة، تأمل)، وجمل قصيرة موزونة بفواصل (، و ... و .) لوقفات النفس الطبيعية. "
+        "تجنب تماماً العامية المكسّرة وعبارات الذكاء الاصطناعي المستهلكة (دعونا نغوص، في خضم، في نهاية المطاف، تجدر الإشارة، رحلة عبر الزمن). "
+        "لكل فصل برومبت بصري إنجليزي فريد يصف مشهداً سينمائياً بأسلوب أنمي تاريخي عالي الدقة. أعد JSON فقط."
     )
     p1 = groq_chat([
         {"role": "system", "content": sys_msg},
-        {"role": "user", "content": f"""اكتب النصف الأول من حلقة صوتية هادئة قبل النوم (حوالي 900 كلمة) حول:
+        {"role": "user", "content": f"""اكتب النصف الأول من حلقة أنمي تاريخي هادئة قبل النوم (حوالي 900 كلمة) حول:
 الموضوع: {ep['topic']}
-العنوان: {ep['title']}
+العنوان المقترح: {ep['title']}
+ممنوع تكرار المواضيع السابقة: [{recent_titles}]
 
 شروط السرد:
-- لغة عربية واضحة وسلسة ودافئة يفهمها الجميع بسهولة، بجمل قصيرة مع فواصل (، و ... و .) لوقفات النفس الطبيعية.
-- أضف لكل فصل `visual_prompt` بالإنجليزية يصف مشهداً سينمائياً ليلياً هادئاً يناسب أحداث الفصل.
+- يبدأ المدخل بهوك إنساني دافئ ومفاجئ يأسر المستمع في أول 5 ثوانٍ.
+- وصف حسي حيّ للمكان والأصوات والضوء وردود فعل الشخصيات، بدون إطالة مملة.
+- أضف لكل فصل `visual_prompt` بالإنجليزية يصف مشهداً مختلفاً بأسلوب **أنمي تاريخي سينمائي** (historical anime film still, Studio Ghibli & Makoto Shinkai inspired cel-shaded art, rich architecture, expressive characters, warm atmospheric night lighting, no text).
 
 أعد JSON فقط:
 {{
+  "title": "عنوان عربي جذاب ومبتكر أقل من 85 حرفاً ينتهي بـ | أثر",
   "description": "وصف دافئ وواضح للحلقة",
   "chapters": [
-    {{"heading": "المدخل: لحظة هدوء", "text": "...", "visual_prompt": "cinematic peaceful night sky over ancient sea, warm moonlight, oil painting style, soft atmospheric mist, no text"}},
+    {{"heading": "المدخل: لحظة هدوء", "text": "...", "visual_prompt": "..."}},
     {{"heading": "الفصل الأول: البداية", "text": "...", "visual_prompt": "..."}},
     {{"heading": "الفصل الثاني: الحكاية تتعمق", "text": "...", "visual_prompt": "..."}},
     {{"heading": "الفصل الثالث: قلب القصة", "text": "...", "visual_prompt": "..."}}
@@ -107,14 +239,14 @@ def build_clear_story(ep):
     ])
     p2 = groq_chat([
         {"role": "system", "content": sys_msg},
-        {"role": "user", "content": f"""أكمل النصف الثاني من نفس الحلقة حول: {ep['topic']} (حوالي 900 كلمة إضافية) بنفس الأسلوب العربي السلس والهادئ، مع `visual_prompt` بالإنجليزية لكل فصل.
+        {"role": "user", "content": f"""أكمل النصف الثاني من نفس الحلقة حول: {ep['topic']} (حوالي 900 كلمة إضافية) بنفس الأسلوب العربي السلس والهادئ، مع `visual_prompt` أنمي تاريخي فريد ومختلف لكل فصل.
 أعد JSON فقط:
 {{
   "chapters": [
     {{"heading": "الفصل الرابع: المعنى الخفي", "text": "...", "visual_prompt": "..."}},
     {{"heading": "الفصل الخامس: ما الذي يبقى معنا؟", "text": "...", "visual_prompt": "..."}},
     {{"heading": "الفصل السادس: السكون", "text": "...", "visual_prompt": "..."}},
-    {{"heading": "خاتمة قبل النوم", "text": "كلمات مطمئنة وناعمة تودع المستمع لنوم عميق وتختم بعبارة: تصبحون على سكينة وهدوء.", "visual_prompt": "cozy quiet bedroom window at night with soft moonlight and distant stars, peaceful oil painting, no text"}}
+    {{"heading": "خاتمة قبل النوم", "text": "كلمات مطمئنة وناعمة تودع المستمع لنوم عميق وتختم بعبارة: تصبحون على سكينة وهدوء.", "visual_prompt": "historical anime bedroom window at night overlooking peaceful ancient city rooftops under soft silver moonlight, warm lantern glow, Studio Ghibli inspired, no text"}}
   ]
 }}"""},
     ])
@@ -126,7 +258,10 @@ def build_clear_story(ep):
         if len(txt.split()) >= 15:
             ch["text"] = txt
             chapters.append(ch)
-    return ep["title"], clean_spoken_arabic(p1.get("description", "")), chapters
+    if not chapters:
+        chapters = [{"heading": "المدخل", "text": clean_spoken_arabic(ep["topic"]), "visual_prompt": "historical anime night sky over ancient city, Studio Ghibli inspired, no text"}]
+    final_title = clean_spoken_arabic(p1.get("title", "")) or ep["title"]
+    return final_title, clean_spoken_arabic(p1.get("description", "")), chapters
 
 
 def make_harmonious_music(path: Path, dur: float):
@@ -137,8 +272,11 @@ def make_harmonious_music(path: Path, dur: float):
         [130.81, 196.00, 246.94, 329.63],
         [196.00, 246.94, 293.66, 329.63],
     ]
+    lp = 0.0
     with wave.open(str(path), "wb") as wf:
-        wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(sr)
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
         frames = bytearray()
         for i in range(int(sr * dur)):
             t = i / sr
@@ -147,22 +285,45 @@ def make_harmonious_music(path: Path, dur: float):
             env = math.sin(min(1.0, lt / 1.2) * math.pi / 2) * math.exp(-lt * 0.22)
             pad = sum(math.sin(2 * math.pi * f * t) * 0.14 + math.sin(2 * math.pi * f * 2 * t) * 0.03 for f in chord)
             bass = math.sin(2 * math.pi * (chord[0] * 0.5) * t) * 0.11
-            rain = (random.random() * 2 - 1) * 0.012
-            s = max(-0.92, min(0.92, (pad * env + bass * env + rain) * 0.85))
+            noise = random.random() * 2 - 1
+            lp = lp * 0.94 + noise * 0.06
+            wind = lp * 0.08 * (0.45 + 0.55 * math.sin(2 * math.pi * 0.10 * t))
+            s = max(-0.92, min(0.92, (pad * env + bass * env + wind) * 0.85))
             frames += struct.pack("<h", int(s * 32767))
         wf.writeframes(frames)
 
 
+def make_chapter_chime(path: Path, dur: float = 0.9):
+    sr = 44100
+    with wave.open(str(path), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        frames = bytearray()
+        for i in range(int(sr * dur)):
+            t = i / sr
+            env = math.sin(min(1.0, t / 0.1) * math.pi / 2) * math.exp(-t * 3.8)
+            s = (math.sin(2 * math.pi * 432.0 * t) * 0.14 + math.sin(2 * math.pi * 648.0 * t) * 0.05) * env
+            frames += struct.pack("<h", int(max(-0.9, min(0.9, s)) * 32767))
+        wf.writeframes(frames)
+
+
 def fetch_scene_image(prompt: str, idx: int, out_png: Path):
-    full_prompt = f"{prompt}, cinematic atmospheric lighting, deep night palette, ultra detailed, 16:9 widescreen, no text, no watermark"
-    url = f"https://image.pollinations.ai/prompt/{urllib.parse.quote(full_prompt)}?width=1920&height=1080&nologo=true&seed={1000 + idx * 77}"
+    full_prompt = (
+        f"{prompt}, high quality historical anime film frame, Studio Ghibli and Makoto Shinkai inspired cel-shaded art, "
+        "cinematic atmospheric lighting, 16:9 widescreen, ultra sharp 4k detail, no text, no watermark"
+    )
+    url = (
+        f"https://image.pollinations.ai/prompt/{urllib.parse.quote(full_prompt)}"
+        f"?width=1920&height=1080&model=flux&enhance=true&nologo=true&seed={random.randint(1000, 99999) + idx * 77}"
+    )
     for _ in range(2):
         try:
-            r = subprocess.run(["curl", "-sL", "--max-time", "45", "-o", str(out_png), "-w", "%{http_code}", url], capture_output=True, text=True)
+            r = subprocess.run(["curl", "-sL", "--max-time", "55", "-o", str(out_png), "-w", "%{http_code}", url], capture_output=True, text=True)
             if r.stdout.strip() == "200" and out_png.exists() and out_png.stat().st_size > 30000:
-                im = Image.open(out_png).convert("RGB").resize((W, H))
+                im = Image.open(out_png).convert("RGB").resize((W, H), Image.Resampling.LANCZOS)
                 if max(ImageStat.Stat(im).stddev) > 8.0:
-                    im.save(out_png)
+                    im.save(out_png, quality=95)
                     return
         except Exception:
             pass
@@ -187,7 +348,7 @@ async def synth_clear_tts(text: str, out_mp3: Path):
     import edge_tts
     for voice in ("ar-LB-RamiNeural", "ar-SA-HamedNeural", "ar-SY-LaithNeural"):
         try:
-            await edge_tts.Communicate(text, voice=voice, rate="-6%", pitch="-1Hz").save(str(out_mp3))
+            await edge_tts.Communicate(text, voice=voice, rate="-5%", pitch="-1Hz").save(str(out_mp3))
             if out_mp3.exists() and out_mp3.stat().st_size > 3000:
                 return voice
         except Exception as e:
@@ -199,6 +360,15 @@ async def build_chapters_media(chapters):
     seg_videos, timestamps, cur_t = [], [], 0.0
     music = WORK / "harmonious_night.wav"
     make_harmonious_music(music, 48.0)
+    chime = WORK / "chapter_chime.wav"
+    make_chapter_chime(chime)
+
+    motion_presets = [
+        "z='min(zoom+0.0004,1.10)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'",
+        "z='if(lte(zoom,1.0),1.10,max(1.0,zoom-0.0004))':x='iw/2-(iw/zoom/2)+t*4':y='ih/2-(ih/zoom/2)'",
+        "z='min(zoom+0.00035,1.09)':x='iw/2-(iw/zoom/2)-t*4':y='ih/2-(ih/zoom/2)+t*2'",
+        "z='if(lte(zoom,1.0),1.09,max(1.0,zoom-0.00035))':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)-t*3'",
+    ]
 
     for idx, ch in enumerate(chapters):
         mp3 = WORK / f"ch_{idx}.mp3"
@@ -210,60 +380,65 @@ async def build_chapters_media(chapters):
         timestamps.append(f"{fmt_ts(cur_t)} {ch['heading']}")
 
         scene_png = WORK / f"scene_{idx}.png"
-        fetch_scene_image(ch.get("visual_prompt", "calm starry night over sea, oil painting"), idx, scene_png)
+        fetch_scene_image(ch.get("visual_prompt", "historical anime night sky over ancient city"), idx, scene_png)
 
         seg_mp4 = WORK / f"seg_{idx}.mp4"
         seg_dur = dur + 1.5
-        frames = int(seg_dur * FPS)
+        frames = int(seg_dur * FPS) + 2
+        zp = motion_presets[idx % len(motion_presets)]
         vf = (
-            f"scale=2112:1188,"
-            f"zoompan=z='min(zoom+0.00035,1.08)':d={frames}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s={W}x{H}:fps={FPS},"
-            f"setsar=1,fade=t=in:st=0:d=1.0,fade=t=out:st={max(0.5, seg_dur - 1.0):.2f}:d=1.0"
+            f"scale=2208:1242,"
+            f"zoompan={zp}:d={frames}:s={W}x{H}:fps={FPS},"
+            f"setsar=1,fade=t=in:st=0:d=0.8,fade=t=out:st={max(0.5, seg_dur - 0.8):.2f}:d=0.8"
         )
         af = (
-            "[1:a]aformat=sample_rates=44100:channel_layouts=stereo,apad=pad_dur=2.0,volume=1.0[v];"
-            "[2:a]aformat=sample_rates=44100:channel_layouts=stereo,lowpass=f=2400,volume=0.30[m];"
-            "[v][m]amix=inputs=2:duration=first:normalize=0[a]"
+            "[1:a]aformat=sample_rates=44100:channel_layouts=stereo,apad=pad_dur=2.0,volume=1.05[v];"
+            "[2:a]aformat=sample_rates=44100:channel_layouts=stereo,lowpass=f=2400,volume=0.28[m];"
+            "[3:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.22[sfx];"
+            "[v][m][sfx]amix=inputs=3:duration=first:normalize=0[a]"
         )
         subprocess.run([
             "ffmpeg", "-y", "-loop", "1", "-i", str(scene_png),
-            "-i", str(mp3), "-stream_loop", "-1", "-i", str(music),
+            "-i", str(mp3), "-stream_loop", "-1", "-i", str(music), "-i", str(chime),
             "-filter_complex", f"[0:v]{vf}[vid];{af}",
             "-map", "[vid]", "-map", "[a]", "-t", f"{seg_dur:.2f}",
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-video_track_timescale", "15360",
-            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2", str(seg_mp4),
+            "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-video_track_timescale", "15360",
+            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2", str(seg_mp4),
         ], check=True)
         seg_videos.append(seg_mp4)
         cur_t += seg_dur
-        print(f"Chapter {idx+1}/{len(chapters)} rendered ({used_voice}, {seg_dur:.1f}s)")
+        print(f"Chapter {idx + 1}/{len(chapters)} rendered ({used_voice}, {seg_dur:.1f}s)")
 
-    outro_png = WORK / f"scene_{len(chapters)-1}.png"
+    outro_png = WORK / f"scene_{len(chapters) - 1}.png"
     outro_mp4 = WORK / "seg_outro.mp4"
-    outro_dur = 180.0
-    outro_frames = int(outro_dur * FPS)
+    outro_dur = 120.0
+    outro_frames = int(outro_dur * FPS) + 2
     timestamps.append(f"{fmt_ts(cur_t)} موسيقى هادئة للنوم العميق")
     outro_vf = (
-        f"scale=2112:1188,"
-        f"zoompan=z='min(zoom+0.0001,1.05)':d={outro_frames}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s={W}x{H}:fps={FPS},"
-        f"setsar=1,fade=t=in:st=0:d=1.5,fade=t=out:st=170:d=10"
+        f"scale=2208:1242,"
+        f"zoompan=z='min(zoom+0.00012,1.06)':d={outro_frames}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s={W}x{H}:fps={FPS},"
+        f"setsar=1,fade=t=in:st=0:d=1.2,fade=t=out:st=110:d=10"
     )
-    outro_af = "aformat=sample_rates=44100:channel_layouts=stereo,lowpass=f=2200,volume=0.34,afade=t=out:st=168:d=12"
+    outro_af = "aformat=sample_rates=44100:channel_layouts=stereo,lowpass=f=2200,volume=0.32,afade=t=out:st=108:d=12"
     subprocess.run([
         "ffmpeg", "-y", "-loop", "1", "-i", str(outro_png),
         "-stream_loop", "-1", "-i", str(music),
         "-vf", outro_vf, "-af", outro_af, "-t", f"{outro_dur:.2f}",
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-video_track_timescale", "15360",
-        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2", str(outro_mp4),
+        "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-video_track_timescale", "15360",
+        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2", str(outro_mp4),
     ], check=True)
     seg_videos.append(outro_mp4)
 
     ct = WORK / "concat_vid.txt"
     ct.write_text("\n".join(f"file '{v}'" for v in seg_videos))
-    subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(ct), "-c", "copy", "-movflags", "+faststart", str(OUT_MP4)], check=True)
+    subprocess.run([
+        "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(ct),
+        "-c:v", "copy", "-c:a", "copy", "-movflags", "+faststart", str(OUT_MP4),
+    ], check=True)
     return timestamps, cur_t + outro_dur
 
 
-def verify_media_qa(mp4: Path, min_dur: float = 240.0):
+def verify_media_qa(mp4: Path, min_dur: float = 200.0):
     if not mp4.exists() or mp4.stat().st_size < 2_000_000:
         raise RuntimeError(f"QA Failed: MP4 missing or too small ({mp4.stat().st_size if mp4.exists() else 0} bytes)")
     probe = json.loads(subprocess.run(
@@ -274,33 +449,26 @@ def verify_media_qa(mp4: Path, min_dur: float = 240.0):
     v_streams = [s for s in streams if s.get("codec_type") == "video"]
     a_streams = [s for s in streams if s.get("codec_type") == "audio"]
     dur = float(probe["format"]["duration"])
-    if not v_streams or not a_streams:
-        raise RuntimeError("QA Failed: Missing video or audio stream")
-    if v_streams[0].get("width") != W or v_streams[0].get("height") != H:
-        raise RuntimeError(f"QA Failed: Wrong resolution {v_streams[0].get('width')}x{v_streams[0].get('height')}")
-    if dur < min_dur:
-        raise RuntimeError(f"QA Failed: Duration too short ({dur:.1f}s)")
-
+    if not v_streams or not a_streams or v_streams[0].get("width") != W or v_streams[0].get("height") != H or dur < min_dur:
+        raise RuntimeError(f"QA Failed: Invalid streams/res/dur ({dur:.1f}s)")
     vol = subprocess.run(["ffmpeg", "-i", str(mp4), "-t", "60", "-af", "volumedetect", "-f", "null", "-"], capture_output=True, text=True).stderr
     m_mean = re.search(r"mean_volume:\s*([-\d.]+)\s*dB", vol)
     if not m_mean or float(m_mean.group(1)) < -45.0:
-        raise RuntimeError(f"QA Failed: Audio silent or too quiet ({m_mean.group(1) if m_mean else 'N/A'} dB)")
-
+        raise RuntimeError("QA Failed: Audio silent or too quiet")
     frame_check = WORK / "qa_frame.png"
     subprocess.run(["ffmpeg", "-y", "-ss", "10", "-i", str(mp4), "-vframes", "1", str(frame_check)], capture_output=True, check=True)
-    im = Image.open(frame_check).convert("RGB")
-    if max(ImageStat.Stat(im).stddev) < 4.0:
+    if max(ImageStat.Stat(Image.open(frame_check).convert("RGB")).stddev) < 4.0:
         raise RuntimeError("QA Failed: Video frame is blank/black")
-    print(f"QA PASSED: {W}x{H}, dur={dur:.1f}s, mean_vol={m_mean.group(1)} dB, size={mp4.stat().st_size//1024} KB")
-
+    qa_str = f"{W}x{H} 24fps, dur={dur:.1f}s, mean_vol={m_mean.group(1)} dB, size={mp4.stat().st_size // 1024} KB"
+    print("QA PASSED:", qa_str)
+    return qa_str
 
 
 def create_and_upload_thumbnail(at: str, vid: str, scene_png: Path, title: str):
     has_raqm = features.check("raqm")
     raw_t = title.split("|")[0].strip()[:48]
     if has_raqm:
-        shaped = raw_t
-        dir_kw = {"direction": "rtl"}
+        shaped, dir_kw = raw_t, {"direction": "rtl"}
     else:
         try:
             import arabic_reshaper
@@ -310,15 +478,15 @@ def create_and_upload_thumbnail(at: str, vid: str, scene_png: Path, title: str):
             shaped = raw_t
         dir_kw = {}
     try:
-        im = Image.open(scene_png).convert("RGBA").resize((1280, 720))
+        im = Image.open(scene_png).convert("RGBA").resize((1280, 720), Image.Resampling.LANCZOS)
         ov = Image.new("RGBA", (1280, 720), (0, 0, 0, 0))
         d = ImageDraw.Draw(ov)
-        d.rectangle((0, 0, 1280, 720), fill=(8, 12, 24, 110))
+        d.rectangle((0, 0, 1280, 720), fill=(8, 12, 24, 100))
         d.rectangle((60, 470, 1220, 660), fill=(10, 14, 28, 190))
         font_p = "/usr/share/fonts/truetype/hosny-amiri/Amiri-Bold.ttf"
         if not os.path.exists(font_p):
             font_p = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-        f_t = ImageFont.truetype(font_p, 48)
+        f_t, bb = ImageFont.truetype(font_p, 48), (0, 0, 100, 50)
         for sz in range(52, 26, -2):
             f_t = ImageFont.truetype(font_p, sz)
             bb = d.textbbox((0, 0), shaped, font=f_t, **dir_kw)
@@ -326,13 +494,14 @@ def create_and_upload_thumbnail(at: str, vid: str, scene_png: Path, title: str):
                 break
         d.text((640 - (bb[2] - bb[0]) // 2, 530), shaped, font=f_t, fill=(248, 224, 160, 255), **dir_kw)
         thumb_jpg = WORK / "thumb.jpg"
-        Image.alpha_composite(im, ov).convert("RGB").save(thumb_jpg, quality=92)
+        Image.alpha_composite(im, ov).convert("RGB").save(thumb_jpg, quality=94)
         subprocess.run([
             "curl", "-sS", "-X", "POST", f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={vid}",
-            "-H", f"Authorization: Bearer {at}", "-H", "Content-Type: image/jpeg", "--data-binary", f"@{thumb_jpg}"
+            "-H", f"Authorization: Bearer {at}", "-H", "Content-Type: image/jpeg", "--data-binary", f"@{thumb_jpg}",
         ], check=False)
     except Exception as e:
         print("Thumbnail warning:", e)
+
 
 def upload_athar(mp4: Path, title: str, desc: str, timestamps):
     data = urllib.parse.urlencode({
@@ -345,14 +514,12 @@ def upload_athar(mp4: Path, title: str, desc: str, timestamps):
         ["curl", "-sS", "-X", "POST", "https://oauth2.googleapis.com/token", "-H", "Content-Type: application/x-www-form-urlencoded", "-d", data],
         capture_output=True, text=True, check=True,
     ).stdout)["access_token"]
-    prev_ep = PILLAR_QUEUE[(datetime.datetime.utcnow().timetuple().tm_yday - 1) % len(PILLAR_QUEUE)]
-    thread_note = f"\n\n🔗 خيط الحكاية المتصل: إذا أعجبتك هذه الرحلة، استمع أيضاً إلى الحلقة السابقة: {prev_ep['title']}"
-    full_desc = desc + thread_note + "\n\n" + SIGNATURE_OUTRO + "\n\nفصول الحلقة:\n" + "\n".join(timestamps) + "\n\n#أثر #قصص_قبل_النوم #فلسفة #أساطير #نوم_عميق"
+    full_desc = desc + "\n\n" + SIGNATURE_OUTRO + "\n\nفصول الحلقة:\n" + "\n".join(timestamps) + "\n\n#أثر #أنمي_تاريخي #قصص_قبل_النوم #تاريخ #نوم_عميق"
     meta = {
         "snippet": {
             "title": title[:98],
             "description": full_desc[:4900],
-            "tags": ["أثر", "قصص_قبل_النوم", "فلسفة", "أساطير", "كافكا", "نوم_عميق"],
+            "tags": ["أثر", "أنمي_تاريخي", "قصص_قبل_النوم", "تاريخ", "فلسفة", "نوم_عميق"],
             "categoryId": "24",
             "defaultLanguage": "ar",
         },
@@ -382,44 +549,60 @@ def upload_athar(mp4: Path, title: str, desc: str, timestamps):
     if st in ("rejected", "failed", "deleted"):
         raise RuntimeError(f"YouTube post-upload check failed: {item}")
     create_and_upload_thumbnail(at, vid, WORK / "scene_0.png", title)
-    print("YouTube upload verified:", vid, "uploadStatus=", st)
     return f"https://youtu.be/{vid}"
 
 
-
-def fetch_approved_topic(default_ep):
+def log_athar_story(title: str, topic: str, yt_url: str, qa_str: str):
     svc = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
     if not svc:
-        return default_ep
+        return
+    now_iso = datetime.datetime.utcnow().isoformat() + "Z"
     try:
-        r = subprocess.run([
-            "curl", "-sS",
-            "https://gwhwevsjfrqewvoeaquz.supabase.co/rest/v1/production_ledger?project=eq.athar&department=eq.%D8%A7%D9%84%D8%A3%D8%A8%D8%AD%D8%A7%D8%AB&status=eq.approved&order=id.desc&limit=1",
-            "-H", f"apikey: {svc}", "-H", f"Authorization: Bearer {svc}"
-        ], capture_output=True, text=True, check=True)
-        rows = json.loads(r.stdout)
-        if isinstance(rows, list) and rows and rows[0].get("research_notes"):
-            ep = dict(default_ep)
-            ep["topic"] = rows[0]["research_notes"][:180]
-            return ep
-    except Exception:
-        pass
-    return default_ep
+        entry = [{
+            "department": "الإنتاج",
+            "agent_id": "production-athar-media",
+            "project": "athar",
+            "task_title": f"نشر حلقة أثر الطويلة: {title[:75]}",
+            "research_notes": f"{topic[:100]} | {yt_url} | {qa_str}",
+            "metrics": {"url": yt_url, "qa": qa_str, "format": "historical_anime_long"},
+            "cost_usd": 0,
+            "revenue_usd": 0,
+            "status": "published",
+        }]
+        subprocess.run([
+            "curl", "-sS", "-X", "POST", f"{SB_URL}/rest/v1/production_ledger",
+            "-H", f"apikey: {svc}", "-H", f"Authorization: Bearer {svc}",
+            "-H", "Content-Type: application/json", "-H", "Prefer: return=minimal",
+            "-d", json.dumps(entry, ensure_ascii=False),
+        ], check=True)
+        subprocess.run([
+            "curl", "-sS", "-X", "PATCH", f"{SB_URL}/rest/v1/agent_roster?id=eq.production-athar-media",
+            "-H", f"apikey: {svc}", "-H", f"Authorization: Bearer {svc}",
+            "-H", "Content-Type: application/json", "-H", "Prefer: return=minimal",
+            "-d", json.dumps({"last_run_at": now_iso, "last_summary": f"نشر حلقة أنمي تاريخي (Full HD 24fps): {title[:60]}"}, ensure_ascii=False),
+        ], check=True)
+    except Exception as e:
+        print("log_athar_story warning:", e)
+
 
 def main():
-    day_idx = datetime.datetime.utcnow().timetuple().tm_yday
-    ep = fetch_approved_topic(PILLAR_QUEUE[day_idx % len(PILLAR_QUEUE)])
-    title, desc, chapters = build_clear_story(ep)
+    published_list = fetch_published_history()
+    ep, approved_row_id = select_fresh_episode(published_list)
+    title, desc, chapters = build_clear_story(ep, published_list)
     timestamps, total_sec = asyncio.run(build_chapters_media(chapters))
-    verify_media_qa(OUT_MP4, min_dur=240.0)
+    qa_str = verify_media_qa(OUT_MP4, min_dur=200.0)
     yt_url = upload_athar(OUT_MP4, title, desc, timestamps)
+    log_athar_story(title, ep["topic"], yt_url, qa_str)
+    if approved_row_id:
+        mark_research_consumed(approved_row_id)
+
     mins = int(total_sec // 60)
     tg_tok, tg_chat = os.environ["TELEGRAM_BOT_TOKEN"], os.environ["TELEGRAM_CHAT_ID"]
+    msg = f"🌙 تم نشر حلقة أثر أنمي تاريخي الجديدة (1080p 24fps ✅ · {mins} دقيقة):\n{yt_url}\n\n📌 {title}"
     subprocess.run([
         "curl", "-sS", "-X", "POST", f"https://api.telegram.org/bot{tg_tok}/sendMessage",
-        "-d", f"chat_id={tg_chat}",
-        "-d", f"text=🌙 تم نشر حلقة أثر الجديدة (صوت واضح + تدقيق جودة كامل ✅ · {mins} دقيقة):\n{yt_url}\n\n📌 {title}",
-    ], check=True)
+        "-d", f"chat_id={tg_chat}", "--data-urlencode", f"text={msg}",
+    ], check=False)
 
 
 if __name__ == "__main__":

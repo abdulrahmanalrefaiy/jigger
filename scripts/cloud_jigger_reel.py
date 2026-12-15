@@ -1,7 +1,14 @@
 #!/usr/bin/env python3
-import asyncio, datetime, json, math, os, random, struct, subprocess, urllib.parse, wave
+"""
+BarMX / JIGGER V3 — High-Res Bar & Hospitality Reels (1080x1920, 30 FPS)
+- Strict deduplication against Supabase production_ledger (project=jigger)
+- Unique per-beat bar-cinema visuals (Flux + LANCZOS) blended with real Playwright app.html & live-demo screens
+- Dynamic Ken Burns pan/zoom, glassmorphic stat overlays, realistic bar ambience + SFX whoosh cues
+- Natural peer bar-manager voiceover with reactions & sharp hooks
+"""
+import asyncio, datetime, time, json, math, os, random, re, struct, subprocess, urllib.parse, wave
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageStat
 
 W, H, FPS = 1080, 1920, 30
 WORK = Path("/tmp/jigger_cloud_reel")
@@ -14,31 +21,95 @@ TOPICS = [
     "Why a 15ml free-pour drift costs $142 a weekend across 80 cocktails — real bar math",
     "How to stop iced coffee and cocktail recipes from tasting different on every shift",
     "Why Sunday night Excel inventory sheets are always wrong — and the 2-minute shift fix",
+    "The hidden $380/month leak hiding in your house gin & tequila well bottles",
+    "How a 60-second pre-shift par check stops Friday night 86s before doors open",
+    "Why bartender jigger speed beats free-pouring on both ticket time and pour cost %",
+    "How specialty coffee bars cut milk & syrup waste by 18% with standardized recipe cards",
+    "The real reason your bar's theoretical pour cost is 19% while actual sits at 26%",
+    "How to train a brand-new barback on bottle specs in under 10 minutes",
 ]
 
 
-def fetch_approved_topic():
+def normalize_words(txt: str) -> set:
+    cleaned = re.sub(r"[^\w\s]", " ", txt.lower())
+    return {w for w in cleaned.split() if len(w) > 2}
+
+
+def is_similar(candidate: str, published_list: list) -> bool:
+    c_words = normalize_words(candidate)
+    if not c_words:
+        return False
+    for prev in published_list:
+        p_words = normalize_words(prev)
+        if not p_words:
+            continue
+        overlap = len(c_words & p_words) / max(1, min(len(c_words), len(p_words)))
+        if overlap >= 0.45:
+            return True
+    return False
+
+
+def fetch_published_history() -> list:
     svc = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
     if not svc:
-        return None
+        return []
     try:
-        url = f"{SB_URL}/rest/v1/production_ledger?department=eq.%D8%A7%D9%84%D8%A3%D8%A8%D8%AD%D8%A7%D8%AB&project=eq.jigger&status=eq.approved&order=created_at.desc&limit=1"
+        url = f"{SB_URL}/rest/v1/production_ledger?project=eq.jigger&status=eq.published&select=task_title,research_notes&order=id.desc&limit=35"
         r = subprocess.run(
             ["curl", "-sS", url, "-H", f"apikey: {svc}", "-H", f"Authorization: Bearer {svc}"],
             capture_output=True, text=True, check=True,
         )
         rows = json.loads(r.stdout)
-        if isinstance(rows, list) and rows:
-            notes = (rows[0].get("research_notes") or "").strip()
-            if notes:
-                print(f"Using approved research topic from ledger: {notes[:80]}")
-                return notes
+        if isinstance(rows, list):
+            return [f"{row.get('task_title', '')} {row.get('research_notes', '')}" for row in rows]
     except Exception as e:
-        print("fetch_approved_topic fallback:", e)
-    return None
+        print("fetch_published_history warning:", e)
+    return []
 
 
-def log_production(title: str, yt_url: str, qa_summary: str):
+def mark_research_consumed(row_id: int):
+    svc = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
+    if not (svc and row_id):
+        return
+    try:
+        subprocess.run([
+            "curl", "-sS", "-X", "PATCH",
+            f"{SB_URL}/rest/v1/production_ledger?id=eq.{row_id}",
+            "-H", f"apikey: {svc}", "-H", f"Authorization: Bearer {svc}",
+            "-H", "Content-Type: application/json", "-H", "Prefer: return=minimal",
+            "-d", json.dumps({"status": "consumed"}),
+        ], check=False)
+    except Exception:
+        pass
+
+
+def select_fresh_topic(published_list: list):
+    svc = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
+    if svc:
+        try:
+            url = f"{SB_URL}/rest/v1/production_ledger?department=eq.%D8%A7%D9%84%D8%A3%D8%A8%D8%AD%D8%A7%D8%AB&project=eq.jigger&status=eq.approved&order=id.desc&limit=10"
+            r = subprocess.run(
+                ["curl", "-sS", url, "-H", f"apikey: {svc}", "-H", f"Authorization: Bearer {svc}"],
+                capture_output=True, text=True, check=True,
+            )
+            rows = json.loads(r.stdout)
+            if isinstance(rows, list):
+                for row in rows:
+                    notes = (row.get("research_notes") or "").strip()
+                    if notes and not is_similar(notes, published_list):
+                        print(f"Using fresh approved JIGGER research #{row.get('id')}: {notes[:80]}")
+                        return notes, row.get("id")
+        except Exception as e:
+            print("fetch_approved_topic fallback:", e)
+
+    fresh = [t for t in TOPICS if not is_similar(t, published_list)]
+    pool = fresh if fresh else TOPICS
+    chosen = random.choice(pool)
+    print(f"Selected fresh JIGGER topic: {chosen[:80]}")
+    return chosen, None
+
+
+def log_production(title: str, topic: str, yt_url: str, qa_summary: str):
     svc = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
     if not svc:
         return
@@ -49,8 +120,8 @@ def log_production(title: str, yt_url: str, qa_summary: str):
             "agent_id": "media-jigger-reels",
             "project": "jigger",
             "task_title": f"نشر شورتس جيكر: {title[:75]}",
-            "research_notes": f"{yt_url} | {qa_summary}",
-            "metrics": {"url": yt_url, "qa": qa_summary},
+            "research_notes": f"{topic[:90]} | {yt_url} | {qa_summary}",
+            "metrics": {"url": yt_url, "qa": qa_summary, "format": "bar_reel_v3"},
             "cost_usd": 0,
             "revenue_usd": 0,
             "status": "published",
@@ -73,16 +144,60 @@ def log_production(title: str, yt_url: str, qa_summary: str):
         print("log_production warning:", e)
 
 
-def groq_story():
+
+def robust_groq_json(messages, temperature=0.72):
     key = os.environ["GROQ_API_KEY"]
-    topic = fetch_approved_topic() or random.choice(TOPICS)
+    models = ("openai/gpt-oss-120b", "llama-3.3-70b-versatile", "llama-3.1-8b-instant")
+    last_err = None
+    for attempt in range(len(models) * 2):
+        model = models[attempt % len(models)]
+        payload = {
+            "model": model,
+            "messages": messages,
+            "temperature": temperature,
+            "response_format": {"type": "json_object"},
+        }
+        try:
+            r = subprocess.run(
+                ["curl", "-sS", "--max-time", "45", "-X", "POST", "https://api.groq.com/openai/v1/chat/completions",
+                 "-H", f"Authorization: Bearer {key}", "-H", "Content-Type: application/json", "-d", json.dumps(payload)],
+                capture_output=True, text=True, check=True,
+            )
+            raw = json.loads(r.stdout)
+            if "choices" not in raw:
+                last_err = raw.get("error", raw)
+                print(f"Groq {model} non-choice:", str(last_err)[:180])
+                time.sleep(2.0)
+                continue
+            content = (raw["choices"][0]["message"]["content"] or "").strip()
+            content = re.sub(r"^```(?:json)?\s*|\s*```$", "", content, flags=re.IGNORECASE | re.DOTALL).strip()
+            try:
+                return json.loads(content)
+            except json.JSONDecodeError:
+                m = re.search(r"\{.*\}", content, re.DOTALL)
+                if m:
+                    return json.loads(m.group(0))
+                raise
+        except Exception as e:
+            last_err = e
+            print(f"Groq {model} attempt {attempt+1} error:", e)
+            time.sleep(2.0)
+    raise RuntimeError(f"All Groq models failed: {last_err}")
+
+
+def groq_story(topic: str, published_list: list):
+    key = os.environ["GROQ_API_KEY"]
+    recent = " | ".join(p.split("|")[0][:55] for p in published_list[:10])
     payload_base = {
         "messages": [
-            {"role": "system", "content": "Return strict JSON only. Sound like a real veteran bar manager talking naturally to peers."},
-            {"role": "user", "content": f"""Write a 35-second YouTube Short script on: "{topic}".
+            {"role": "system", "content": "Return strict JSON only. Sound like a real veteran bar manager talking naturally to peers with genuine reactions and zero AI fluff."},
+            {"role": "user", "content": f"""Write a cohesive 38-second English YouTube Short script on: "{topic}".
+DO NOT repeat these previously published titles: [{recent}]
+
 Rules:
-- Value first: give real bar/cafe numbers and practical insight.
-- Natural spoken English with contractions ("you're", "don't", "here's"). Zero AI hype words.
+- 4 connected story beats (Hook -> Pain/Reaction -> Real Math + barmx.pages.dev/app.html Fix -> Crisp CTA).
+- Natural spoken English with contractions ("you're", "don't", "here's") and authentic bar-floor reactions ("Think 15ml doesn't matter? Watch what happens on a Friday rush...").
+- Provide 4 distinct vertical 9:16 moody craft-bar visual prompts (one for each beat, cinematic photography, amber lighting, no text).
 - Mention barmx.pages.dev naturally only in the final CTA beat.
 Return JSON:
 {{
@@ -90,26 +205,21 @@ Return JSON:
   "headline": "BIG 4-6 WORD ON-SCREEN HEADLINE",
   "stat_big": "-$142 / wk",
   "stat_label": "15ml rush over-pour drift",
-  "beats": ["hook sentence", "problem sentence", "solution sentence showing barmx.pages.dev/app.html", "short CTA sentence"]
+  "scene_prompts": ["...", "...", "...", "..."],
+  "beats": ["...", "...", "...", "..."]
 }}"""}
         ],
-        "temperature": 0.7,
+        "temperature": 0.72,
         "response_format": {"type": "json_object"},
     }
-    for model in ("openai/gpt-oss-120b", "llama-3.1-8b-instant"):
-        payload = {"model": model, **payload_base}
-        r = subprocess.run(
-            ["curl", "-sS", "-X", "POST", "https://api.groq.com/openai/v1/chat/completions",
-             "-H", f"Authorization: Bearer {key}", "-H", "Content-Type: application/json", "-d", json.dumps(payload)],
-            capture_output=True, text=True, check=True,
-        )
-        raw = json.loads(r.stdout)
-        if "choices" in raw:
-            return json.loads(raw["choices"][0]["message"]["content"])
-    raise RuntimeError("Groq failed for all models")
+    res = robust_groq_json(payload_base["messages"], temperature=0.72)
+    if len(res.get("beats", [])) >= 4:
+        return res
+    raise RuntimeError("Groq returned incomplete JIGGER beats")
 
 
-def make_lofi_music(path: Path, dur: float):
+def make_bar_groove_and_ambience(path: Path, dur: float):
+    """Warm lofi bar groove + subtle glassware/room ambience."""
     sr = 44100
     chords = [
         [220.00, 261.63, 329.63, 392.00],
@@ -117,20 +227,65 @@ def make_lofi_music(path: Path, dur: float):
         [130.81, 196.00, 246.94, 293.66],
         [196.00, 246.94, 293.66, 329.63],
     ]
+    lp = 0.0
     with wave.open(str(path), "wb") as wf:
-        wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(sr)
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
         frames = bytearray()
         for i in range(int(sr * dur)):
             t = i / sr
             chord = chords[int(t / 3.0) % 4]
             lt = t % 3.0
             env = math.sin(min(1.0, lt / 0.25) * math.pi / 2) * math.exp(-lt * 0.45)
-            val = sum(math.sin(2 * math.pi * f * t) * 0.17 for f in chord)
+            val = sum(math.sin(2 * math.pi * f * t) * 0.16 for f in chord)
             bt = t % 0.75
             kick = math.sin(2 * math.pi * 62 * bt) * math.exp(-bt * 18) * 0.22
-            s = max(-0.95, min(0.95, (val * env + kick) * 0.5))
+            noise = random.random() * 2 - 1
+            lp = lp * 0.9 + noise * 0.1
+            room = lp * 0.025
+            s = max(-0.95, min(0.95, (val * env + kick + room) * 0.55))
             frames += struct.pack("<h", int(s * 32767))
         wf.writeframes(frames)
+
+
+def make_whoosh_sfx(path: Path, dur: float = 0.35):
+    sr = 44100
+    lp = 0.0
+    with wave.open(str(path), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        frames = bytearray()
+        for i in range(int(sr * dur)):
+            t = i / sr
+            lp = lp * 0.85 + (random.random() * 2 - 1) * 0.15
+            env = math.sin(math.pi * (t / dur))
+            s = max(-0.9, min(0.9, lp * 0.22 * env))
+            frames += struct.pack("<h", int(s * 32767))
+        wf.writeframes(frames)
+
+
+def fetch_bar_scene(prompt: str, out_png: Path, idx: int):
+    full = f"{prompt}, moody luxury craft cocktail bar interior, warm amber Edison lighting, vertical 9:16, photorealistic cinema frame, no text, no watermark"
+    url = (
+        f"https://image.pollinations.ai/prompt/{urllib.parse.quote(full)}"
+        f"?width=1080&height=1920&model=flux&enhance=true&nologo=true&seed={random.randint(1000, 99999) + idx * 53}"
+    )
+    try:
+        r = subprocess.run(["curl", "-sL", "--max-time", "45", "-o", str(out_png), "-w", "%{http_code}", url], capture_output=True, text=True)
+        if r.stdout.strip() == "200" and out_png.exists() and out_png.stat().st_size > 20000:
+            im = Image.open(out_png).convert("RGB").resize((W, H), Image.Resampling.LANCZOS)
+            if max(ImageStat.Stat(im).stddev) > 8.0:
+                im.save(out_png, quality=95)
+                return
+    except Exception:
+        pass
+    bg = Image.new("RGB", (W, H), (14, 10, 8))
+    glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glow)
+    gd.ellipse((180, 320, 900, 1040), fill=(245, 158, 11, 55))
+    Image.alpha_composite(bg.convert("RGBA"), glow.filter(ImageFilter.GaussianBlur(90))).convert("RGB").save(out_png)
 
 
 async def capture_app_screens():
@@ -155,20 +310,64 @@ async def build_tts(beats):
     cues, files, cur_t = [], [], 0.0
     for idx, txt in enumerate(beats):
         mp3 = WORK / f"b_{idx}.mp3"
-        comm = edge_tts.Communicate(txt, voice="en-US-AndrewMultilingualNeural", rate="+4%")
+        comm = edge_tts.Communicate(txt, voice="en-US-AndrewMultilingualNeural", rate="+5%")
         await comm.save(str(mp3))
         dur = float(subprocess.run(
             ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(mp3)],
-            capture_output=True, text=True, check=True
+            capture_output=True, text=True, check=True,
         ).stdout.strip())
         cues.append((cur_t, cur_t + dur, txt))
         cur_t += dur
         files.append(mp3)
-    ct = WORK / "concat.txt"
-    ct.write_text("\n".join(f"file '{f}'" for f in files))
-    voice = WORK / "voice.mp3"
-    subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(ct), "-c", "copy", str(voice)], check=True)
-    return voice, cur_t, cues
+    return files, cues, cur_t
+
+
+def make_beat_overlay(story, beat_idx: int, beat_text: str, app_img, demo_img, out_png: Path):
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+    d.rectangle((0, 0, W, 320), fill=(10, 8, 6, 175))
+    d.rectangle((0, H - 520, W, H), fill=(10, 8, 6, 195))
+
+    f_bold = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+    f_mono = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
+    fb = ImageFont.truetype(f_bold, 50)
+    fs = ImageFont.truetype(f_bold, 34)
+    fm = ImageFont.truetype(f_mono, 26)
+    fbig = ImageFont.truetype(f_bold, 102)
+
+    d.text((72, 68), "BARMX · JIGGER", font=fm, fill=(245, 158, 11, 255))
+    d.text((72, 138), story.get("headline", "BAR POUR-COST MATH")[:28], font=fb, fill=(248, 250, 252, 255))
+
+    if beat_idx in (0, 1):
+        d.rounded_rectangle((72, 340, W - 72, 640), radius=28, fill=(28, 14, 14, 215), outline=(239, 68, 68, 255), width=3)
+        d.text((112, 375), story.get("stat_big", "-$142 / wk"), font=fbig, fill=(239, 68, 68, 255))
+        d.text((112, 520), story.get("stat_label", "15ml rush over-pour drift"), font=fs, fill=(248, 250, 252, 255))
+        if demo_img and beat_idx == 1:
+            d.rounded_rectangle((268, 678, 812, 1372), radius=30, fill=(20, 16, 12, 220), outline=(245, 158, 11, 220), width=3)
+            ov.paste(demo_img.resize((520, 670), Image.Resampling.LANCZOS).convert("RGBA"), (280, 690))
+    else:
+        if app_img:
+            d.rounded_rectangle((198, 268, 882, 1382), radius=38, fill=(28, 22, 18, 230), outline=(245, 158, 11, 255), width=4)
+            ov.paste(app_img.resize((660, 1090), Image.Resampling.LANCZOS).convert("RGBA"), (210, 280))
+
+    words, lines, cur = beat_text.split(), [], ""
+    for w in words:
+        if len(cur + " " + w) < 34:
+            cur = (cur + " " + w).strip()
+        else:
+            lines.append(cur)
+            cur = w
+    if cur:
+        lines.append(cur)
+    lines = lines[:3]
+    bh = 36 + len(lines) * 44
+    by = 1580 - bh // 2
+    d.rounded_rectangle((64, by, W - 64, by + bh), radius=24, fill=(14, 11, 9, 235), outline=(92, 72, 50, 255), width=2)
+    for li, ln in enumerate(lines):
+        bb = d.textbbox((0, 0), ln, font=fs)
+        d.text((W // 2 - (bb[2] - bb[0]) // 2, by + 18 + li * 44), ln, font=fs, fill=(248, 250, 252, 255))
+
+    ov.save(out_png)
 
 
 def verify_media_qa(mp4: Path):
@@ -185,17 +384,14 @@ def verify_media_qa(mp4: Path):
     dur = float(info.get("format", {}).get("duration", 0))
     if w != W or h != H or dur < 15.0:
         raise RuntimeError(f"QA FAILED: invalid dimensions/duration {w}x{h} {dur:.1f}s")
-    vol = subprocess.run(
-        ["ffmpeg", "-i", str(mp4), "-af", "volumedetect", "-f", "null", "-"],
-        capture_output=True, text=True,
-    ).stderr
+    vol = subprocess.run(["ffmpeg", "-i", str(mp4), "-af", "volumedetect", "-f", "null", "-"], capture_output=True, text=True).stderr
     mean_db = -30.0
     for ln in vol.splitlines():
         if "mean_volume:" in ln:
             mean_db = float(ln.split("mean_volume:")[1].split("dB")[0].strip())
     if mean_db < -55.0:
         raise RuntimeError(f"QA FAILED: audio too quiet ({mean_db} dB)")
-    qa_summary = f"{w}x{h}, dur={dur:.1f}s, mean_vol={mean_db:.1f} dB, size={mp4.stat().st_size // 1024} KB"
+    qa_summary = f"{w}x{h} 30fps, dur={dur:.1f}s, mean_vol={mean_db:.1f} dB, size={mp4.stat().st_size // 1024} KB"
     print(f"QA PASSED: {qa_summary}")
     return qa_summary
 
@@ -209,7 +405,7 @@ def upload_youtube(mp4: Path, title: str):
     })
     at = json.loads(subprocess.run(
         ["curl", "-sS", "-X", "POST", "https://oauth2.googleapis.com/token", "-H", "Content-Type: application/x-www-form-urlencoded", "-d", data],
-        capture_output=True, text=True, check=True
+        capture_output=True, text=True, check=True,
     ).stdout)["access_token"]
     meta = {
         "snippet": {
@@ -224,90 +420,103 @@ def upload_youtube(mp4: Path, title: str):
         ["curl", "-sS", "-i", "-X", "POST", "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
          "-H", f"Authorization: Bearer {at}", "-H", "Content-Type: application/json; charset=UTF-8",
          "-H", f"X-Upload-Content-Length: {mp4.stat().st_size}", "-H", "X-Upload-Content-Type: video/mp4", "-d", json.dumps(meta)],
-        capture_output=True, text=True, check=True
+        capture_output=True, text=True, check=True,
     )
     up_url = next(ln.split(":", 1)[1].strip() for ln in init.stdout.splitlines() if ln.lower().startswith("location:"))
     up = json.loads(subprocess.run(
         ["curl", "-sS", "-X", "PUT", up_url, "-H", "Content-Type: video/mp4", "--data-binary", f"@{mp4}"],
-        capture_output=True, text=True, check=True
+        capture_output=True, text=True, check=True,
     ).stdout)
     return f"https://youtube.com/shorts/{up['id']}"
 
 
 def main():
-    story = groq_story()
+    published_list = fetch_published_history()
+    topic, approved_row_id = select_fresh_topic(published_list)
+    story = groq_story(topic, published_list)
+
     asyncio.run(capture_app_screens())
-    voice, dur, cues = asyncio.run(build_tts(story["beats"]))
-    music = WORK / "bg.wav"
-    make_lofi_music(music, dur + 1.0)
+    app_img = Image.open(WORK / "app_screen.png").convert("RGB") if (WORK / "app_screen.png").exists() else None
+    demo_img = Image.open(WORK / "demo_screen.png").convert("RGB") if (WORK / "demo_screen.png").exists() else None
 
-    f_bold = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-    f_mono = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
-    fb = ImageFont.truetype(f_bold, 54)
-    fs = ImageFont.truetype(f_bold, 34)
-    fm = ImageFont.truetype(f_mono, 26)
-    fbig = ImageFont.truetype(f_bold, 110)
-
-    app_img = Image.open(WORK / "app_screen.png").convert("RGB").resize((660, 1260)) if (WORK / "app_screen.png").exists() else None
-    demo_img = Image.open(WORK / "demo_screen.png").convert("RGB").resize((660, 1260)) if (WORK / "demo_screen.png").exists() else None
-
-    total_frames = int(math.ceil((dur + 0.5) * FPS))
-    cmd = [
-        "ffmpeg", "-y", "-f", "rawvideo", "-vcodec", "rawvideo", "-s", f"{W}x{H}", "-pix_fmt", "rgb24", "-r", str(FPS), "-i", "-",
-        "-i", str(voice), "-i", str(music),
-        "-filter_complex", "[1:a]volume=1.0[v];[2:a]lowpass=f=2200,volume=0.22[m];[v][m]amix=inputs=2:duration=first[a]",
-        "-map", "0:v", "-map", "[a]", "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-movflags", "+faststart", "-shortest", str(OUT_MP4)
+    beats = story["beats"][:4]
+    prompts = story.get("scene_prompts") or [
+        "bartender pouring craft cocktail with jigger in dimly lit bar",
+        "rows of backlit liquor bottles behind rustic wood bar",
+        "modern bar manager checking tablet inventory at night",
+        "happy hospitality team clinking glasses after smooth shift",
     ]
-    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
-    for i in range(total_frames):
-        t = i / FPS
-        img = Image.new("RGB", (W, H), (11, 8, 6))
-        d = ImageDraw.Draw(img)
-        d.text((72, 72), "BARMX · JIGGER", font=fm, fill=(245, 158, 11))
-        if t < dur * 0.45:
-            d.text((72, 160), story.get("headline", "BAR POUR-COST MATH")[:26], font=fb, fill=(248, 250, 252))
-            d.rounded_rectangle((72, 300, W - 72, 620), radius=28, fill=(32, 18, 18), outline=(239, 68, 68), width=3)
-            d.text((112, 345), story.get("stat_big", "-$142 / wk"), font=fbig, fill=(239, 68, 68))
-            d.text((112, 500), story.get("stat_label", "15ml rush over-pour drift"), font=fs, fill=(248, 250, 252))
-            if demo_img:
-                img.paste(demo_img.resize((520, 760)), (280, 660))
-        else:
-            if app_img:
-                d.rounded_rectangle((198, 158, 882, 1442), radius=42, fill=(40, 34, 28), outline=(245, 158, 11), width=4)
-                img.paste(app_img, (210, 170))
-        sub = next((c[2] for c in cues if c[0] <= t <= c[1] + 0.1), cues[-1][2])
-        words, lines, cur = sub.split(), [], ""
-        for w in words:
-            if len(cur + " " + w) < 34: cur = (cur + " " + w).strip()
-            else: lines.append(cur); cur = w
-        if cur: lines.append(cur)
-        lines = lines[:3]
-        bh = 36 + len(lines) * 44
-        by = 1540 - bh // 2
-        d.rounded_rectangle((64, by, W - 64, by + bh), radius=24, fill=(14, 11, 9), outline=(72, 56, 40), width=2)
-        for li, ln in enumerate(lines):
-            bb = d.textbbox((0, 0), ln, font=fs)
-            d.text((W // 2 - (bb[2] - bb[0]) // 2, by + 18 + li * 44), ln, font=fs, fill=(248, 250, 252))
-        try:
-            proc.stdin.write(img.tobytes())
-        except BrokenPipeError:
-            break
-    try:
-        proc.stdin.close()
-    except Exception:
-        pass
-    proc.wait()
+    beat_mp3s, cues, total_dur = asyncio.run(build_tts(beats))
+
+    music = WORK / "bg.wav"
+    make_bar_groove_and_ambience(music, total_dur + 4.0)
+    whoosh = WORK / "whoosh.wav"
+    make_whoosh_sfx(whoosh)
+
+    motion_presets = [
+        "z='min(zoom+0.0009,1.12)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'",
+        "z='if(lte(zoom,1.0),1.12,max(1.0,zoom-0.0009))':x='iw/2-(iw/zoom/2)+t*10':y='ih/2-(ih/zoom/2)'",
+        "z='min(zoom+0.0008,1.10)':x='iw/2-(iw/zoom/2)-t*10':y='ih/2-(ih/zoom/2)'",
+        "z='if(lte(zoom,1.0),1.10,max(1.0,zoom-0.0008))':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)-t*8'",
+    ]
+
+    seg_videos = []
+    for idx, beat_txt in enumerate(beats):
+        bg_png = WORK / f"bar_bg_{idx}.png"
+        ov_png = WORK / f"bar_ov_{idx}.png"
+        fetch_bar_scene(prompts[idx % len(prompts)], bg_png, idx)
+        make_beat_overlay(story, idx, beat_txt, app_img, demo_img, ov_png)
+
+        dur = cues[idx][1] - cues[idx][0] + 0.35
+        frames = int(dur * FPS) + 2
+        zp = motion_presets[idx % len(motion_presets)]
+        seg_mp4 = WORK / f"seg_{idx}.mp4"
+
+        vf = (
+            f"[0:v]scale=1240:2204,zoompan={zp}:d={frames}:s={W}x{H}:fps={FPS},setsar=1,"
+            f"eq=brightness=-0.05:contrast=1.08,fade=t=in:st=0:d=0.25,fade=t=out:st={max(0.2, dur - 0.25):.2f}:d=0.25[bg];"
+            f"[bg][1:v]overlay=0:0:shortest=1[vid]"
+        )
+        af = (
+            "[2:a]aformat=sample_rates=44100:channel_layouts=stereo,apad=pad_dur=0.5,volume=1.05[v];"
+            "[3:a]aformat=sample_rates=44100:channel_layouts=stereo,lowpass=f=2400,volume=0.24[m];"
+            "[4:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.35[sfx];"
+            "[v][m][sfx]amix=inputs=3:duration=first:normalize=0[a]"
+        )
+        subprocess.run([
+            "ffmpeg", "-y",
+            "-loop", "1", "-i", str(bg_png),
+            "-loop", "1", "-i", str(ov_png),
+            "-i", str(beat_mp3s[idx]),
+            "-stream_loop", "-1", "-i", str(music),
+            "-i", str(whoosh),
+            "-filter_complex", f"{vf};{af}",
+            "-map", "[vid]", "-map", "[a]", "-t", f"{dur:.2f}",
+            "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-video_track_timescale", "15360",
+            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2", str(seg_mp4),
+        ], check=True)
+        seg_videos.append(seg_mp4)
+
+    ct = WORK / "concat.txt"
+    ct.write_text("\n".join(f"file '{v}'" for v in seg_videos))
+    subprocess.run([
+        "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(ct),
+        "-c:v", "copy", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "160k",
+        "-movflags", "+faststart", str(OUT_MP4),
+    ], check=True)
 
     qa_summary = verify_media_qa(OUT_MP4)
     yt_url = upload_youtube(OUT_MP4, story["title"])
-    log_production(story["title"], yt_url, qa_summary)
+    log_production(story["title"], topic, yt_url, qa_summary)
+    if approved_row_id:
+        mark_research_consumed(approved_row_id)
 
     tg_tok, tg_chat = os.environ["TELEGRAM_BOT_TOKEN"], os.environ["TELEGRAM_CHAT_ID"]
     subprocess.run([
         "curl", "-sS", "-X", "POST", f"https://api.telegram.org/bot{tg_tok}/sendVideo",
         "-F", f"chat_id={tg_chat}", "-F", f"video=@{OUT_MP4}",
-        "-F", f"caption=🍹 تم نشر شورتس جديد على قناة BarMX JIGGER:\n{yt_url}\n\n{story['title']}\n✅ {qa_summary}"
-    ], check=True)
+        "-F", f"caption=🍹 تم نشر شورتس جديد على قناة BarMX JIGGER:\n{yt_url}\n\n{story['title']}\n✅ {qa_summary}",
+    ], check=False)
 
 
 if __name__ == "__main__":
