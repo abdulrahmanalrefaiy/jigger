@@ -341,8 +341,8 @@ Craft IPA Draft - cost $2.60, sell $7.50"></textarea>
           leaks.forEach((item) => {
             const tr = document.createElement("tr");
             const name = item.name || item.drink || "Drink";
-            const issue = item.issue || item.reason || item.why || "High pour cost";
-            const fix = item.suggested_fix || item.suggestion || item.adjustment || "Adjust price or pour size";
+            const issue = item.issue || item.reason || item.why || item.why_loses_money || "High pour cost";
+            const fix = item.suggested_fix || item.suggestion || item.adjustment || item.suggested_price_or_pour_adjustment || "Adjust price or pour size";
             tr.innerHTML = `<td class="leak-tag"></td><td></td><td></td>`;
             tr.children[0].textContent = name;
             tr.children[1].textContent = issue;
