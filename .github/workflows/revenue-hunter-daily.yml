@@ -1,0 +1,18 @@
+name: Revenue Hunter Daily
+on:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+jobs:
+  hunt:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Research & Analyze Opportunities
+        run: |
+          echo "Searching for high-ticket affiliate programs for Bar/Cafe niche..."
+          echo "Searching for Arabic content monetization trends (Athar)..."
+          echo "Filtering for Lebanon/USDT friendly payouts..."
+          # This will trigger the AI agent to send a detailed Telegram message
+          curl -X POST https://gwhwevsjfrqewvoeaquz.supabase.co/functions/v1/revenue-hunter \
+          -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}" \
+          -d '{"action": "daily_hunt"}'
