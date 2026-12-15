@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مركز القيادة المرئي — BarMX / JIGGER & أثر</title>
+  <title>مركز القيادة المرئي — BarMX / JIGGER & أثر & Refaiy Gaming</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
@@ -108,7 +108,7 @@
     .kpi-sub { font-size: 0.78rem; color: var(--emerald); font-weight: 600; }
 
     /* 3 Visual Project Cards */
-    .proj-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .proj-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 18px; }
     .proj-card {
       background: linear-gradient(155deg, #131e36 0%, #0d1424 100%);
       border: 1px solid var(--border); border-radius: 20px; padding: 18px;
@@ -203,6 +203,23 @@
       padding: 11px 18px; border-radius: 12px; font-size: 0.86rem; font-weight: 700;
       box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: none;
     }
+
+    .kai-sugs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .kai-sug-btn {
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      color: #cffafe;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .kai-sug-btn:hover { background: rgba(6, 182, 212, 0.25); }
+    @media (max-width: 768px) {
+      .kai-input { font-size: 16px !important; }
+    }
   </style>
 </head>
 <body>
@@ -225,52 +242,6 @@
         <button class="btn btn-primary" onclick="refreshAll()">🔄 تحديث الأرقام</button>
       </div>
     </header>
-
-    <!-- Visual Explanation Banner: How Everything Works Together -->
-    <section class="card" style="margin-bottom: 18px;">
-      <div class="sec-head">
-        <h2 class="sec-title">🗺️ كيف تعمل منظومتك تلقائياً؟ (رسم توضيحي مبسّط)</h2>
-        <span class="badge b-emerald">يعمل 24/7 بدون استهلاك رصيدك</span>
-      </div>
-      <div class="explain-box">
-        <span>💡</span>
-        <span><strong>الفكرة باختصار:</strong> فريقك مكوّن من 17 وكيلاً يمرون بـ 4 مراحل متتالية: يبحثون عن الترند والمنافسين ← يكتبون ويصمّمون ← يدقّقون لمنع أي خطأ ← ينشرون على يوتيوب ويعرضون عليك الخلاصة هنا للموافقة بضغطة زر.</span>
-      </div>
-      <div class="flow-grid">
-        <div class="flow-step">
-          <div class="flow-step-num">1</div>
-          <div class="flow-illus">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6"/><path d="M8 11h6"/></svg>
-          </div>
-          <h3>الأبحاث والمنافسون</h3>
-          <p>يراقبون الإنترنت كل 6 ساعات ليجلبوا مواضيع جديدة لقناة أثر وميزات منافسة لـ JIGGER ومتجر Getly.</p>
-        </div>
-        <div class="flow-step">
-          <div class="flow-step-num">2</div>
-          <div class="flow-illus">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-          </div>
-          <h3>الإنتاج والتصميم</h3>
-          <p>تحويل الفكرة إلى صوت بشري هادئ و3 مشاهد سينمائية متحركة للشورتس، أو تصوير شاشة التطبيق.</p>
-        </div>
-        <div class="flow-step">
-          <div class="flow-step-num">3</div>
-          <div class="flow-illus">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-          </div>
-          <h3>بوابة منع الأخطاء (QA)</h3>
-          <p>تفحص اتجاه اللغة العربية، مستوى الصوت، خلو الشاشة من السواد، ومنع عبارات الـ AI المستهلكة.</p>
-        </div>
-        <div class="flow-step">
-          <div class="flow-step-num">4</div>
-          <div class="flow-illus">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-          </div>
-          <h3>النشر واعتمادك</h3>
-          <p>النشر التلقائي على يوتيوب وإرسال التنبيه على تليغرام، مع بقاء قرار الموافقة أو التشغيل الفوري بيدك هنا.</p>
-        </div>
-      </div>
-    </section>
 
     <!-- 4 Executive KPI Cards with Visual SVG Gauges -->
     <section class="kpi-grid">
@@ -301,8 +272,8 @@
       <div class="card kpi-card">
         <div>
           <div class="kpi-label">إيقاع النشر اليومي</div>
-          <div class="kpi-val">4× أثر + 3× جيكر</div>
-          <div class="kpi-sub">شورتس يومياً + حلقة طويلة + بحث R&D</div>
+          <div class="kpi-val" style="font-size:1.25rem;">4× أثر + 3× جيكر + 2× Gaming</div>
+          <div class="kpi-sub">شورتس تلقائي لـ 3 قنوات + حلقة طويلة + R&D</div>
         </div>
         <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="1.8">
           <polygon points="5 3 19 12 5 21 5 3"/>
@@ -380,6 +351,26 @@
           <a class="btn btn-sm" href="https://www.getly.store/store/zero-capital-mxcr84x9?sref=zero-capital-mxcr84x9" target="_blank">زيارة المتجر ↗</a>
         </div>
       </div>
+
+      <div class="proj-card">
+        <div class="proj-top">
+          <div class="proj-art" style="background: rgba(139, 92, 246, 0.12);">
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="6" x2="10" y1="12" y2="12"/><line x1="8" x2="8" y1="10" y2="14"/>
+              <line x1="15" x2="15.01" y1="13" y2="13"/><line x1="18" x2="18.01" y1="11" y2="11"/>
+              <rect width="20" height="12" x="2" y="6" rx="2"/>
+            </svg>
+          </div>
+          <div>
+            <span class="badge b-violet">قناة يوتيوب إنجليزية · 2× يومياً</span>
+            <h3 style="margin:4px 0 2px; font-size:1.05rem;">🎮 قناة Refaiy Gaming</h3>
+            <div class="subtitle">شورتس ألعاب إنجليزية سريعة بحوار ثنائي ونشر تلقائي مرتين يومياً.</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-sm" style="background:var(--violet-soft); border-color:rgba(139,92,246,0.4); color:#ddd6fe;" onclick="triggerWorkflow('viral-gaming-shorts.yml', 'شورتس Refaiy Gaming')">🎮 اصنع شورتس Gaming الآن</button>
+        </div>
+      </div>
     </section>
 
     <!-- Control Panel + Kai 9000 + Live Workflows -->
@@ -414,6 +405,14 @@
           <button class="ctrl-btn" onclick="triggerWorkflow('daily-rd-upgrade.yml', 'التطوير اليومي R&D')">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="2"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>
             <div><strong>جلب أفكار تطوير جديدة</strong><span>بحث منافسين + ميزات</span></div>
+          </button>
+          <button class="ctrl-btn" onclick="triggerWorkflow('viral-gaming-shorts.yml', 'شورتس Refaiy Gaming')">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2"><rect width="20" height="12" x="2" y="6" rx="2"/><line x1="6" x2="10" y1="12" y2="12"/><line x1="8" x2="8" y1="10" y2="14"/></svg>
+            <div><strong>تشغيل شورتس Refaiy Gaming</strong><span>نشر تلقائي إنجليزي للألعاب</span></div>
+          </button>
+          <button class="ctrl-btn" onclick="triggerWorkflow('revenue-hunter-daily.yml', 'صيد فرص الدخل')">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v12"/><path d="M15 9.5a3 3 0 0 0-3-2.5c-1.7 0-3 1-3 2.5s1.3 2 3 2.5 3 1 3 2.5-1.3 2.5-3 2.5a3 3 0 0 1-3-2.5"/></svg>
+            <div><strong>صيد فرص الدخل اليومي</strong><span>بحث عميق + تنبيه تليغرام</span></div>
           </button>
           <button class="ctrl-btn" onclick="checkCloudflare()">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
@@ -473,8 +472,11 @@
       </div>
     </section>
 
-    <!-- 17 Agents Roster -->
+    <!-- 17 Agents Roster (Collapsible) -->
     <section class="card">
+      <details>
+        <summary style="cursor:pointer; font-weight:800; font-size:1.02rem; list-style:none; display:flex; align-items:center; justify-content:space-between;">🤖 عرض فريق الوكلاء الذكي (17 وكيل) <span style="color:var(--muted); font-size:0.8rem;">اضغط للتوسيع ▾</span></summary>
+        <div style="margin-top:12px;">
       <div class="sec-head">
         <h2 class="sec-title">🤖 فريقك المكوّن من 17 وكيلاً (من يفعل ماذا؟)</h2>
         <span class="badge b-violet">كل وكيل له مهمة محددة</span>
@@ -697,6 +699,7 @@
     }
 
     let chatHistory = [];
+    let kaiSessionId = null;
     async function sendKai() {
       const inp = document.getElementById("kaiInput");
       const btn = document.getElementById("kaiSendBtn");
@@ -715,16 +718,21 @@
         const res = await fetch(KAI_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ command: cmd, history: chatHistory.slice(-6) }),
+          body: JSON.stringify({ session_id: kaiSessionId, command: cmd, history: chatHistory.slice(-6) }),
         });
         const data = await res.json();
+        if (data.session_id) kaiSessionId = data.session_id;
         const prov = data.provider_used ? ` (${data.provider_used})` : "";
         const toolNote = data.tool_executed && data.tool_executed !== "none" ? `\n[تم تنفيذ: ${data.tool_executed}]` : "";
-        const replyText = (data.reply || JSON.stringify(data)) + toolNote;
+        const rawReply = (data.reply || "").trim();
+        const replyText = (rawReply || data.error || "⚠️ عاد الرد فارغاً من المزود — أعد المحاولة.") + toolNote;
+        const sugs = (Array.isArray(data.suggestions) && data.suggestions.length)
+          ? data.suggestions
+          : ["فحص حالة نشر BarMX الأخيرة", "تشغيل بحث فرص الدخل الآن", "مراجعة المهام المعلّقة"];
         chatHistory.push({ role: "assistant", content: replyText });
         box.innerHTML = chatHistory.map((m, idx) =>
           `<div style="margin-bottom:8px; padding:8px 10px; border-radius:8px; background:${m.role === "user" ? "rgba(6,182,212,0.12)" : "rgba(16,185,129,0.1)"};"><strong>${m.role === "user" ? "أنت:" : "المساعد" + (idx === chatHistory.length - 1 ? prov : "") + ":"}</strong> ${escapeHtml(m.content)}</div>`
-        ).join("");
+        ).join("") + `<div class="kai-sugs">${sugs.map(s => `<button class="kai-sug-btn" onclick="quickKai(${JSON.stringify(s).replace(/"/g, '&quot;')})">✨ ${escapeHtml(s)}</button>`).join("")}</div>`;
         box.scrollTop = box.scrollHeight;
         if (data.tool_executed && data.tool_executed !== "none") {
           setTimeout(refreshAll, 2500);
