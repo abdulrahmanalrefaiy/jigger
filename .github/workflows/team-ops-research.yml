@@ -22,4 +22,5 @@ jobs:
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           YOUTUBE_ATHAR_REFRESH_TOKEN: ${{ secrets.YOUTUBE_ATHAR_REFRESH_TOKEN }}
+          YOUTUBE_VIRAL_REFRESH_TOKEN: ${{ secrets.YOUTUBE_VIRAL_REFRESH_TOKEN }}
         run: python3 scripts/cloud_research_and_ops.py
