@@ -330,7 +330,7 @@
         <div class="top-right">
           <button id="voiceReplyBtn" class="voice-toggle" onclick="toggleVoiceReply()">🔇 نطق الرد: مغلق</button>
           <button class="icon-btn" onclick="openSettings()">⚙️ الإعدادات</button>
-          <div class="pill" id="providerPill">⚡ استجابة فورية · 8 مزودين</div>
+          <div class="pill" id="providerPill">⚡ مستقل: Groq + GitHub + Supabase</div>
         </div>
       </header>
 
@@ -349,6 +349,27 @@
     </main>
   </div>
 
+
+  
+  <div class="modal-backdrop" id="recoveryModal" onclick="if(event.target===this) closeRecoveryModal()">
+    <div class="modal-card" style="border-color: rgba(245, 158, 11, 0.45);">
+      <div class="modal-head">
+        <h3>🛟 نافذة الاستعادة التلقائية للشات</h3>
+        <button class="icon-btn" onclick="closeRecoveryModal()">✕</button>
+      </div>
+      <div id="recoveryReason" style="padding:10px 12px; border-radius:12px; background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.3); font-size:0.84rem; color:#fde68a; margin-bottom:12px;">
+        تعذر الحصول على رد مكتمل من المزود الأساسي بعد تنفيذ الأداة.
+      </div>
+      <div style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">
+        آخر طلب: <strong id="recoveryLastCmd" style="color:var(--text);">—</strong>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button class="btn-save" onclick="recoverAction('retry_short')">🔄 إعادة المحاولة تلقائياً (بسياق مختصر)</button>
+        <button class="btn-ghost" onclick="recoverAction('fallback_groq')">⚡ التبديل للمزود الاحتياطي السريع (Groq)</button>
+        <button class="btn-ghost" onclick="recoverAction('reset_context')">🧹 تصفير سياق الجلسة فقط والبقاء هنا</button>
+      </div>
+    </div>
+  </div>
 
   <div class="modal-backdrop" id="settingsModal" onclick="if(event.target===this) closeSettings()">
     <div class="modal-card">
@@ -494,7 +515,40 @@
       voiceReplyOn = !voiceReplyOn;
       settings.voiceReplyOn = voiceReplyOn;
       localStorage.setItem("barmx_chat_settings", JSON.stringify(settings));
-      syncVoiceBtn();
+  
+    let lastFailedCmd = "";
+    function openRecoveryModal(cmd, reason) {
+      lastFailedCmd = cmd || "";
+      document.getElementById("recoveryLastCmd").textContent = lastFailedCmd.slice(0, 90) || "—";
+      document.getElementById("recoveryReason").textContent = reason || "أرجع المزود رداً فارغاً.";
+      document.getElementById("recoveryModal").classList.add("open");
+    }
+    function closeRecoveryModal() {
+      document.getElementById("recoveryModal").classList.remove("open");
+    }
+    async function recoverAction(mode) {
+      closeRecoveryModal();
+      if (mode === "reset_context") {
+        messages = messages.slice(-2);
+        if (currentSessionId) localStorage.setItem("barmx_msgs_" + currentSessionId, JSON.stringify(messages));
+        renderMessages();
+        document.getElementById("statusHint").textContent = "🧹 تم تصفير سياق الجلسة — يمكنك إرسال طلبك الآن.";
+        return;
+      }
+      if (!lastFailedCmd) return;
+      const inp = document.getElementById("promptInput");
+      if (mode === "fallback_groq") {
+        inp.value = lastFailedCmd + " (استجب باختصار عبر المزود الاحتياطي)";
+      } else {
+        inp.value = lastFailedCmd;
+      }
+      const prevLimit = settings.historyLimit;
+      settings.historyLimit = 0;
+      await sendMessage();
+      settings.historyLimit = prevLimit;
+    }
+
+    syncVoiceBtn();
       if (!voiceReplyOn && "speechSynthesis" in window) window.speechSynthesis.cancel();
     }
     function openSettings() {
@@ -519,17 +573,83 @@
       };
       voiceReplyOn = !!settings.voiceReplyOn;
       localStorage.setItem("barmx_chat_settings", JSON.stringify(settings));
-      syncVoiceBtn();
+  
+    let lastFailedCmd = "";
+    function openRecoveryModal(cmd, reason) {
+      lastFailedCmd = cmd || "";
+      document.getElementById("recoveryLastCmd").textContent = lastFailedCmd.slice(0, 90) || "—";
+      document.getElementById("recoveryReason").textContent = reason || "أرجع المزود رداً فارغاً.";
+      document.getElementById("recoveryModal").classList.add("open");
+    }
+    function closeRecoveryModal() {
+      document.getElementById("recoveryModal").classList.remove("open");
+    }
+    async function recoverAction(mode) {
+      closeRecoveryModal();
+      if (mode === "reset_context") {
+        messages = messages.slice(-2);
+        if (currentSessionId) localStorage.setItem("barmx_msgs_" + currentSessionId, JSON.stringify(messages));
+        renderMessages();
+        document.getElementById("statusHint").textContent = "🧹 تم تصفير سياق الجلسة — يمكنك إرسال طلبك الآن.";
+        return;
+      }
+      if (!lastFailedCmd) return;
+      const inp = document.getElementById("promptInput");
+      if (mode === "fallback_groq") {
+        inp.value = lastFailedCmd + " (استجب باختصار عبر المزود الاحتياطي)";
+      } else {
+        inp.value = lastFailedCmd;
+      }
+      const prevLimit = settings.historyLimit;
+      settings.historyLimit = 0;
+      await sendMessage();
+      settings.historyLimit = prevLimit;
+    }
+
+    syncVoiceBtn();
       renderMessages();
       closeSettings();
-      document.getElementById("statusHint").textContent = `✅ تم حفظ الإعدادات · إرسال آخر \${settings.historyLimit} رسائل لتوفير النقاط.`;
+      document.getElementById("statusHint").textContent = `✅ تم حفظ الإعدادات · إرسال آخر ${settings.historyLimit} رسائل لتوفير النقاط.`;
     }
     function resetDefaultSettings() {
       settings = { ...DEFAULT_SETTINGS };
       localStorage.setItem("barmx_chat_settings", JSON.stringify(settings));
       openSettings();
       voiceReplyOn = false;
-      syncVoiceBtn();
+  
+    let lastFailedCmd = "";
+    function openRecoveryModal(cmd, reason) {
+      lastFailedCmd = cmd || "";
+      document.getElementById("recoveryLastCmd").textContent = lastFailedCmd.slice(0, 90) || "—";
+      document.getElementById("recoveryReason").textContent = reason || "أرجع المزود رداً فارغاً.";
+      document.getElementById("recoveryModal").classList.add("open");
+    }
+    function closeRecoveryModal() {
+      document.getElementById("recoveryModal").classList.remove("open");
+    }
+    async function recoverAction(mode) {
+      closeRecoveryModal();
+      if (mode === "reset_context") {
+        messages = messages.slice(-2);
+        if (currentSessionId) localStorage.setItem("barmx_msgs_" + currentSessionId, JSON.stringify(messages));
+        renderMessages();
+        document.getElementById("statusHint").textContent = "🧹 تم تصفير سياق الجلسة — يمكنك إرسال طلبك الآن.";
+        return;
+      }
+      if (!lastFailedCmd) return;
+      const inp = document.getElementById("promptInput");
+      if (mode === "fallback_groq") {
+        inp.value = lastFailedCmd + " (استجب باختصار عبر المزود الاحتياطي)";
+      } else {
+        inp.value = lastFailedCmd;
+      }
+      const prevLimit = settings.historyLimit;
+      settings.historyLimit = 0;
+      await sendMessage();
+      settings.historyLimit = prevLimit;
+    }
+
+    syncVoiceBtn();
     }
     async function testProviderHealth() {
       const box = document.getElementById("providerTestBox");
@@ -538,8 +658,8 @@
       try {
         const res = await api({ command: "اكتب كلمة: جاهز", history: [], concise: true });
         box.textContent = res.provider_used
-          ? `✅ يعمل بنجاح عبر: \${res.provider_used}`
-          : `⚠️ استجاب الخادم لكن بدون اسم مزود: \${res.error || "تحقق من السجل"}`;
+          ? `✅ يعمل بنجاح عبر: ${res.provider_used}`
+          : `⚠️ استجاب الخادم لكن بدون اسم مزود: ${res.error || "تحقق من السجل"}`;
       } catch (e) {
         box.textContent = "⚠️ تعذر الاتصال بخادم command-center.";
       }
@@ -793,29 +913,92 @@
         if (data.provider_used) {
           document.getElementById("providerPill").textContent = `⚡ ${data.provider_used}`;
         }
-        const rawReply = (data.reply || "").trim();
-        const replyTxt = rawReply || data.error || "⚠️ عاد الرد فارغاً من المزود — جرّب إعادة الإرسال أو اختر أحد الاقتراحات بالأسفل.";
+        let finalData = data;
+        let rawReply = (finalData.reply || "").trim();
+
+        // Silent Auto-Recovery when provider returns empty reply after tool execution
+        if (!rawReply) {
+          messages.push({ role: "assistant", content: "🛟 عاد الرد فارغاً — جاري الاستعادة التلقائية..." });
+          renderMessages();
+          try {
+            const retryData = await api({
+              session_id: currentSessionId,
+              command: text + "\n(ملاحظة: أكمل الرد النهائي للمستخدم بوضوح ولا ترجع رداً فارغاً)",
+              history: [],
+              concise: true,
+            });
+            if ((retryData.reply || "").trim()) {
+              finalData = retryData;
+              rawReply = retryData.reply.trim();
+            }
+          } catch (_) {}
+          messages.pop();
+        }
+
+        if (finalData.provider_used) {
+          document.getElementById("providerPill").textContent = `⚡ ${finalData.provider_used}`;
+        }
+
+        const replyTxt = rawReply || finalData.error || "⚠️ تعذر استلام رد مكتمل من المزود — فُتحت نافذة الاستعادة التلقائية.";
         messages.push({
           role: "assistant",
           content: replyTxt,
-          provider_used: data.provider_used,
-          tool_executed: data.tool_executed,
-          suggestions: Array.isArray(data.suggestions) ? data.suggestions : [],
+          provider_used: finalData.provider_used,
+          tool_executed: finalData.tool_executed,
+          suggestions: Array.isArray(finalData.suggestions) ? finalData.suggestions : [],
         });
         if (currentSessionId) {
           localStorage.setItem("barmx_msgs_" + currentSessionId, JSON.stringify(messages));
         }
         renderMessages();
-        if (voiceReplyOn) speakText(replyTxt);
+        if (!rawReply) {
+          openRecoveryModal(text, finalData.error ? `خطأ من المزود: ${finalData.error}` : "أرجع المزود رداً فارغاً بعد تنفيذ الأداة.");
+        } else if (voiceReplyOn) {
+          speakText(replyTxt);
+        }
       } catch (e) {
         messages.pop();
-        messages.push({ role: "assistant", content: "⚠️ تعذر الاتصال بالخادم، حاول مرة أخرى." });
+        messages.push({ role: "assistant", content: "⚠️ تعذر الاتصال بالخادم — يمكنك الاستعادة فوراً من النافذة." });
         renderMessages();
+        openRecoveryModal(text, "انقطع الاتصال بالخادم أو انتهت المهلة.");
       } finally {
         sending = false;
         btn.disabled = false;
         inp.focus();
       }
+    }
+
+
+    let lastFailedCmd = "";
+    function openRecoveryModal(cmd, reason) {
+      lastFailedCmd = cmd || "";
+      document.getElementById("recoveryLastCmd").textContent = lastFailedCmd.slice(0, 90) || "—";
+      document.getElementById("recoveryReason").textContent = reason || "أرجع المزود رداً فارغاً.";
+      document.getElementById("recoveryModal").classList.add("open");
+    }
+    function closeRecoveryModal() {
+      document.getElementById("recoveryModal").classList.remove("open");
+    }
+    async function recoverAction(mode) {
+      closeRecoveryModal();
+      if (mode === "reset_context") {
+        messages = messages.slice(-2);
+        if (currentSessionId) localStorage.setItem("barmx_msgs_" + currentSessionId, JSON.stringify(messages));
+        renderMessages();
+        document.getElementById("statusHint").textContent = "🧹 تم تصفير سياق الجلسة — يمكنك إرسال طلبك الآن.";
+        return;
+      }
+      if (!lastFailedCmd) return;
+      const inp = document.getElementById("promptInput");
+      if (mode === "fallback_groq") {
+        inp.value = lastFailedCmd + " (استجب باختصار عبر المزود الاحتياطي)";
+      } else {
+        inp.value = lastFailedCmd;
+      }
+      const prevLimit = settings.historyLimit;
+      settings.historyLimit = 0;
+      await sendMessage();
+      settings.historyLimit = prevLimit;
     }
 
     syncVoiceBtn();
