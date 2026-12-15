@@ -155,7 +155,7 @@ def select_fresh_topic(published_list: list):
 
 def robust_groq_json(messages, temperature=0.72):
     key = os.environ["GROQ_API_KEY"]
-    models = ("openai/gpt-oss-120b", "llama-3.3-70b-versatile", "llama-3.1-8b-instant")
+    models = ("openai/gpt-oss-120b", "llama-3.3-70b-versatile")
     last_err = None
     for attempt in range(len(models) * 2):
         model = models[attempt % len(models)]
@@ -203,6 +203,7 @@ def groq_short(topic: str, published_list: list):
         "لكل مشهد برومبت بصري خاص وفريد بأسلوب أنمي تاريخي سينمائي عالي الدقة (وليس صور ثابتة مكررة). "
         "ممنوع تماماً عبارات الذكاء الاصطناعي المستهلكة (دعونا نغوص، في خضم، في نهاية المطاف، تجدر الإشارة، رحلة عبر الزمن). أعد JSON فقط."
     )
+    res = {}
     for attempt in range(2):
         try:
             res = robust_groq_json([
@@ -310,7 +311,8 @@ def fetch_vertical_anime_scene(prompt: str, out_png: Path, seed_offset: int = 0)
         f"https://image.pollinations.ai/prompt/{urllib.parse.quote(anime_style)}"
         f"?width=1080&height=1920&model=flux&enhance=true&nologo=true&seed={random.randint(1000, 99999) + seed_offset}"
     )
-    for _ in range(2):
+    last_error = "Pollinations returned no usable image"
+    for attempt in range(2):
         try:
             r = subprocess.run(
                 ["curl", "-sL", "--max-time", "55", "-o", str(out_png), "-w", "%{http_code}", url],
@@ -321,8 +323,13 @@ def fetch_vertical_anime_scene(prompt: str, out_png: Path, seed_offset: int = 0)
                 if max(ImageStat.Stat(im).stddev) > 8.0:
                     im.save(out_png, quality=95)
                     return
-        except Exception:
-            pass
+                last_error = "Pollinations image was nearly blank"
+            else:
+                last_error = f"Pollinations HTTP {r.stdout.strip() or 'no status'}: {r.stderr.strip()[:300]}"
+        except Exception as e:
+            last_error = f"{type(e).__name__}: {e}"
+        print(f"Pollinations attempt {attempt + 1}/2 failed: {last_error}")
+    print(f"Using generated background fallback after Pollinations failures: {last_error}")
     bg = Image.new("RGB", (W, H), (10, 14, 28))
     glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     gd = ImageDraw.Draw(glow)
@@ -380,15 +387,21 @@ def make_subtitle_overlay(hook: str, beat_text: str, out_png: Path):
 
 
 async def synth_voice(text: str, out_mp3: Path):
-    import edge_tts
+    try:
+        import edge_tts
+    except ImportError as e:
+        raise RuntimeError("edge-tts is unavailable; install the workflow dependency before generating voice audio") from e
+    last_error = "no voice produced an audio file"
     for voice in ("ar-LB-RamiNeural", "ar-SA-HamedNeural", "ar-SY-LaithNeural"):
         try:
             await edge_tts.Communicate(text, voice=voice, rate="-4%", pitch="-1Hz").save(str(out_mp3))
             if out_mp3.exists() and out_mp3.stat().st_size > 3000:
                 return voice
+            last_error = "voice returned an empty or undersized audio file"
         except Exception as e:
-            print("Voice fallback:", voice, e)
-    raise RuntimeError("All Arabic TTS voices failed")
+            last_error = f"{type(e).__name__}: {e}"
+            print(f"edge-tts voice {voice} failed; trying next voice: {last_error}")
+    raise RuntimeError(f"All Arabic edge-tts voices failed. Last error: {last_error}")
 
 
 def verify_media_qa(mp4: Path, min_dur: float = 20.0):
@@ -519,9 +532,9 @@ def main():
 
     motion_presets = [
         "z='min(zoom+0.0008,1.12)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'",
-        "z='if(lte(zoom,1.0),1.12,max(1.0,zoom-0.0008))':x='iw/2-(iw/zoom/2)+t*12':y='ih/2-(ih/zoom/2)'",
-        "z='min(zoom+0.0007,1.10)':x='iw/2-(iw/zoom/2)-t*10':y='ih/2-(ih/zoom/2)+t*6'",
-        "z='if(lte(zoom,1.0),1.10,max(1.0,zoom-0.0006))':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)-t*8'",
+        "z='if(lte(zoom,1.0),1.12,max(1.0,zoom-0.0008))':x='iw/2-(iw/zoom/2)+on*12/24':y='ih/2-(ih/zoom/2)'",
+        "z='min(zoom+0.0007,1.10)':x='iw/2-(iw/zoom/2)-on*10/24':y='ih/2-(ih/zoom/2)+on*6/24'",
+        "z='if(lte(zoom,1.0),1.10,max(1.0,zoom-0.0006))':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)-on*8/24'",
     ]
 
     seg_videos = []

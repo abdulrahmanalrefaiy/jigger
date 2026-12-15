@@ -163,7 +163,7 @@ def select_fresh_episode(published_list: list):
 
 def robust_groq_json(messages, temperature=0.72):
     key = os.environ["GROQ_API_KEY"]
-    models = ("openai/gpt-oss-120b", "llama-3.3-70b-versatile", "llama-3.1-8b-instant")
+    models = ("openai/gpt-oss-120b", "llama-3.3-70b-versatile")
     last_err = None
     for attempt in range(len(models) * 2):
         model = models[attempt % len(models)]
@@ -202,7 +202,11 @@ def robust_groq_json(messages, temperature=0.72):
 
 
 def groq_chat(messages):
-    return robust_groq_json(messages, temperature=0.72)
+    try:
+        return robust_groq_json(messages, temperature=0.72)
+    except Exception as e:
+        print(f"Groq story generation failed; using episode-based fallback: {type(e).__name__}: {e}")
+        return {}
 
 
 def build_clear_story(ep, published_list):
@@ -259,7 +263,25 @@ def build_clear_story(ep, published_list):
             ch["text"] = txt
             chapters.append(ch)
     if not chapters:
-        chapters = [{"heading": "المدخل", "text": clean_spoken_arabic(ep["topic"]), "visual_prompt": "historical anime night sky over ancient city, Studio Ghibli inspired, no text"}]
+        topic = clean_spoken_arabic(ep["topic"])
+        fallback_visual = "historical anime night sky over an ancient Arab city, warm lantern light, Studio Ghibli inspired, no text"
+        chapters = [
+            {
+                "heading": heading,
+                "text": f"في حكاية {ep['title']}، نتأمل {topic} بهدوء. تخيل المكان في ضوء المساء، واستمع إلى تفاصيله الصغيرة، ثم دع هذه الصورة تقودنا إلى معنى جديد في تاريخنا.",
+                "visual_prompt": fallback_visual,
+            }
+            for heading in (
+                "المدخل: بداية الحكاية",
+                "الفصل الأول: ملامح المكان",
+                "الفصل الثاني: سؤال في الليل",
+                "الفصل الثالث: أثر من الماضي",
+                "الفصل الرابع: معنى الرحلة",
+                "الفصل الخامس: ما يبقى معنا",
+                "الفصل السادس: لحظة سكون",
+                "خاتمة قبل النوم",
+            )
+        ]
     final_title = clean_spoken_arabic(p1.get("title", "")) or ep["title"]
     return final_title, clean_spoken_arabic(p1.get("description", "")), chapters
 
@@ -317,7 +339,8 @@ def fetch_scene_image(prompt: str, idx: int, out_png: Path):
         f"https://image.pollinations.ai/prompt/{urllib.parse.quote(full_prompt)}"
         f"?width=1920&height=1080&model=flux&enhance=true&nologo=true&seed={random.randint(1000, 99999) + idx * 77}"
     )
-    for _ in range(2):
+    last_error = "Pollinations returned no usable image"
+    for attempt in range(2):
         try:
             r = subprocess.run(["curl", "-sL", "--max-time", "55", "-o", str(out_png), "-w", "%{http_code}", url], capture_output=True, text=True)
             if r.stdout.strip() == "200" and out_png.exists() and out_png.stat().st_size > 30000:
@@ -325,8 +348,13 @@ def fetch_scene_image(prompt: str, idx: int, out_png: Path):
                 if max(ImageStat.Stat(im).stddev) > 8.0:
                     im.save(out_png, quality=95)
                     return
-        except Exception:
-            pass
+                last_error = "Pollinations image was nearly blank"
+            else:
+                last_error = f"Pollinations HTTP {r.stdout.strip() or 'no status'}: {r.stderr.strip()[:300]}"
+        except Exception as e:
+            last_error = f"{type(e).__name__}: {e}"
+        print(f"Pollinations attempt {attempt + 1}/2 failed: {last_error}")
+    print(f"Using generated background fallback after Pollinations failures: {last_error}")
     bg = Image.new("RGB", (W, H), (10, 14, 28))
     glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     gd = ImageDraw.Draw(glow)
@@ -345,15 +373,21 @@ def fmt_ts(sec: float) -> str:
 
 
 async def synth_clear_tts(text: str, out_mp3: Path):
-    import edge_tts
+    try:
+        import edge_tts
+    except ImportError as e:
+        raise RuntimeError("edge-tts is unavailable; install the workflow dependency before generating voice audio") from e
+    last_error = "no voice produced an audio file"
     for voice in ("ar-LB-RamiNeural", "ar-SA-HamedNeural", "ar-SY-LaithNeural"):
         try:
             await edge_tts.Communicate(text, voice=voice, rate="-5%", pitch="-1Hz").save(str(out_mp3))
             if out_mp3.exists() and out_mp3.stat().st_size > 3000:
                 return voice
+            last_error = "voice returned an empty or undersized audio file"
         except Exception as e:
-            print("Voice fallback:", voice, e)
-    raise RuntimeError("All Arabic TTS voices failed")
+            last_error = f"{type(e).__name__}: {e}"
+            print(f"edge-tts voice {voice} failed; trying next voice: {last_error}")
+    raise RuntimeError(f"All Arabic edge-tts voices failed. Last error: {last_error}")
 
 
 async def build_chapters_media(chapters):
@@ -365,9 +399,9 @@ async def build_chapters_media(chapters):
 
     motion_presets = [
         "z='min(zoom+0.0004,1.10)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'",
-        "z='if(lte(zoom,1.0),1.10,max(1.0,zoom-0.0004))':x='iw/2-(iw/zoom/2)+t*4':y='ih/2-(ih/zoom/2)'",
-        "z='min(zoom+0.00035,1.09)':x='iw/2-(iw/zoom/2)-t*4':y='ih/2-(ih/zoom/2)+t*2'",
-        "z='if(lte(zoom,1.0),1.09,max(1.0,zoom-0.00035))':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)-t*3'",
+        "z='if(lte(zoom,1.0),1.10,max(1.0,zoom-0.0004))':x='iw/2-(iw/zoom/2)+on*4/24':y='ih/2-(ih/zoom/2)'",
+        "z='min(zoom+0.00035,1.09)':x='iw/2-(iw/zoom/2)-on*4/24':y='ih/2-(ih/zoom/2)+on*2/24'",
+        "z='if(lte(zoom,1.0),1.09,max(1.0,zoom-0.00035))':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)-on*3/24'",
     ]
 
     for idx, ch in enumerate(chapters):
