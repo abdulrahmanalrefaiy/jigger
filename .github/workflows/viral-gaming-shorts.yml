@@ -1,7 +1,7 @@
 name: Refaiy Gaming — Viral English Shorts
 on:
   schedule:
-    - cron: '0 2,8,14,20 * * *'
+    - cron: '0 */3 * * *'
   workflow_dispatch:
 
 jobs:
