@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#070b14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -217,6 +217,86 @@
       .bubble { max-width: 90%; }
       .pill { display: none; }
     }
+
+    /* Mobile & Always-on Suggestions Polish */
+    .suggestions-wrap {
+      display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px;
+    }
+    .sug-chip {
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      color: #cffafe;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .15s, background .15s;
+      min-height: 36px;
+    }
+    .sug-chip:hover, .sug-chip:active {
+      background: rgba(6, 182, 212, 0.25);
+      transform: translateY(-1px);
+    }
+    @media (max-width: 768px) {
+      .composer { padding-bottom: max(12px, env(safe-area-inset-bottom)) !important; }
+      #promptInput { font-size: 16px !important; }
+      .messages { -webkit-overflow-scrolling: touch; padding: 12px !important; }
+      .bubble { max-width: 92% !important; }
+    }
+
+    .icon-btn {
+      font-family: inherit; font-size: 0.82rem; font-weight: 700; padding: 6px 11px; border-radius: 999px;
+      background: var(--surface); color: var(--text); border: 1px solid var(--border); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .icon-btn:hover { border-color: var(--cyan); color: #67e8f9; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(8px);
+      z-index: 100; display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 500px; max-height: 90dvh; overflow-y: auto;
+      background: #0f172a; border: 1px solid rgba(148, 163, 184, 0.24); border-radius: 20px;
+      padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .modal-head h3 { margin: 0; font-size: 1.08rem; font-weight: 900; }
+    .setting-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .setting-info strong { display: block; font-size: 0.88rem; }
+    .setting-info span { display: block; font-size: 0.76rem; color: var(--muted); }
+    .setting-select {
+      background: #0a101e; color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 6px 10px; font-family: inherit; font-size: 0.84rem; font-weight: 700;
+    }
+    .switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0; background: #334155; border-radius: 999px; transition: .2s;
+    }
+    .slider:before {
+      content: ""; position: absolute; height: 20px; width: 20px; left: 3px; bottom: 3px;
+      background: #fff; border-radius: 50%; transition: .2s;
+    }
+    .switch input:checked + .slider { background: var(--emerald); }
+    .switch input:checked + .slider:before { transform: translateX(20px); }
+    .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .btn-ghost {
+      flex: 1; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-family: inherit; font-weight: 700; cursor: pointer;
+    }
+    .btn-save {
+      flex: 1; padding: 10px 14px; border-radius: 12px; border: none;
+      background: linear-gradient(135deg, #10b981, #06b6d4); color: #041311;
+      font-family: inherit; font-weight: 900; cursor: pointer;
+    }
+
   </style>
 </head>
 <body>
@@ -249,6 +329,7 @@
         </div>
         <div class="top-right">
           <button id="voiceReplyBtn" class="voice-toggle" onclick="toggleVoiceReply()">🔇 نطق الرد: مغلق</button>
+          <button class="icon-btn" onclick="openSettings()">⚙️ الإعدادات</button>
           <div class="pill" id="providerPill">⚡ استجابة فورية · 8 مزودين</div>
         </div>
       </header>
@@ -268,13 +349,97 @@
     </main>
   </div>
 
+
+  <div class="modal-backdrop" id="settingsModal" onclick="if(event.target===this) closeSettings()">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>⚙️ إعدادات المحادثة المريحة</h3>
+        <button class="icon-btn" onclick="closeSettings()">✕</button>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <strong>🔋 وضع توفير التوكنز (سجل الذاكرة)</strong>
+          <span>إرسال آخر رسائل فقط يقلل الاستهلاك بأكثر من 60%</span>
+        </div>
+        <select id="setHistoryLimit" class="setting-select">
+          <option value="2">آخر رسالتين (أقصى توفير)</option>
+          <option value="4">آخر 4 رسائل (موصى به)</option>
+          <option value="6">آخر 6 رسائل (متوازن)</option>
+          <option value="10">آخر 10 رسائل (سياق طويل)</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <strong>⚡ الردود المختصرة المركّزة</strong>
+          <span>يعطيك الخلاصة والخطوة التالية مباشرة دون إطالة</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="setConciseMode" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <strong>✨ اقتراحات الخطوة التالية دائماً</strong>
+          <span>عرض 3 أزرار اقتراحات ذكية أسفل كل رد</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="setSuggestionsOn" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <strong>🎙️ لغة المايكروفون الافتراضية</strong>
+          <span>تُستخدم عند التحدث بالصوت لتحويل الكلام لنص</span>
+        </div>
+        <select id="setVoiceLang" class="setting-select">
+          <option value="ar-LB">العربية (لبنان)</option>
+          <option value="ar-SA">العربية (عام)</option>
+          <option value="en-US">English (US)</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <strong>🔊 نطق الردود تلقائياً</strong>
+          <span>قراءة رد المساعد صوتياً فور وصوله</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="setVoiceReply" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div id="providerTestBox" style="display:none; padding:10px 12px; border-radius:12px; background:#0a101e; border:1px solid var(--border); font-size:0.8rem; color:#cbd5e1; margin-bottom:10px;"></div>
+
+      <div class="modal-actions">
+        <button class="btn-ghost" onclick="testProviderHealth()">🩺 فحص المزود الآن</button>
+        <button class="btn-ghost" onclick="resetDefaultSettings()">↺ الافتراضي المريح</button>
+        <button class="btn-save" onclick="saveSettings()">💾 حفظ وتطبيق</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const CMD_URL = "https://gwhwevsjfrqewvoeaquz.supabase.co/functions/v1/command-center";
     let currentSessionId = localStorage.getItem("barmx_last_session") || null;
     let sessions = JSON.parse(localStorage.getItem("barmx_cached_sessions") || "[]");
     let messages = currentSessionId ? JSON.parse(localStorage.getItem("barmx_msgs_" + currentSessionId) || "[]") : [];
     let sending = false;
-    let voiceReplyOn = false;
+    const DEFAULT_SETTINGS = {
+      historyLimit: 4,
+      conciseMode: true,
+      suggestionsOn: true,
+      voiceLang: "ar-LB",
+      voiceReplyOn: false,
+    };
+    let settings = { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem("barmx_chat_settings") || "{}") };
+    let voiceReplyOn = !!settings.voiceReplyOn;
     let recognition = null;
     let isRecording = false;
     let deferredPrompt = null;
@@ -320,12 +485,64 @@
     }
 
     // Voice Output (Text-to-Speech)
-    function toggleVoiceReply() {
-      voiceReplyOn = !voiceReplyOn;
+    function syncVoiceBtn() {
       const btn = document.getElementById("voiceReplyBtn");
       btn.classList.toggle("on", voiceReplyOn);
       btn.textContent = voiceReplyOn ? "🔊 نطق الرد: مفعّل" : "🔇 نطق الرد: مغلق";
+    }
+    function toggleVoiceReply() {
+      voiceReplyOn = !voiceReplyOn;
+      settings.voiceReplyOn = voiceReplyOn;
+      localStorage.setItem("barmx_chat_settings", JSON.stringify(settings));
+      syncVoiceBtn();
       if (!voiceReplyOn && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+    function openSettings() {
+      document.getElementById("setHistoryLimit").value = String(settings.historyLimit);
+      document.getElementById("setConciseMode").checked = !!settings.conciseMode;
+      document.getElementById("setSuggestionsOn").checked = !!settings.suggestionsOn;
+      document.getElementById("setVoiceLang").value = settings.voiceLang || "ar-LB";
+      document.getElementById("setVoiceReply").checked = !!settings.voiceReplyOn;
+      document.getElementById("providerTestBox").style.display = "none";
+      document.getElementById("settingsModal").classList.add("open");
+    }
+    function closeSettings() {
+      document.getElementById("settingsModal").classList.remove("open");
+    }
+    function saveSettings() {
+      settings = {
+        historyLimit: Number(document.getElementById("setHistoryLimit").value) || 4,
+        conciseMode: document.getElementById("setConciseMode").checked,
+        suggestionsOn: document.getElementById("setSuggestionsOn").checked,
+        voiceLang: document.getElementById("setVoiceLang").value,
+        voiceReplyOn: document.getElementById("setVoiceReply").checked,
+      };
+      voiceReplyOn = !!settings.voiceReplyOn;
+      localStorage.setItem("barmx_chat_settings", JSON.stringify(settings));
+      syncVoiceBtn();
+      renderMessages();
+      closeSettings();
+      document.getElementById("statusHint").textContent = `✅ تم حفظ الإعدادات · إرسال آخر \${settings.historyLimit} رسائل لتوفير النقاط.`;
+    }
+    function resetDefaultSettings() {
+      settings = { ...DEFAULT_SETTINGS };
+      localStorage.setItem("barmx_chat_settings", JSON.stringify(settings));
+      openSettings();
+      voiceReplyOn = false;
+      syncVoiceBtn();
+    }
+    async function testProviderHealth() {
+      const box = document.getElementById("providerTestBox");
+      box.style.display = "block";
+      box.textContent = "⏳ جاري فحص المزود النشط الآن...";
+      try {
+        const res = await api({ command: "اكتب كلمة: جاهز", history: [], concise: true });
+        box.textContent = res.provider_used
+          ? `✅ يعمل بنجاح عبر: \${res.provider_used}`
+          : `⚠️ استجاب الخادم لكن بدون اسم مزود: \${res.error || "تحقق من السجل"}`;
+      } catch (e) {
+        box.textContent = "⚠️ تعذر الاتصال بخادم command-center.";
+      }
     }
 
     function speakText(txt) {
@@ -354,7 +571,7 @@
         return;
       }
       recognition = new SR();
-      recognition.lang = "ar-LB";
+      recognition.lang = settings.voiceLang || "ar-LB";
       recognition.interimResults = true;
       recognition.continuous = false;
 
@@ -505,12 +722,22 @@
         if (!isUser && idx === messages.length - 1 && m.provider_used) {
           tags.push(`<button class="speak-btn" onclick="speakText(messages[${idx}].content)">🔊 استماع</button>`);
         }
+        let sugHtml = "";
+        if (!isUser && idx === messages.length - 1 && m.content !== "⚡ جاري الرد والتنفيذ...") {
+          const sugs = (Array.isArray(m.suggestions) && m.suggestions.length)
+            ? m.suggestions
+            : ["فحص حالة نشر BarMX الأخيرة", "تشغيل بحث فرص الدخل الآن", "مراجعة المهام المعلّقة في السجل"];
+          sugHtml = `<div class="suggestions-wrap">${sugs.map(s =>
+            `<button class="sug-chip" onclick="useStarter(${JSON.stringify(s).replace(/"/g, '&quot;')})">✨ ${escapeHtml(s)}</button>`
+          ).join("")}</div>`;
+        }
         return `
           <div class="msg ${isUser ? "user" : "assistant"}">
             <div class="avatar">${isUser ? "أنت" : "AI"}</div>
             <div class="bubble">
               <div>${formatText(m.content)}</div>
               ${tags.length ? `<div class="meta-tags">${tags.join("")}</div>` : ""}
+              ${settings.suggestionsOn ? sugHtml : ""}
             </div>
           </div>
         `;
@@ -542,7 +769,16 @@
       renderMessages();
 
       try {
-        const data = await api({ session_id: currentSessionId, command: text });
+        const trimmedHistory = messages
+          .filter(m => m.content && m.content !== "⚡ جاري الرد والتنفيذ...")
+          .slice(-(settings.historyLimit || 4))
+          .map(m => ({ role: m.role, content: String(m.content).slice(0, 600) }));
+        const data = await api({
+          session_id: currentSessionId,
+          command: text,
+          history: trimmedHistory,
+          concise: !!settings.conciseMode,
+        });
         messages.pop();
         if (data.session_id && !currentSessionId) {
           currentSessionId = data.session_id;
@@ -557,12 +793,14 @@
         if (data.provider_used) {
           document.getElementById("providerPill").textContent = `⚡ ${data.provider_used}`;
         }
-        const replyTxt = data.reply || data.error || "تم الاستلام.";
+        const rawReply = (data.reply || "").trim();
+        const replyTxt = rawReply || data.error || "⚠️ عاد الرد فارغاً من المزود — جرّب إعادة الإرسال أو اختر أحد الاقتراحات بالأسفل.";
         messages.push({
           role: "assistant",
           content: replyTxt,
           provider_used: data.provider_used,
           tool_executed: data.tool_executed,
+          suggestions: Array.isArray(data.suggestions) ? data.suggestions : [],
         });
         if (currentSessionId) {
           localStorage.setItem("barmx_msgs_" + currentSessionId, JSON.stringify(messages));
@@ -580,6 +818,7 @@
       }
     }
 
+    syncVoiceBtn();
     loadSessions();
   </script>
 </body>
