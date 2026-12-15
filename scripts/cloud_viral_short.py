@@ -412,7 +412,7 @@ def upload_youtube(video_path, title, description):
     return f"https://youtube.com/shorts/{vid}"
 
 
-def notify_and_log(title, yt_url):
+def notify_and_log(title, yt_url, lines=None):
     try:
         http_json(
             f"{SUPA_URL}/rest/v1/production_ledger",
@@ -423,23 +423,33 @@ def notify_and_log(title, yt_url):
                 "Prefer": "return=minimal",
             },
             data={
-                "channel": "viral_gaming",
-                "topic": title,
+                "department": "الإنتاج",
+                "agent_id": "media-viral-gaming",
+                "project": "viral_gaming",
+                "task_title": f"نشر شورتس Refaiy gaming: {title}",
+                "research_notes": yt_url,
+                "metrics": {"url": yt_url},
+                "cost_usd": 0,
+                "revenue_usd": 0,
                 "status": "published",
-                "published_url": yt_url,
             },
         )
     except Exception as e:
         print("Ledger log warning:", e)
 
     if TG_TOKEN and TG_CHAT:
+        script_text = ""
+        if lines:
+            formatted = "\n".join(f"{ln.get('speaker', 'A')}: {ln.get('text', '')}" for ln in lines)
+            script_text = f"\n\n📝 Script:\n{formatted}"
+        msg = f"🎮 Viral Short Published (@refaiygaming2027)\n{title}\n{yt_url}{script_text}"
         try:
             http_json(
                 f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage",
                 method="POST",
                 data={
                     "chat_id": TG_CHAT,
-                    "text": f"🎮 Viral Short Published (@refaiygaming2027)\n{title}\n{yt_url}",
+                    "text": msg[:4000],
                 },
             )
         except Exception as e:
@@ -453,4 +463,4 @@ if __name__ == "__main__":
     print("VIDEO_DUR:", get_duration(mp4))
     url = upload_youtube(mp4, script["title"], script.get("description", ""))
     print("PUBLISHED:", url)
-    notify_and_log(script["title"], url)
+    notify_and_log(script["title"], url, script.get("lines", []))
