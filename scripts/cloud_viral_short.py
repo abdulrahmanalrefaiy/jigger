@@ -3,10 +3,12 @@ import json
 import os
 import random
 import subprocess
+import time
 import urllib.parse
 import urllib.request
 from PIL import Image, ImageDraw, ImageFont
 import edge_tts
+from gtts import gTTS
 
 GROQ_KEY = os.environ["GROQ_API_KEY"]
 SUPA_URL = "https://gwhwevsjfrqewvoeaquz.supabase.co"
@@ -46,9 +48,19 @@ def generate_script():
         "Why speedrunners intentionally crash the game audio to skip levels",
         "The hidden psychology trick mobile games use to make you spend",
         "How one solo indie dev beat billion-dollar studios on Steam",
+        "Why open-world maps are secretly smaller than they look",
+        "The banned Elden Ring strategy developers had to patch in 24 hours",
+        "How AI bots are now pretending to be real teammates in ranked matches",
+        "The weird reason PS2 games still feel smoother than some new releases",
+        "Why game studios hide secret rooms outside the playable map",
+        "How sound designers trick your brain into panicking in boss fights",
+        "The 1-line code bug that turned a harmless NPC into an unstoppable boss",
+        "Why FPS games secretly help your aim even when you turn aim assist off",
+        "How Minecraft seeds can mathematically recreate real-world landmarks",
+        "The dark reason battle pass timers are designed around sleep cycles",
     ]
     chosen = random.choice(topics)
-    prompt = f"""Write a super punchy, viral 38-45 second English YouTube Short script as a fast two-person debate/banter (Speaker A: curious/skeptical, Speaker B: sharp insider dropping mind-blowing facts).
+    prompt = f"""Write a super punchy, viral 35-45 second English YouTube Short script as a fast two-person debate/banter (Speaker A: curious/skeptical, Speaker B: sharp insider dropping mind-blowing facts).
 Topic: {chosen}
 
 Rules:
@@ -75,13 +87,12 @@ Return ONLY valid JSON:
         data={
             "model": "openai/gpt-oss-120b",
             "messages": [{"role": "user", "content": prompt}],
-            "temperature": 0.7,
+            "temperature": 0.75,
             "response_format": {"type": "json_object"},
         },
         timeout=35,
     )
-    raw = res["choices"][0]["message"]["content"]
-    return json.loads(raw)
+    return json.loads(res["choices"][0]["message"]["content"])
 
 
 def fetch_bg_image(prompt_txt, idx):
@@ -93,7 +104,7 @@ def fetch_bg_image(prompt_txt, idx):
     url = f"https://image.pollinations.ai/prompt/{q}?width=1080&height=1920&nologo=true&seed={seed}"
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=45) as resp:
+        with urllib.request.urlopen(req, timeout=25) as resp:
             data = resp.read()
         if len(data) > 10000:
             raw_path = os.path.join(WORK_DIR, f"bg_raw_{idx}.jpg")
@@ -103,15 +114,39 @@ def fetch_bg_image(prompt_txt, idx):
             im.save(out_path)
             return out_path
     except Exception as e:
-        print(f"Pollinations fallback for {idx}: {e}")
+        print(f"Procedural neon bg for {idx}: {e}")
 
-    im = Image.new("RGB", (1080, 1920), (11, 15, 28))
+    # Rich cyber-neon procedural background (never plain)
+    palettes = [
+        ((10, 14, 30), (0, 245, 212), (99, 102, 241)),
+        ((18, 10, 32), (244, 63, 94), (139, 92, 246)),
+        ((8, 22, 26), (56, 189, 248), (16, 185, 129)),
+    ]
+    base, c1, c2 = palettes[idx % len(palettes)]
+    im = Image.new("RGB", (1080, 1920), base)
     draw = ImageDraw.Draw(im)
-    colors = [(0, 245, 212), (99, 102, 241), (236, 72, 153)]
-    c = colors[idx % len(colors)]
-    for r in range(600, 100, -40):
-        shade = tuple(max(12, int(v * (1 - r / 700) * 0.35)) for v in c)
-        draw.ellipse([540 - r, 960 - r, 540 + r, 960 + r], fill=shade)
+
+    # Radial glow
+    for r in range(650, 40, -25):
+        t = 1 - (r / 650)
+        col = tuple(int(base[k] + (c1[k] - base[k]) * t * 0.42) for k in range(3))
+        draw.ellipse([540 - r, 760 - r, 540 + r, 760 + r], fill=col)
+
+    # Perspective cyber grid at bottom
+    horizon = 1120
+    for gx in range(-1200, 2300, 140):
+        draw.line([(540, horizon), (gx, 1920)], fill=c2, width=2)
+    for gy in range(0, 14):
+        y = horizon + int((gy / 13) ** 2 * (1920 - horizon))
+        draw.line([(0, y), (1080, y)], fill=c1, width=2)
+
+    # Floating geometric HUD accents
+    for k in range(6):
+        rx = random.randint(80, 920)
+        ry = random.randint(150, 1050)
+        sz = random.randint(40, 140)
+        draw.rectangle([rx, ry, rx + sz, ry + sz], outline=c1, width=2)
+
     im.save(out_path)
     return out_path
 
@@ -165,12 +200,36 @@ def make_caption_overlay(text, speaker, idx):
     return overlay_path
 
 
-async def synth_line(text, speaker, idx):
+async def _edge_save(text, voice, rate, out_mp3):
+    comm = edge_tts.Communicate(text, voice, rate=rate)
+    await comm.save(out_mp3)
+
+
+def synth_line(text, speaker, idx):
     out_mp3 = os.path.join(WORK_DIR, f"line_{idx}.mp3")
     voice = VOICE_A if speaker == "A" else VOICE_B
     rate = "+8%" if speaker == "A" else "+11%"
-    comm = edge_tts.Communicate(text, voice, rate=rate)
-    await comm.save(out_mp3)
+
+    for attempt in range(2):
+        try:
+            asyncio.run(_edge_save(text, voice, rate, out_mp3))
+            if os.path.exists(out_mp3) and os.path.getsize(out_mp3) > 1000:
+                return out_mp3
+        except Exception as e:
+            print(f"edge-tts attempt {attempt+1} failed: {e}")
+            time.sleep(1.2)
+
+    # Reliable gTTS fallback with distinct pitch/speed per speaker
+    raw_mp3 = os.path.join(WORK_DIR, f"line_raw_{idx}.mp3")
+    tld = "com" if speaker == "A" else "co.uk"
+    gTTS(text=text, lang="en", tld=tld).save(raw_mp3)
+    tempo = "1.18" if speaker == "A" else "1.24"
+    subprocess.run(
+        ["ffmpeg", "-y", "-i", raw_mp3, "-filter:a", f"atempo={tempo}", out_mp3],
+        check=True,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
     return out_mp3
 
 
@@ -205,7 +264,7 @@ def build_video(script_data):
         text = item.get("text", "").strip()
         if not text:
             continue
-        mp3 = asyncio.run(synth_line(text, speaker, i))
+        mp3 = synth_line(text, speaker, i)
         dur = max(1.4, get_duration(mp3) + 0.12)
         cap_png = make_caption_overlay(text, speaker, i)
         bg_png = bgs[i % len(bgs)]
@@ -213,13 +272,13 @@ def build_video(script_data):
 
         frames = int(dur * 30) + 2
         zoom_expr = (
-            "min(zoom+0.0012,1.15)"
+            "min(zoom+0.0014,1.16)"
             if i % 2 == 0
-            else "if(lte(zoom,1.0),1.12,max(1.0,zoom-0.0012))"
+            else "if(lte(zoom,1.0),1.13,max(1.0,zoom-0.0014))"
         )
         fc = (
             f"[0:v]scale=1200:2133,zoompan=z='{zoom_expr}':d={frames}:s=1080x1920:fps=30,"
-            f"eq=brightness=-0.08:contrast=1.08[bg];"
+            f"eq=brightness=-0.06:contrast=1.10[bg];"
             f"[bg][1:v]overlay=0:0:shortest=1[v]"
         )
         subprocess.run(
