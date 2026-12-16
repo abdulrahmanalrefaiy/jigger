@@ -1,0 +1,24 @@
+name: Autonomous Brain — 6h Ops & Keep-Alive
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+jobs:
+  run-brain-cycle:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Free Autonomous Brain Cycle
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "Missing SUPABASE_URL or CRON_SECRET in GitHub repo secrets."
+            exit 1
+          fi
+          curl -sS -X POST "${SUPABASE_URL}/functions/v1/command-center" \
+            -H "Content-Type: application/json" \
+            -H "x-cron-secret: ${CRON_SECRET}" \
+            -d '{"action":"run_autonomous_cycle","source":"github_cron"}'
