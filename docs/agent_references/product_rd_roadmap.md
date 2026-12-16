@@ -18,3 +18,9 @@
 - **تطوير Getly:** Launch a Zero Capital premium template pack with AI‑generated mockups and drag‑drop customization for e‑commerce brands.
 - **أبحاث وتدقيق أثر:** Conduct A/B testing on thumbnail contrast and add subtitles; use YouTube Analytics to target 15‑30 s retention spikes.
 - **قاعدة منع أخطاء AI:** Include a sanity‑check layer that flags generated code containing hard‑coded credentials before deployment.
+
+### تحديث 2026-12-16
+- **تطوير BarMX JIGGER:** إضافة وضع "المزج الذكي" يتيح للمستخدم ضبط نسبة المكونات تلقائيًا بناءً على قاعدة بيانات الوصفات وتحليل سلوك السحب السابق
+- **تطوير Getly:** إطلاق حزمة "Zero Boost" تشمل قوالب تسويقية مخصصة، أدوات تحليل مبيعات متقدمة، ودعم استشاري لمدة 3 أشهر لزيادة عائد المتجر.
+- **أبحاث وتدقيق أثر:** توصية بإجراء اختبار A/B على عناوين الفيديو واستخدام ترجمات عربية دقيقة، بالإضافة إلى تحسين إضاءة المشهد وتثبيت الكاميرا لرفع جودة المحتوى وزيادة الاحتفاظ بالمشاهدين.
+- **قاعدة منع أخطاء AI:** تدقيق دقة البيانات المدخلة لتجنب تحيز النماذج، مع مراجعة يدوية للنتائج قبل النشر لضمان عدم وجود أخطاء من الذكاء الاصطناعي.
