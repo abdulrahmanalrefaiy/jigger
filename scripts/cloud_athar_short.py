@@ -8,7 +8,7 @@ Athar (أثر) V3 — High-Res Historical Anime Vertical Shorts (1080x1920, 24 F
 """
 import asyncio, base64, datetime, glob, io, json, math, os, random, re, struct, subprocess, time, urllib.error, urllib.parse, urllib.request, wave
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageStat, features
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps, ImageStat, features
 from media_metadata import DuplicateMetadataError, finalize_metadata, history_entry, prompt_guidance
 
 W, H, FPS = 1080, 1920, 24
@@ -421,9 +421,7 @@ def fetch_vertical_anime_scene(prompt: str, out_png: Path, seed_offset: int = 0)
         url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/@cf/black-forest-labs/flux-1-schnell"
         payload = json.dumps({
             "prompt": anime_style,
-            "width": AI_W,
-            "height": AI_H,
-            "num_steps": 4,
+            "steps": 4,
         }).encode("utf-8")
         last_error = "Cloudflare Workers AI returned no usable image"
         for attempt in range(2):
@@ -450,7 +448,11 @@ def fetch_vertical_anime_scene(prompt: str, out_png: Path, seed_offset: int = 0)
                     image_bytes = base64.b64decode(encoded, validate=True)
                 im = Image.open(io.BytesIO(image_bytes))
                 im.verify()
-                im = Image.open(io.BytesIO(image_bytes)).convert("RGB").resize((W, H), Image.Resampling.LANCZOS)
+                im = ImageOps.fit(
+                    Image.open(io.BytesIO(image_bytes)).convert("RGB"),
+                    (W, H),
+                    method=Image.Resampling.LANCZOS,
+                )
                 if max(ImageStat.Stat(im).stddev) > 8.0:
                     im.save(out_png, format="PNG")
                     ai_images_ok += 1

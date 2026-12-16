@@ -8,7 +8,7 @@ BarMX / JIGGER V3 — High-Res Bar & Hospitality Reels (1080x1920, 30 FPS)
 """
 import asyncio, base64, datetime, io, time, json, math, os, random, re, struct, subprocess, urllib.error, urllib.parse, urllib.request, wave
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageStat
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps, ImageStat
 from media_metadata import DuplicateMetadataError, finalize_metadata, history_entry, prompt_guidance
 
 W, H, FPS = 1080, 1920, 30
@@ -371,7 +371,7 @@ def fetch_bar_scene(prompt: str, out_png: Path, idx: int):
     last_error = "CF_API_TOKEN is missing" if not api_token else "Cloudflare Workers AI returned no usable image"
     if api_token:
         url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/@cf/black-forest-labs/flux-1-schnell"
-        payload = json.dumps({"prompt": full, "width": AI_W, "height": AI_H, "num_steps": 4}).encode("utf-8")
+        payload = json.dumps({"prompt": full, "steps": 4}).encode("utf-8")
         for attempt in range(2):
             http_status = None
             body = b""
@@ -396,7 +396,11 @@ def fetch_bar_scene(prompt: str, out_png: Path, idx: int):
                     image_bytes = base64.b64decode(encoded, validate=True)
                 image = Image.open(io.BytesIO(image_bytes))
                 image.verify()
-                image = Image.open(io.BytesIO(image_bytes)).convert("RGB").resize((W, H), Image.Resampling.LANCZOS)
+                image = ImageOps.fit(
+                    Image.open(io.BytesIO(image_bytes)).convert("RGB"),
+                    (W, H),
+                    method=Image.Resampling.LANCZOS,
+                )
                 if max(ImageStat.Stat(image).stddev) > 8.0:
                     image.save(out_png, format="PNG")
                     ai_images_ok += 1

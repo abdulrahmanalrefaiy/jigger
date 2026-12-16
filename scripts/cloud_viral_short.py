@@ -22,7 +22,7 @@ import urllib.parse
 import urllib.error
 import urllib.request
 import wave
-from PIL import Image, ImageDraw, ImageFont, ImageStat
+from PIL import Image, ImageDraw, ImageFont, ImageOps, ImageStat
 from media_metadata import DuplicateMetadataError, finalize_metadata, history_entry, prompt_guidance
 import edge_tts
 from gtts import gTTS
@@ -313,7 +313,7 @@ def fetch_bg_image(prompt_txt, idx):
         print(f"Cloudflare Workers AI unavailable: {last_error}")
     else:
         url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/@cf/black-forest-labs/flux-1-schnell"
-        payload = json.dumps({"prompt": prompt, "width": AI_W, "height": AI_H, "num_steps": 4}).encode("utf-8")
+        payload = json.dumps({"prompt": prompt, "steps": 4}).encode("utf-8")
         last_error = "Cloudflare Workers AI returned no usable image"
         for attempt in range(2):
             http_status = None
@@ -339,7 +339,11 @@ def fetch_bg_image(prompt_txt, idx):
                     image_bytes = base64.b64decode(encoded, validate=True)
                 im = Image.open(io.BytesIO(image_bytes))
                 im.verify()
-                im = Image.open(io.BytesIO(image_bytes)).convert("RGB").resize((1080, 1920), Image.Resampling.LANCZOS)
+                im = ImageOps.fit(
+                    Image.open(io.BytesIO(image_bytes)).convert("RGB"),
+                    (1080, 1920),
+                    method=Image.Resampling.LANCZOS,
+                )
                 if max(ImageStat.Stat(im).stddev) > 8.0:
                     im.save(out_path, format="PNG")
                     ai_images_ok += 1
