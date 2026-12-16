@@ -11,6 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #050811;
@@ -328,6 +329,7 @@
           <div class="chat-title" id="currentChatTitle">محادثة جديدة</div>
         </div>
         <div class="top-right">
+          <button id="authBtn" class="icon-btn" onclick="toggleGoogleAuth()">🔐 دخول Google</button>
           <button id="voiceReplyBtn" class="voice-toggle" onclick="toggleVoiceReply()">🔇 نطق الرد: مغلق</button>
           <button class="icon-btn" onclick="openSettings()">⚙️ الإعدادات</button>
           <div class="pill" id="providerPill">⚡ مستقل: Groq + GitHub + Supabase</div>
@@ -448,6 +450,10 @@
 
   <script>
     const CMD_URL = "https://gwhwevsjfrqewvoeaquz.supabase.co/functions/v1/command-center";
+    const SUPA_URL = "https://gwhwevsjfrqewvoeaquz.supabase.co";
+    const SUPA_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd3aHdldnNqZnJxZXd2b2VhcXV6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMTU1NjMsImV4cCI6MjExMjY5MTU2M30.z4OD5mPZ_EN0Zn9jVMFXaWODeFMIJRrw28MhSsIkeiU";
+    const supabaseClient = window.supabase.createClient(SUPA_URL, SUPA_KEY);
+    let chatAuthSession = null;
     let currentSessionId = localStorage.getItem("barmx_last_session") || null;
     let sessions = JSON.parse(localStorage.getItem("barmx_cached_sessions") || "[]");
     let messages = currentSessionId ? JSON.parse(localStorage.getItem("barmx_msgs_" + currentSessionId) || "[]") : [];
@@ -464,6 +470,44 @@
     let recognition = null;
     let isRecording = false;
     let deferredPrompt = null;
+
+    function updateAuthButton() {
+      const authBtn = document.getElementById("authBtn");
+      if (authBtn) authBtn.textContent = chatAuthSession ? "🚪 تسجيل الخروج" : "🔐 دخول Google";
+    }
+
+    async function toggleGoogleAuth() {
+      const { data, error: sessionError } = await supabaseClient.auth.getSession();
+      if (sessionError) {
+        alert(`تعذر التحقق من جلسة تسجيل الدخول: ${sessionError.message}`);
+        return;
+      }
+      chatAuthSession = data.session;
+      updateAuthButton();
+      if (chatAuthSession) {
+        const { error } = await supabaseClient.auth.signOut();
+        if (error) alert(`تعذر تسجيل الخروج: ${error.message}`);
+        return;
+      }
+      const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: window.location.origin + "/chat" },
+      });
+      if (error) alert(`تعذر تسجيل الدخول عبر Google: ${error.message}`);
+    }
+
+    supabaseClient.auth.onAuthStateChange((_event, session) => {
+      chatAuthSession = session;
+      updateAuthButton();
+    });
+    supabaseClient.auth.getSession().then(({ data, error }) => {
+      if (error) {
+        console.error("Unable to load Supabase auth session:", error);
+        return;
+      }
+      chatAuthSession = data.session;
+      updateAuthButton();
+    });
 
     // Register Service Worker for PWA installability
     if ("serviceWorker" in navigator) {
@@ -724,9 +768,15 @@
     }
 
     async function api(payload) {
+      const { data, error } = await supabaseClient.auth.getSession();
+      if (error) throw error;
+      if (!data.session) throw new Error("سجل الدخول عبر Google قبل استخدام المحادثة.");
       const res = await fetch(CMD_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${data.session.access_token}`,
+        },
         body: JSON.stringify(payload),
       });
       return await res.json();

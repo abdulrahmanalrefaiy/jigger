@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #070b14;
@@ -217,12 +218,31 @@
       cursor: pointer;
     }
     .kai-sug-btn:hover { background: rgba(6, 182, 212, 0.25); }
+    #adminGate {
+      position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center;
+      padding: 24px; background: rgba(5, 8, 17, 0.96); backdrop-filter: blur(12px);
+    }
+    #adminGate[hidden] { display: none; }
+    .admin-gate-card {
+      width: min(100%, 420px); padding: 28px; text-align: center;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+    }
+    .admin-gate-card h2 { margin: 0 0 8px; }
+    .admin-gate-card p { color: var(--muted); }
     @media (max-width: 768px) {
       .kai-input { font-size: 16px !important; }
     }
   </style>
 </head>
 <body>
+  <div id="adminGate">
+    <div class="admin-gate-card">
+      <h2>🔐 تسجيل دخول المشرف</h2>
+      <p>سجّل الدخول باستخدام حساب Google المصرّح به لفتح لوحة التحكم.</p>
+      <button id="adminSignInBtn" class="btn btn-primary" type="button">🔐 دخول Google</button>
+      <p id="adminGateMessage" role="status" aria-live="polite"></p>
+    </div>
+  </div>
   <div class="container">
     <!-- Top Header -->
     <header class="topbar">
@@ -521,9 +541,14 @@
   <script>
     const SUPA_URL = "https://gwhwevsjfrqewvoeaquz.supabase.co";
     const SUPA_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd3aHdldnNqZnJxZXd2b2VhcXV6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMTU1NjMsImV4cCI6MjExMjY5MTU2M30.z4OD5mPZ_EN0Zn9jVMFXaWODeFMIJRrw28MhSsIkeiU";
+    const ADMIN_EMAIL = "abedrefaiy5@gmail.com";
+    const supabaseClient = window.supabase.createClient(SUPA_URL, SUPA_KEY);
     const KAI_URL = `${SUPA_URL}/functions/v1/command-center`;
-    const SB_HEADERS = { "apikey": SUPA_KEY, "Authorization": `Bearer ${SUPA_KEY}`, "Content-Type": "application/json" };
+    const SB_HEADERS = { "apikey": SUPA_KEY, "Authorization": "", "Content-Type": "application/json" };
 
+    let authSession = null;
+    let dashboardSessionToken = null;
+    let refreshTimer = null;
     let allLedger = [];
     let currentFilter = "all";
 
@@ -649,7 +674,7 @@
         try {
           const res = await fetch(KAI_URL, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: SB_HEADERS,
             body: JSON.stringify({ action: "status" }),
           });
           const data = await res.json();
@@ -691,7 +716,7 @@
       try {
         const res = await fetch(KAI_URL, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: SB_HEADERS,
           body: JSON.stringify({ action: "dispatch_workflow", workflow: wf }),
         });
         const data = await res.json();
@@ -713,7 +738,7 @@
       try {
         const res = await fetch(KAI_URL, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: SB_HEADERS,
           body: JSON.stringify({ action: "cloudflare_status" }),
         });
         const data = await res.json();
@@ -750,7 +775,7 @@
       try {
         const res = await fetch(KAI_URL, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: SB_HEADERS,
           body: JSON.stringify({ session_id: kaiSessionId, command: cmd, history: chatHistory.slice(-6) }),
         });
         let data = await res.json();
@@ -760,7 +785,7 @@
           try {
             const retryRes = await fetch(KAI_URL, {
               method: "POST",
-              headers: { "Content-Type": "application/json" },
+              headers: SB_HEADERS,
               body: JSON.stringify({ session_id: kaiSessionId, command: cmd + " (أكمل الرد بوضوح)", history: [], concise: true }),
             });
             const retryData = await retryRes.json();
@@ -789,14 +814,86 @@
       }
     }
 
-    async function refreshAll() {
+    async function loadAll() {
       document.getElementById("lastSyncText").textContent = "جاري تحديث الأرقام الحية...";
       await Promise.all([loadSupabase(), loadKaiStatus()]);
       document.getElementById("lastSyncText").textContent = `آخر تحديث حي: ${new Date().toLocaleTimeString("ar-EG")} · المنظومة متصلة`;
     }
 
-    refreshAll();
-    setInterval(refreshAll, 60000);
+    async function refreshAll() {
+      if (authSession?.access_token && authSession.user?.email?.toLowerCase() === ADMIN_EMAIL) await loadAll();
+    }
+
+    async function handleAdminSession(session) {
+      authSession = session;
+      const gate = document.getElementById("adminGate");
+      const message = document.getElementById("adminGateMessage");
+      if (!session) {
+        gate.hidden = false;
+        message.textContent = "سجّل الدخول بحساب المشرف للمتابعة.";
+        SB_HEADERS.Authorization = "";
+        dashboardSessionToken = null;
+        if (refreshTimer) {
+          clearInterval(refreshTimer);
+          refreshTimer = null;
+        }
+        return;
+      }
+
+      const email = session.user?.email?.toLowerCase();
+      if (email !== ADMIN_EMAIL) {
+        gate.hidden = false;
+        message.textContent = "هذا الحساب غير مخوّل للوصول إلى لوحة التحكم.";
+        SB_HEADERS.Authorization = "";
+        dashboardSessionToken = null;
+        if (refreshTimer) {
+          clearInterval(refreshTimer);
+          refreshTimer = null;
+        }
+        return;
+      }
+
+      SB_HEADERS.Authorization = `Bearer ${session.access_token}`;
+      gate.hidden = true;
+      message.textContent = "";
+      if (dashboardSessionToken !== session.access_token) {
+        dashboardSessionToken = session.access_token;
+        await loadAll();
+      }
+      if (!refreshTimer) refreshTimer = setInterval(refreshAll, 60000);
+    }
+
+    document.getElementById("adminSignInBtn").addEventListener("click", async () => {
+      const { data, error: sessionError } = await supabaseClient.auth.getSession();
+      if (sessionError) {
+        document.getElementById("adminGateMessage").textContent = `تعذر التحقق من جلسة تسجيل الدخول: ${sessionError.message}`;
+        return;
+      }
+      authSession = data.session;
+      if (authSession) {
+        const { error: signOutError } = await supabaseClient.auth.signOut();
+        if (signOutError) {
+          document.getElementById("adminGateMessage").textContent = `تعذر تسجيل الخروج: ${signOutError.message}`;
+          return;
+        }
+      }
+      const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: window.location.origin + "/status" },
+      });
+      if (error) document.getElementById("adminGateMessage").textContent = `تعذر تسجيل الدخول عبر Google: ${error.message}`;
+    });
+
+    supabaseClient.auth.onAuthStateChange((_event, session) => {
+      void handleAdminSession(session);
+    });
+    supabaseClient.auth.getSession().then(({ data, error }) => {
+      if (error) {
+        document.getElementById("adminGateMessage").textContent = `تعذر استعادة جلسة تسجيل الدخول: ${error.message}`;
+        return;
+      }
+      void handleAdminSession(data.session);
+    });
   </script>
 </body>
 </html>
