@@ -16,6 +16,7 @@ WORKFLOWS = {
     "3": ("BarMX / JIGGER — ريلز وشورتس", "barmx-jigger-reels.yml"),
     "4": ("Refaiy Gaming — غيمينغ ومحتوى فيروسي", "viral-gaming-shorts.yml"),
     "5": ("العقل الذاتي — فحص وتشغيل", "autonomous-brain-cron.yml"),
+    "6": ("المتصفح المشترك — أونلاين/أوفلاين", "shared-browser.yml"),
 }
 
 def get_gh_token():
@@ -53,7 +54,7 @@ if __name__ == "__main__":
     print("=== BarMX & Athar Unified Hub ===")
     for k, (name, wf) in WORKFLOWS.items():
         print(f"{k}) {name} ({wf})")
-    ch = sys.argv[1] if len(sys.argv) > 1 else input("اختر المهمة (1-5): ").strip()
+    ch = sys.argv[1] if len(sys.argv) > 1 else input("اختر المهمة (1-6): ").strip()
     if ch in WORKFLOWS:
         dispatch(WORKFLOWS[ch][1])
     else:

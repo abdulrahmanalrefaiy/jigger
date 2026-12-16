@@ -1,0 +1,33 @@
+name: Shared Browser Agent — Online & Offline
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: 'Target URL'
+        required: false
+        default: 'https://barmx.pages.dev'
+      goal:
+        description: 'Task or inspection goal'
+        required: false
+        default: 'فحص الصفحة واقتراح تحسينات تسويقية ومالية'
+  schedule:
+    - cron: '0 */8 * * *'
+jobs:
+  browse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q playwright && playwright install chromium
+      - env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python3 scripts/shared_browser_agent.py "${{ github.event.inputs.url || 'https://barmx.pages.dev' }}" "${{ github.event.inputs.goal || 'فحص وتحليل تلقائي أوفلاين' }}"
+      - run: |
+          git config user.name "BarMX-Brain"
+          git config user.email "bot@barmx.pages.dev"
+          git add public/browser_state || true
+          git commit -m "Update shared browser snapshot" || true
+          git push || true
