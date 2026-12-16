@@ -486,10 +486,13 @@
       sendChat();
     }
 
+    let latestBrowserState = null;
+
     async function sendChat() {
       const inp = document.getElementById("chatInput");
-      let cmd = inp.value.trim();
-      if (!cmd && !attachedFileText) return;
+      let rawCmd = inp.value.trim();
+      if (!rawCmd && !attachedFileText) return;
+      let cmd = rawCmd;
       if (attachedFileText) {
         cmd = (cmd || "حلّل هذا الملف:") + `\n\n--- محتوى الملف (${attachedFileName}) ---\n${attachedFileText}`;
         attachedFileText = "";
@@ -498,14 +501,43 @@
         document.getElementById("fileInput").value = "";
       }
       inp.value = "";
-      appendMsg("user", cmd.slice(0, 600) + (cmd.length > 600 ? "..." : ""));
+      appendMsg("user", (rawCmd || cmd).slice(0, 600) + ((rawCmd || cmd).length > 600 ? "..." : ""));
       document.getElementById("chatStatus").textContent = "يفكر...";
-      const res = await callCmd({ command: cmd, session_id: sessionId, history: chatHistory, concise: true });
+
+      const syncBrowser = document.getElementById("sb-chat-sync")?.checked;
+      let payloadCmd = cmd;
+      if (syncBrowser && latestBrowserState) {
+        const ctx = {
+          url: latestBrowserState.final_url || latestBrowserState.url,
+          title: latestBrowserState.title,
+          inputs: (latestBrowserState.inputs || []).slice(0, 10),
+          buttons: (latestBrowserState.buttons || []).slice(0, 12),
+          text_preview: (latestBrowserState.extract || "").slice(0, 1200),
+        };
+        payloadCmd += `\n\n[سياق المتصفح السحابي الحالي]\n${JSON.stringify(ctx, null, 0)}\n` +
+          `[تعليمة]: إذا طلب المستخدم فتح رابط أو البحث أو الضغط أو تعبئة حقل في المتصفح، أضف في آخر سطر من ردك بصيغة JSON واحدة:\n` +
+          `BROWSER_ACTION: {"url":"https://...","goal":"وصف المهمة","actions":[{"type":"fill","selector":"...","value":"..."},{"type":"click","selector":"..."}]}`;
+      }
+
+      const res = await callCmd({ command: payloadCmd, session_id: sessionId, history: chatHistory, concise: true });
       document.getElementById("chatStatus").textContent = res.provider_used || "متصل";
       if (res.session_id) sessionId = res.session_id;
-      const reply = res.reply || res.error || "تعذر الرد";
+      let reply = res.reply || res.error || "تعذر الرد";
+
+      const actionMatch = reply.match(/BROWSER_ACTION:\s*(\{[\s\S]*\})/);
+      if (actionMatch) {
+        try {
+          const act = JSON.parse(actionMatch[1]);
+          reply = reply.replace(/BROWSER_ACTION:\s*\{[\s\S]*\}/, "").trim() + "\n\n🚀 تم إرسال الأمر للمتصفح السحابي تلقائياً...";
+          if (act.url) document.getElementById("sb-url").value = act.url;
+          if (act.goal) document.getElementById("sb-goal").value = act.goal;
+          if (act.actions) document.getElementById("sb-actions").value = JSON.stringify(act.actions);
+          runSharedBrowser();
+        } catch (e) {}
+      }
+
       appendMsg("assistant", reply);
-      chatHistory.push({ role: "user", content: cmd }, { role: "assistant", content: reply });
+      chatHistory.push({ role: "user", content: rawCmd || cmd }, { role: "assistant", content: reply });
     }
 
     (async function init() {
@@ -531,29 +563,45 @@
 
 <section id="shared-browser-panel" style="margin:20px 0;padding:16px;border:1px solid #334155;border-radius:12px;background:#0f172a;color:#f8fafc;direction:rtl">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
-    <h3 style="margin:0">🌐 المتصفح السحابي المشترك (يفتح أي موقع خارجي + تحكم AI)</h3>
-    <div style="display:flex;gap:8px">
+    <h3 style="margin:0">🌐 المتصفح السحابي المشترك (تصفح مزدوج مع المحادثة)</h3>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <label style="font-size:12px;color:#93c5fd;display:flex;align-items:center;gap:4px;cursor:pointer">
+        <input id="sb-chat-sync" type="checkbox" checked> ربط مع المحادثة
+      </label>
       <button onclick="loadBrowserSnapshot()" style="padding:6px 12px;border-radius:8px;background:#334155;color:#fff;border:none;cursor:pointer">🔄 تحديث اللقطة</button>
       <a id="sb-ext-link" href="https://barmx.pages.dev" target="_blank" rel="noopener" style="padding:6px 12px;border-radius:8px;background:#1e293b;color:#93c5fd;text-decoration:none;border:1px solid #475569">↗️ فتح بتبويب</a>
     </div>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
     <input id="sb-url" value="https://barmx.pages.dev" placeholder="أي رابط خارجي (مثال: https://news.ycombinator.com)" style="flex:1;min-width:220px;padding:8px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff">
-    <input id="sb-goal" placeholder="المهمة للذكاء الاصطناعي (مثال: ابحث عن X أو افحص الصفحة)" style="flex:2;min-width:240px;padding:8px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff">
+    <input id="sb-goal" placeholder="المهمة للذكاء الاصطناعي (مثال: ابحث عن BarMX أو افحص الصفحة)" style="flex:2;min-width:240px;padding:8px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff">
     <button onclick="runSharedBrowser()" style="padding:8px 14px;border-radius:8px;background:#2563eb;color:#fff;border:none;cursor:pointer;font-weight:bold">🚀 تشغيل المتصفح</button>
   </div>
-  <textarea id="sb-actions" rows="2" placeholder='أوامر يدوية اختيارية JSON، مثال: [{"type":"fill","selector":"input[name=q]","value":"BarMX"},{"type":"press","value":"Enter"}]' style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#cbd5e1;font-family:monospace;font-size:12px;margin-bottom:10px"></textarea>
+  <textarea id="sb-actions" rows="2" placeholder='أوامر يدوية اختيارية JSON، أو اضغط على أي حقل/زر بالأسفل لإضافته تلقائياً' style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#cbd5e1;font-family:monospace;font-size:12px;margin-bottom:10px"></textarea>
   <div id="sb-meta" style="font-size:13px;color:#94a3b8;margin-bottom:8px">بانتظار تحميل آخر لقطة...</div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;align-items:start">
     <img id="sb-img" src="/public/browser_state/browser_latest.png" onerror="this.style.display='none'" style="width:100%;border-radius:8px;border:1px solid #334155">
     <div style="background:#1e293b;padding:10px;border-radius:8px;border:1px solid #334155;max-height:420px;overflow:auto;font-size:12px">
-      <div style="font-weight:bold;margin-bottom:6px;color:#38bdf8">📋 الحقول والأزرار المكتشفة + النص:</div>
+      <div style="font-weight:bold;margin-bottom:6px;color:#38bdf8">📋 اضغط على حقل أو زر لإضافته للأوامر:</div>
       <div id="sb-dom" style="margin-bottom:8px;color:#e2e8f0"></div>
       <pre id="sb-extract" style="white-space:pre-wrap;color:#cbd5e1;margin:0;font-family:inherit"></pre>
     </div>
   </div>
 </section>
 <script>
+function addQuickAction(type, selector) {
+  let list = [];
+  try { list = JSON.parse(document.getElementById("sb-actions").value || "[]"); } catch (e) { list = []; }
+  if (!Array.isArray(list)) list = [];
+  if (type === "fill") {
+    const val = prompt("أدخل النص المطلوب كتابته في " + selector + ":", "");
+    if (val === null) return;
+    list.push({ type: "fill", selector, value: val });
+  } else {
+    list.push({ type: "click", selector });
+  }
+  document.getElementById("sb-actions").value = JSON.stringify(list);
+}
 async function runSharedBrowser() {
   const url = (document.getElementById("sb-url").value || "").trim() || "https://barmx.pages.dev";
   const goal = (document.getElementById("sb-goal").value || "").trim() || "فحص الصفحة واستخراج العناصر";
@@ -576,16 +624,16 @@ async function loadBrowserSnapshot() {
     const r = await fetch("/public/browser_state/browser_report.json?t=" + Date.now());
     if (!r.ok) return;
     const d = await r.json();
+    latestBrowserState = d;
     document.getElementById("sb-meta").textContent = `🔗 ${d.final_url || d.url} | 📄 ${d.title || "-"} | 🕒 ${d.updated_at || ""}`;
     document.getElementById("sb-ext-link").href = d.final_url || d.url || "#";
-    const ins = (d.inputs || []).slice(0, 8).map(i => `<span style="display:inline-block;background:#0f172a;padding:2px 6px;margin:2px;border-radius:4px;border:1px solid #475569">${i.selector} (${i.placeholder || i.name || i.type})</span>`).join("");
-    const btns = (d.buttons || []).slice(0, 8).map(b => `<span style="display:inline-block;background:#0f172a;padding:2px 6px;margin:2px;border-radius:4px;border:1px solid #3b82f6">${b.text || b.selector}</span>`).join("");
+    const ins = (d.inputs || []).slice(0, 10).map(i => `<button type="button" onclick='addQuickAction("fill", ${JSON.stringify(i.selector)})' style="background:#0f172a;color:#e2e8f0;padding:3px 7px;margin:2px;border-radius:4px;border:1px solid #475569;cursor:pointer;font-size:11px">✏️ ${escapeHtml(i.placeholder || i.name || i.selector)}</button>`).join("");
+    const btns = (d.buttons || []).filter(b => b.selector).slice(0, 10).map(b => `<button type="button" onclick='addQuickAction("click", ${JSON.stringify(b.selector)})' style="background:#0f172a;color:#93c5fd;padding:3px 7px;margin:2px;border-radius:4px;border:1px solid #3b82f6;cursor:pointer;font-size:11px">🖱️ ${escapeHtml(b.text || b.selector)}</button>`).join("");
     document.getElementById("sb-dom").innerHTML = (ins ? `<div>حقول: ${ins}</div>` : "") + (btns ? `<div style="margin-top:4px">أزرار: ${btns}</div>` : "");
     document.getElementById("sb-extract").textContent = (d.extract || "").slice(0, 2000);
   } catch (e) {}
 }
 loadBrowserSnapshot();
 </script>
-
 </body>
 </html>
