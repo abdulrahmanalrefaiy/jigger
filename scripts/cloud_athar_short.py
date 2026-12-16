@@ -6,7 +6,7 @@ Athar (أثر) V3 — High-Res Historical Anime Vertical Shorts (1080x1920, 24 F
 - Cohesive multi-beat storytelling, natural human pacing, emotional reactions & realistic ambient SFX
 - Cross-fade motion transitions + Arabic typography (Amiri-Bold + raqm/reshaper)
 """
-import asyncio, datetime, glob, json, math, os, random, re, struct, subprocess, time, urllib.parse, wave
+import asyncio, base64, datetime, glob, io, json, math, os, random, re, struct, subprocess, time, urllib.error, urllib.parse, urllib.request, wave
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageStat, features
 
@@ -200,10 +200,12 @@ def groq_short(topic: str, published_list: list):
         "أنت كاتب سيناريو ومخرج أنمي تاريخي لقناة «أثر» العربية. "
         "تكتب قصة متكاملة ومترابطة في 4 مشاهد قصيرة، بأسلوب عربي فصيح معاصر دافئ وقريب من القلب، "
         "مع ردّات فعل طبيعية وإنسانية (تساؤل، دهشة، تأمل) ووقفات نفس حقيقية (... و ،). "
-        "لكل مشهد برومبت بصري خاص وفريد بأسلوب أنمي تاريخي سينمائي عالي الدقة (وليس صور ثابتة مكررة). "
+        "نوّع الأصوات بين الراوي والبطل والحكيم والشخصية النسائية، واجعل حوار الشخصيات طبيعياً ومميزاً. "
+        "لكل مشهد برومبت بصري خاص: لقطة أنمي تاريخية سينمائية قريبة للشخصية المتكلمة أو لقطة واسعة جوية للسرد، مع no text. "
         "ممنوع تماماً عبارات الذكاء الاصطناعي المستهلكة (دعونا نغوص، في خضم، في نهاية المطاف، تجدر الإشارة، رحلة عبر الزمن). أعد JSON فقط."
     )
     res = {}
+    beats = []
     for attempt in range(2):
         try:
             res = robust_groq_json([
@@ -213,34 +215,63 @@ def groq_short(topic: str, published_list: list):
                     f"ممنوع تكرار هذه المواضيع المنشورة سابقاً: [{recent_titles}]\n\n"
                     "القواعد:\n"
                     "1. `title`: عنوان يوتيوب شورتس مشوّق جداً يثير الفضول (أقل من 75 حرفاً، ينتهي بـ | أثر #Shorts).\n"
-                    "2. `hook`: عبارة قصيرة جداً من 3 إلى 5 كلمات تظهر أعلى الشاشة طوال الفيديو.\n"
-                    "3. `beats`: مصفوفة من 4 جمل سردية متصلة (هوك قوي -> تصاعد الحدث -> ذروة القصة -> خاتمة دافئة: القصة الكاملة على قناة أثر... تصبحون على سكينة).\n"
-                    "4. `scene_prompts`: مصفوفة من 4 برومبتات إنجليزية فريدة (أنمي تاريخي سينمائي، no text).\n"
-                    "5. `mood`: night_wind | ember_hearth | ocean_voyage | quiet_rain\n"
-                    "6. `description`: وصف عربي مشوّق من سطرين.\n"
-                    'أعد JSON فقط: {"title": "...", "hook": "...", "mood": "night_wind", "beats": ["...", "...", "...", "..."], "scene_prompts": ["...", "...", "...", "..."], "description": "..."}'
+                    "2. `hook`: عبارة قصيرة جداً من 3 إلى 5 كلمات لبيانات الفيديو، ولا تضعها أعلى الصورة.\n"
+                    "3. `beats`: مصفوفة من 4 عناصر مترابطة (هوك قوي -> تصاعد الحدث -> ذروة القصة -> خاتمة دافئة).\n"
+                    "4. يحتوي كل عنصر على `speaker` من narrator | hero | sage | female، و`speaker_label` اسم عربي مناسب أو الراوي، و`text`، و`visual_prompt` إنجليزي فريد.\n"
+                    "5. اجعل السرد لقطة أنمي تاريخية واسعة وجوية، والحوار لقطة قريبة سينمائية للشخصية؛ أضف no text لكل visual_prompt.\n"
+                    "6. `mood`: night_wind | ember_hearth | ocean_voyage | quiet_rain\n"
+                    "7. `description`: وصف عربي مشوّق من سطرين.\n"
+                    'أعد JSON فقط: {"title": "...", "hook": "...", "mood": "night_wind", "beats": [{"speaker":"narrator","speaker_label":"الراوي","text":"...","visual_prompt":"wide historical anime shot, no text"}], "description": "..."}'
                 )},
             ], temperature=0.76)
         except Exception as e:
             print("groq_short attempt error:", e)
             continue
-        beats = [clean_spoken_arabic(b) for b in res.get("beats", []) if clean_spoken_arabic(b)]
-        prompts = [str(p).strip() for p in res.get("scene_prompts", []) if str(p).strip()]
-        full = " ".join(beats)
-        if len(beats) >= 4 and len(prompts) >= 4 and len(full.split()) >= 55 and not any(b in full for b in BANNED_AI_PHRASES):
+        beats = []
+        for item in res.get("beats", []):
+            if isinstance(item, str):
+                item = {"speaker": "narrator", "speaker_label": "الراوي", "text": item}
+            if not isinstance(item, dict):
+                continue
+            speaker = item.get("speaker", "narrator")
+            if speaker not in ("narrator", "hero", "sage", "female"):
+                speaker = "narrator"
+            text = clean_spoken_arabic(str(item.get("text", "")))
+            if text:
+                item["speaker"] = speaker
+                default_label = {"hero": "البطل", "sage": "الحكيم", "female": "مريم"}.get(speaker, "الراوي")
+                item["speaker_label"] = "الراوي" if speaker == "narrator" else (
+                    clean_spoken_arabic(str(item.get("speaker_label") or "")) or default_label
+                )
+                item["text"] = text
+                prompt = str(item.get("visual_prompt") or "").strip()
+                if "historical anime" not in prompt.lower():
+                    prompt = f"historical anime scene, {prompt}".strip(", ")
+                if speaker == "narrator" and not re.search(r"\bwide\b", prompt, re.IGNORECASE):
+                    prompt = f"wide atmospheric historical anime shot, {prompt}".strip(", ")
+                elif speaker != "narrator" and not re.search(r"close.?up", prompt, re.IGNORECASE):
+                    prompt = f"cinematic historical anime close-up of {item['speaker_label']}, {prompt}".strip(", ")
+                if "no text" not in prompt.lower():
+                    prompt = f"{prompt}, no text".strip(", ")
+                item["visual_prompt"] = prompt
+                beats.append(item)
+        full = " ".join(item["text"] for item in beats)
+        if len(beats) >= 4 and all(item["visual_prompt"] for item in beats[:4]) and len(full.split()) >= 55 and not any(b in full for b in BANNED_AI_PHRASES):
             res["beats"] = beats[:4]
-            res["scene_prompts"] = prompts[:4]
             res["hook"] = clean_spoken_arabic(res.get("hook", "حكاية من التاريخ"))
             return res
 
-    beats = [clean_spoken_arabic(b) for b in res.get("beats", []) if clean_spoken_arabic(b)] or [clean_spoken_arabic(topic)]
+    beats = [item for item in beats if item.get("text")] or [
+        {"speaker": "narrator", "speaker_label": "الراوي", "text": clean_spoken_arabic(topic),
+         "visual_prompt": "wide historical anime shot of an ancient Arab city at dusk, no text"}
+    ]
     while len(beats) < 4:
-        beats.append("القصة الكاملة في قناة أثر، تصبحون على سكينة.")
-    prompts = [str(p).strip() for p in res.get("scene_prompts", []) if str(p).strip()]
-    while len(prompts) < 4:
-        prompts.append("historical anime film scene, atmospheric warm lantern light in ancient Arab courtyard at dusk, expressive character silhouette, cel-shaded detail")
+        beats.append({
+            "speaker": "narrator", "speaker_label": "الراوي",
+            "text": "القصة الكاملة في قناة أثر، تصبحون على سكينة.",
+            "visual_prompt": "wide atmospheric historical anime shot in an ancient Arab courtyard at dusk, no text",
+        })
     res["beats"] = beats[:4]
-    res["scene_prompts"] = prompts[:4]
     res["hook"] = clean_spoken_arabic(res.get("hook", "تأملات أثر"))
     return res
 
@@ -307,29 +338,51 @@ def fetch_vertical_anime_scene(prompt: str, out_png: Path, seed_offset: int = 0)
         f"{prompt}, high quality historical anime cinema frame, Studio Ghibli and Makoto Shinkai inspired aesthetic, "
         "vertical 9:16 composition, rich atmospheric lighting, ultra sharp 4k cel-shaded anime art, no text, no watermark, no subtitles"
     )
-    url = (
-        f"https://image.pollinations.ai/prompt/{urllib.parse.quote(anime_style)}"
-        f"?width=1080&height=1920&model=flux&enhance=true&nologo=true&seed={random.randint(1000, 99999) + seed_offset}"
-    )
-    last_error = "Pollinations returned no usable image"
-    for attempt in range(2):
-        try:
-            r = subprocess.run(
-                ["curl", "-sL", "--max-time", "55", "-o", str(out_png), "-w", "%{http_code}", url],
-                capture_output=True, text=True,
-            )
-            if r.stdout.strip() == "200" and out_png.exists() and out_png.stat().st_size > 25000:
-                im = Image.open(out_png).convert("RGB").resize((W, H), Image.Resampling.LANCZOS)
+    account_id = os.environ.get("CF_ACCOUNT_ID", "")
+    api_token = os.environ.get("CF_API_TOKEN", "")
+    if not account_id or not api_token:
+        last_error = "CF_ACCOUNT_ID or CF_API_TOKEN is missing"
+        print(f"Cloudflare Workers AI unavailable: {last_error}")
+    else:
+        url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/@cf/black-forest-labs/flux-1-schnell"
+        payload = json.dumps({
+            "prompt": anime_style,
+            "width": W,
+            "height": H,
+            "num_steps": 4,
+        }).encode("utf-8")
+        last_error = "Cloudflare Workers AI returned no usable image"
+        for attempt in range(2):
+            try:
+                req = urllib.request.Request(
+                    url, data=payload, method="POST",
+                    headers={"Authorization": f"Bearer {api_token}", "Content-Type": "application/json"},
+                )
+                with urllib.request.urlopen(req, timeout=90) as response:
+                    body = response.read()
+                    content_type = response.headers.get("Content-Type", "").lower()
+                if content_type.startswith("image/") or body.startswith((b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff", b"GIF8")) or body[8:12] == b"WEBP":
+                    image_bytes = body
+                else:
+                    data = json.loads(body.decode("utf-8"))
+                    encoded = ((data.get("result") or {}).get("image") if isinstance(data, dict) else None)
+                    if not encoded:
+                        raise RuntimeError(f"Cloudflare response did not contain result.image: {data}")
+                    if encoded.startswith("data:") and "," in encoded:
+                        encoded = encoded.split(",", 1)[1]
+                    image_bytes = base64.b64decode(encoded, validate=True)
+                im = Image.open(io.BytesIO(image_bytes)).convert("RGB").resize((W, H), Image.Resampling.LANCZOS)
                 if max(ImageStat.Stat(im).stddev) > 8.0:
-                    im.save(out_png, quality=95)
+                    im.save(out_png, format="PNG")
                     return
-                last_error = "Pollinations image was nearly blank"
-            else:
-                last_error = f"Pollinations HTTP {r.stdout.strip() or 'no status'}: {r.stderr.strip()[:300]}"
-        except Exception as e:
-            last_error = f"{type(e).__name__}: {e}"
-        print(f"Pollinations attempt {attempt + 1}/2 failed: {last_error}")
-    print(f"Using generated background fallback after Pollinations failures: {last_error}")
+                last_error = "Cloudflare Workers AI image was nearly blank (HTTP 200)"
+            except urllib.error.HTTPError as e:
+                response_error = e.read().decode("utf-8", errors="replace")
+                last_error = f"HTTP {e.code}: {response_error}"
+            except Exception as e:
+                last_error = f"{type(e).__name__}: {e}"
+            print(f"Cloudflare Workers AI attempt {attempt + 1}/2 failed: {last_error}")
+    print(f"Using generated background fallback after Cloudflare Workers AI failures: {last_error}")
     bg = Image.new("RGB", (W, H), (10, 14, 28))
     glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     gd = ImageDraw.Draw(glow)
@@ -339,13 +392,10 @@ def fetch_vertical_anime_scene(prompt: str, out_png: Path, seed_offset: int = 0)
     bg.save(out_png)
 
 
-def make_subtitle_overlay(hook: str, beat_text: str, out_png: Path):
+def make_subtitle_overlay(beat_text: str, speaker: str, speaker_label: str, out_png: Path):
     """Transparent RGBA overlay so the anime background can pan/zoom independently underneath."""
     overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     od = ImageDraw.Draw(overlay)
-    od.rectangle((0, 0, W, 360), fill=(8, 10, 20, 145))
-    od.rectangle((0, H - 510, W, H), fill=(8, 10, 20, 175))
-
     font_path = find_arabic_font()
     dir_kw = {"direction": "rtl"} if HAS_RAQM else {}
 
@@ -358,14 +408,30 @@ def make_subtitle_overlay(hook: str, beat_text: str, out_png: Path):
         ft = ImageFont.truetype(font_path, 24)
         return ft, od.textbbox((0, 0), txt, font=ft, **dir_kw)
 
-    brand_txt = shape_ar("أثَر · أنمي تاريخي")
-    f_brand, bb_b = fit_font(brand_txt, 34, W - 120)
-    od.text((W // 2 - (bb_b[2] - bb_b[0]) // 2, 105), brand_txt, font=f_brand, fill=(245, 194, 107, 245), **dir_kw)
-
-    hook_txt = shape_ar(hook[:45])
-    f_hook, bb_h = fit_font(hook_txt, 52, W - 120)
-    od.text((W // 2 - (bb_h[2] - bb_h[0]) // 2, 178), hook_txt, font=f_hook, fill=(248, 250, 252, 255), **dir_kw)
-
+    panel_top = H - 390
+    od.rounded_rectangle((56, panel_top, W - 56, H - 74), radius=42, fill=(5, 9, 20, 194), outline=(255, 255, 255, 44), width=2)
+    if speaker != "narrator":
+        badge_text = shape_ar(speaker_label)
+        badge_font, badge_box = fit_font(badge_text, 34, 400)
+        badge_w = badge_box[2] - badge_box[0] + 74
+        badge_h = badge_box[3] - badge_box[1] + 34
+        badge_x = (W - badge_w) // 2
+        badge_y = panel_top - badge_h // 2
+        glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ImageDraw.Draw(glow).rounded_rectangle(
+            (badge_x, badge_y, badge_x + badge_w, badge_y + badge_h), radius=badge_h // 2,
+            fill=(87, 181, 255, 150),
+        )
+        overlay.alpha_composite(glow.filter(ImageFilter.GaussianBlur(24)))
+        od = ImageDraw.Draw(overlay)
+        od.rounded_rectangle(
+            (badge_x, badge_y, badge_x + badge_w, badge_y + badge_h), radius=badge_h // 2,
+            fill=(12, 27, 49, 245), outline=(111, 204, 255, 255), width=3,
+        )
+        od.text(
+            (W // 2 - (badge_box[2] - badge_box[0]) // 2, badge_y + (badge_h - (badge_box[3] - badge_box[1])) // 2 - badge_box[1]),
+            badge_text, font=badge_font, fill=(224, 245, 255, 255), **dir_kw,
+        )
     words = beat_text.split()
     lines, cur = [], ""
     for w in words:
@@ -377,31 +443,34 @@ def make_subtitle_overlay(hook: str, beat_text: str, out_png: Path):
     if cur:
         lines.append(cur)
     lines = lines[:3]
-    start_y = H - 425
+    start_y = panel_top + 70
     for idx, ln in enumerate(lines):
         shaped = shape_ar(ln)
-        f_sub, bb = fit_font(shaped, 40, W - 120)
+        f_sub, bb = fit_font(shaped, 43, W - 140)
         od.text((W // 2 - (bb[2] - bb[0]) // 2, start_y + idx * 66), shaped, font=f_sub, fill=(241, 245, 249, 255), **dir_kw)
 
     overlay.save(out_png)
 
 
-async def synth_voice(text: str, out_mp3: Path):
+async def synth_voice(text: str, speaker: str, out_mp3: Path):
     try:
         import edge_tts
     except ImportError as e:
         raise RuntimeError("edge-tts is unavailable; install the workflow dependency before generating voice audio") from e
-    last_error = "no voice produced an audio file"
-    for voice in ("ar-LB-RamiNeural", "ar-SA-HamedNeural", "ar-SY-LaithNeural"):
-        try:
-            await edge_tts.Communicate(text, voice=voice, rate="-4%", pitch="-1Hz").save(str(out_mp3))
-            if out_mp3.exists() and out_mp3.stat().st_size > 3000:
-                return voice
-            last_error = "voice returned an empty or undersized audio file"
-        except Exception as e:
-            last_error = f"{type(e).__name__}: {e}"
-            print(f"edge-tts voice {voice} failed; trying next voice: {last_error}")
-    raise RuntimeError(f"All Arabic edge-tts voices failed. Last error: {last_error}")
+    voices = {
+        "narrator": "ar-LB-RamiNeural",
+        "hero": "ar-SA-HamedNeural",
+        "sage": "ar-SY-LaithNeural",
+        "female": "ar-EG-SalmaNeural",
+    }
+    voice = voices.get(speaker, voices["narrator"])
+    try:
+        await edge_tts.Communicate(text, voice=voice, rate="-4%", pitch="-1Hz").save(str(out_mp3))
+        if out_mp3.exists() and out_mp3.stat().st_size > 3000:
+            return voice
+        raise RuntimeError(f"edge-tts voice {voice} returned an empty or undersized audio file")
+    except Exception as e:
+        raise RuntimeError(f"edge-tts voice {voice} failed: {type(e).__name__}: {e}") from e
 
 
 def verify_media_qa(mp4: Path, min_dur: float = 20.0):
@@ -520,10 +589,8 @@ def main():
     data = groq_short(topic, published_list)
 
     title = data.get("title") or "حكاية أنمي تاريخي | أثر #Shorts"
-    hook = data.get("hook") or "تأملات أثر"
     mood = data.get("mood") or "night_wind"
     beats = data["beats"]
-    scene_prompts = data["scene_prompts"]
 
     music = WORK / "music.wav"
     make_cinematic_soundscape(music, 40.0, mood=mood)
@@ -538,9 +605,11 @@ def main():
     ]
 
     seg_videos = []
-    for idx, beat_txt in enumerate(beats):
+    for idx, beat in enumerate(beats):
+        beat_txt = beat["text"]
+        speaker = beat["speaker"]
         mp3 = WORK / f"beat_{idx}.mp3"
-        asyncio.run(synth_voice(beat_txt, mp3))
+        asyncio.run(synth_voice(beat_txt, speaker, mp3))
         dur = float(subprocess.run(
             ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(mp3)],
             capture_output=True, text=True, check=True,
@@ -548,8 +617,8 @@ def main():
 
         raw_scene = WORK / f"raw_scene_{idx}.png"
         sub_overlay = WORK / f"overlay_{idx}.png"
-        fetch_vertical_anime_scene(scene_prompts[idx % len(scene_prompts)], raw_scene, seed_offset=idx * 41)
-        make_subtitle_overlay(hook, beat_txt, sub_overlay)
+        fetch_vertical_anime_scene(beat["visual_prompt"], raw_scene, seed_offset=idx * 41)
+        make_subtitle_overlay(beat_txt, speaker, beat["speaker_label"], sub_overlay)
 
         seg_mp4 = WORK / f"seg_{idx}.mp4"
         seg_dur = dur + 0.55

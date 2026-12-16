@@ -7,7 +7,9 @@ Refaiy Gaming V3 — High-Res Viral Gaming Shorts (1080x1920, 30 FPS)
 - Consumes approved gaming research rows and updates agent_roster
 """
 import asyncio
+import base64
 import datetime
+import io
 import json
 import math
 import os
@@ -17,6 +19,7 @@ import struct
 import subprocess
 import time
 import urllib.parse
+import urllib.error
 import urllib.request
 import wave
 from PIL import Image, ImageDraw, ImageFont, ImageStat
@@ -228,25 +231,50 @@ def make_pop_whoosh(path, dur=0.22):
 
 def fetch_bg_image(prompt_txt, idx):
     out_path = os.path.join(WORK_DIR, f"bg_{idx}.png")
-    seed = random.randint(1000, 999999) + idx * 37
-    q = urllib.parse.quote(
-        f"{prompt_txt}, vertical 9:16, vibrant neon gaming cinema art, unreal engine 5 lighting, ultra detailed, no text, no watermark"
-    )
-    url = f"https://image.pollinations.ai/prompt/{q}?width=1080&height=1920&model=flux&enhance=true&nologo=true&seed={seed}"
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=35) as resp:
-            data = resp.read()
-        if len(data) > 15000:
-            raw_path = os.path.join(WORK_DIR, f"bg_raw_{idx}.jpg")
-            with open(raw_path, "wb") as f:
-                f.write(data)
-            im = Image.open(raw_path).convert("RGB").resize((1080, 1920), Image.Resampling.LANCZOS)
-            if max(ImageStat.Stat(im).stddev) > 8.0:
-                im.save(out_path, quality=95)
-                return out_path
-    except Exception as e:
-        print(f"Procedural neon bg for {idx}: {e}")
+    account_id = os.environ.get("CF_ACCOUNT_ID", "")
+    api_token = os.environ.get("CF_API_TOKEN", "")
+    if not account_id or not api_token:
+        last_error = "CF_ACCOUNT_ID or CF_API_TOKEN is missing"
+        print(f"Cloudflare Workers AI unavailable: {last_error}")
+    else:
+        url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/@cf/black-forest-labs/flux-1-schnell"
+        prompt = (
+            f"{prompt_txt}, vertical 9:16, vibrant neon gaming cinema art, "
+            "unreal engine 5 lighting, ultra detailed, no text, no watermark"
+        )
+        payload = json.dumps({"prompt": prompt, "width": 1080, "height": 1920, "num_steps": 4}).encode("utf-8")
+        last_error = "Cloudflare Workers AI returned no usable image"
+        for attempt in range(2):
+            try:
+                req = urllib.request.Request(
+                    url, data=payload, method="POST",
+                    headers={"Authorization": f"Bearer {api_token}", "Content-Type": "application/json"},
+                )
+                with urllib.request.urlopen(req, timeout=90) as response:
+                    body = response.read()
+                    content_type = response.headers.get("Content-Type", "").lower()
+                if content_type.startswith("image/") or body.startswith((b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff", b"GIF8")) or body[8:12] == b"WEBP":
+                    image_bytes = body
+                else:
+                    data = json.loads(body.decode("utf-8"))
+                    encoded = ((data.get("result") or {}).get("image") if isinstance(data, dict) else None)
+                    if not encoded:
+                        raise RuntimeError(f"Cloudflare response did not contain result.image: {data}")
+                    if encoded.startswith("data:") and "," in encoded:
+                        encoded = encoded.split(",", 1)[1]
+                    image_bytes = base64.b64decode(encoded, validate=True)
+                im = Image.open(io.BytesIO(image_bytes)).convert("RGB").resize((1080, 1920), Image.Resampling.LANCZOS)
+                if max(ImageStat.Stat(im).stddev) > 8.0:
+                    im.save(out_path, format="PNG")
+                    return out_path
+                last_error = "Cloudflare Workers AI image was nearly blank (HTTP 200)"
+            except urllib.error.HTTPError as e:
+                response_error = e.read().decode("utf-8", errors="replace")
+                last_error = f"HTTP {e.code}: {response_error}"
+            except Exception as e:
+                last_error = f"{type(e).__name__}: {e}"
+            print(f"Cloudflare Workers AI attempt {attempt + 1}/2 failed for scene {idx}: {last_error}")
+    print(f"Using procedural gaming background after Cloudflare Workers AI failures: {last_error}")
 
     palettes = [
         ((10, 14, 30), (0, 245, 212), (99, 102, 241)),
