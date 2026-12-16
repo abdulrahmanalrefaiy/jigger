@@ -28,6 +28,10 @@ import edge_tts
 from gtts import gTTS
 
 GROQ_KEY = os.environ["GROQ_API_KEY"]
+AI_W, AI_H = 576, 1024
+ai_images_ok = 0
+fallback_count = 0
+total_scenes = 0
 SUPA_URL = "https://gwhwevsjfrqewvoeaquz.supabase.co"
 SUPA_KEY = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
 TG_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
@@ -40,6 +44,15 @@ VOICE_A = "en-US-AndrewNeural"
 VOICE_B = "en-US-AvaNeural"
 WORK_DIR = "/tmp/viral_short"
 os.makedirs(WORK_DIR, exist_ok=True)
+
+
+def require_ai_images():
+    if fallback_count or ai_images_ok < total_scenes or total_scenes == 0:
+        raise RuntimeError(
+            f"Refusing to publish: AI images {ai_images_ok}/{total_scenes}, "
+            f"procedural fallbacks {fallback_count}"
+        )
+
 
 TOPICS = [
     "Why GTA 6 AI NPCs might actually remember every crime you commit",
@@ -253,7 +266,7 @@ def try_huggingface_flux_fallback(prompt, out_path):
             "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell",
             data=json.dumps({
                 "inputs": prompt,
-                "parameters": {"width": 1080, "height": 1920, "num_inference_steps": 4},
+                "parameters": {"width": AI_W, "height": AI_H, "num_inference_steps": 4},
             }).encode("utf-8"),
             method="POST",
             headers={
@@ -278,6 +291,8 @@ def try_huggingface_flux_fallback(prompt, out_path):
 
 
 def fetch_bg_image(prompt_txt, idx):
+    global ai_images_ok, fallback_count, total_scenes
+    total_scenes += 1
     out_path = os.path.join(WORK_DIR, f"bg_{idx}.png")
     shot_direction = (
         "atmospheric wide establishing shot of a neon cyberpunk game world",
@@ -298,7 +313,7 @@ def fetch_bg_image(prompt_txt, idx):
         print(f"Cloudflare Workers AI unavailable: {last_error}")
     else:
         url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/@cf/black-forest-labs/flux-1-schnell"
-        payload = json.dumps({"prompt": prompt, "width": 1080, "height": 1920, "num_steps": 4}).encode("utf-8")
+        payload = json.dumps({"prompt": prompt, "width": AI_W, "height": AI_H, "num_steps": 4}).encode("utf-8")
         last_error = "Cloudflare Workers AI returned no usable image"
         for attempt in range(2):
             http_status = None
@@ -327,6 +342,7 @@ def fetch_bg_image(prompt_txt, idx):
                 im = Image.open(io.BytesIO(image_bytes)).convert("RGB").resize((1080, 1920), Image.Resampling.LANCZOS)
                 if max(ImageStat.Stat(im).stddev) > 8.0:
                     im.save(out_path, format="PNG")
+                    ai_images_ok += 1
                     return out_path
                 last_error = "Cloudflare Workers AI image was nearly blank (HTTP 200)"
                 print('Cloudflare Workers AI HTTP 200 error JSON: {"error":"image is blank or nearly blank"}')
@@ -347,7 +363,9 @@ def fetch_bg_image(prompt_txt, idx):
                 print(f"Cloudflare Workers AI HTTP {http_status or 'unavailable'} error JSON: {json.dumps(error_json, ensure_ascii=False)}")
             print(f"Cloudflare Workers AI attempt {attempt + 1}/2 failed for scene {idx}: {last_error}")
     if try_huggingface_flux_fallback(prompt, out_path):
+        ai_images_ok += 1
         return out_path
+    fallback_count += 1
     print(f"Using procedural gaming background after Cloudflare Workers AI failures: {last_error}")
 
     palettes = [
@@ -656,6 +674,7 @@ if __name__ == "__main__":
     script = generate_script(topic, published_list)
     print("TITLE:", script["title"])
     mp4 = build_video(script)
+    require_ai_images()
     print("VIDEO_DUR:", get_duration(mp4))
     url = upload_youtube(mp4, script["title"], script.get("description", ""))
     print("PUBLISHED:", url)

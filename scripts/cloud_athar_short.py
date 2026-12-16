@@ -12,10 +12,23 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageStat, features
 from media_metadata import DuplicateMetadataError, finalize_metadata, history_entry, prompt_guidance
 
 W, H, FPS = 1080, 1920, 24
+AI_W, AI_H = 576, 1024
+ai_images_ok = 0
+fallback_count = 0
+total_scenes = 0
 WORK = Path("/tmp/athar_short")
 WORK.mkdir(parents=True, exist_ok=True)
 OUT_MP4 = WORK / "athar_short.mp4"
 SB_URL = "https://gwhwevsjfrqewvoeaquz.supabase.co"
+
+
+def require_ai_images():
+    if fallback_count or ai_images_ok < total_scenes or total_scenes == 0:
+        raise RuntimeError(
+            f"Refusing to publish: AI images {ai_images_ok}/{total_scenes}, "
+            f"procedural fallbacks {fallback_count}"
+        )
+
 
 BANNED_AI_PHRASES = [
     "دعونا نغوص", "في خضم", "في نهاية المطاف", "تجدر الإشارة",
@@ -368,7 +381,7 @@ def try_huggingface_flux_fallback(prompt: str, out_png: Path) -> bool:
             "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell",
             data=json.dumps({
                 "inputs": prompt,
-                "parameters": {"width": W, "height": H, "num_inference_steps": 4},
+                "parameters": {"width": AI_W, "height": AI_H, "num_inference_steps": 4},
             }).encode("utf-8"),
             method="POST",
             headers={
@@ -393,6 +406,8 @@ def try_huggingface_flux_fallback(prompt: str, out_png: Path) -> bool:
 
 
 def fetch_vertical_anime_scene(prompt: str, out_png: Path, seed_offset: int = 0):
+    global ai_images_ok, fallback_count, total_scenes
+    total_scenes += 1
     anime_style = (
         f"{prompt}, high quality historical anime cinema frame, Studio Ghibli and Makoto Shinkai inspired aesthetic, "
         "vertical 9:16 composition, rich atmospheric lighting, ultra sharp 4k cel-shaded anime art, no text, no watermark, no subtitles"
@@ -406,8 +421,8 @@ def fetch_vertical_anime_scene(prompt: str, out_png: Path, seed_offset: int = 0)
         url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/@cf/black-forest-labs/flux-1-schnell"
         payload = json.dumps({
             "prompt": anime_style,
-            "width": W,
-            "height": H,
+            "width": AI_W,
+            "height": AI_H,
             "num_steps": 4,
         }).encode("utf-8")
         last_error = "Cloudflare Workers AI returned no usable image"
@@ -438,6 +453,7 @@ def fetch_vertical_anime_scene(prompt: str, out_png: Path, seed_offset: int = 0)
                 im = Image.open(io.BytesIO(image_bytes)).convert("RGB").resize((W, H), Image.Resampling.LANCZOS)
                 if max(ImageStat.Stat(im).stddev) > 8.0:
                     im.save(out_png, format="PNG")
+                    ai_images_ok += 1
                     return
                 last_error = "Cloudflare Workers AI image was nearly blank (HTTP 200)"
                 print('Cloudflare Workers AI HTTP 200 error JSON: {"error":"image is blank or nearly blank"}')
@@ -458,7 +474,9 @@ def fetch_vertical_anime_scene(prompt: str, out_png: Path, seed_offset: int = 0)
                 print(f"Cloudflare Workers AI HTTP {http_status or 'unavailable'} error JSON: {json.dumps(error_json, ensure_ascii=False)}")
             print(f"Cloudflare Workers AI attempt {attempt + 1}/2 failed: {last_error}")
     if try_huggingface_flux_fallback(anime_style, out_png):
+        ai_images_ok += 1
         return
+    fallback_count += 1
     print(f"Using generated background fallback after Cloudflare Workers AI failures: {last_error}")
     bg = Image.new("RGB", (W, H), (10, 14, 28))
     glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -769,6 +787,7 @@ def main():
     ])
     subprocess.run(final_cmd, check=True)
 
+    require_ai_images()
     qa_str = verify_media_qa(OUT_MP4, min_dur=20.0)
     yt_url = upload_short(OUT_MP4, title, description)
     log_athar_agents(title, description, topic, yt_url, qa_str)

@@ -12,10 +12,23 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageStat
 from media_metadata import DuplicateMetadataError, finalize_metadata, history_entry, prompt_guidance
 
 W, H, FPS = 1080, 1920, 30
+AI_W, AI_H = 576, 1024
+ai_images_ok = 0
+fallback_count = 0
+total_scenes = 0
 WORK = Path("/tmp/jigger_cloud_reel")
 WORK.mkdir(parents=True, exist_ok=True)
 OUT_MP4 = WORK / "jigger_short.mp4"
 SB_URL = "https://gwhwevsjfrqewvoeaquz.supabase.co"
+
+
+def require_ai_images():
+    if fallback_count or ai_images_ok < total_scenes or total_scenes == 0:
+        raise RuntimeError(
+            f"Refusing to publish: AI images {ai_images_ok}/{total_scenes}, "
+            f"procedural fallbacks {fallback_count}"
+        )
+
 
 TOPICS = [
     "3 numbers every bar manager checks before locking up at 2 AM (speed-rail variance, top-5 par levels, 30-sec bottle log)",
@@ -305,7 +318,43 @@ def audio_crossfade_graph(segment_count: int):
     return ";".join(filters)
 
 
+def try_huggingface_flux_fallback(prompt: str, out_png: Path) -> bool:
+    token = os.environ.get("HF_TOKEN", "").strip()
+    if not token:
+        print("HF_TOKEN is unset; skipping Hugging Face image fallback")
+        return False
+    try:
+        req = urllib.request.Request(
+            "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell",
+            data=json.dumps({
+                "inputs": prompt,
+                "parameters": {"width": AI_W, "height": AI_H, "num_inference_steps": 4},
+            }).encode("utf-8"),
+            method="POST",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Content-Type": "application/json",
+                "Accept": "image/png",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=120) as response:
+            image_bytes = response.read()
+        image = Image.open(io.BytesIO(image_bytes))
+        image.verify()
+        image = Image.open(io.BytesIO(image_bytes)).convert("RGB").resize((W, H), Image.Resampling.LANCZOS)
+        if max(ImageStat.Stat(image).stddev) <= 8.0:
+            raise RuntimeError("generated image is nearly blank")
+        image.save(out_png, format="PNG")
+        print("Using Hugging Face FLUX.1-schnell image fallback")
+        return True
+    except Exception as error:
+        print(f"Hugging Face FLUX.1-schnell image fallback failed: {type(error).__name__}: {error}")
+        return False
+
+
 def fetch_bar_scene(prompt: str, out_png: Path, idx: int):
+    global ai_images_ok, fallback_count, total_scenes
+    total_scenes += 1
     shot_direction = (
         "atmospheric wide establishing shot of the luxury cocktail bar",
         "intimate medium over-the-shoulder shot of bartender and live inventory app",
@@ -322,7 +371,7 @@ def fetch_bar_scene(prompt: str, out_png: Path, idx: int):
     last_error = "CF_API_TOKEN is missing" if not api_token else "Cloudflare Workers AI returned no usable image"
     if api_token:
         url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/@cf/black-forest-labs/flux-1-schnell"
-        payload = json.dumps({"prompt": full, "width": W, "height": H, "num_steps": 4}).encode("utf-8")
+        payload = json.dumps({"prompt": full, "width": AI_W, "height": AI_H, "num_steps": 4}).encode("utf-8")
         for attempt in range(2):
             http_status = None
             body = b""
@@ -350,6 +399,7 @@ def fetch_bar_scene(prompt: str, out_png: Path, idx: int):
                 image = Image.open(io.BytesIO(image_bytes)).convert("RGB").resize((W, H), Image.Resampling.LANCZOS)
                 if max(ImageStat.Stat(image).stddev) > 8.0:
                     image.save(out_png, format="PNG")
+                    ai_images_ok += 1
                     return
                 last_error = "Workers AI image was nearly blank (HTTP 200)"
                 print('Cloudflare Workers AI HTTP 200 error JSON: {"error":"image is blank or nearly blank"}')
@@ -369,6 +419,10 @@ def fetch_bar_scene(prompt: str, out_png: Path, idx: int):
                     error_json = {"error": last_error}
                 print(f"Cloudflare Workers AI HTTP {http_status or 'unavailable'} error JSON: {json.dumps(error_json, ensure_ascii=False)}")
             print(f"Cloudflare Workers AI attempt {attempt + 1}/2 failed for scene {idx}: {last_error}")
+    if try_huggingface_flux_fallback(full, out_png):
+        ai_images_ok += 1
+        return
+    fallback_count += 1
     print(f"Using BarMX cinematic fallback after Workers AI failure: {last_error}")
     bg = Image.new("RGB", (W, H), (14, 10, 8))
     glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -613,6 +667,7 @@ def main():
     ])
     subprocess.run(final_cmd, check=True)
 
+    require_ai_images()
     qa_summary = verify_media_qa(OUT_MP4)
     yt_url = upload_youtube(OUT_MP4, story["title"], story["description"])
     log_production(story["title"], story["description"], topic, yt_url, qa_summary)
