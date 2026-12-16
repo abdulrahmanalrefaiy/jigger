@@ -506,17 +506,17 @@
 
       const syncBrowser = document.getElementById("sb-chat-sync")?.checked;
       let payloadCmd = cmd;
-      if (syncBrowser && latestBrowserState) {
-        const ctx = {
+      if (syncBrowser) {
+        const ctx = latestBrowserState ? {
           url: latestBrowserState.final_url || latestBrowserState.url,
           title: latestBrowserState.title,
           inputs: (latestBrowserState.inputs || []).slice(0, 10),
           buttons: (latestBrowserState.buttons || []).slice(0, 12),
           text_preview: (latestBrowserState.extract || "").slice(0, 1200),
-        };
+        } : { status: "ready", note: "لا توجد لقطة سابقة بعد، يمكنك فتح أي رابط يطلبه المستخدم." };
         payloadCmd += `\n\n[سياق المتصفح السحابي الحالي]\n${JSON.stringify(ctx, null, 0)}\n` +
-          `[تعليمة]: إذا طلب المستخدم فتح رابط أو البحث أو الضغط أو تعبئة حقل في المتصفح، أضف في آخر سطر من ردك بصيغة JSON واحدة:\n` +
-          `BROWSER_ACTION: {"url":"https://...","goal":"وصف المهمة","actions":[{"type":"fill","selector":"...","value":"..."},{"type":"click","selector":"..."}]}`;
+          `[تعليمة]: إذا طلب المستخدم فتح رابط أو موقع أو البحث أو الضغط أو تعبئة حقل، أضف في آخر سطر من ردك:\n` +
+          `BROWSER_ACTION: {"url":"https://...","goal":"وصف المهمة","actions":[]}`;
       }
 
       const res = await callCmd({ command: payloadCmd, session_id: sessionId, history: chatHistory, concise: true });
@@ -524,16 +524,28 @@
       if (res.session_id) sessionId = res.session_id;
       let reply = res.reply || res.error || "تعذر الرد";
 
-      const actionMatch = reply.match(/BROWSER_ACTION:\s*(\{[\s\S]*\})/);
+      const actionMatch = reply.match(/BROWSER_ACTION:\s*(\{[\s\S]*?\})/);
+      let triggered = false;
       if (actionMatch) {
         try {
           const act = JSON.parse(actionMatch[1]);
-          reply = reply.replace(/BROWSER_ACTION:\s*\{[\s\S]*\}/, "").trim() + "\n\n🚀 تم إرسال الأمر للمتصفح السحابي تلقائياً...";
+          reply = reply.replace(/BROWSER_ACTION:\s*\{[\s\S]*?\}/, "").trim() + "\n\n🚀 تم إرسال الأمر للمتصفح السحابي تلقائياً...";
           if (act.url) document.getElementById("sb-url").value = act.url;
           if (act.goal) document.getElementById("sb-goal").value = act.goal;
           if (act.actions) document.getElementById("sb-actions").value = JSON.stringify(act.actions);
           runSharedBrowser();
+          triggered = true;
         } catch (e) {}
+      }
+      if (!triggered && syncBrowser && /(افتح|تصفح|ادخل|open|browse)/i.test(rawCmd)) {
+        const urlMatch = rawCmd.match(/https?:\/\/[^\s]+|(?:[a-z0-9-]+\.)+(?:com|dev|org|net|io|ai|co)(?:\/[^\s]*)?/i);
+        if (urlMatch) {
+          const u = urlMatch[0].startsWith("http") ? urlMatch[0] : "https://" + urlMatch[0];
+          document.getElementById("sb-url").value = u;
+          document.getElementById("sb-goal").value = rawCmd;
+          runSharedBrowser();
+          reply += `\n\n🚀 تم تشغيل المتصفح السحابي على ${u}`;
+        }
       }
 
       appendMsg("assistant", reply);

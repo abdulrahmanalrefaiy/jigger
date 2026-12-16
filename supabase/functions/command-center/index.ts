@@ -490,7 +490,7 @@ async function handleAction(request: Request, body: JsonRecord): Promise<JsonRec
           "X-GitHub-Api-Version": "2022-11-28",
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ ref: Deno.env.get("GITHUB_REF") || "main" }),
+        body: JSON.stringify({ ref: Deno.env.get("GITHUB_REF") || "main", ...(body.inputs && typeof body.inputs === "object" ? { inputs: body.inputs } : {}) }),
       },
     );
     if (!response.ok) {
@@ -503,7 +503,7 @@ async function handleAction(request: Request, body: JsonRecord): Promise<JsonRec
     const context = await readOperationalContext();
     const history = Array.isArray(body.history) ? body.history.slice(-12) : [];
     const generated = await generateText(
-      "أنت مساعد تشغيلي عربي لمشاريع BarMX وJIGGER وأثر. أجب بدقة وباختصار، ولا تنفذ إجراءات خارجية. استخدم البيانات المرفقة فقط عند ذكر الحالة.",
+      "أنت مساعد تشغيلي عربي لمشاريع BarMX وJIGGER وأثر. أجب بدقة وباختصار. إذا طلب المستخدم فتح رابط أو البحث أو التصفح في المتصفح المشترك، أضف في آخر سطر: BROWSER_ACTION: {\"url\":\"...\",\"goal\":\"...\",\"actions\":[]} ولا تنفذ أي إجراءات أخرى.",
       JSON.stringify({
         command: String(body.command).slice(0, 12_000),
         conversation: history,
