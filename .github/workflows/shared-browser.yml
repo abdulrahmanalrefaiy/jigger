@@ -10,8 +10,16 @@ on:
         description: 'Task or inspection goal'
         required: false
         default: 'فحص الصفحة واقتراح تحسينات تسويقية ومالية'
+      actions:
+        description: 'Optional JSON actions array'
+        required: false
+        default: '[]'
   schedule:
     - cron: '0 */8 * * *'
+
+permissions:
+  contents: write
+
 jobs:
   browse:
     runs-on: ubuntu-latest
@@ -22,9 +30,10 @@ jobs:
           python-version: '3.11'
       - run: pip install -q playwright && playwright install chromium
       - env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python3 scripts/shared_browser_agent.py "${{ github.event.inputs.url || 'https://barmx.pages.dev' }}" "${{ github.event.inputs.goal || 'فحص وتحليل تلقائي أوفلاين' }}"
+        run: python3 scripts/shared_browser_agent.py "${{ github.event.inputs.url || 'https://barmx.pages.dev' }}" "${{ github.event.inputs.goal || 'فحص وتحليل تلقائي أوفلاين' }}" '${{ github.event.inputs.actions || '[]' }}'
       - run: |
           git config user.name "BarMX-Brain"
           git config user.email "bot@barmx.pages.dev"

@@ -530,15 +530,62 @@
   </script>
 
 <section id="shared-browser-panel" style="margin:20px 0;padding:16px;border:1px solid #334155;border-radius:12px;background:#0f172a;color:#f8fafc;direction:rtl">
-  <h3 style="margin-top:0">🌐 المتصفح المشترك ومصنع المشاريع (أونلاين / أوفلاين)</h3>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-    <input id="sb-url" value="https://barmx.pages.dev" placeholder="رابط الصفحة" style="flex:1;min-width:200px;padding:8px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff">
-    <input id="sb-goal" placeholder="المهمة (مثال: فحص المبيعات / بحث منافسين / تحضير عرض عميل)" style="flex:2;min-width:240px;padding:8px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff">
-    <button onclick="dispatchWf('shared-browser.yml')" style="padding:8px 14px;border-radius:8px;background:#2563eb;color:#fff;border:none;cursor:pointer">🚀 تشغيل المتصفح المشترك</button>
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+    <h3 style="margin:0">🌐 المتصفح السحابي المشترك (يفتح أي موقع خارجي + تحكم AI)</h3>
+    <div style="display:flex;gap:8px">
+      <button onclick="loadBrowserSnapshot()" style="padding:6px 12px;border-radius:8px;background:#334155;color:#fff;border:none;cursor:pointer">🔄 تحديث اللقطة</button>
+      <a id="sb-ext-link" href="https://barmx.pages.dev" target="_blank" rel="noopener" style="padding:6px 12px;border-radius:8px;background:#1e293b;color:#93c5fd;text-decoration:none;border:1px solid #475569">↗️ فتح بتبويب</a>
+    </div>
   </div>
-  <p style="font-size:13px;color:#94a3b8;margin:4px 0">يعمل أونلاين عند طلبك وأوفلاين كل 8 ساعات تلقائياً لحسابك، ويرسل التقرير لتليغرام ولوحة التحكم.</p>
-  <img src="/browser_state/browser_latest.png" onerror="this.style.display='none'" style="max-width:100%;border-radius:8px;margin-top:8px;border:1px solid #334155">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+    <input id="sb-url" value="https://barmx.pages.dev" placeholder="أي رابط خارجي (مثال: https://news.ycombinator.com)" style="flex:1;min-width:220px;padding:8px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff">
+    <input id="sb-goal" placeholder="المهمة للذكاء الاصطناعي (مثال: ابحث عن X أو افحص الصفحة)" style="flex:2;min-width:240px;padding:8px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff">
+    <button onclick="runSharedBrowser()" style="padding:8px 14px;border-radius:8px;background:#2563eb;color:#fff;border:none;cursor:pointer;font-weight:bold">🚀 تشغيل المتصفح</button>
+  </div>
+  <textarea id="sb-actions" rows="2" placeholder='أوامر يدوية اختيارية JSON، مثال: [{"type":"fill","selector":"input[name=q]","value":"BarMX"},{"type":"press","value":"Enter"}]' style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#cbd5e1;font-family:monospace;font-size:12px;margin-bottom:10px"></textarea>
+  <div id="sb-meta" style="font-size:13px;color:#94a3b8;margin-bottom:8px">بانتظار تحميل آخر لقطة...</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;align-items:start">
+    <img id="sb-img" src="/public/browser_state/browser_latest.png" onerror="this.style.display='none'" style="width:100%;border-radius:8px;border:1px solid #334155">
+    <div style="background:#1e293b;padding:10px;border-radius:8px;border:1px solid #334155;max-height:420px;overflow:auto;font-size:12px">
+      <div style="font-weight:bold;margin-bottom:6px;color:#38bdf8">📋 الحقول والأزرار المكتشفة + النص:</div>
+      <div id="sb-dom" style="margin-bottom:8px;color:#e2e8f0"></div>
+      <pre id="sb-extract" style="white-space:pre-wrap;color:#cbd5e1;margin:0;font-family:inherit"></pre>
+    </div>
+  </div>
 </section>
+<script>
+async function runSharedBrowser() {
+  const url = (document.getElementById("sb-url").value || "").trim() || "https://barmx.pages.dev";
+  const goal = (document.getElementById("sb-goal").value || "").trim() || "فحص الصفحة واستخراج العناصر";
+  const actions = (document.getElementById("sb-actions").value || "[]").trim() || "[]";
+  document.getElementById("sb-ext-link").href = url;
+  toast("⏳ جاري تشغيل المتصفح السحابي على: " + url);
+  const res = await callCmd({ action: "dispatch_workflow", workflow: "shared-browser.yml", inputs: { url, goal, actions } });
+  if (res.ok) {
+    toast("✅ بدأ المتصفح السحابي، اضغط تحديث اللقطة بعد ~25 ثانية");
+    setTimeout(loadBrowserSnapshot, 25000);
+  } else {
+    toast("⚠️ " + (res.error || "فشل التشغيل"));
+  }
+}
+async function loadBrowserSnapshot() {
+  const img = document.getElementById("sb-img");
+  img.style.display = "block";
+  img.src = "/public/browser_state/browser_latest.png?t=" + Date.now();
+  try {
+    const r = await fetch("/public/browser_state/browser_report.json?t=" + Date.now());
+    if (!r.ok) return;
+    const d = await r.json();
+    document.getElementById("sb-meta").textContent = `🔗 ${d.final_url || d.url} | 📄 ${d.title || "-"} | 🕒 ${d.updated_at || ""}`;
+    document.getElementById("sb-ext-link").href = d.final_url || d.url || "#";
+    const ins = (d.inputs || []).slice(0, 8).map(i => `<span style="display:inline-block;background:#0f172a;padding:2px 6px;margin:2px;border-radius:4px;border:1px solid #475569">${i.selector} (${i.placeholder || i.name || i.type})</span>`).join("");
+    const btns = (d.buttons || []).slice(0, 8).map(b => `<span style="display:inline-block;background:#0f172a;padding:2px 6px;margin:2px;border-radius:4px;border:1px solid #3b82f6">${b.text || b.selector}</span>`).join("");
+    document.getElementById("sb-dom").innerHTML = (ins ? `<div>حقول: ${ins}</div>` : "") + (btns ? `<div style="margin-top:4px">أزرار: ${btns}</div>` : "");
+    document.getElementById("sb-extract").textContent = (d.extract || "").slice(0, 2000);
+  } catch (e) {}
+}
+loadBrowserSnapshot();
+</script>
 
 </body>
 </html>

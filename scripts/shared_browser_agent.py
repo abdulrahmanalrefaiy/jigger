@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-import os, sys, json, urllib.request
+import os, sys, json, time, urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
 
 def fetch_via_jina(url: str) -> str:
@@ -7,28 +8,131 @@ def fetch_via_jina(url: str) -> str:
     with urllib.request.urlopen(req, timeout=45) as r:
         return r.read().decode("utf-8", errors="ignore")[:6000]
 
-def run_browser_task(url: str, goal: str, out_dir: Path):
+def groq_plan_actions(url: str, goal: str, dom_summary: dict) -> list:
+    api_key = os.getenv("GROQ_API_KEY", "").strip()
+    if not api_key or not goal.strip():
+        return []
+    prompt = (
+        f"You are controlling a Chromium browser on {url}.\n"
+        f"Goal: {goal}\n"
+        f"Visible inputs: {json.dumps(dom_summary.get('inputs', [])[:15], ensure_ascii=False)}\n"
+        f"Visible buttons/links: {json.dumps(dom_summary.get('buttons', [])[:20], ensure_ascii=False)}\n"
+        "Return ONLY a JSON array of up to 5 safe UI actions to accomplish the goal, e.g.:\n"
+        '[{"type":"fill","selector":"input[name=q]","value":"hello"},{"type":"click","selector":"button[type=submit]"},{"type":"wait","ms":1500}]\n'
+        "Supported types: fill, click, press, wait, scroll. If no action is needed (read-only inspection), return []."
+    )
+    try:
+        req = urllib.request.Request(
+            "https://api.groq.com/openai/v1/chat/completions",
+            data=json.dumps({
+                "model": "llama-3.3-70b-versatile",
+                "messages": [{"role": "user", "content": prompt}],
+                "temperature": 0.1,
+                "max_tokens": 500,
+            }).encode("utf-8"),
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+        )
+        with urllib.request.urlopen(req, timeout=25) as r:
+            txt = json.loads(r.read().decode("utf-8"))["choices"][0]["message"]["content"].strip()
+        m = __import__("re").search(r"\[.*\]", txt, __import__("re").S)
+        return json.loads(m.group(0)) if m else []
+    except Exception:
+        return []
+
+def run_browser_task(url: str, goal: str, actions_json: str, out_dir: Path):
     out_dir.mkdir(parents=True, exist_ok=True)
-    report = {"url": url, "goal": goal, "mode": "offline_or_cloud", "title": "", "screenshot": "", "extract": ""}
+    report = {
+        "url": url,
+        "goal": goal,
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+        "mode": "playwright_chromium",
+        "title": "",
+        "final_url": url,
+        "screenshot": "/public/browser_state/browser_latest.png",
+        "actions_executed": [],
+        "inputs": [],
+        "buttons": [],
+        "extract": "",
+    }
     try:
         from playwright.sync_api import sync_playwright
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True)
-            page = browser.new_page(viewport={"width": 1280, "height": 800})
+            context = browser.new_context(viewport={"width": 1280, "height": 800}, user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36")
+            page = context.new_page()
             page.goto(url, wait_until="domcontentloaded", timeout=45000)
+            page.wait_for_timeout(1500)
+
+            def collect_dom():
+                return page.evaluate("""() => {
+                    const inputs = Array.from(document.querySelectorAll('input, textarea, select')).slice(0, 25).map(el => ({
+                        tag: el.tagName.toLowerCase(),
+                        type: el.type || '',
+                        name: el.name || '',
+                        id: el.id || '',
+                        placeholder: el.placeholder || '',
+                        selector: el.id ? '#' + el.id : (el.name ? `${el.tagName.toLowerCase()}[name="${el.name}"]` : el.tagName.toLowerCase())
+                    }));
+                    const buttons = Array.from(document.querySelectorAll('button, a[href], input[type="submit"]')).slice(0, 30).map(el => ({
+                        tag: el.tagName.toLowerCase(),
+                        text: (el.innerText || el.value || el.getAttribute('aria-label') || '').trim().slice(0, 60),
+                        href: el.getAttribute('href') || '',
+                        selector: el.id ? '#' + el.id : (el.getAttribute('name') ? `[name="${el.getAttribute('name')}"]` : '')
+                    })).filter(x => x.text || x.selector);
+                    return { inputs, buttons };
+                }""")
+
+            dom = collect_dom()
+            actions = []
+            if actions_json and actions_json.strip() not in ("", "[]"):
+                try:
+                    actions = json.loads(actions_json)
+                except Exception:
+                    actions = []
+            elif any(k in goal.lower() for k in ["ابحث", "اكتب", "عبئ", "اضغط", "click", "fill", "search", "type", "submit"]):
+                actions = groq_plan_actions(url, goal, dom)
+
+            for act in actions[:8]:
+                t = (act.get("type") or "").lower()
+                sel = act.get("selector") or ""
+                val = str(act.get("value") or "")
+                try:
+                    if t == "fill" and sel:
+                        page.locator(sel).first.fill(val, timeout=8000)
+                    elif t == "click" and sel:
+                        page.locator(sel).first.click(timeout=8000)
+                    elif t == "press":
+                        if sel:
+                            page.locator(sel).first.press(val or "Enter", timeout=8000)
+                        else:
+                            page.keyboard.press(val or "Enter")
+                    elif t == "wait":
+                        page.wait_for_timeout(min(int(act.get("ms") or 1500), 8000))
+                    elif t == "scroll":
+                        page.mouse.wheel(0, int(act.get("y") or 600))
+                    report["actions_executed"].append({"ok": True, **act})
+                    page.wait_for_timeout(800)
+                except Exception as ae:
+                    report["actions_executed"].append({"ok": False, "error": str(ae)[:120], **act})
+
+            dom = collect_dom()
             report["title"] = page.title()
+            report["final_url"] = page.url
+            report["inputs"] = dom["inputs"]
+            report["buttons"] = dom["buttons"]
             shot = out_dir / "browser_latest.png"
             page.screenshot(path=str(shot), full_page=False)
-            report["screenshot"] = str(shot)
             report["extract"] = page.inner_text("body")[:4000]
             browser.close()
-    except Exception:
+    except Exception as e:
+        report["mode"] = "jina_fallback"
+        report["error"] = str(e)[:300]
         report["extract"] = fetch_via_jina(url)
 
     (out_dir / "browser_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     tg_tok, tg_chat = os.getenv("TELEGRAM_BOT_TOKEN"), os.getenv("TELEGRAM_CHAT_ID")
     if tg_tok and tg_chat:
-        msg = f"🌐 المتصفح المشترك أنجز المهمة:\n🔗 {url}\n🎯 {goal}\n📄 العنوان: {report['title'] or 'نص مستخرج'}"
+        msg = f"🌐 المتصفح المشترك أنجز المهمة:\n🔗 {report['final_url']}\n🎯 {goal}\n📄 {report['title'] or 'تم الاستخراج'}\n⚡ أوامر منفذة: {len(report['actions_executed'])}"
         req = urllib.request.Request(
             f"https://api.telegram.org/bot{tg_tok}/sendMessage",
             data=json.dumps({"chat_id": tg_chat, "text": msg}).encode(),
@@ -36,9 +140,10 @@ def run_browser_task(url: str, goal: str, out_dir: Path):
         )
         try: urllib.request.urlopen(req, timeout=15)
         except Exception: pass
-    print(json.dumps(report, ensure_ascii=False, indent=2))
+    print(json.dumps(report, ensure_ascii=False, indent=2)[:2000])
 
 if __name__ == "__main__":
-    u = sys.argv[1] if len(sys.argv) > 1 else "https://barmx.pages.dev"
-    g = sys.argv[2] if len(sys.argv) > 2 else "فحص الصفحة واقتراح تحسينات تسويقية"
-    run_browser_task(u, g, Path("public/browser_state"))
+    u = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1].strip() else "https://barmx.pages.dev"
+    g = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2].strip() else "فحص الصفحة واستخراج العناصر"
+    a = sys.argv[3] if len(sys.argv) > 3 else "[]"
+    run_browser_task(u, g, a, Path("public/browser_state"))
