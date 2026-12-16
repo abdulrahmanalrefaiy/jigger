@@ -243,8 +243,54 @@ def make_pop_whoosh(path, dur=0.22):
         wf.writeframes(frames)
 
 
+def try_huggingface_flux_fallback(prompt, out_path):
+    token = os.environ.get("HF_TOKEN", "").strip()
+    if not token:
+        print("HF_TOKEN is unset; skipping Hugging Face image fallback")
+        return False
+    try:
+        req = urllib.request.Request(
+            "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell",
+            data=json.dumps({
+                "inputs": prompt,
+                "parameters": {"width": 1080, "height": 1920, "num_inference_steps": 4},
+            }).encode("utf-8"),
+            method="POST",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Content-Type": "application/json",
+                "Accept": "image/png",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=120) as response:
+            image_bytes = response.read()
+        image = Image.open(io.BytesIO(image_bytes))
+        image.verify()
+        image = Image.open(io.BytesIO(image_bytes)).convert("RGB").resize((1080, 1920), Image.Resampling.LANCZOS)
+        if max(ImageStat.Stat(image).stddev) <= 8.0:
+            raise RuntimeError("generated image is nearly blank")
+        image.save(out_path, format="PNG")
+        print("Using Hugging Face FLUX.1-schnell image fallback")
+        return True
+    except Exception as error:
+        print(f"Hugging Face FLUX.1-schnell image fallback failed: {type(error).__name__}: {error}")
+        return False
+
+
 def fetch_bg_image(prompt_txt, idx):
     out_path = os.path.join(WORK_DIR, f"bg_{idx}.png")
+    shot_direction = (
+        "atmospheric wide establishing shot of a neon cyberpunk game world",
+        "intimate medium over-the-shoulder gamer view",
+        "dramatic emotional character close-up with neon rim lighting",
+        "kinetic macro gameplay detail with cinematic depth",
+        "poetic wide neon sunset or night finale",
+    )[idx % 5]
+    prompt = (
+        f"{shot_direction}, {prompt_txt}, high-contrast neon cyberpunk, "
+        "Unreal Engine 5 cinematic keyframe, tailored to this story beat, volumetric lighting, "
+        "ultra detailed, vertical 9:16, no text, no watermark"
+    )
     account_id = os.environ.get("CF_ACCOUNT_ID", "").strip() or "09a4324bba731015c6b0a634a8af754c"
     api_token = os.environ.get("CF_API_TOKEN", "").strip()
     if not api_token:
@@ -252,18 +298,6 @@ def fetch_bg_image(prompt_txt, idx):
         print(f"Cloudflare Workers AI unavailable: {last_error}")
     else:
         url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/@cf/black-forest-labs/flux-1-schnell"
-        shot_direction = (
-            "atmospheric wide establishing shot of a neon cyberpunk game world",
-            "intimate medium over-the-shoulder gamer view",
-            "dramatic emotional character close-up with neon rim lighting",
-            "kinetic macro gameplay detail with cinematic depth",
-            "poetic wide neon sunset or night finale",
-        )[idx % 5]
-        prompt = (
-            f"{shot_direction}, {prompt_txt}, high-contrast neon cyberpunk, "
-            "Unreal Engine 5 cinematic keyframe, tailored to this story beat, volumetric lighting, "
-            "ultra detailed, vertical 9:16, no text, no watermark"
-        )
         payload = json.dumps({"prompt": prompt, "width": 1080, "height": 1920, "num_steps": 4}).encode("utf-8")
         last_error = "Cloudflare Workers AI returned no usable image"
         for attempt in range(2):
@@ -312,6 +346,8 @@ def fetch_bg_image(prompt_txt, idx):
                     error_json = {"error": last_error}
                 print(f"Cloudflare Workers AI HTTP {http_status or 'unavailable'} error JSON: {json.dumps(error_json, ensure_ascii=False)}")
             print(f"Cloudflare Workers AI attempt {attempt + 1}/2 failed for scene {idx}: {last_error}")
+    if try_huggingface_flux_fallback(prompt, out_path):
+        return out_path
     print(f"Using procedural gaming background after Cloudflare Workers AI failures: {last_error}")
 
     palettes = [

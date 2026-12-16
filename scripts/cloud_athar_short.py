@@ -358,6 +358,40 @@ def make_transition_chime(path: Path, dur: float = 0.7):
         wf.writeframes(frames)
 
 
+def try_huggingface_flux_fallback(prompt: str, out_png: Path) -> bool:
+    token = os.environ.get("HF_TOKEN", "").strip()
+    if not token:
+        print("HF_TOKEN is unset; skipping Hugging Face image fallback")
+        return False
+    try:
+        req = urllib.request.Request(
+            "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell",
+            data=json.dumps({
+                "inputs": prompt,
+                "parameters": {"width": W, "height": H, "num_inference_steps": 4},
+            }).encode("utf-8"),
+            method="POST",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Content-Type": "application/json",
+                "Accept": "image/png",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=120) as response:
+            image_bytes = response.read()
+        image = Image.open(io.BytesIO(image_bytes))
+        image.verify()
+        image = Image.open(io.BytesIO(image_bytes)).convert("RGB").resize((W, H), Image.Resampling.LANCZOS)
+        if max(ImageStat.Stat(image).stddev) <= 8.0:
+            raise RuntimeError("generated image is nearly blank")
+        image.save(out_png, format="PNG")
+        print("Using Hugging Face FLUX.1-schnell image fallback")
+        return True
+    except Exception as error:
+        print(f"Hugging Face FLUX.1-schnell image fallback failed: {type(error).__name__}: {error}")
+        return False
+
+
 def fetch_vertical_anime_scene(prompt: str, out_png: Path, seed_offset: int = 0):
     anime_style = (
         f"{prompt}, high quality historical anime cinema frame, Studio Ghibli and Makoto Shinkai inspired aesthetic, "
@@ -423,6 +457,8 @@ def fetch_vertical_anime_scene(prompt: str, out_png: Path, seed_offset: int = 0)
                     error_json = {"error": last_error}
                 print(f"Cloudflare Workers AI HTTP {http_status or 'unavailable'} error JSON: {json.dumps(error_json, ensure_ascii=False)}")
             print(f"Cloudflare Workers AI attempt {attempt + 1}/2 failed: {last_error}")
+    if try_huggingface_flux_fallback(anime_style, out_png):
+        return
     print(f"Using generated background fallback after Cloudflare Workers AI failures: {last_error}")
     bg = Image.new("RGB", (W, H), (10, 14, 28))
     glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))

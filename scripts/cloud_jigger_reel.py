@@ -203,7 +203,8 @@ Rules:
 - Natural spoken English with contractions ("you're", "don't", "here's") and authentic bar-floor reactions ("Think 15ml doesn't matter? Watch what happens on a Friday rush...").
 - Provide 4 distinct vertical 9:16 moody craft-bar visual prompts (one for each beat, cinematic photography, amber lighting, no text).
 - Direct each frame as a cinematic progression: wide establishing bar shot; intimate medium over-the-shoulder app/workflow shot; dramatic close-up of a measured pour with rim light; poetic wide closing shot. Use macro cocktail photography, dark-slate studio lighting, moody luxury, no text or watermark.
-- Mention barmx.pages.dev naturally only in the final CTA beat.
+- The final beat must include this exact CTA: "Try 2 Free AI Pour-Cost Menu Audits — cut bar waste in 10 seconds."
+- Mention barmx.pages.dev/audit naturally only in the final CTA beat.
 - Return a fresh, specific description describing this exact topic, with a practical manager takeaway. {prompt_guidance("jigger")}
 Return JSON:
 {{
@@ -225,6 +226,15 @@ Return JSON:
             res["title"], res["description"] = finalize_metadata(
                 "jigger", res.get("title"), res.get("description"), topic, published_list
             )
+            audit_cta = "Try 2 Free AI Pour-Cost Menu Audits — cut bar waste in 10 seconds"
+            res["description"] = (
+                f"{res['description'].rstrip()}\n\n{audit_cta}:\n"
+                "https://barmx.pages.dev/audit\n"
+                "https://barmx.pages.dev\n"
+                "https://getly.store"
+            )
+            if audit_cta.lower() not in res["beats"][-1].lower():
+                res["beats"][-1] = f"{res['beats'][-1].rstrip()} {audit_cta}."
             return res
         except DuplicateMetadataError as error:
             if attempt >= 2:
