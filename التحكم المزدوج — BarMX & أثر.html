@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#050811" />
+  <title>التحكم المزدوج — BarMX & أثر</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050811;
+      --panel: #0b1222;
+      --card: #111b33;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --cyan: #06b6d4;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; min-height: 100%;
+      font-family: 'Tajawal', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 15% 0%, rgba(16,185,129,0.12), transparent 45%),
+                  radial-gradient(circle at 85% 0%, rgba(6,182,212,0.10), transparent 45%), var(--bg);
+      color: var(--text);
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 18px; background: rgba(11, 18, 34, 0.9); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border); flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 1.05rem; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 12px var(--emerald); }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      font-family: inherit; font-weight: 700; font-size: 0.82rem;
+      padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { border-color: rgba(255,255,255,0.32); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--emerald), var(--cyan));
+      color: #041311; border: none; font-weight: 900;
+    }
+    .layout {
+      display: grid; grid-template-columns: 1.05fr 1fr; gap: 16px;
+      max-width: 1520px; margin: 0 auto; padding: 14px;
+    }
+    @media (max-width: 1024px) { .layout { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .panel-title { font-weight: 900; font-size: 0.98rem; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .url-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+    .url-input {
+      flex: 1; min-width: 180px; padding: 9px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      font-family: inherit; font-size: 0.84rem; direction: ltr; text-align: left;
+    }
+    .frame-wrap {
+      position: relative; width: 100%; height: 480px; border-radius: 14px;
+      overflow: hidden; border: 1px solid var(--border); background: #03060d;
+    }
+    .frame-wrap iframe { width: 100%; height: 100%; border: 0; background: #fff; }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      font-family: inherit; font-size: 0.76rem; padding: 5px 10px; border-radius: 999px;
+      background: rgba(6,182,212,0.12); border: 1px solid rgba(6,182,212,0.3);
+      color: #67e8f9; cursor: pointer;
+    }
+    .chat-box {
+      min-height: 320px; max-height: 440px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 10px; padding: 10px;
+      background: rgba(5, 8, 17, 0.55); border-radius: 14px; border: 1px solid var(--border);
+    }
+    .msg { padding: 10px 13px; border-radius: 13px; font-size: 0.88rem; line-height: 1.6; max-width: 92%; white-space: pre-wrap; word-break: break-word; }
+    .msg-u { align-self: flex-start; background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(6,182,212,0.16)); border: 1px solid rgba(16,185,129,0.3); }
+    .msg-a { align-self: flex-end; background: var(--card); border: 1px solid var(--border); }
+    .chat-input-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chat-input {
+      flex: 1; min-width: 180px; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-family: inherit; font-size: 0.9rem;
+    }
+    .grid-launch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 560px) { .grid-launch { grid-template-columns: 1fr; } }
+    .launch-btn {
+      text-align: right; padding: 10px 12px; border-radius: 12px;
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      font-family: inherit; cursor: pointer;
+    }
+    .launch-btn:hover { border-color: var(--emerald); }
+    .launch-btn b { display: block; font-size: 0.86rem; margin-bottom: 2px; }
+    .launch-btn span { font-size: 0.74rem; color: var(--muted); }
+    .list { display: flex; flex-direction: column; gap: 7px; max-height: 220px; overflow-y: auto; }
+    .row {
+      background: var(--card); border: 1px solid var(--border); border-radius: 11px;
+      padding: 9px 11px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 0.82rem;
+    }
+    .badge { padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; white-space: nowrap; }
+    .b-ok { background: rgba(16,185,129,0.16); color: #34d399; }
+    .b-run { background: rgba(245,158,11,0.18); color: #fbbf24; }
+    .b-err { background: rgba(244,63,94,0.18); color: #fb7185; }
+    .attach-note { font-size: 0.76rem; color: #34d399; display: none; }
+    .toast {
+      position: fixed; bottom: 18px; left: 18px; z-index: 999;
+      background: #0f172a; border: 1px solid var(--emerald); color: #fff;
+      padding: 10px 16px; border-radius: 12px; font-size: 0.86rem; display: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="adminGate" style="position:fixed;inset:0;z-index:9999;background:rgba(5,8,17,0.96);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;padding:24px;">
+    <div style="max-width:420px;width:100%;background:#0f172a;border:1px solid rgba(148,163,184,0.22);border-radius:18px;padding:28px;text-align:center;">
+      <div style="font-size:2.1rem;margin-bottom:8px;">🎛️</div>
+      <h2 style="margin:0 0 8px;font-size:1.3rem;">صفحة التحكم المزدوج — BarMX & أثر</h2>
+      <p id="gateMsg" style="margin:0 0 20px;color:#94a3b8;font-size:0.9rem;line-height:1.6;">سجّل الدخول بحساب Google الأدمن لفتح المعاينة المشتركة وغرفة الأوامر الذكية.</p>
+      <button onclick="loginWithGoogle()" class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;">🔐 تسجيل الدخول بحساب Google</button>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand"><span class="dot"></span> التحكم المزدوج — BarMX & أثر</div>
+    <div class="nav-actions">
+      <button class="btn" onclick="refreshAll()">🔄 تحديث الحالة</button>
+      <button class="btn" id="userBadge" onclick="signOutAdmin()">👤 الأدمن</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left: Dual Control Browser Preview -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>🌐 نافذة المعاينة والتحكم المشترك</span>
+        <a id="openExtBtn" class="btn" href="https://barmx.pages.dev/audit" target="_blank">↗️ فتح خارجي</a>
+      </div>
+      <div class="chips">
+        <button class="chip" onclick="loadFrame('https://barmx.pages.dev/audit')">🍸 /audit</button>
+        <button class="chip" onclick="loadFrame('https://barmx.pages.dev/app.html')">📱 تطبيق JIGGER</button>
+        <button class="chip" onclick="loadFrame('https://barmx.pages.dev/')">🏠 الرئيسية</button>
+        <button class="chip" onclick="loadFrame('https://barmx.pages.dev/status')">📊 الحالة</button>
+        <button class="chip" onclick="loadFrame('https://barmx.pages.dev/workspace')">🚀 مساحة العمل</button>
+      </div>
+      <div class="url-bar">
+        <input id="urlInput" class="url-input" value="https://barmx.pages.dev/audit" onkeydown="if(event.key==='Enter') loadFrame()" />
+        <button class="btn btn-primary" onclick="loadFrame()">انتقال</button>
+      </div>
+      <div class="frame-wrap">
+        <iframe id="previewFrame" src="https://barmx.pages.dev/audit" title="Shared Preview"></iframe>
+      </div>
+
+      <div class="panel-title" style="margin-top:4px;"><span>⚡ تشغيل GitHub Actions مباشرة</span></div>
+      <div class="grid-launch">
+        <button class="launch-btn" onclick="dispatchWf('athar-shorts.yml','شورتس أثر')"><b>🌙 شورتس أثر (أنمي)</b><span>athar-shorts.yml</span></button>
+        <button class="launch-btn" onclick="dispatchWf('athar-daily-story.yml','قصة أثر 1080p')"><b>📖 قصة أثر الطويلة</b><span>athar-daily-story.yml</span></button>
+        <button class="launch-btn" onclick="dispatchWf('barmx-jigger-reels.yml','ريلز BarMX')"><b>🍸 ريلز BarMX + /audit</b><span>barmx-jigger-reels.yml</span></button>
+        <button class="launch-btn" onclick="dispatchWf('revenue-hunter-daily.yml','رصد فرص الدخل')"><b>💰 رصد فرص الدخل</b><span>revenue-hunter-daily.yml</span></button>
+        <button class="launch-btn" onclick="dispatchWf('team-ops-research.yml','الأبحاث والمحاسبة')"><b>📊 الأبحاث والمحاسبة</b><span>team-ops-research.yml</span></button>
+        <button class="launch-btn" onclick="dispatchWf('deploy-cloudflare.yml','نشر الموقع')"><b>🌐 نشر Cloudflare Pages</b><span>deploy-cloudflare.yml</span></button>
+      </div>
+    </section>
+
+    <!-- Right: AI Command Console + File Context + Live Runs -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>🤖 وحدة الأوامر المشتركة (OpenRouter + Groq)</span>
+        <span style="font-size:0.76rem;color:var(--muted);" id="chatStatus">متصل</span>
+      </div>
+      <div class="chips">
+        <button class="chip" onclick="quickAsk('اعطني ملخص حالة القنوات والعمل اليوم')">📊 ملخص اليوم</button>
+        <button class="chip" onclick="quickAsk('شو وضع آخر تشغيلات شورتس أثر؟')">🎬 فحص أثر</button>
+        <button class="chip" onclick="quickAsk('اقترح خطة بيع فورية لـ BarMX و Getly اليوم')">💡 خطة مبيعات</button>
+      </div>
+      <div class="chat-box" id="chatBox">
+        <div class="msg msg-a">أهلاً بك في صفحة التحكم المزدوج! يمكنك معاينة صفحاتك على اليمين وإرسال الأوامر أو إرفاق أي ملف نصي/برمجي مباشرة هنا لتحليله وتنفيذه.</div>
+      </div>
+      <div id="attachNote" class="attach-note"></div>
+      <div class="chat-input-row">
+        <input type="file" id="fileInput" style="display:none" accept=".txt,.md,.json,.html,.js,.ts,.py,.yml,.yaml,.csv" onchange="handleFileSelect(event)" />
+        <button class="btn" onclick="document.getElementById('fileInput').click()">📎 ملف</button>
+        <input id="chatInput" class="chat-input" placeholder="اكتب أمرك أو سؤالك هنا..." onkeydown="if(event.key==='Enter') sendChat()" />
+        <button class="btn btn-primary" onclick="sendChat()">إرسال</button>
+      </div>
+
+      <div class="panel-title" style="margin-top:4px;"><span>⚙️ آخر تشغيلات GitHub Actions</span></div>
+      <div class="list" id="runsList"></div>
+
+      <div class="panel-title" style="margin-top:4px;"><span>📒 سجل الإنتاج (production_ledger)</span></div>
+      <div class="list" id="ledgerList"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPA_URL = "https://gwhwevsjfrqewvoeaquz.supabase.co";
+    const SUPA_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd3aHdldnNqZnJxZXd2b2VhcXV6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMTU1NjMsImV4cCI6MjExMjY5MTU2M30.z4OD5mPZ_EN0Zn9jVMFXaWODeFMIJRrw28MhSsIkeiU";
+    const CMD_URL = `${SUPA_URL}/functions/v1/command-center`;
+    const ADMIN_EMAILS = new Set(["abedrefaiy5@gmail.com", "abedrefaiy63627@gmail.com"]);
+    const sbClient = window.supabase ? window.supabase.createClient(SUPA_URL, SUPA_KEY) : null;
+
+    let userToken = "";
+    let sessionId = null;
+    let chatHistory = [];
+    let attachedFileText = "";
+    let attachedFileName = "";
+
+    function toast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 3500);
+    }
+
+    function loadFrame(url) {
+      const target = (url || document.getElementById("urlInput").value || "").trim();
+      if (!target) return;
+      document.getElementById("urlInput").value = target;
+      document.getElementById("previewFrame").src = target;
+      document.getElementById("openExtBtn").href = target;
+    }
+
+    function handleFileSelect(ev) {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        attachedFileText = String(reader.result || "").slice(0, 12000);
+        attachedFileName = f.name;
+        const note = document.getElementById("attachNote");
+        note.textContent = `📎 مرفق جاهز للإرسال: ${f.name} (${attachedFileText.length} حرف)`;
+        note.style.display = "block";
+      };
+      reader.readAsText(f);
+    }
+
+    async function loginWithGoogle() {
+      if (!sbClient) return;
+      await sbClient.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: window.location.origin + window.location.pathname },
+      });
+    }
+
+    async function signOutAdmin() {
+      if (sbClient && confirm("تسجيل الخروج من صفحة التحكم المزدوج؟")) {
+        await sbClient.auth.signOut();
+        location.reload();
+      }
+    }
+
+    async function callCmd(payload) {
+      const res = await fetch(CMD_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(userToken ? { "Authorization": "Bearer " + userToken } : {}),
+        },
+        body: JSON.stringify(payload),
+      });
+      return await res.json().catch(() => ({}));
+    }
+
+    async function refreshAll() {
+      const data = await callCmd({ action: "status" });
+      if (!data.ok) {
+        toast("⚠️ " + (data.error || "تعذر التحديث"));
+        return;
+      }
+      const runsEl = document.getElementById("runsList");
+      runsEl.innerHTML = (data.workflows || []).slice(0, 8).map(r => {
+        const cls = r.conclusion === "success" ? "b-ok" : (r.status === "in_progress" || r.status === "queued") ? "b-run" : "b-err";
+        const label = r.conclusion || r.status;
+        return `<div class="row">
+          <div><b>${r.name}</b><div style="font-size:0.74rem;color:var(--muted)">#${r.id}</div></div>
+          <a class="badge ${cls}" href="${r.html_url}" target="_blank" style="text-decoration:none">${label}</a>
+        </div>`;
+      }).join("") || '<div style="color:var(--muted);font-size:0.84rem;">لا توجد تشغيلات حديثة</div>';
+
+      const ledEl = document.getElementById("ledgerList");
+      ledEl.innerHTML = (data.ledger || []).slice(0, 8).map(item => `
+        <div class="row">
+          <div><b>${item.task_title || item.project || "مهمة"}</b><div style="font-size:0.74rem;color:var(--muted)">${item.project || ""} • ${item.department || ""}</div></div>
+          <span class="badge ${item.status === "published" || item.status === "approved" ? "b-ok" : "b-run"}">${item.status || "pending"}</span>
+        </div>
+      `).join("") || '<div style="color:var(--muted);font-size:0.84rem;">السجل فارغ</div>';
+    }
+
+    async function dispatchWf(wf, label) {
+      toast("⏳ جاري إرسال أمر تشغيل: " + label);
+      const res = await callCmd({ action: "dispatch_workflow", workflow: wf });
+      if (res.ok) {
+        toast("✅ بدأ تشغيل " + label);
+        setTimeout(refreshAll, 2500);
+      } else {
+        toast("⚠️ " + (res.error || "فشل التشغيل"));
+      }
+    }
+
+    function appendMsg(role, text) {
+      const box = document.getElementById("chatBox");
+      const div = document.createElement("div");
+      div.className = "msg " + (role === "user" ? "msg-u" : "msg-a");
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function quickAsk(text) {
+      document.getElementById("chatInput").value = text;
+      sendChat();
+    }
+
+    async function sendChat() {
+      const inp = document.getElementById("chatInput");
+      let cmd = inp.value.trim();
+      if (!cmd && !attachedFileText) return;
+      if (attachedFileText) {
+        cmd = (cmd || "حلّل هذا الملف:") + `\n\n--- محتوى الملف (${attachedFileName}) ---\n${attachedFileText}`;
+        attachedFileText = "";
+        attachedFileName = "";
+        document.getElementById("attachNote").style.display = "none";
+        document.getElementById("fileInput").value = "";
+      }
+      inp.value = "";
+      appendMsg("user", cmd.slice(0, 600) + (cmd.length > 600 ? "..." : ""));
+      document.getElementById("chatStatus").textContent = "يفكر...";
+      const res = await callCmd({ command: cmd, session_id: sessionId, history: chatHistory, concise: true });
+      document.getElementById("chatStatus").textContent = res.provider_used || "متصل";
+      if (res.session_id) sessionId = res.session_id;
+      const reply = res.reply || res.error || "تعذر الرد";
+      appendMsg("assistant", reply);
+      chatHistory.push({ role: "user", content: cmd }, { role: "assistant", content: reply });
+    }
+
+    (async function init() {
+      if (!sbClient) return;
+      const { data: { session } } = await sbClient.auth.getSession();
+      if (session && session.user && ADMIN_EMAILS.has((session.user.email || "").toLowerCase())) {
+        userToken = session.access_token;
+        document.getElementById("adminGate").style.display = "none";
+        document.getElementById("userBadge").textContent = "👤 " + session.user.email.split("@")[0];
+        refreshAll();
+      } else if (session && session.user) {
+        document.getElementById("gateMsg").textContent = "هذا الحساب (" + session.user.email + ") غير مخول للوصول.";
+        await sbClient.auth.signOut();
+      }
+    })();
+  </script>
+</body>
+</html>
