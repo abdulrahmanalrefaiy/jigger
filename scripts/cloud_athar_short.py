@@ -372,37 +372,57 @@ def make_transition_chime(path: Path, dur: float = 0.7):
 
 
 def try_huggingface_flux_fallback(prompt: str, out_png: Path) -> bool:
+    import urllib.parse, random
     token = os.environ.get("HF_TOKEN", "").strip()
-    if not token:
-        print("HF_TOKEN is unset; skipping Hugging Face image fallback")
-        return False
-    try:
-        req = urllib.request.Request(
-            "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell",
-            data=json.dumps({
-                "inputs": prompt,
-                "parameters": {"width": AI_W, "height": AI_H, "num_inference_steps": 4},
-            }).encode("utf-8"),
-            method="POST",
-            headers={
-                "Authorization": f"Bearer {token}",
-                "Content-Type": "application/json",
-                "Accept": "image/png",
-            },
-        )
-        with urllib.request.urlopen(req, timeout=120) as response:
-            image_bytes = response.read()
-        image = Image.open(io.BytesIO(image_bytes))
-        image.verify()
-        image = Image.open(io.BytesIO(image_bytes)).convert("RGB").resize((W, H), Image.Resampling.LANCZOS)
-        if max(ImageStat.Stat(image).stddev) <= 8.0:
-            raise RuntimeError("generated image is nearly blank")
-        image.save(out_png, format="PNG")
-        print("Using Hugging Face FLUX.1-schnell image fallback")
-        return True
-    except Exception as error:
-        print(f"Hugging Face FLUX.1-schnell image fallback failed: {type(error).__name__}: {error}")
-        return False
+    if token:
+        try:
+            req = urllib.request.Request(
+                "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell",
+                data=json.dumps({
+                    "inputs": prompt,
+                    "parameters": {"width": AI_W, "height": AI_H, "num_inference_steps": 4},
+                }).encode("utf-8"),
+                method="POST",
+                headers={
+                    "Authorization": f"Bearer {token}",
+                    "Content-Type": "application/json",
+                    "Accept": "image/png",
+                },
+            )
+            with urllib.request.urlopen(req, timeout=120) as response:
+                image_bytes = response.read()
+            image = Image.open(io.BytesIO(image_bytes))
+            image.verify()
+            image = Image.open(io.BytesIO(image_bytes)).convert("RGB").resize((W, H), Image.Resampling.LANCZOS)
+            if max(ImageStat.Stat(image).stddev) <= 8.0:
+                raise RuntimeError("generated image is nearly blank")
+            image.save(out_png, format="PNG")
+            print("Using Hugging Face FLUX.1-schnell image fallback")
+            return True
+        except Exception as error:
+            print(f"Hugging Face FLUX.1-schnell image fallback failed: {type(error).__name__}: {error}")
+    else:
+        print("HF_TOKEN is unset; trying Pollinations AI fallback")
+
+    for attempt in range(2):
+        try:
+            seed = random.randint(1000, 999999)
+            q = urllib.parse.quote(prompt[:400])
+            url = f"https://image.pollinations.ai/prompt/{q}?width=768&height=1344&nologo=true&seed={seed}"
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=90) as response:
+                image_bytes = response.read()
+            image = Image.open(io.BytesIO(image_bytes))
+            image.verify()
+            image = Image.open(io.BytesIO(image_bytes)).convert("RGB").resize((W, H), Image.Resampling.LANCZOS)
+            if max(ImageStat.Stat(image).stddev) <= 8.0:
+                raise RuntimeError("generated image is nearly blank")
+            image.save(out_png, format="PNG")
+            print("Using Pollinations AI image fallback")
+            return True
+        except Exception as error:
+            print(f"Pollinations AI attempt {attempt + 1}/2 failed: {type(error).__name__}: {error}")
+    return False
 
 
 def fetch_vertical_anime_scene(prompt: str, out_png: Path, seed_offset: int = 0):
