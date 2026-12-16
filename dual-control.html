@@ -528,5 +528,17 @@
     document.getElementById("brainContent").addEventListener("click", handleBrainAction);
     document.querySelector('[data-brain-action="run-cycle"]').addEventListener("click", handleBrainAction);
   </script>
+
+<section id="shared-browser-panel" style="margin:20px 0;padding:16px;border:1px solid #334155;border-radius:12px;background:#0f172a;color:#f8fafc;direction:rtl">
+  <h3 style="margin-top:0">🌐 المتصفح المشترك ومصنع المشاريع (أونلاين / أوفلاين)</h3>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+    <input id="sb-url" value="https://barmx.pages.dev" placeholder="رابط الصفحة" style="flex:1;min-width:200px;padding:8px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff">
+    <input id="sb-goal" placeholder="المهمة (مثال: فحص المبيعات / بحث منافسين / تحضير عرض عميل)" style="flex:2;min-width:240px;padding:8px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff">
+    <button onclick="dispatchWf('shared-browser.yml')" style="padding:8px 14px;border-radius:8px;background:#2563eb;color:#fff;border:none;cursor:pointer">🚀 تشغيل المتصفح المشترك</button>
+  </div>
+  <p style="font-size:13px;color:#94a3b8;margin:4px 0">يعمل أونلاين عند طلبك وأوفلاين كل 8 ساعات تلقائياً لحسابك، ويرسل التقرير لتليغرام ولوحة التحكم.</p>
+  <img src="/browser_state/browser_latest.png" onerror="this.style.display='none'" style="max-width:100%;border-radius:8px;margin-top:8px;border:1px solid #334155">
+</section>
+
 </body>
 </html>
