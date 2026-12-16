@@ -18,7 +18,7 @@ jobs:
             echo "Missing SUPABASE_URL or CRON_SECRET in GitHub repo secrets."
             exit 1
           fi
-          curl -sS -X POST "${SUPABASE_URL}/functions/v1/command-center" \
+          curl --fail-with-body -sS -X POST "${SUPABASE_URL}/functions/v1/command-center" \
             -H "Content-Type: application/json" \
             -H "x-cron-secret: ${CRON_SECRET}" \
             -d '{"action":"run_autonomous_cycle","source":"github_cron"}'

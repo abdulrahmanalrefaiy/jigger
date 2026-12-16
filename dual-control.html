@@ -101,6 +101,18 @@
     .launch-btn b { display: block; font-size: 0.86rem; margin-bottom: 2px; }
     .launch-btn span { font-size: 0.74rem; color: var(--muted); }
     .list { display: flex; flex-direction: column; gap: 7px; max-height: 220px; overflow-y: auto; }
+    .brain-panel { grid-column: 1 / -1; }
+    .brain-tabs { display: flex; gap: 7px; flex-wrap: wrap; }
+    .brain-tab { font-family: inherit; background: var(--card); color: var(--muted); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; cursor: pointer; }
+    .brain-tab.active { color: #041311; background: linear-gradient(135deg, var(--emerald), var(--cyan)); border-color: transparent; font-weight: 900; }
+    .brain-content { display: flex; flex-direction: column; gap: 10px; }
+    .brain-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .brain-item p { margin: 0; color: var(--muted); font-size: 0.84rem; line-height: 1.6; white-space: pre-wrap; }
+    .brain-form { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; }
+    .brain-input, .brain-textarea { width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit; }
+    .brain-textarea { min-height: 84px; resize: vertical; }
+    .brain-item-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+    .btn-danger { border-color: rgba(244,63,94,0.5); color: #fda4af; }
     .row {
       background: var(--card); border: 1px solid var(--border); border-radius: 11px;
       padding: 9px 11px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -172,7 +184,7 @@
     <!-- Right: AI Command Console + File Context + Live Runs -->
     <section class="panel">
       <div class="panel-title">
-        <span>🤖 وحدة الأوامر المشتركة (OpenRouter + Groq)</span>
+        <span>🤖 وحدة الأوامر المشتركة (Gemini + Groq + OpenRouter مجاني)</span>
         <span style="font-size:0.76rem;color:var(--muted);" id="chatStatus">متصل</span>
       </div>
       <div class="chips">
@@ -197,6 +209,21 @@
       <div class="panel-title" style="margin-top:4px;"><span>📒 سجل الإنتاج (production_ledger)</span></div>
       <div class="list" id="ledgerList"></div>
     </section>
+
+    <section class="panel brain-panel">
+      <div class="panel-title">
+        <span>🧠 العقل الذاتي وتعلّم الأسلوب</span>
+        <button class="btn btn-primary" type="button" data-brain-action="run-cycle">▶️ تشغيل دورة التعلّم</button>
+      </div>
+      <div class="brain-tabs" role="tablist" aria-label="أقسام العقل الذاتي">
+        <button class="brain-tab active" type="button" role="tab" aria-selected="true" data-brain-tab="decisions">📥 طابور القرارات</button>
+        <button class="brain-tab" type="button" role="tab" aria-selected="false" data-brain-tab="rules">✍️ قواعد أسلوبي</button>
+        <button class="brain-tab" type="button" role="tab" aria-selected="false" data-brain-tab="knowledge">🗄️ خزنة الأكواد والمعلومات</button>
+      </div>
+      <div id="brainContent" class="brain-content" role="tabpanel">
+        <div style="color:var(--muted);font-size:0.84rem;">جارٍ تحميل حالة العقل الذاتي...</div>
+      </div>
+    </section>
   </main>
 
   <div id="toast" class="toast"></div>
@@ -214,6 +241,14 @@
     let chatHistory = [];
     let attachedFileText = "";
     let attachedFileName = "";
+    let brainState = { decisions: [], rules: [], knowledge: [] };
+    let activeBrainTab = "decisions";
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[char]));
+    }
 
     function toast(msg) {
       const t = document.getElementById("toast");
@@ -264,6 +299,7 @@
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "apikey": SUPA_KEY,
           ...(userToken ? { "Authorization": "Bearer " + userToken } : {}),
         },
         body: JSON.stringify(payload),
@@ -272,7 +308,7 @@
     }
 
     async function refreshAll() {
-      const data = await callCmd({ action: "status" });
+      const data = await callCmd({ action: "get_brain_state" });
       if (!data.ok) {
         toast("⚠️ " + (data.error || "تعذر التحديث"));
         return;
@@ -282,18 +318,147 @@
         const cls = r.conclusion === "success" ? "b-ok" : (r.status === "in_progress" || r.status === "queued") ? "b-run" : "b-err";
         const label = r.conclusion || r.status;
         return `<div class="row">
-          <div><b>${r.name}</b><div style="font-size:0.74rem;color:var(--muted)">#${r.id}</div></div>
-          <a class="badge ${cls}" href="${r.html_url}" target="_blank" style="text-decoration:none">${label}</a>
+          <div><b>${escapeHtml(r.workflow_name || r.name)}</b><div style="font-size:0.74rem;color:var(--muted)">#${escapeHtml(r.id)}</div></div>
+          <a class="badge ${cls}" href="${escapeHtml(r.html_url)}" target="_blank" rel="noopener" style="text-decoration:none">${escapeHtml(label)}</a>
         </div>`;
       }).join("") || '<div style="color:var(--muted);font-size:0.84rem;">لا توجد تشغيلات حديثة</div>';
 
       const ledEl = document.getElementById("ledgerList");
       ledEl.innerHTML = (data.ledger || []).slice(0, 8).map(item => `
         <div class="row">
-          <div><b>${item.task_title || item.project || "مهمة"}</b><div style="font-size:0.74rem;color:var(--muted)">${item.project || ""} • ${item.department || ""}</div></div>
-          <span class="badge ${item.status === "published" || item.status === "approved" ? "b-ok" : "b-run"}">${item.status || "pending"}</span>
+          <div><b>${escapeHtml(item.task_title || item.project || "مهمة")}</b><div style="font-size:0.74rem;color:var(--muted)">${escapeHtml(item.project || "")} • ${escapeHtml(item.department || "")}</div></div>
+          <span class="badge ${item.status === "published" || item.status === "approved" ? "b-ok" : "b-run"}">${escapeHtml(item.status || "pending")}</span>
         </div>
       `).join("") || '<div style="color:var(--muted);font-size:0.84rem;">السجل فارغ</div>';
+      brainState = {
+        decisions: Array.isArray(data.decisions) ? data.decisions : [],
+        rules: Array.isArray(data.rules) ? data.rules : [],
+        knowledge: Array.isArray(data.knowledge) ? data.knowledge : [],
+      };
+      renderBrainTab();
+    }
+
+    function showBrainTab(tab) {
+      activeBrainTab = tab;
+      document.querySelectorAll("[data-brain-tab]").forEach(button => {
+        const selected = button.dataset.brainTab === tab;
+        button.classList.toggle("active", selected);
+        button.setAttribute("aria-selected", String(selected));
+      });
+      renderBrainTab();
+    }
+
+    function renderBrainTab() {
+      const content = document.getElementById("brainContent");
+      if (!content) return;
+      if (activeBrainTab === "decisions") {
+        const pending = brainState.decisions.filter(item => item.status === "pending");
+        content.innerHTML = pending.map(item => `
+          <article class="brain-item">
+            <div class="panel-title"><span>${escapeHtml(item.title)}</span><span class="badge b-run">${escapeHtml(item.priority || "normal")}</span></div>
+            <p>${escapeHtml(item.description)}</p>
+            ${item.rationale ? `<p><b>السبب:</b> ${escapeHtml(item.rationale)}</p>` : ""}
+            <input class="brain-input" data-resolution-note placeholder="ملاحظة عند الرفض أو التعديل (مطلوبة)" aria-label="ملاحظة القرار" />
+            <div class="brain-item-actions">
+              <button class="btn btn-primary" type="button" data-brain-action="resolve" data-id="${escapeHtml(item.id)}" data-resolution="approved">✅ موافقة</button>
+              <button class="btn btn-danger" type="button" data-brain-action="resolve" data-id="${escapeHtml(item.id)}" data-resolution="rejected" data-title="${escapeHtml(item.title)}" data-description="${escapeHtml(item.description)}">❌ رفض</button>
+              <button class="btn" type="button" data-brain-action="resolve" data-id="${escapeHtml(item.id)}" data-resolution="modified" data-title="${escapeHtml(item.title)}" data-description="${escapeHtml(item.description)}">✏️ تعديل وموافقة</button>
+            </div>
+          </article>
+        `).join("") || '<div style="color:var(--muted);font-size:0.84rem;">لا توجد قرارات بانتظار الموافقة.</div>';
+        return;
+      }
+
+      if (activeBrainTab === "rules") {
+        content.innerHTML = `
+          <div class="brain-form">
+            <input class="brain-input" id="newRuleInput" maxlength="2000" placeholder="أضف قاعدة أسلوب أو تفضيل جديد..." />
+            <button class="btn btn-primary" type="button" data-brain-action="save-rule">حفظ القاعدة</button>
+          </div>
+          ${brainState.rules.map(rule => `
+            <article class="brain-item" data-rule-row="${escapeHtml(rule.id)}">
+              <textarea class="brain-textarea" data-rule-edit aria-label="نص القاعدة">${escapeHtml(rule.rule)}</textarea>
+              <div class="brain-item-actions">
+                <span class="badge ${rule.enabled ? "b-ok" : "b-err"}">${rule.enabled ? "مفعّلة" : "متوقفة"} · ${escapeHtml(rule.source || "user")}</span>
+                <button class="btn" type="button" data-brain-action="update-rule" data-id="${escapeHtml(rule.id)}">حفظ التعديل</button>
+                <button class="btn" type="button" data-brain-action="toggle-rule" data-id="${escapeHtml(rule.id)}" data-enabled="${!rule.enabled}">${rule.enabled ? "إيقاف" : "تفعيل"}</button>
+              </div>
+            </article>
+          `).join("") || '<div style="color:var(--muted);font-size:0.84rem;">لا توجد قواعد محفوظة بعد.</div>'}`;
+        return;
+      }
+
+      content.innerHTML = `
+        <div class="brain-form">
+          <input class="brain-input" id="newKnowledgeTitle" maxlength="180" placeholder="عنوان المعلومة أو الملف" />
+          <input class="brain-input" id="newKnowledgeCategory" maxlength="80" placeholder="التصنيف (اختياري)" />
+          <textarea class="brain-textarea" id="newKnowledgeContent" maxlength="20000" placeholder="ألصق الكود أو المعلومات التي تريد حفظها..."></textarea>
+          <button class="btn btn-primary" type="button" data-brain-action="save-knowledge">حفظ في الخزنة</button>
+        </div>
+        ${brainState.knowledge.map(item => `
+          <article class="brain-item">
+            <div class="panel-title"><span>${escapeHtml(item.title)}</span><span class="badge">${escapeHtml(item.category || "general")}</span></div>
+            <p>${escapeHtml(item.content)}</p>
+            <div class="brain-item-actions"><button class="btn btn-danger" type="button" data-brain-action="delete-knowledge" data-id="${escapeHtml(item.id)}">حذف</button></div>
+          </article>
+        `).join("") || '<div style="color:var(--muted);font-size:0.84rem;">الخزنة فارغة.</div>'}`;
+    }
+
+    async function handleBrainAction(event) {
+      const button = event.target.closest("[data-brain-action]");
+      if (!button) return;
+      const action = button.dataset.brainAction;
+      try {
+        let result;
+        if (action === "run-cycle") {
+          button.disabled = true;
+          toast("⏳ جارٍ تحليل القواعد والخزنة والتشغيلات...");
+          result = await callCmd({ action: "run_autonomous_cycle" });
+        } else if (action === "save-rule") {
+          result = await callCmd({ action: "save_rule", rule: document.getElementById("newRuleInput").value.trim() });
+        } else if (action === "update-rule") {
+          const rule = button.closest("[data-rule-row]").querySelector("[data-rule-edit]").value.trim();
+          result = await callCmd({ action: "save_rule", id: button.dataset.id, rule });
+        } else if (action === "toggle-rule") {
+          result = await callCmd({ action: "toggle_rule", id: button.dataset.id, enabled: button.dataset.enabled === "true" });
+        } else if (action === "save-knowledge") {
+          result = await callCmd({
+            action: "save_knowledge",
+            title: document.getElementById("newKnowledgeTitle").value.trim(),
+            category: document.getElementById("newKnowledgeCategory").value.trim(),
+            content: document.getElementById("newKnowledgeContent").value.trim(),
+          });
+        } else if (action === "delete-knowledge") {
+          if (!confirm("حذف هذه المعلومة من الخزنة؟")) return;
+          result = await callCmd({ action: "delete_knowledge", id: button.dataset.id });
+        } else if (action === "resolve") {
+          const resolution = button.dataset.resolution;
+          const row = button.closest(".brain-item");
+          const note = row.querySelector("[data-resolution-note]").value.trim();
+          if (resolution !== "approved" && !note) {
+            toast("⚠️ أضف ملاحظة توضح سبب الرفض أو التعديل");
+            return;
+          }
+          const payload = { action: "resolve_decision", id: button.dataset.id, resolution, note };
+          if (resolution === "modified") {
+            payload.updated_title = prompt("العنوان المعدّل:", button.dataset.title || "");
+            payload.updated_description = prompt("الوصف المعدّل:", button.dataset.description || "");
+            if (payload.updated_title === null || payload.updated_description === null) return;
+          }
+          result = await callCmd(payload);
+        }
+        if (!result?.ok) throw new Error(result?.error || "تعذر تنفيذ الإجراء");
+        if (result.notification_errors?.length) {
+          toast("⚠️ حُفظت القرارات لكن فشل تنبيه تيليغرام: " + result.notification_errors.join("، "));
+        } else {
+          toast("✅ تم الحفظ");
+        }
+        await refreshAll();
+      } catch (error) {
+        toast("⚠️ " + (error.message || "تعذر تنفيذ الإجراء"));
+      } finally {
+        button.disabled = false;
+      }
     }
 
     async function dispatchWf(wf, label) {
@@ -356,6 +521,12 @@
         await sbClient.auth.signOut();
       }
     })();
+
+    document.querySelectorAll("[data-brain-tab]").forEach(button => {
+      button.addEventListener("click", () => showBrainTab(button.dataset.brainTab));
+    });
+    document.getElementById("brainContent").addEventListener("click", handleBrainAction);
+    document.querySelector('[data-brain-action="run-cycle"]').addEventListener("click", handleBrainAction);
   </script>
 </body>
 </html>
