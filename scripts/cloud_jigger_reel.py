@@ -9,6 +9,7 @@ BarMX / JIGGER V3 — High-Res Bar & Hospitality Reels (1080x1920, 30 FPS)
 import asyncio, base64, datetime, io, time, json, math, os, random, re, struct, subprocess, urllib.error, urllib.parse, urllib.request, wave
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageStat
+from media_metadata import DuplicateMetadataError, finalize_metadata, history_entry, prompt_guidance
 
 W, H, FPS = 1080, 1920, 30
 WORK = Path("/tmp/jigger_cloud_reel")
@@ -52,19 +53,19 @@ def is_similar(candidate: str, published_list: list) -> bool:
 def fetch_published_history() -> list:
     svc = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
     if not svc:
-        return []
+        raise RuntimeError("SUPABASE_SERVICE_ROLE_KEY is required to enforce media metadata uniqueness")
     try:
-        url = f"{SB_URL}/rest/v1/production_ledger?project=eq.jigger&status=eq.published&select=task_title,research_notes&order=id.desc&limit=35"
+        url = f"{SB_URL}/rest/v1/production_ledger?project=eq.jigger&status=eq.published&select=task_title,research_notes,metrics&order=id.desc&limit=1000"
         r = subprocess.run(
-            ["curl", "-sS", url, "-H", f"apikey: {svc}", "-H", f"Authorization: Bearer {svc}"],
+            ["curl", "-fsS", url, "-H", f"apikey: {svc}", "-H", f"Authorization: Bearer {svc}"],
             capture_output=True, text=True, check=True,
         )
         rows = json.loads(r.stdout)
         if isinstance(rows, list):
-            return [f"{row.get('task_title', '')} {row.get('research_notes', '')}" for row in rows]
+            return [history_entry(row) for row in rows]
+        raise RuntimeError("Supabase published-history response was not a list")
     except Exception as e:
-        print("fetch_published_history warning:", e)
-    return []
+        raise RuntimeError(f"Unable to load published metadata history: {e}") from e
 
 
 def mark_research_consumed(row_id: int):
@@ -109,7 +110,7 @@ def select_fresh_topic(published_list: list):
     return chosen, None
 
 
-def log_production(title: str, topic: str, yt_url: str, qa_summary: str):
+def log_production(title: str, description: str, topic: str, yt_url: str, qa_summary: str):
     svc = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
     if not svc:
         return
@@ -121,27 +122,30 @@ def log_production(title: str, topic: str, yt_url: str, qa_summary: str):
             "project": "jigger",
             "task_title": f"نشر شورتس جيكر: {title[:75]}",
             "research_notes": f"{topic[:90]} | {yt_url} | {qa_summary}",
-            "metrics": {"url": yt_url, "qa": qa_summary, "format": "bar_reel_v3"},
+            "metrics": {
+                "url": yt_url, "qa": qa_summary, "format": "bar_reel_v3",
+                "title": title, "description": description,
+            },
             "cost_usd": 0,
             "revenue_usd": 0,
             "status": "published",
         }]
         subprocess.run(
-            ["curl", "-sS", "-X", "POST", f"{SB_URL}/rest/v1/production_ledger",
+            ["curl", "-fsS", "-X", "POST", f"{SB_URL}/rest/v1/production_ledger",
              "-H", f"apikey: {svc}", "-H", f"Authorization: Bearer {svc}",
              "-H", "Content-Type: application/json", "-H", "Prefer: return=minimal",
              "-d", json.dumps(entry, ensure_ascii=False)],
             check=True,
         )
         subprocess.run(
-            ["curl", "-sS", "-X", "PATCH", f"{SB_URL}/rest/v1/agent_roster?id=eq.media-jigger-reels",
+            ["curl", "-fsS", "-X", "PATCH", f"{SB_URL}/rest/v1/agent_roster?id=eq.media-jigger-reels",
              "-H", f"apikey: {svc}", "-H", f"Authorization: Bearer {svc}",
              "-H", "Content-Type: application/json", "-H", "Prefer: return=minimal",
              "-d", json.dumps({"last_run_at": now_iso, "last_summary": f"نشر شورتس جيكر ({qa_summary})"}, ensure_ascii=False)],
             check=True,
         )
     except Exception as e:
-        print("log_production warning:", e)
+        raise RuntimeError(f"Published JIGGER reel but failed to persist metadata: {e}") from e
 
 
 
@@ -185,7 +189,7 @@ def robust_groq_json(messages, temperature=0.72):
     raise RuntimeError(f"All Groq models failed: {last_err}")
 
 
-def groq_story(topic: str, published_list: list):
+def groq_story(topic: str, published_list: list, attempt: int = 0):
     key = os.environ["GROQ_API_KEY"]
     recent = " | ".join(p.split("|")[0][:55] for p in published_list[:10])
     payload_base = {
@@ -200,9 +204,11 @@ Rules:
 - Provide 4 distinct vertical 9:16 moody craft-bar visual prompts (one for each beat, cinematic photography, amber lighting, no text).
 - Direct each frame as a cinematic progression: wide establishing bar shot; intimate medium over-the-shoulder app/workflow shot; dramatic close-up of a measured pour with rim light; poetic wide closing shot. Use macro cocktail photography, dark-slate studio lighting, moody luxury, no text or watermark.
 - Mention barmx.pages.dev naturally only in the final CTA beat.
+- Return a fresh, specific description describing this exact topic, with a practical manager takeaway. {prompt_guidance("jigger")}
 Return JSON:
 {{
   "title": "Short punchy YouTube title under 80 chars + #Shorts",
+  "description": "A unique description for this exact video",
   "headline": "BIG 4-6 WORD ON-SCREEN HEADLINE",
   "stat_big": "-$142 / wk",
   "stat_label": "15ml rush over-pour drift",
@@ -215,7 +221,18 @@ Return JSON:
     }
     res = robust_groq_json(payload_base["messages"], temperature=0.72)
     if len(res.get("beats", [])) >= 4:
-        return res
+        try:
+            res["title"], res["description"] = finalize_metadata(
+                "jigger", res.get("title"), res.get("description"), topic, published_list
+            )
+            return res
+        except DuplicateMetadataError as error:
+            if attempt >= 2:
+                raise
+            print("Regenerating duplicate JIGGER metadata:", error)
+            history = list(published_list)
+            history.insert(0, f"TITLE: {error.title}\nDESCRIPTION: {error.description}")
+            return groq_story(topic, history, attempt + 1)
     raise RuntimeError("Groq returned incomplete JIGGER beats")
 
 
@@ -471,7 +488,7 @@ def verify_media_qa(mp4: Path):
     return qa_summary
 
 
-def upload_youtube(mp4: Path, title: str):
+def upload_youtube(mp4: Path, title: str, description: str):
     data = urllib.parse.urlencode({
         "client_id": os.environ["YOUTUBE_CLIENT_ID"],
         "client_secret": os.environ["YOUTUBE_CLIENT_SECRET"],
@@ -485,7 +502,7 @@ def upload_youtube(mp4: Path, title: str):
     meta = {
         "snippet": {
             "title": title[:98],
-            "description": "Real bar & cafe pour-cost math and bottle inventory tips.\n\nTry BarMX JIGGER free for 2 months: https://barmx.pages.dev/\n\n#barmanagement #bartender #pourcost #barmx #shorts",
+            "description": description[:4900],
             "tags": ["barmanagement", "bartender", "pourcost", "barinventory", "barmx", "shorts"],
             "categoryId": "28",
         },
@@ -587,8 +604,8 @@ def main():
     subprocess.run(final_cmd, check=True)
 
     qa_summary = verify_media_qa(OUT_MP4)
-    yt_url = upload_youtube(OUT_MP4, story["title"])
-    log_production(story["title"], topic, yt_url, qa_summary)
+    yt_url = upload_youtube(OUT_MP4, story["title"], story["description"])
+    log_production(story["title"], story["description"], topic, yt_url, qa_summary)
     if approved_row_id:
         mark_research_consumed(approved_row_id)
 

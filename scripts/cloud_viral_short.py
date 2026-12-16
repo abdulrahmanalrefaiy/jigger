@@ -23,6 +23,7 @@ import urllib.error
 import urllib.request
 import wave
 from PIL import Image, ImageDraw, ImageFont, ImageStat
+from media_metadata import DuplicateMetadataError, finalize_metadata, history_entry, prompt_guidance
 import edge_tts
 from gtts import gTTS
 
@@ -97,14 +98,14 @@ def is_similar(candidate, published_list):
 def fetch_published_history():
     try:
         rows = http_json(
-            f"{SUPA_URL}/rest/v1/production_ledger?project=in.(gaming,viral_gaming)&status=eq.published&select=task_title,research_notes&order=id.desc&limit=35",
+            f"{SUPA_URL}/rest/v1/production_ledger?project=in.(gaming,viral_gaming)&status=eq.published&select=task_title,research_notes,metrics&order=id.desc&limit=1000",
             headers={"apikey": SUPA_KEY, "Authorization": f"Bearer {SUPA_KEY}"},
         )
         if isinstance(rows, list):
-            return [f"{r.get('task_title', '')} {r.get('research_notes', '')}" for r in rows]
+            return [history_entry(r) for r in rows]
+        raise RuntimeError("Supabase published-history response was not a list")
     except Exception as e:
-        print("fetch_published_history warning:", e)
-    return []
+        raise RuntimeError(f"Unable to load published metadata history: {e}") from e
 
 
 def mark_research_consumed(row_id):
@@ -143,7 +144,7 @@ def select_fresh_topic(published_list):
     return chosen, None
 
 
-def generate_script(chosen, published_list):
+def generate_script(chosen, published_list, attempt=0):
     recent = " | ".join(p.split("|")[0][:55] for p in published_list[:10])
     prompt = f"""Write a super punchy, viral 35-45 second English YouTube Short script as a fast two-person debate/banter (Speaker A: curious/skeptical, Speaker B: sharp insider dropping mind-blowing facts).
 Topic: {chosen}
@@ -154,6 +155,7 @@ Rules:
 - Line 1 MUST be an explosive 1-second hook that stops scrolling.
 - Last line MUST end with a sharp cliffhanger or question for comments ("Drop your take below").
 - Provide 5 distinct vertical 9:16 prompts tailored to each beat, with shot progression: wide neon establishing world; intimate over-the-shoulder medium shot; dramatic emotional rim-lit close-up; kinetic gameplay macro/detail; poetic wide night finale. High-contrast cyberpunk and Unreal Engine 5 cinematic keyframes, no text or watermark. Include an SEO YouTube Shorts title (<65 chars, #Shorts).
+- {prompt_guidance("viral_gaming")}
 
 Return ONLY valid JSON:
 {{
@@ -183,7 +185,19 @@ Return ONLY valid JSON:
             )
             content = (res["choices"][0]["message"]["content"] or "").strip()
             content = re.sub(r"^```(?:json)?\s*|\s*```$", "", content, flags=re.IGNORECASE | re.DOTALL).strip()
-            return json.loads(content)
+            script = json.loads(content)
+            try:
+                script["title"], script["description"] = finalize_metadata(
+                    "viral_gaming", script.get("title"), script.get("description"), chosen, published_list
+                )
+                return script
+            except DuplicateMetadataError as error:
+                if attempt >= 2:
+                    raise
+                print("Regenerating duplicate gaming metadata:", error)
+                history = list(published_list)
+                history.insert(0, f"TITLE: {error.title}\nDESCRIPTION: {error.description}")
+                return generate_script(chosen, history, attempt + 1)
         except Exception as e:
             last_err = e
             print(f"Gaming Groq {model} error:", e)
@@ -523,7 +537,7 @@ def upload_youtube(video_path, title, description):
     meta = json.dumps({
         "snippet": {
             "title": title[:95],
-            "description": description + "\n\n#Shorts #Gaming #AI",
+            "description": description[:4900],
             "categoryId": "20",
         },
         "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False},
@@ -553,7 +567,7 @@ def upload_youtube(video_path, title, description):
     return f"https://youtube.com/shorts/{res['id']}"
 
 
-def notify_and_log(title, topic, yt_url, lines=None):
+def notify_and_log(title, topic, yt_url, lines=None, description=""):
     now_iso = datetime.datetime.utcnow().isoformat() + "Z"
     try:
         http_json(
@@ -566,7 +580,10 @@ def notify_and_log(title, topic, yt_url, lines=None):
                 "project": "viral_gaming",
                 "task_title": f"نشر شورتس Refaiy gaming: {title}",
                 "research_notes": f"{topic[:90]} | {yt_url}",
-                "metrics": {"url": yt_url, "format": "viral_gaming_v3"},
+                "metrics": {
+                    "url": yt_url, "format": "viral_gaming_v3",
+                    "title": title, "description": description,
+                },
                 "cost_usd": 0,
                 "revenue_usd": 0,
                 "status": "published",
@@ -579,7 +596,7 @@ def notify_and_log(title, topic, yt_url, lines=None):
             data={"last_run_at": now_iso, "last_summary": f"نشر شورتس Refaiy Gaming: {title[:60]}"},
         )
     except Exception as e:
-        print("Ledger log warning:", e)
+        raise RuntimeError(f"Published gaming Short but failed to persist metadata: {e}") from e
 
     if TG_TOKEN and TG_CHAT:
         script_text = ""
@@ -606,6 +623,8 @@ if __name__ == "__main__":
     print("VIDEO_DUR:", get_duration(mp4))
     url = upload_youtube(mp4, script["title"], script.get("description", ""))
     print("PUBLISHED:", url)
-    notify_and_log(script["title"], topic, url, script.get("lines", []))
+    notify_and_log(
+        script["title"], topic, url, script.get("lines", []), script["description"]
+    )
     if approved_row_id:
         mark_research_consumed(approved_row_id)

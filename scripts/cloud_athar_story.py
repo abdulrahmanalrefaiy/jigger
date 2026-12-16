@@ -9,6 +9,7 @@ Athar (أثر) V5 — High-Res Historical Anime Story Generator (1920x1080 Full 
 import asyncio, base64, datetime, glob, io, json, math, os, random, re, struct, subprocess, time, urllib.error, urllib.parse, urllib.request, wave
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageStat, features
+from media_metadata import DuplicateMetadataError, finalize_metadata, history_entry, prompt_guidance
 
 W, H, FPS = 1920, 1080, 24
 WORK = Path("/tmp/athar_cloud_story")
@@ -135,19 +136,19 @@ def is_similar(candidate: str, published_list: list) -> bool:
 def fetch_published_history() -> list:
     svc = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
     if not svc:
-        return []
+        raise RuntimeError("SUPABASE_SERVICE_ROLE_KEY is required to enforce media metadata uniqueness")
     try:
         r = subprocess.run([
-            "curl", "-sS",
-            f"{SB_URL}/rest/v1/production_ledger?project=eq.athar&status=eq.published&select=task_title,research_notes&order=id.desc&limit=35",
+            "curl", "-fsS",
+            f"{SB_URL}/rest/v1/production_ledger?project=eq.athar&status=eq.published&select=task_title,research_notes,metrics&order=id.desc&limit=1000",
             "-H", f"apikey: {svc}", "-H", f"Authorization: Bearer {svc}",
         ], capture_output=True, text=True, check=True)
         rows = json.loads(r.stdout)
         if isinstance(rows, list):
-            return [f"{row.get('task_title', '')} {row.get('research_notes', '')}" for row in rows]
+            return [history_entry(row) for row in rows]
+        raise RuntimeError("Supabase published-history response was not a list")
     except Exception as e:
-        print("fetch_published_history warning:", e)
-    return []
+        raise RuntimeError(f"Unable to load published metadata history: {e}") from e
 
 
 def mark_research_consumed(row_id: int):
@@ -253,7 +254,8 @@ def build_clear_story(ep, published_list):
         "تجنب تماماً العامية المكسّرة وعبارات الذكاء الاصطناعي المستهلكة (دعونا نغوص، في خضم، في نهاية المطاف، تجدر الإشارة، رحلة عبر الزمن). "
         "كل text كلمات منطوقة فقط مع تشكيل عربي خفيف للنطق، بلا تعليمات مسرحية أو وصف المتحدث أو meta-narration، ولا تكتب «يجيب البطل متسائلاً:» أو «يهمس الحكيم:». "
         "نوّع الحوار بين narrator وhero وsage وfemale، واجعل لكل فصل المتكلم واسمه العربي ونصه. "
-        "لكل فصل برومبت بصري إنجليزي فريد: لقطة قريبة سينمائية للشخصية في الحوار، أو لقطة واسعة جوية للسرد، مع no text. أعد JSON فقط."
+        "لكل فصل برومبت بصري إنجليزي فريد: لقطة قريبة سينمائية للشخصية في الحوار، أو لقطة واسعة جوية للسرد، مع no text. أعد JSON فقط. "
+        + prompt_guidance("athar_story")
     )
     p1 = groq_chat([
         {"role": "system", "content": sys_msg},
@@ -353,8 +355,11 @@ def build_clear_story(ep, published_list):
                 "خاتمة قبل النوم",
             ), fallback_speakers)
         ]
-    final_title = clean_spoken_arabic(p1.get("title", "")) or ep["title"]
-    return final_title, clean_spoken_arabic(p1.get("description", "")), chapters
+    final_title, final_description = finalize_metadata(
+        "athar_story", clean_spoken_arabic(p1.get("title", "")) or ep["title"],
+        clean_spoken_arabic(p1.get("description", "")), ep["topic"], published_list,
+    )
+    return final_title, final_description, chapters
 
 
 def make_harmonious_music(path: Path, dur: float):
@@ -765,7 +770,7 @@ def upload_athar(mp4: Path, title: str, desc: str, timestamps):
         ["curl", "-sS", "-X", "POST", "https://oauth2.googleapis.com/token", "-H", "Content-Type: application/x-www-form-urlencoded", "-d", data],
         capture_output=True, text=True, check=True,
     ).stdout)["access_token"]
-    full_desc = desc + "\n\n" + SIGNATURE_OUTRO + "\n\nفصول الحلقة:\n" + "\n".join(timestamps) + "\n\n#أثر #أنمي_تاريخي #قصص_قبل_النوم #تاريخ #نوم_عميق"
+    full_desc = desc + "\n\n" + SIGNATURE_OUTRO + "\n\nفصول الحلقة:\n" + "\n".join(timestamps)
     meta = {
         "snippet": {
             "title": title[:98],
@@ -803,7 +808,7 @@ def upload_athar(mp4: Path, title: str, desc: str, timestamps):
     return f"https://youtu.be/{vid}"
 
 
-def log_athar_story(title: str, topic: str, yt_url: str, qa_str: str):
+def log_athar_story(title: str, description: str, topic: str, yt_url: str, qa_str: str):
     svc = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
     if not svc:
         return
@@ -815,35 +820,47 @@ def log_athar_story(title: str, topic: str, yt_url: str, qa_str: str):
             "project": "athar",
             "task_title": f"نشر حلقة أثر الطويلة: {title[:75]}",
             "research_notes": f"{topic[:100]} | {yt_url} | {qa_str}",
-            "metrics": {"url": yt_url, "qa": qa_str, "format": "historical_anime_long"},
+            "metrics": {
+                "url": yt_url, "qa": qa_str, "format": "historical_anime_long",
+                "title": title, "description": description,
+            },
             "cost_usd": 0,
             "revenue_usd": 0,
             "status": "published",
         }]
         subprocess.run([
-            "curl", "-sS", "-X", "POST", f"{SB_URL}/rest/v1/production_ledger",
+            "curl", "-fsS", "-X", "POST", f"{SB_URL}/rest/v1/production_ledger",
             "-H", f"apikey: {svc}", "-H", f"Authorization: Bearer {svc}",
             "-H", "Content-Type: application/json", "-H", "Prefer: return=minimal",
             "-d", json.dumps(entry, ensure_ascii=False),
         ], check=True)
         subprocess.run([
-            "curl", "-sS", "-X", "PATCH", f"{SB_URL}/rest/v1/agent_roster?id=eq.production-athar-media",
+            "curl", "-fsS", "-X", "PATCH", f"{SB_URL}/rest/v1/agent_roster?id=eq.production-athar-media",
             "-H", f"apikey: {svc}", "-H", f"Authorization: Bearer {svc}",
             "-H", "Content-Type: application/json", "-H", "Prefer: return=minimal",
             "-d", json.dumps({"last_run_at": now_iso, "last_summary": f"نشر حلقة أنمي تاريخي (Full HD 24fps): {title[:60]}"}, ensure_ascii=False),
         ], check=True)
     except Exception as e:
-        print("log_athar_story warning:", e)
+        raise RuntimeError(f"Published Athar Story but failed to persist metadata: {e}") from e
 
 
 def main():
     published_list = fetch_published_history()
     ep, approved_row_id = select_fresh_episode(published_list)
-    title, desc, chapters = build_clear_story(ep, published_list)
+    history = list(published_list)
+    for attempt in range(3):
+        try:
+            title, desc, chapters = build_clear_story(ep, history)
+            break
+        except DuplicateMetadataError as error:
+            print("Regenerating duplicate Athar Story metadata:", error)
+            history.insert(0, f"TITLE: {error.title}\nDESCRIPTION: {error.description}")
+    else:
+        raise RuntimeError("Could not generate unique Athar Story metadata after three attempts")
     timestamps, total_sec = asyncio.run(build_chapters_media(chapters))
     qa_str = verify_media_qa(OUT_MP4, min_dur=200.0)
     yt_url = upload_athar(OUT_MP4, title, desc, timestamps)
-    log_athar_story(title, ep["topic"], yt_url, qa_str)
+    log_athar_story(title, desc, ep["topic"], yt_url, qa_str)
     if approved_row_id:
         mark_research_consumed(approved_row_id)
 

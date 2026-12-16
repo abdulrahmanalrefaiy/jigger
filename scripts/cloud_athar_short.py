@@ -9,6 +9,7 @@ Athar (أثر) V3 — High-Res Historical Anime Vertical Shorts (1080x1920, 24 F
 import asyncio, base64, datetime, glob, io, json, math, os, random, re, struct, subprocess, time, urllib.error, urllib.parse, urllib.request, wave
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageStat, features
+from media_metadata import DuplicateMetadataError, finalize_metadata, history_entry, prompt_guidance
 
 W, H, FPS = 1080, 1920, 24
 WORK = Path("/tmp/athar_short")
@@ -100,19 +101,19 @@ def is_similar(candidate: str, published_list: list) -> bool:
 def fetch_published_history() -> list:
     svc = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
     if not svc:
-        return []
+        raise RuntimeError("SUPABASE_SERVICE_ROLE_KEY is required to enforce media metadata uniqueness")
     try:
         r = subprocess.run([
-            "curl", "-sS",
-            f"{SB_URL}/rest/v1/production_ledger?project=eq.athar&status=eq.published&select=task_title,research_notes&order=id.desc&limit=35",
+            "curl", "-fsS",
+            f"{SB_URL}/rest/v1/production_ledger?project=eq.athar&status=eq.published&select=task_title,research_notes,metrics&order=id.desc&limit=1000",
             "-H", f"apikey: {svc}", "-H", f"Authorization: Bearer {svc}",
         ], capture_output=True, text=True, check=True)
         rows = json.loads(r.stdout)
         if isinstance(rows, list):
-            return [f"{row.get('task_title', '')} {row.get('research_notes', '')}" for row in rows]
+            return [history_entry(row) for row in rows]
+        raise RuntimeError("Supabase published-history response was not a list")
     except Exception as e:
-        print("fetch_published_history warning:", e)
-    return []
+        raise RuntimeError(f"Unable to load published metadata history: {e}") from e
 
 
 def mark_research_consumed(row_id: int):
@@ -209,10 +210,13 @@ def groq_short(topic: str, published_list: list):
         "نوّع الأصوات بين الراوي والبطل والحكيم والشخصية النسائية، واجعل حوار الشخصيات طبيعياً ومميزاً. "
         "لكل مشهد برومبت بصري خاص: لقطة أنمي تاريخية سينمائية قريبة للشخصية المتكلمة أو لقطة واسعة جوية للسرد، مع no text. "
         "ممنوع تماماً عبارات الذكاء الاصطناعي المستهلكة (دعونا نغوص، في خضم، في نهاية المطاف، تجدر الإشارة، رحلة عبر الزمن). أعد JSON فقط."
+        + " " + prompt_guidance("athar_short")
     )
     res = {}
     beats = []
-    for attempt in range(2):
+    history = list(published_list)
+    for attempt in range(3):
+        recent_titles = " | ".join(p.split("|")[0][:100] for p in history[:20])
         try:
             res = robust_groq_json([
                 {"role": "system", "content": system_msg},
@@ -270,7 +274,14 @@ def groq_short(topic: str, published_list: list):
         if len(beats) >= 4 and all(item["visual_prompt"] for item in beats[:4]) and len(full.split()) >= 55 and not any(b in full for b in BANNED_AI_PHRASES):
             res["beats"] = beats[:4]
             res["hook"] = clean_spoken_arabic(res.get("hook", "حكاية من التاريخ"))
-            return res
+            try:
+                res["title"], res["description"] = finalize_metadata(
+                    "athar_short", res.get("title"), res.get("description"), topic, history
+                )
+                return res
+            except DuplicateMetadataError as error:
+                print("Regenerating duplicate Athar Short metadata:", error)
+                history.insert(0, f"TITLE: {error.title}\nDESCRIPTION: {error.description}")
 
     beats = [item for item in beats if item.get("text")] or [
         {"speaker": "narrator", "speaker_label": "الراوي", "text": clean_spoken_arabic(topic),
@@ -286,6 +297,7 @@ def groq_short(topic: str, published_list: list):
         })
     res["beats"] = beats[:4]
     res["hook"] = clean_spoken_arabic(res.get("hook", "تأملات أثر"))
+    res["title"], res["description"] = finalize_metadata("athar_short", None, None, topic, history)
     return res
 
 
@@ -567,7 +579,7 @@ def upload_short(mp4: Path, title: str, desc: str):
     meta = {
         "snippet": {
             "title": title[:98],
-            "description": desc + "\n\nاشترك في قناة أثر واستمع للقصة الكاملة قبل النوم 🌙\n#أثر #أنمي_تاريخي #قصص_قبل_النوم #shorts #تاريخ",
+            "description": desc[:4900],
             "tags": ["أثر", "أنمي_تاريخي", "قصص_قبل_النوم", "shorts", "تاريخ", "فلسفة", "هدوء"],
             "categoryId": "24",
             "defaultLanguage": "ar",
@@ -599,7 +611,7 @@ def upload_short(mp4: Path, title: str, desc: str):
     return f"https://youtube.com/shorts/{vid}"
 
 
-def log_athar_agents(title: str, topic: str, yt_url: str, qa_str: str):
+def log_athar_agents(title: str, description: str, topic: str, yt_url: str, qa_str: str):
     svc = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
     if not svc:
         return
@@ -611,13 +623,16 @@ def log_athar_agents(title: str, topic: str, yt_url: str, qa_str: str):
             "project": "athar",
             "task_title": f"نشر شورتس أثر: {title[:75]}",
             "research_notes": f"{topic[:100]} | {yt_url} | {qa_str}",
-            "metrics": {"url": yt_url, "qa": qa_str, "format": "historical_anime_short"},
+            "metrics": {
+                "url": yt_url, "qa": qa_str, "format": "historical_anime_short",
+                "title": title, "description": description,
+            },
             "cost_usd": 0,
             "revenue_usd": 0,
             "status": "published",
         }]
         subprocess.run([
-            "curl", "-sS", "-X", "POST", f"{SB_URL}/rest/v1/production_ledger",
+            "curl", "-fsS", "-X", "POST", f"{SB_URL}/rest/v1/production_ledger",
             "-H", f"apikey: {svc}", "-H", f"Authorization: Bearer {svc}",
             "-H", "Content-Type: application/json", "-H", "Prefer: return=minimal",
             "-d", json.dumps(entry, ensure_ascii=False),
@@ -628,13 +643,13 @@ def log_athar_agents(title: str, topic: str, yt_url: str, qa_str: str):
             ("research-competitor-seo", f"عنوان SEO معتمد لأثر: {title[:60]}"),
         ]:
             subprocess.run([
-                "curl", "-sS", "-X", "PATCH", f"{SB_URL}/rest/v1/agent_roster?id=eq.{aid}",
+                "curl", "-fsS", "-X", "PATCH", f"{SB_URL}/rest/v1/agent_roster?id=eq.{aid}",
                 "-H", f"apikey: {svc}", "-H", f"Authorization: Bearer {svc}",
                 "-H", "Content-Type: application/json", "-H", "Prefer: return=minimal",
                 "-d", json.dumps({"last_run_at": now_iso, "last_summary": msg}, ensure_ascii=False),
             ], check=True)
     except Exception as e:
-        print("log_athar_agents warning:", e)
+        raise RuntimeError(f"Published Athar Short but failed to persist metadata: {e}") from e
 
 
 def main():
@@ -642,7 +657,8 @@ def main():
     topic, approved_row_id = select_fresh_topic(published_list)
     data = groq_short(topic, published_list)
 
-    title = data.get("title") or "حكاية أنمي تاريخي | أثر #Shorts"
+    title = data["title"]
+    description = data["description"]
     mood = data.get("mood") or "night_wind"
     beats = data["beats"]
 
@@ -718,8 +734,8 @@ def main():
     subprocess.run(final_cmd, check=True)
 
     qa_str = verify_media_qa(OUT_MP4, min_dur=20.0)
-    yt_url = upload_short(OUT_MP4, title, data.get("description", ""))
-    log_athar_agents(title, topic, yt_url, qa_str)
+    yt_url = upload_short(OUT_MP4, title, description)
+    log_athar_agents(title, description, topic, yt_url, qa_str)
     if approved_row_id:
         mark_research_consumed(approved_row_id)
 
