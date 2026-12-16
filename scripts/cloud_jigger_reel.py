@@ -6,7 +6,7 @@ BarMX / JIGGER V3 — High-Res Bar & Hospitality Reels (1080x1920, 30 FPS)
 - Dynamic Ken Burns pan/zoom, glassmorphic stat overlays, realistic bar ambience + SFX whoosh cues
 - Natural peer bar-manager voiceover with reactions & sharp hooks
 """
-import asyncio, datetime, time, json, math, os, random, re, struct, subprocess, urllib.parse, wave
+import asyncio, base64, datetime, io, time, json, math, os, random, re, struct, subprocess, urllib.error, urllib.parse, urllib.request, wave
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageStat
 
@@ -190,7 +190,7 @@ def groq_story(topic: str, published_list: list):
     recent = " | ".join(p.split("|")[0][:55] for p in published_list[:10])
     payload_base = {
         "messages": [
-            {"role": "system", "content": "Return strict JSON only. Sound like a real veteran bar manager talking naturally to peers with genuine reactions and zero AI fluff."},
+            {"role": "system", "content": "Return strict JSON only. Sound like a real veteran bar manager talking naturally to peers with genuine reactions and zero AI fluff. Spoken beats must contain only natural words actually said aloud, never stage directions, speaker labels, or meta narration."},
             {"role": "user", "content": f"""Write a cohesive 38-second English YouTube Short script on: "{topic}".
 DO NOT repeat these previously published titles: [{recent}]
 
@@ -198,6 +198,7 @@ Rules:
 - 4 connected story beats (Hook -> Pain/Reaction -> Real Math + barmx.pages.dev/app.html Fix -> Crisp CTA).
 - Natural spoken English with contractions ("you're", "don't", "here's") and authentic bar-floor reactions ("Think 15ml doesn't matter? Watch what happens on a Friday rush...").
 - Provide 4 distinct vertical 9:16 moody craft-bar visual prompts (one for each beat, cinematic photography, amber lighting, no text).
+- Direct each frame as a cinematic progression: wide establishing bar shot; intimate medium over-the-shoulder app/workflow shot; dramatic close-up of a measured pour with rim light; poetic wide closing shot. Use macro cocktail photography, dark-slate studio lighting, moody luxury, no text or watermark.
 - Mention barmx.pages.dev naturally only in the final CTA beat.
 Return JSON:
 {{
@@ -266,21 +267,82 @@ def make_whoosh_sfx(path: Path, dur: float = 0.35):
         wf.writeframes(frames)
 
 
+def audio_crossfade_graph(segment_count: int):
+    filters = []
+    current = "1:a"
+    for input_idx in range(2, segment_count + 1):
+        output = f"xf{input_idx}"
+        filters.append(f"[{current}][{input_idx}:a]acrossfade=d=0.25:c1=tri:c2=tri[{output}]")
+        current = output
+    filters.append(f"[{current}]loudnorm=I=-16:TP=-1.5:LRA=11[master]")
+    return ";".join(filters)
+
+
 def fetch_bar_scene(prompt: str, out_png: Path, idx: int):
-    full = f"{prompt}, moody luxury craft cocktail bar interior, warm amber Edison lighting, vertical 9:16, photorealistic cinema frame, no text, no watermark"
-    url = (
-        f"https://image.pollinations.ai/prompt/{urllib.parse.quote(full)}"
-        f"?width=1080&height=1920&model=flux&enhance=true&nologo=true&seed={random.randint(1000, 99999) + idx * 53}"
+    shot_direction = (
+        "atmospheric wide establishing shot of the luxury cocktail bar",
+        "intimate medium over-the-shoulder shot of bartender and live inventory app",
+        "dramatic emotional macro close-up of a precise jigger pour with rim lighting",
+        "poetic wide closing shot at warm sunset or deep night",
+    )[idx % 4]
+    full = (
+        f"{shot_direction}, {prompt}, moody luxury cocktail-bar macro photography, "
+        "dark-slate studio lighting, warm amber practicals, crisp American hospitality commercial, "
+        "vertical 9:16, photorealistic cinema frame, no text, no watermark"
     )
-    try:
-        r = subprocess.run(["curl", "-sL", "--max-time", "45", "-o", str(out_png), "-w", "%{http_code}", url], capture_output=True, text=True)
-        if r.stdout.strip() == "200" and out_png.exists() and out_png.stat().st_size > 20000:
-            im = Image.open(out_png).convert("RGB").resize((W, H), Image.Resampling.LANCZOS)
-            if max(ImageStat.Stat(im).stddev) > 8.0:
-                im.save(out_png, quality=95)
-                return
-    except Exception:
-        pass
+    account_id = os.environ.get("CF_ACCOUNT_ID", "").strip() or "09a4324bba731015c6b0a634a8af754c"
+    api_token = os.environ.get("CF_API_TOKEN", "").strip()
+    last_error = "CF_API_TOKEN is missing" if not api_token else "Cloudflare Workers AI returned no usable image"
+    if api_token:
+        url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/@cf/black-forest-labs/flux-1-schnell"
+        payload = json.dumps({"prompt": full, "width": W, "height": H, "num_steps": 4}).encode("utf-8")
+        for attempt in range(2):
+            http_status = None
+            body = b""
+            try:
+                req = urllib.request.Request(
+                    url, data=payload, method="POST",
+                    headers={"Authorization": f"Bearer {api_token}", "Content-Type": "application/json"},
+                )
+                with urllib.request.urlopen(req, timeout=90) as response:
+                    http_status = response.status
+                    body = response.read()
+                    content_type = response.headers.get("Content-Type", "").lower()
+                if content_type.startswith("image/") or body.startswith((b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff", b"GIF8")) or body[8:12] == b"WEBP":
+                    image_bytes = body
+                else:
+                    data = json.loads(body.decode("utf-8"))
+                    encoded = ((data.get("result") or {}).get("image") if isinstance(data, dict) else None)
+                    if not encoded:
+                        raise RuntimeError(f"Cloudflare response did not contain result.image: {data}")
+                    if encoded.startswith("data:") and "," in encoded:
+                        encoded = encoded.split(",", 1)[1]
+                    image_bytes = base64.b64decode(encoded, validate=True)
+                image = Image.open(io.BytesIO(image_bytes))
+                image.verify()
+                image = Image.open(io.BytesIO(image_bytes)).convert("RGB").resize((W, H), Image.Resampling.LANCZOS)
+                if max(ImageStat.Stat(image).stddev) > 8.0:
+                    image.save(out_png, format="PNG")
+                    return
+                last_error = "Workers AI image was nearly blank (HTTP 200)"
+                print('Cloudflare Workers AI HTTP 200 error JSON: {"error":"image is blank or nearly blank"}')
+            except urllib.error.HTTPError as error:
+                error_body = error.read().decode("utf-8", errors="replace")
+                try:
+                    error_json = json.loads(error_body)
+                except json.JSONDecodeError:
+                    error_json = error_body
+                print(f"Cloudflare Workers AI HTTP {error.code} error JSON: {json.dumps(error_json, ensure_ascii=False)}")
+                last_error = f"HTTP {error.code}: {error_body}"
+            except Exception as error:
+                last_error = f"{type(error).__name__}: {error}"
+                try:
+                    error_json = json.loads(body.decode("utf-8"))
+                except (UnicodeDecodeError, json.JSONDecodeError):
+                    error_json = {"error": last_error}
+                print(f"Cloudflare Workers AI HTTP {http_status or 'unavailable'} error JSON: {json.dumps(error_json, ensure_ascii=False)}")
+            print(f"Cloudflare Workers AI attempt {attempt + 1}/2 failed for scene {idx}: {last_error}")
+    print(f"Using BarMX cinematic fallback after Workers AI failure: {last_error}")
     bg = Image.new("RGB", (W, H), (14, 10, 8))
     glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     gd = ImageDraw.Draw(glow)
@@ -310,7 +372,7 @@ async def build_tts(beats):
     cues, files, cur_t = [], [], 0.0
     for idx, txt in enumerate(beats):
         mp3 = WORK / f"b_{idx}.mp3"
-        comm = edge_tts.Communicate(txt, voice="en-US-AndrewMultilingualNeural", rate="+5%")
+        comm = edge_tts.Communicate(txt, voice="en-US-AndrewNeural", rate="+0%", pitch="-1Hz")
         await comm.save(str(mp3))
         dur = float(subprocess.run(
             ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(mp3)],
@@ -326,12 +388,13 @@ def make_beat_overlay(story, beat_idx: int, beat_text: str, app_img, demo_img, o
     ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(ov)
     d.rectangle((0, 0, W, 320), fill=(10, 8, 6, 175))
-    d.rectangle((0, H - 520, W, H), fill=(10, 8, 6, 195))
+    for y in range(H - 650, H):
+        alpha = int(195 * (y - (H - 650)) / 650)
+        d.line((0, y, W, y), fill=(10, 8, 6, alpha), width=1)
 
     f_bold = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
     f_mono = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
     fb = ImageFont.truetype(f_bold, 50)
-    fs = ImageFont.truetype(f_bold, 34)
     fm = ImageFont.truetype(f_mono, 26)
     fbig = ImageFont.truetype(f_bold, 102)
 
@@ -350,22 +413,34 @@ def make_beat_overlay(story, beat_idx: int, beat_text: str, app_img, demo_img, o
             d.rounded_rectangle((198, 268, 882, 1382), radius=38, fill=(28, 22, 18, 230), outline=(245, 158, 11, 255), width=4)
             ov.paste(app_img.resize((660, 1090), Image.Resampling.LANCZOS).convert("RGBA"), (210, 280))
 
-    words, lines, cur = beat_text.split(), [], ""
-    for w in words:
-        if len(cur + " " + w) < 34:
-            cur = (cur + " " + w).strip()
-        else:
+    words = beat_text.split()
+    lines, fs = [], 34
+    for size in range(34, 21, -2):
+        fs = size
+        font = ImageFont.truetype(f_bold, fs)
+        lines, cur = [], ""
+        for word in words:
+            candidate = f"{cur} {word}".strip()
+            bounds = d.textbbox((0, 0), candidate, font=font)
+            if bounds[2] - bounds[0] > W - 150 and cur:
+                lines.append(cur)
+                cur = word
+            else:
+                cur = candidate
+        if cur:
             lines.append(cur)
-            cur = w
-    if cur:
-        lines.append(cur)
-    lines = lines[:3]
-    bh = 36 + len(lines) * 44
+        if len(lines) <= 3:
+            break
+    if len(lines) > 3:
+        raise ValueError(f"JIGGER subtitle cannot fit three safe lines: {beat_text}")
+    fs = ImageFont.truetype(f_bold, fs)
+    line_height = fs + 10
+    bh = 36 + len(lines) * line_height
     by = 1580 - bh // 2
     d.rounded_rectangle((64, by, W - 64, by + bh), radius=24, fill=(14, 11, 9, 235), outline=(92, 72, 50, 255), width=2)
     for li, ln in enumerate(lines):
         bb = d.textbbox((0, 0), ln, font=fs)
-        d.text((W // 2 - (bb[2] - bb[0]) // 2, by + 18 + li * 44), ln, font=fs, fill=(248, 250, 252, 255))
+        d.text((W // 2 - (bb[2] - bb[0]) // 2, by + 18 + li * line_height), ln, font=fs, fill=(248, 250, 252, 255))
 
     ov.save(out_png)
 
@@ -478,8 +553,10 @@ def main():
             f"[bg][1:v]overlay=0:0:shortest=1[vid]"
         )
         af = (
-            "[2:a]aformat=sample_rates=44100:channel_layouts=stereo,apad=pad_dur=0.5,volume=1.05[v];"
-            "[3:a]aformat=sample_rates=44100:channel_layouts=stereo,lowpass=f=2400,volume=0.24[m];"
+            "[2:a]aformat=sample_rates=44100:channel_layouts=stereo,asplit=2[voice0][key];"
+            "[voice0]apad=pad_dur=0.5,highpass=f=85,equalizer=f=250:t=q:w=1:g=1.5,volume=1.05[v];"
+            "[3:a]aformat=sample_rates=44100:channel_layouts=stereo,lowpass=f=2400,volume=0.18[m0];"
+            "[m0][key]sidechaincompress=threshold=0.025:ratio=10:attack=20:release=450:makeup=3[m];"
             "[4:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.35[sfx];"
             "[v][m][sfx]amix=inputs=3:duration=first:normalize=0[a]"
         )
@@ -499,11 +576,15 @@ def main():
 
     ct = WORK / "concat.txt"
     ct.write_text("\n".join(f"file '{v}'" for v in seg_videos))
-    subprocess.run([
-        "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(ct),
-        "-c:v", "copy", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "160k",
+    final_cmd = ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(ct)]
+    for segment in seg_videos:
+        final_cmd.extend(["-i", str(segment)])
+    final_cmd.extend([
+        "-filter_complex", audio_crossfade_graph(len(seg_videos)),
+        "-map", "0:v:0", "-map", "[master]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k",
         "-movflags", "+faststart", str(OUT_MP4),
-    ], check=True)
+    ])
+    subprocess.run(final_cmd, check=True)
 
     qa_summary = verify_media_qa(OUT_MP4)
     yt_url = upload_youtube(OUT_MP4, story["title"])

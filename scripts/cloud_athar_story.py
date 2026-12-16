@@ -83,6 +83,11 @@ PILLAR_QUEUE = [
 def clean_spoken_arabic(text: str) -> str:
     text = re.sub(r"[*_#`\[\]()\"«»]", " ", text)
     text = re.sub(r"[A-Za-z]+", " ", text)
+    text = re.sub(
+        r"^\s*(?:يجيب|يهمس|يقول|تقول|يسأل|تسأل|يرد|ترد|متسائلاً|بهمس|بحزن)\b[^:]{0,80}:\s*",
+        "",
+        text,
+    )
     return re.sub(r"\s+", " ", text).strip()
 
 
@@ -246,6 +251,7 @@ def build_clear_story(ep, published_list):
         "أنت راوي قصص ومخرج أنمي تاريخي دافئ لقناة «أثر». تكتب بأسلوب عربي فصيح معاصر وبسيط جداً، "
         "مع ردّات فعل إنسانية طبيعية (تساؤل هادئ، دهشة، تأمل)، وجمل قصيرة موزونة بفواصل (، و ... و .) لوقفات النفس الطبيعية. "
         "تجنب تماماً العامية المكسّرة وعبارات الذكاء الاصطناعي المستهلكة (دعونا نغوص، في خضم، في نهاية المطاف، تجدر الإشارة، رحلة عبر الزمن). "
+        "كل text كلمات منطوقة فقط مع تشكيل عربي خفيف للنطق، بلا تعليمات مسرحية أو وصف المتحدث أو meta-narration، ولا تكتب «يجيب البطل متسائلاً:» أو «يهمس الحكيم:». "
         "نوّع الحوار بين narrator وhero وsage وfemale، واجعل لكل فصل المتكلم واسمه العربي ونصه. "
         "لكل فصل برومبت بصري إنجليزي فريد: لقطة قريبة سينمائية للشخصية في الحوار، أو لقطة واسعة جوية للسرد، مع no text. أعد JSON فقط."
     )
@@ -259,7 +265,8 @@ def build_clear_story(ep, published_list):
 شروط السرد:
 - يبدأ المدخل بهوك إنساني دافئ ومفاجئ يأسر المستمع في أول 5 ثوانٍ.
 - وصف حسي حيّ للمكان والأصوات والضوء وردود فعل الشخصيات، بدون إطالة مملة.
-- أضف لكل فصل `visual_prompt` بالإنجليزية يصف مشهداً مختلفاً بأسلوب **أنمي تاريخي سينمائي** (historical anime film still, Studio Ghibli & Makoto Shinkai inspired cel-shaded art, rich architecture, expressive characters, warm atmospheric night lighting, no text).
+- أضف لكل فصل `visual_prompt` بالإنجليزية يصف مشهداً مختلفاً بأسلوب أنمي تاريخي سينمائي (Makoto Shinkai / Studio Ghibli palette, warm golden lantern light vs deep indigo night sky, volumetric dust motes, sharp cel-shaded linework, no text, no watermark).
+- رتّب اللقطات بالتتابع: 1 wide establishing، 2 intimate medium over-the-shoulder، 3 dramatic emotional close-up with rim lighting، 4 poetic wide sunset/night finale، ثم كرر التسلسل.
 - اجعل الفصول مزيجاً من السرد والحوار المباشر، ونوّع المتحدثين. أضف لكل فصل `speaker` (narrator | hero | sage | female)، و`speaker_label` اسماً عربياً للشخصية أو "الراوي"، و`text`.
 - السرد له برومبت لقطة أنمي تاريخية واسعة وجوية؛ الحوار له برومبت لقطة قريبة سينمائية للشخصية المتكلمة، وكل برومبت ينتهي بـ no text.
 
@@ -309,10 +316,13 @@ def build_clear_story(ep, published_list):
             )).strip()
             if "historical anime" not in visual_prompt.lower():
                 visual_prompt = f"historical anime scene, {visual_prompt}".strip(", ")
-            if speaker == "narrator" and not re.search(r"\bwide\b", visual_prompt, re.IGNORECASE):
-                visual_prompt = f"wide atmospheric historical anime shot, {visual_prompt}".strip(", ")
-            elif speaker != "narrator" and not re.search(r"close.?up", visual_prompt, re.IGNORECASE):
-                visual_prompt = f"cinematic historical anime close-up of {ch['speaker_label']}, {visual_prompt}".strip(", ")
+            shot_direction = (
+                "atmospheric wide establishing shot",
+                "intimate medium over-the-shoulder shot",
+                "dramatic emotional close-up with rim lighting",
+                "poetic wide sunset or night finale shot",
+            )[len(chapters) % 4]
+            visual_prompt = f"{shot_direction}, {visual_prompt}"
             if "no text" not in visual_prompt.lower():
                 visual_prompt = f"{visual_prompt}, no text".strip(", ")
             ch["visual_prompt"] = visual_prompt
@@ -392,13 +402,20 @@ def make_chapter_chime(path: Path, dur: float = 0.9):
 
 
 def fetch_scene_image(prompt: str, idx: int, out_png: Path):
+    shot_direction = (
+        "atmospheric wide establishing shot",
+        "intimate medium over-the-shoulder shot",
+        "dramatic emotional close-up with rim lighting",
+        "poetic wide sunset or night finale shot",
+    )[idx % 4]
     full_prompt = (
-        f"{prompt}, high quality historical anime film frame, Studio Ghibli and Makoto Shinkai inspired cel-shaded art, "
+        f"{shot_direction}, {prompt}, historical anime film frame, Makoto Shinkai and Studio Ghibli inspired cohesive palette, "
+        "warm golden lantern light against deep indigo night sky, volumetric dust motes, sharp cel-shaded linework, "
         "cinematic atmospheric lighting, 16:9 widescreen, ultra sharp 4k detail, no text, no watermark"
     )
-    account_id = os.environ.get("CF_ACCOUNT_ID", "")
-    api_token = os.environ.get("CF_API_TOKEN", "")
-    if not account_id or not api_token:
+    account_id = os.environ.get("CF_ACCOUNT_ID", "").strip() or "09a4324bba731015c6b0a634a8af754c"
+    api_token = os.environ.get("CF_API_TOKEN", "").strip()
+    if not api_token:
         last_error = "CF_ACCOUNT_ID or CF_API_TOKEN is missing"
         print(f"Cloudflare Workers AI unavailable: {last_error}")
     else:
@@ -406,12 +423,15 @@ def fetch_scene_image(prompt: str, idx: int, out_png: Path):
         payload = json.dumps({"prompt": full_prompt, "width": W, "height": H, "num_steps": 4}).encode("utf-8")
         last_error = "Cloudflare Workers AI returned no usable image"
         for attempt in range(2):
+            http_status = None
+            body = b""
             try:
                 req = urllib.request.Request(
                     url, data=payload, method="POST",
                     headers={"Authorization": f"Bearer {api_token}", "Content-Type": "application/json"},
                 )
                 with urllib.request.urlopen(req, timeout=90) as response:
+                    http_status = response.status
                     body = response.read()
                     content_type = response.headers.get("Content-Type", "").lower()
                 if content_type.startswith("image/") or body.startswith((b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff", b"GIF8")) or body[8:12] == b"WEBP":
@@ -424,16 +444,29 @@ def fetch_scene_image(prompt: str, idx: int, out_png: Path):
                     if encoded.startswith("data:") and "," in encoded:
                         encoded = encoded.split(",", 1)[1]
                     image_bytes = base64.b64decode(encoded, validate=True)
+                im = Image.open(io.BytesIO(image_bytes))
+                im.verify()
                 im = Image.open(io.BytesIO(image_bytes)).convert("RGB").resize((W, H), Image.Resampling.LANCZOS)
                 if max(ImageStat.Stat(im).stddev) > 8.0:
                     im.save(out_png, format="PNG")
                     return
                 last_error = "Cloudflare Workers AI image was nearly blank (HTTP 200)"
+                print('Cloudflare Workers AI HTTP 200 error JSON: {"error":"image is blank or nearly blank"}')
             except urllib.error.HTTPError as e:
                 response_error = e.read().decode("utf-8", errors="replace")
+                try:
+                    error_json = json.loads(response_error)
+                except json.JSONDecodeError:
+                    error_json = response_error
+                print(f"Cloudflare Workers AI HTTP {e.code} error JSON: {json.dumps(error_json, ensure_ascii=False)}")
                 last_error = f"HTTP {e.code}: {response_error}"
             except Exception as e:
                 last_error = f"{type(e).__name__}: {e}"
+                try:
+                    error_json = json.loads(body.decode("utf-8"))
+                except (UnicodeDecodeError, json.JSONDecodeError):
+                    error_json = {"error": last_error}
+                print(f"Cloudflare Workers AI HTTP {http_status or 'unavailable'} error JSON: {json.dumps(error_json, ensure_ascii=False)}")
             print(f"Cloudflare Workers AI attempt {attempt + 1}/2 failed: {last_error}")
     print(f"Using generated background fallback after Cloudflare Workers AI failures: {last_error}")
     bg = Image.new("RGB", (W, H), (10, 14, 28))
@@ -453,12 +486,26 @@ def fmt_ts(sec: float) -> str:
     return f"{h}:{m:02d}:{s:02d}" if h else f"{m:02d}:{s:02d}"
 
 
+def audio_crossfade_graph(segment_count: int):
+    filters = []
+    current = "1:a"
+    for input_idx in range(2, segment_count + 1):
+        output = f"xf{input_idx}"
+        filters.append(f"[{current}][{input_idx}:a]acrossfade=d=0.25:c1=tri:c2=tri[{output}]")
+        current = output
+    filters.append(f"[{current}]loudnorm=I=-16:TP=-1.5:LRA=11[master]")
+    return ";".join(filters)
+
+
 def make_story_subtitle_overlay(chapter, idx: int, out_png: Path):
     overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay)
     font_path = find_arabic_font()
     direction = {"direction": "rtl"} if HAS_RAQM else {}
     panel_top = H - 210
+    for y in range(panel_top, H - 24):
+        alpha = int(145 * (y - panel_top) / (H - 24 - panel_top))
+        draw.line((0, y, W, y), fill=(3, 7, 18, alpha), width=1)
     draw.rounded_rectangle(
         (70, panel_top, W - 70, H - 36), radius=34,
         fill=(5, 9, 20, 200), outline=(255, 255, 255, 50), width=2,
@@ -488,21 +535,24 @@ def make_story_subtitle_overlay(chapter, idx: int, out_png: Path):
         )
 
     text = shape_ar(chapter["text"])
-    font = ImageFont.truetype(font_path, 36)
-    lines, current = [], ""
-    for word in text.split():
-        candidate = f"{current} {word}".strip()
-        box = draw.textbbox((0, 0), candidate, font=font, **direction)
-        if box[2] - box[0] > W - 220 and current:
+    lines = []
+    for size in range(38, 21, -2):
+        font = ImageFont.truetype(font_path, size)
+        lines, current = [], ""
+        for word in text.split():
+            candidate = f"{current} {word}".strip()
+            box = draw.textbbox((0, 0), shape_ar(candidate), font=font, **direction)
+            if box[2] - box[0] > W - 220 and current:
+                lines.append(current)
+                current = word
+            else:
+                current = candidate
+        if current:
             lines.append(current)
-            current = word
-        else:
-            current = candidate
-    if current:
-        lines.append(current)
+        if len(lines) <= 2:
+            break
     if len(lines) > 2:
-        lines = lines[:2]
-        lines[-1] = lines[-1].rstrip("،,") + "…"
+        raise ValueError(f"Story subtitle chunk cannot fit in two lines: {chapter['text']}")
     y = panel_top + 45
     for line in lines:
         shaped = shape_ar(line)
@@ -522,7 +572,14 @@ async def synth_clear_tts(text: str, speaker: str, out_mp3: Path):
         raise RuntimeError("edge-tts is unavailable; install the workflow dependency before generating voice audio") from e
     voice = SPEAKER_VOICES.get(speaker, SPEAKER_VOICES["narrator"])
     try:
-        await edge_tts.Communicate(text, voice=voice, rate="-5%", pitch="-1Hz").save(str(out_mp3))
+        rates = {
+            "narrator": ("-2%", "-2Hz"),
+            "hero": ("+0%", "-1Hz"),
+            "sage": ("-5%", "-3Hz"),
+            "female": ("-2%", "+1Hz"),
+        }
+        rate, pitch = rates.get(speaker, rates["narrator"])
+        await edge_tts.Communicate(text, voice=voice, rate=rate, pitch=pitch).save(str(out_mp3))
         if out_mp3.exists() and out_mp3.stat().st_size > 3000:
             return voice
         raise RuntimeError(f"edge-tts voice {voice} returned an empty or undersized audio file")
@@ -532,6 +589,16 @@ async def synth_clear_tts(text: str, speaker: str, out_mp3: Path):
 
 async def build_chapters_media(chapters):
     seg_videos, timestamps, cur_t = [], [], 0.0
+    media_chapters = []
+    for chapter in chapters:
+        words = chapter["text"].split()
+        chunks = [" ".join(words[start:start + 12]) for start in range(0, len(words), 12)]
+        for chunk_idx, chunk in enumerate(chunks):
+            media_chapters.append({
+                **chapter,
+                "text": chunk,
+                "heading": chapter["heading"] if chunk_idx == 0 else f"{chapter['heading']}، متابعة",
+            })
     music = WORK / "harmonious_night.wav"
     make_harmonious_music(music, 48.0)
     chime = WORK / "chapter_chime.wav"
@@ -544,7 +611,7 @@ async def build_chapters_media(chapters):
         "z='if(lte(zoom,1.0),1.09,max(1.0,zoom-0.00035))':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)-on*3/24'",
     ]
 
-    for idx, ch in enumerate(chapters):
+    for idx, ch in enumerate(media_chapters):
         mp3 = WORK / f"ch_{idx}.mp3"
         used_voice = await synth_clear_tts(ch["text"], ch["speaker"], mp3)
         dur = float(subprocess.run(
@@ -568,8 +635,10 @@ async def build_chapters_media(chapters):
             f"setsar=1,fade=t=in:st=0:d=0.8,fade=t=out:st={max(0.5, seg_dur - 0.8):.2f}:d=0.8"
         )
         af = (
-            "[2:a]aformat=sample_rates=44100:channel_layouts=stereo,apad=pad_dur=2.0,volume=1.05[v];"
-            "[3:a]aformat=sample_rates=44100:channel_layouts=stereo,lowpass=f=2400,volume=0.28[m];"
+            "[2:a]aformat=sample_rates=44100:channel_layouts=stereo,asplit=2[voice0][key];"
+            "[voice0]apad=pad_dur=2.0,highpass=f=85,equalizer=f=260:t=q:w=1:g=1.5,volume=1.05[v];"
+            "[3:a]aformat=sample_rates=44100:channel_layouts=stereo,lowpass=f=2400,volume=0.18[m0];"
+            "[m0][key]sidechaincompress=threshold=0.025:ratio=10:attack=20:release=650:makeup=3[m];"
             "[4:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.22[sfx];"
             "[v][m][sfx]amix=inputs=3:duration=first:normalize=0[a]"
         )
@@ -584,9 +653,9 @@ async def build_chapters_media(chapters):
         ], check=True)
         seg_videos.append(seg_mp4)
         cur_t += seg_dur
-        print(f"Chapter {idx + 1}/{len(chapters)} rendered ({used_voice}, {seg_dur:.1f}s)")
+        print(f"Story chunk {idx + 1}/{len(media_chapters)} rendered ({used_voice}, {seg_dur:.1f}s)")
 
-    outro_png = WORK / f"scene_{len(chapters) - 1}.png"
+    outro_png = WORK / f"scene_{len(media_chapters) - 1}.png"
     outro_mp4 = WORK / "seg_outro.mp4"
     outro_dur = 120.0
     outro_frames = int(outro_dur * FPS) + 2
@@ -608,10 +677,15 @@ async def build_chapters_media(chapters):
 
     ct = WORK / "concat_vid.txt"
     ct.write_text("\n".join(f"file '{v}'" for v in seg_videos))
-    subprocess.run([
-        "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(ct),
-        "-c:v", "copy", "-c:a", "copy", "-movflags", "+faststart", str(OUT_MP4),
-    ], check=True)
+    final_cmd = ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(ct)]
+    for segment in seg_videos:
+        final_cmd.extend(["-i", str(segment)])
+    final_cmd.extend([
+        "-filter_complex", audio_crossfade_graph(len(seg_videos)),
+        "-map", "0:v:0", "-map", "[master]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k",
+        "-movflags", "+faststart", str(OUT_MP4),
+    ])
+    subprocess.run(final_cmd, check=True)
     return timestamps, cur_t + outro_dur
 
 

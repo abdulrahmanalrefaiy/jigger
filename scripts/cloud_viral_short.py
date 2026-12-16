@@ -36,7 +36,7 @@ YT_CLIENT_SECRET = os.environ["YOUTUBE_CLIENT_SECRET"]
 YT_REFRESH_TOKEN = os.environ["YOUTUBE_VIRAL_REFRESH_TOKEN"]
 
 VOICE_A = "en-US-AndrewNeural"
-VOICE_B = "en-US-GuyNeural"
+VOICE_B = "en-US-AvaNeural"
 WORK_DIR = "/tmp/viral_short"
 os.makedirs(WORK_DIR, exist_ok=True)
 
@@ -150,10 +150,10 @@ Topic: {chosen}
 DO NOT repeat any of these recently published titles: [{recent}]
 
 Rules:
-- 8 to 10 short, punchy dialogue lines total (each line 6 to 13 words max) forming ONE cohesive story with natural human reactions ("Wait, seriously?!", "No way they actually coded that...").
+- 8 to 10 short, punchy dialogue lines total (each line 6 to 13 words max) forming ONE cohesive story with natural human reactions ("Wait, seriously?!", "No way they actually coded that..."). Use only words the speakers say aloud; no stage directions, speaker labels, or meta narration in text.
 - Line 1 MUST be an explosive 1-second hook that stops scrolling.
 - Last line MUST end with a sharp cliffhanger or question for comments ("Drop your take below").
-- Provide 5 distinct vertical 9:16 visual prompts (one for every 2 lines of the story: cinematic neon gaming art, ultra detailed, no text in image) and an SEO YouTube Shorts title (<65 chars, include #Shorts).
+- Provide 5 distinct vertical 9:16 prompts tailored to each beat, with shot progression: wide neon establishing world; intimate over-the-shoulder medium shot; dramatic emotional rim-lit close-up; kinetic gameplay macro/detail; poetic wide night finale. High-contrast cyberpunk and Unreal Engine 5 cinematic keyframes, no text or watermark. Include an SEO YouTube Shorts title (<65 chars, #Shorts).
 
 Return ONLY valid JSON:
 {{
@@ -231,26 +231,37 @@ def make_pop_whoosh(path, dur=0.22):
 
 def fetch_bg_image(prompt_txt, idx):
     out_path = os.path.join(WORK_DIR, f"bg_{idx}.png")
-    account_id = os.environ.get("CF_ACCOUNT_ID", "")
-    api_token = os.environ.get("CF_API_TOKEN", "")
-    if not account_id or not api_token:
+    account_id = os.environ.get("CF_ACCOUNT_ID", "").strip() or "09a4324bba731015c6b0a634a8af754c"
+    api_token = os.environ.get("CF_API_TOKEN", "").strip()
+    if not api_token:
         last_error = "CF_ACCOUNT_ID or CF_API_TOKEN is missing"
         print(f"Cloudflare Workers AI unavailable: {last_error}")
     else:
         url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/@cf/black-forest-labs/flux-1-schnell"
+        shot_direction = (
+            "atmospheric wide establishing shot of a neon cyberpunk game world",
+            "intimate medium over-the-shoulder gamer view",
+            "dramatic emotional character close-up with neon rim lighting",
+            "kinetic macro gameplay detail with cinematic depth",
+            "poetic wide neon sunset or night finale",
+        )[idx % 5]
         prompt = (
-            f"{prompt_txt}, vertical 9:16, vibrant neon gaming cinema art, "
-            "unreal engine 5 lighting, ultra detailed, no text, no watermark"
+            f"{shot_direction}, {prompt_txt}, high-contrast neon cyberpunk, "
+            "Unreal Engine 5 cinematic keyframe, tailored to this story beat, volumetric lighting, "
+            "ultra detailed, vertical 9:16, no text, no watermark"
         )
         payload = json.dumps({"prompt": prompt, "width": 1080, "height": 1920, "num_steps": 4}).encode("utf-8")
         last_error = "Cloudflare Workers AI returned no usable image"
         for attempt in range(2):
+            http_status = None
+            body = b""
             try:
                 req = urllib.request.Request(
                     url, data=payload, method="POST",
                     headers={"Authorization": f"Bearer {api_token}", "Content-Type": "application/json"},
                 )
                 with urllib.request.urlopen(req, timeout=90) as response:
+                    http_status = response.status
                     body = response.read()
                     content_type = response.headers.get("Content-Type", "").lower()
                 if content_type.startswith("image/") or body.startswith((b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff", b"GIF8")) or body[8:12] == b"WEBP":
@@ -263,16 +274,29 @@ def fetch_bg_image(prompt_txt, idx):
                     if encoded.startswith("data:") and "," in encoded:
                         encoded = encoded.split(",", 1)[1]
                     image_bytes = base64.b64decode(encoded, validate=True)
+                im = Image.open(io.BytesIO(image_bytes))
+                im.verify()
                 im = Image.open(io.BytesIO(image_bytes)).convert("RGB").resize((1080, 1920), Image.Resampling.LANCZOS)
                 if max(ImageStat.Stat(im).stddev) > 8.0:
                     im.save(out_path, format="PNG")
                     return out_path
                 last_error = "Cloudflare Workers AI image was nearly blank (HTTP 200)"
+                print('Cloudflare Workers AI HTTP 200 error JSON: {"error":"image is blank or nearly blank"}')
             except urllib.error.HTTPError as e:
                 response_error = e.read().decode("utf-8", errors="replace")
+                try:
+                    error_json = json.loads(response_error)
+                except json.JSONDecodeError:
+                    error_json = response_error
+                print(f"Cloudflare Workers AI HTTP {e.code} error JSON: {json.dumps(error_json, ensure_ascii=False)}")
                 last_error = f"HTTP {e.code}: {response_error}"
             except Exception as e:
                 last_error = f"{type(e).__name__}: {e}"
+                try:
+                    error_json = json.loads(body.decode("utf-8"))
+                except (UnicodeDecodeError, json.JSONDecodeError):
+                    error_json = {"error": last_error}
+                print(f"Cloudflare Workers AI HTTP {http_status or 'unavailable'} error JSON: {json.dumps(error_json, ensure_ascii=False)}")
             print(f"Cloudflare Workers AI attempt {attempt + 1}/2 failed for scene {idx}: {last_error}")
     print(f"Using procedural gaming background after Cloudflare Workers AI failures: {last_error}")
 
@@ -313,23 +337,37 @@ def make_caption_overlay(text, speaker, idx):
     overlay_path = os.path.join(WORK_DIR, f"cap_{idx}.png")
     img = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
-    font = find_font(68)
-
-    words = text.strip().split()
-    lines, cur = [], []
-    for w in words:
-        test = " ".join(cur + [w])
-        bbox = draw.textbbox((0, 0), test, font=font)
-        if bbox[2] - bbox[0] > 900 and cur:
+    for y in range(1180, 1920):
+        alpha = int(125 * (y - 1180) / 740)
+        draw.line((0, y, 1080, y), fill=(2, 5, 14, alpha), width=1)
+    words = text.strip().split()[:13]
+    lines, font = [], find_font(68)
+    for size in range(68, 39, -4):
+        font = find_font(size)
+        lines, cur = [], []
+        for w in words:
+            test = " ".join(cur + [w])
+            bbox = draw.textbbox((0, 0), test, font=font)
+            if bbox[2] - bbox[0] > 900 and cur:
+                lines.append(cur)
+                cur = [w]
+            else:
+                cur.append(w)
+        if cur:
             lines.append(cur)
-            cur = [w]
-        else:
-            cur.append(w)
-    if cur:
-        lines.append(cur)
-
+        if len(lines) <= 3:
+            break
+    if len(lines) > 3:
+        raise ValueError(f"Gaming caption cannot fit three safe lines: {text}")
     accent = (0, 245, 212, 255) if speaker == "B" else (255, 214, 10, 255)
     y_start = 840 - (len(lines) * 45)
+    pill = "SPEAKER B" if speaker == "B" else "SPEAKER A"
+    pill_font = find_font(28)
+    pill_box = draw.textbbox((0, 0), pill, font=pill_font)
+    pill_width = pill_box[2] - pill_box[0] + 52
+    pill_x = (1080 - pill_width) // 2
+    draw.rounded_rectangle((pill_x, 1040, pill_x + pill_width, 1098), radius=29, fill=(accent[0], accent[1], accent[2], 58), outline=accent, width=2)
+    draw.text((pill_x + 26, 1054), pill, font=pill_font, fill=(255, 255, 255, 255))
     for li, line_words in enumerate(lines):
         widths = [draw.textbbox((0, 0), w + " ", font=font)[2] for w in line_words]
         total_w = sum(widths)
@@ -353,7 +391,7 @@ async def _edge_save(text, voice, rate, out_mp3):
 def synth_line(text, speaker, idx):
     out_mp3 = os.path.join(WORK_DIR, f"line_{idx}.mp3")
     voice = VOICE_A if speaker == "A" else VOICE_B
-    rate = "+8%" if speaker == "A" else "+11%"
+    rate = "+5%" if speaker == "A" else "+7%"
     for attempt in range(2):
         try:
             asyncio.run(_edge_save(text, voice, rate, out_mp3))
@@ -378,6 +416,17 @@ def get_duration(path):
         ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", path]
     ).decode().strip()
     return float(res)
+
+
+def audio_crossfade_graph(segment_count):
+    filters = []
+    current = "1:a"
+    for input_idx in range(2, segment_count + 1):
+        output = f"xf{input_idx}"
+        filters.append(f"[{current}][{input_idx}:a]acrossfade=d=0.25:c1=tri:c2=tri[{output}]")
+        current = output
+    filters.append(f"[{current}]loudnorm=I=-16:TP=-1.5:LRA=11[master]")
+    return ";".join(filters)
 
 
 def build_video(script_data):
@@ -418,8 +467,10 @@ def build_video(script_data):
             f"[0:v]scale=1240:2204,zoompan=z='{zoom_expr}':d={frames}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=30,"
             f"eq=brightness=-0.06:contrast=1.12[bg];"
             f"[bg][1:v]overlay=0:0:shortest=1[v];"
-            f"[2:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=1.08[sp];"
-            f"[3:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.22[bed];"
+            f"[2:a]aformat=sample_rates=44100:channel_layouts=stereo,asplit=2[sp0][key];"
+            f"[sp0]highpass=f=85,equalizer=f=250:t=q:w=1:g=1.5,volume=1.08[sp];"
+            f"[3:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.18[bed0];"
+            f"[bed0][key]sidechaincompress=threshold=0.025:ratio=10:attack=20:release=350:makeup=3[bed];"
             f"[4:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.38[sfx];"
             f"[sp][bed][sfx]amix=inputs=3:duration=first:normalize=0[a]"
         )
@@ -446,14 +497,15 @@ def build_video(script_data):
             f.write(f"file '{p}'\n")
 
     final_mp4 = os.path.join(WORK_DIR, "viral_final.mp4")
-    subprocess.run(
-        [
-            "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", concat_txt,
-            "-c:v", "copy", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
-            "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", final_mp4,
-        ],
-        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-    )
+    final_cmd = ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", concat_txt]
+    for segment in seg_paths:
+        final_cmd.extend(["-i", segment])
+    final_cmd.extend([
+        "-filter_complex", audio_crossfade_graph(len(seg_paths)),
+        "-map", "0:v:0", "-map", "[master]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+        "-movflags", "+faststart", final_mp4,
+    ])
+    subprocess.run(final_cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return final_mp4
 
 
