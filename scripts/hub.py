@@ -6,7 +6,7 @@ ENV_FILE = Path.home() / ".barmx_env"
 if ENV_FILE.exists():
     for line in ENV_FILE.read_text().splitlines():
         if "=" in line and not line.strip().startswith("#"):
-            k, v = line.split("=", 1)
+            k, v = line.split("=", 1); k = k.replace("export ", "").strip()
             os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
 
 WEBHOOK = "https://gwhwevsjfrqewvoeaquz.supabase.co/functions/v1/command-center"
