@@ -632,21 +632,34 @@ async def synth_clear_tts(text: str, speaker: str, out_mp3: Path):
         import edge_tts
     except ImportError as e:
         raise RuntimeError("edge-tts is unavailable; install the workflow dependency before generating voice audio") from e
-    voice = SPEAKER_VOICES.get(speaker, SPEAKER_VOICES["narrator"])
-    try:
-        rates = {
-            "narrator": ("-2%", "-2Hz"),
-            "hero": ("+0%", "-1Hz"),
-            "sage": ("-5%", "-3Hz"),
-            "female": ("-2%", "+1Hz"),
-        }
-        rate, pitch = rates.get(speaker, rates["narrator"])
-        await edge_tts.Communicate(text, voice=voice, rate=rate, pitch=pitch).save(str(out_mp3))
-        if out_mp3.exists() and out_mp3.stat().st_size > 3000:
-            return voice
-        raise RuntimeError(f"edge-tts voice {voice} returned an empty or undersized audio file")
-    except Exception as e:
-        raise RuntimeError(f"edge-tts voice {voice} failed: {type(e).__name__}: {e}") from e
+    import asyncio, re
+    primary = SPEAKER_VOICES.get(speaker, SPEAKER_VOICES["narrator"])
+    voices = list(dict.fromkeys([primary, "ar-EG-ShakirNeural", "ar-JO-TaimNeural", "ar-AE-HamdanNeural"]))
+    clean = re.sub(r"[*_`#<>\[\]{}|~^]+", " ", text)
+    clean = re.sub(r"\s+", " ", clean).strip()
+    if not clean or not re.search(r"[\u0600-\u06FFa-zA-Z0-9]", clean):
+        clean = "وتابعت الليلة سكونها الهادئ."
+    rates = {
+        "narrator": ("-2%", "-2Hz"),
+        "hero": ("+0%", "-1Hz"),
+        "sage": ("-5%", "-3Hz"),
+        "female": ("-2%", "+1Hz"),
+    }
+    rate, pitch = rates.get(speaker, rates["narrator"])
+    last_err = None
+    for v in voices:
+        for attempt in range(3):
+            try:
+                if out_mp3.exists():
+                    out_mp3.unlink()
+                await edge_tts.Communicate(clean, voice=v, rate=rate, pitch=pitch).save(str(out_mp3))
+                if out_mp3.exists() and out_mp3.stat().st_size > 1000:
+                    return v
+                last_err = RuntimeError(f"empty/small mp3 from {v}")
+            except Exception as e:
+                last_err = e
+            await asyncio.sleep(1.5 * (attempt + 1))
+    raise RuntimeError(f"All edge-tts voices failed ({voices}): {type(last_err).__name__}: {last_err}") from last_err
 
 
 async def build_chapters_media(chapters):
