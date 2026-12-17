@@ -1,17 +1,17 @@
 {
   "conversion_ideas": [
-    "Pin a short screen-record demo beside the $29 24-Hour Menu Cost Audit button showing a real 2-drink margin fix.",
-    "Add a WhatsApp/Telegram quick-reply button right under the Waste Loss Calculator.",
-    "Show a sample before/after menu audit card (3 drinks, cost %, suggested price) above #pricing."
+    "Send a hyper‑personalized LinkedIn InMail to bar managers that includes a 30‑second demo GIF and a limited‑time “Get your first waste‑loss report free – no credit card required” link, then follow up with a calendar invite for a 10‑minute live walkthrough.",
+    "Launch a 48‑hour “Zero‑Waste Challenge” on Instagram Stories where bars sign up with their email, receive a free JIGGER sandbox account for a week, and are prompted to upgrade to Pro after seeing a $200‑plus waste reduction preview.",
+    "Partner with a popular POS provider to embed a one‑click “Export to JIGGER” button in their end‑of‑day report, offering the first bar that imports a menu to receive a $29 credit toward the 24‑Hour Menu Cost Audit."
   ],
   "reel_ideas": [
-    "Your most popular latte might be losing you money on every cup — here's the 10-second check.",
-    "One 15ml over-pour on 40 cocktails a night drains over $140 every single week.",
-    "3 menu pricing traps that silently kill cafe profit even when the shop is packed."
+    "Hook: “Every 1 ml you over‑pour is money disappearing. Watch how JIGGER catches that loss in real time—then see the profit you’ve been missing!” (25 s)",
+    "Hook: “What if your bar could auto‑alert you when a bottle is 5 % low, before the night rush? Meet the AI that saves you $1,000 a month.” (27 s)",
+    "Hook: “Spreadsheets cost you hours. This 10‑second PWA shows you exact pour cost % for every drink—no math, no drift.” (26 s)"
   ],
-  "offer_angle": "Send me your public menu and I'll audit 2 drinks free in 10 minutes — upgrade to the full $29 24-Hour Menu Cost Audit only if it finds savings.",
-  "next_code_task": "Add a compact sample 'Before vs After Menu Audit' proof card inside index.html above #pricing.",
-  "ai_source": "fallback_error",
-  "updated_at": "2026-12-17T18:13:14.794053+00:00",
+  "offer_angle": "Grab a free, no‑signup 2‑drink margin check and instantly see how JIGGER can turn your hidden waste into extra profit before you decide on the $29 audit.",
+  "next_code_task": "Add a sticky, dismissible banner at the top of index.html that reads “Free 2‑Drink Margin Check – Click to Get Your Instant Report” and links directly to the audit form, using a small JavaScript snippet to remember dismissal in localStorage.",
+  "ai_source": "groq:openai/gpt-oss-120b",
+  "updated_at": "2026-12-17T19:12:34.795813+00:00",
   "source_url": "https://barmx.pages.dev"
 }
