@@ -530,7 +530,7 @@ def make_beat_overlay(story, beat_idx: int, beat_text: str, app_img, demo_img, o
 
     words = beat_text.split()
     lines, fs = [], 34
-    for size in range(34, 21, -2):
+    for size in range(34, 17, -2):
         fs = size
         font = ImageFont.truetype(f_bold, fs)
         lines, cur = [], ""
@@ -547,7 +547,8 @@ def make_beat_overlay(story, beat_idx: int, beat_text: str, app_img, demo_img, o
         if len(lines) <= 3:
             break
     if len(lines) > 3:
-        raise ValueError(f"JIGGER subtitle cannot fit three safe lines: {beat_text}")
+        lines = lines[:3]
+        lines[2] = lines[2].rstrip(" .,;:") + "…"
     sub_font = ImageFont.truetype(f_bold, fs)
     line_height = fs + 10
     bh = 36 + len(lines) * line_height
