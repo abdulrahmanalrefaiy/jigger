@@ -111,15 +111,18 @@ def collect_leads() -> list:
                 if key in seen or not hit["name"]:
                     continue
                 seen.add(key)
+                aff_links = os.getenv("AFFILIATE_LINKS", "").strip()
+                aff_line = f"\n\nP.S. If missed phone orders or peak-hour reservations are also costing you covers, check out RingFoods (AI phone agent for restaurants): {aff_links}" if aff_links else ""
                 lead = {
                     "name": hit["name"],
                     "url": hit["url"],
                     "query": q,
                     "status": "new_draft",
+                    "affiliate_links": aff_links,
                     "outreach_draft": (
                         f"Hey {hit['name']} team — I run JIGGER by BarMX (cost control for cafes & bars). "
                         "Happy to run a free 2-drink margin & pour-waste breakdown from your public menu—no signup needed. "
-                        "Want me to send it over?"
+                        f"Want me to send it over?{aff_line}"
                     ),
                     "found_at": now,
                 }
@@ -131,11 +134,12 @@ def collect_leads() -> list:
             continue
     existing = existing[-200:]
     LEADS_JSON.write_text(json.dumps(existing, ensure_ascii=False, indent=2), encoding="utf-8")
+    fields = ["found_at", "status", "name", "url", "query", "affiliate_links", "outreach_draft"]
     with LEADS_CSV.open("w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=["found_at", "status", "name", "url", "query", "outreach_draft"])
+        w = csv.DictWriter(f, fieldnames=fields)
         w.writeheader()
         for row in existing:
-            w.writerow({k: row.get(k, "") for k in ["found_at", "status", "name", "url", "query", "outreach_draft"]})
+            w.writerow({k: row.get(k, "") for k in fields})
     return added
 
 def notify(ideas: dict, added: list):
