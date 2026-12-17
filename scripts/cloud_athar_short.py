@@ -8,6 +8,11 @@ Athar (أثر) V3 — High-Res Historical Anime Vertical Shorts (1080x1920, 24 F
 """
 import asyncio, base64, datetime, glob, io, json, math, os, random, re, struct, subprocess, time, urllib.error, urllib.parse, urllib.request, wave
 from pathlib import Path
+try:
+    from asset_pool import fetch_pexels_or_library, save_to_library
+except Exception:
+    fetch_pexels_or_library = lambda *a, **k: False
+    save_to_library = lambda *a, **k: None
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps, ImageStat, features
 from media_metadata import DuplicateMetadataError, finalize_metadata, history_entry, prompt_guidance
 
@@ -495,6 +500,10 @@ def fetch_vertical_anime_scene(prompt: str, out_png: Path, seed_offset: int = 0)
                 print(f"Cloudflare Workers AI HTTP {http_status or 'unavailable'} error JSON: {json.dumps(error_json, ensure_ascii=False)}")
             print(f"Cloudflare Workers AI attempt {attempt + 1}/2 failed: {last_error}")
     if try_huggingface_flux_fallback(anime_style, out_png):
+        save_to_library("athar", out_png)
+        ai_images_ok += 1
+        return
+    if fetch_pexels_or_library("athar", out_png, (W, H)):
         ai_images_ok += 1
         return
     fallback_count += 1
