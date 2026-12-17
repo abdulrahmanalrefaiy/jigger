@@ -128,10 +128,13 @@ def _history_values(entry, field):
 
 def _fit_title(title, suffix, max_length):
     title = re.sub(r"\s+", " ", str(title or "")).strip(" |")
-    if "#shorts" in suffix.casefold():
-        title = re.sub(r"\s*#shorts\b", "", title, flags=re.IGNORECASE).strip()
     if suffix and suffix.casefold() in title.casefold():
         title = re.sub(re.escape(suffix), "", title, flags=re.IGNORECASE).strip(" |")
+    if "#shorts" in suffix.casefold():
+        title = re.sub(r"\s*#shorts\b", "", title, flags=re.IGNORECASE).strip(" |")
+    base_suffix = re.sub(r"\s*#shorts\b", "", suffix, flags=re.IGNORECASE).strip(" |")
+    while base_suffix and title.casefold().endswith(base_suffix.casefold()):
+        title = title[:-len(base_suffix)].rstrip(" |:-")
     title = f"{title} {suffix}".strip() if suffix else title
     if len(title) <= max_length:
         return title

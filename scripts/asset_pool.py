@@ -8,16 +8,16 @@ ROOT = Path(__file__).resolve().parent.parent / "assets" / "library"
 
 CHANNEL_QUERIES = {
     "athar": [
-        "ancient hourglass sand falling macro",
-        "old parchment manuscript ink quill calligraphy",
-        "oil lamp warm flame open antique book",
-        "vintage brass compass astrolabe dark table",
-        "stone archway warm sunbeams dust particles",
-        "wooden library shelves old leather books",
-        "ancient olive tree golden sunset wind",
-        "dramatic mountain clouds dawn light",
-        "flowing clear river stones forest calm",
-        "traditional lantern warm glow courtyard dusk",
+        "ancient library wooden shelves dark warm light",
+        "old parchment scroll antique book candle dark",
+        "oil lamp warm flame antique manuscript dusk",
+        "vintage brass compass astrolabe dark wood",
+        "ancient stone archway sunset shadows ruins",
+        "ancient mediterranean stone ruins golden hour",
+        "old leather books candle warm library",
+        "ancient olive tree sunset silhouette warm",
+        "stone courtyard lantern warm glow night",
+        "antique clay amphora ancient ruins warm light",
     ],
     "gaming": [
         "mechanical keyboard switches macro closeup",
