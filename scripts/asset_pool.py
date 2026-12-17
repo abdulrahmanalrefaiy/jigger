@@ -7,9 +7,42 @@ from PIL import Image, ImageOps
 ROOT = Path(__file__).resolve().parent.parent / "assets" / "library"
 
 CHANNEL_QUERIES = {
-    "athar": ["ancient desert night stars", "historic architecture sunset", "lantern night old city"],
-    "gaming": ["neon cyberpunk city night", "gaming setup rgb dark", "futuristic neon street"],
-    "barmx": ["cocktail bar bartender pour", "espresso coffee latte art dark", "bar bottles moody"],
+    "athar": [
+        "ancient hourglass sand falling macro",
+        "old parchment manuscript ink quill calligraphy",
+        "oil lamp warm flame open antique book",
+        "vintage brass compass astrolabe dark table",
+        "stone archway warm sunbeams dust particles",
+        "wooden library shelves old leather books",
+        "ancient olive tree golden sunset wind",
+        "dramatic mountain clouds dawn light",
+        "flowing clear river stones forest calm",
+        "traditional lantern warm glow courtyard dusk",
+    ],
+    "gaming": [
+        "mechanical keyboard switches macro closeup",
+        "hands holding game controller dramatic lighting",
+        "computer graphics card hardware cooling fan",
+        "sports car cockpit night speed motion",
+        "futuristic sci-fi corridor metallic lights",
+        "retro arcade joystick glowing buttons closeup",
+        "dramatic lightning storm dark skyline",
+        "chess pieces shadow strategy macro",
+        "studio microphone glowing desk setup",
+        "abstract electric energy wave dark motion",
+    ],
+    "barmx": [
+        "espresso extraction naked portafilter slow motion",
+        "bartender pouring cocktail stainless jigger",
+        "latte art microfoam milk pour ceramic cup",
+        "amber cocktail swirling clear ice cube",
+        "roasted coffee beans macro steam dark",
+        "orange peel twist garnish cocktail mist",
+        "barista cleaning espresso machine counter",
+        "glass bottles backlit warm amber bar shelf",
+        "fresh coffee steam morning sunlight cafe",
+        "bartender polishing crystal glass moody",
+    ],
 }
 
 def save_to_library(channel: str, image_path: Path):
