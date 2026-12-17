@@ -34,6 +34,12 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python3 scripts/shared_browser_agent.py "${{ github.event.inputs.url || 'https://barmx.pages.dev' }}" "${{ github.event.inputs.goal || 'فحص وتحليل تلقائي أوفلاين' }}" '${{ github.event.inputs.actions || '[]' }}'
+      - name: Collect BarMX site ideas & public leads (Read-Only)
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python3 scripts/growth_collector.py
       - run: |
           git config user.name "BarMX-Brain"
           git config user.email "bot@barmx.pages.dev"
