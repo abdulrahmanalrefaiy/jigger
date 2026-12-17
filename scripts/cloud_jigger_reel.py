@@ -264,14 +264,16 @@ Return JSON:
 
 
 def make_bar_groove_and_ambience(path: Path, dur: float):
-    """Warm lofi bar groove + subtle glassware/room ambience."""
+    """Moody upscale bar lounge beat: warm Rhodes chords, deep kick, crisp hi-hat & bassline."""
     sr = 44100
     chords = [
-        [220.00, 261.63, 329.63, 392.00],
-        [174.61, 220.00, 261.63, 329.63],
-        [130.81, 196.00, 246.94, 293.66],
-        [196.00, 246.94, 293.66, 329.63],
+        [220.00, 261.63, 329.63, 392.00],  # Am7
+        [174.61, 220.00, 261.63, 329.63],  # Fmaj7
+        [146.83, 220.00, 261.63, 349.23],  # Dm7
+        [164.81, 246.94, 293.66, 392.00],  # Em7
     ]
+    roots = [55.00, 43.65, 36.71, 41.20]
+    beat = 0.60  # 100 BPM lounge groove
     lp = 0.0
     with wave.open(str(path), "wb") as wf:
         wf.setnchannels(1)
@@ -280,21 +282,28 @@ def make_bar_groove_and_ambience(path: Path, dur: float):
         frames = bytearray()
         for i in range(int(sr * dur)):
             t = i / sr
-            chord = chords[int(t / 3.0) % 4]
-            lt = t % 3.0
-            env = math.sin(min(1.0, lt / 0.25) * math.pi / 2) * math.exp(-lt * 0.45)
-            val = sum(math.sin(2 * math.pi * f * t) * 0.16 for f in chord)
-            bt = t % 0.75
-            kick = math.sin(2 * math.pi * 62 * bt) * math.exp(-bt * 18) * 0.22
+            bar_idx = int(t / (beat * 4)) % 4
+            chord = chords[bar_idx]
+            root = roots[bar_idx]
+            lt = t % (beat * 4)
+            pad_env = math.sin(min(1.0, lt / 0.30) * math.pi / 2) * math.exp(-lt * 0.32)
+            pad = sum((math.sin(2 * math.pi * f * t) + 0.25 * math.sin(2 * math.pi * f * 2 * t)) * 0.11 for f in chord) * pad_env
+            bt = t % beat
+            bass = math.sin(2 * math.pi * root * t) * (0.28 + 0.18 * math.exp(-bt * 6))
+            kfreq = 48 + 90 * math.exp(-bt * 28)
+            kick = math.sin(2 * math.pi * kfreq * bt) * math.exp(-bt * 13) * 0.42
+            ht = (t + beat * 0.5) % beat
             noise = random.random() * 2 - 1
-            lp = lp * 0.9 + noise * 0.1
-            room = lp * 0.025
-            s = max(-0.95, min(0.95, (val * env + kick + room) * 0.55))
+            lp = lp * 0.72 + noise * 0.28
+            hat = (noise - lp) * math.exp(-ht * 38) * 0.12
+            room = lp * 0.02
+            s = max(-0.95, min(0.95, (pad + bass + kick + hat + room) * 0.72))
             frames += struct.pack("<h", int(s * 32767))
         wf.writeframes(frames)
 
 
-def make_whoosh_sfx(path: Path, dur: float = 0.35):
+def make_whoosh_sfx(path: Path, dur: float = 0.48):
+    """Crisp cinematic transition whoosh + soft sub-bass impact hit."""
     sr = 44100
     lp = 0.0
     with wave.open(str(path), "wb") as wf:
@@ -304,9 +313,12 @@ def make_whoosh_sfx(path: Path, dur: float = 0.35):
         frames = bytearray()
         for i in range(int(sr * dur)):
             t = i / sr
-            lp = lp * 0.85 + (random.random() * 2 - 1) * 0.15
-            env = math.sin(math.pi * (t / dur))
-            s = max(-0.9, min(0.9, lp * 0.22 * env))
+            p = t / dur
+            alpha = 0.06 + 0.36 * math.sin(math.pi * p)
+            lp = lp * (1.0 - alpha) + (random.random() * 2 - 1) * alpha
+            env = math.sin(math.pi * p) ** 1.4
+            hit = math.sin(2 * math.pi * (85 - 45 * p) * t) * math.exp(-t * 14) * 0.38
+            s = max(-0.95, min(0.95, (lp * 0.85 * env) + hit))
             frames += struct.pack("<h", int(s * 32767))
         wf.writeframes(frames)
 
@@ -645,10 +657,10 @@ def main():
     make_whoosh_sfx(whoosh)
 
     motion_presets = [
-        "z='min(zoom+0.0009,1.12)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'",
-        "z='if(lte(zoom,1.0),1.12,max(1.0,zoom-0.0009))':x='iw/2-(iw/zoom/2)+(on/30)*10':y='ih/2-(ih/zoom/2)'",
-        "z='min(zoom+0.0008,1.10)':x='iw/2-(iw/zoom/2)-(on/30)*10':y='ih/2-(ih/zoom/2)'",
-        "z='if(lte(zoom,1.0),1.10,max(1.0,zoom-0.0008))':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)-(on/30)*8'",
+        "z='min(zoom+0.00045,1.09)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'",
+        "z='if(lte(zoom,1.0),1.09,max(1.0,zoom-0.00045))':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'",
+        "z='min(zoom+0.00040,1.08)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'",
+        "z='if(lte(zoom,1.0),1.08,max(1.0,zoom-0.00040))':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'",
     ]
 
     seg_videos = []
@@ -664,16 +676,19 @@ def main():
         seg_mp4 = WORK / f"seg_{idx}.mp4"
 
         vf = (
-            f"[0:v]scale=1240:2204,zoompan={zp}:d={frames}:s={W}x{H}:fps={FPS},setsar=1,"
-            f"eq=brightness=-0.05:contrast=1.08,fade=t=in:st=0:d=0.25,fade=t=out:st={max(0.2, dur - 0.25):.2f}:d=0.25[bg];"
+            f"[0:v]scale=2160:3840:flags=lanczos,zoompan={zp}:d={frames}:s={W}x{H}:fps={FPS},setsar=1,"
+            f"eq=brightness=-0.06:contrast=1.12:saturation=1.14,"
+            f"colorbalance=rs=0.05:gs=0.01:bs=-0.06:rm=0.03:bm=-0.04,"
+            f"vignette=PI/4.2,unsharp=3:3:0.30,"
+            f"fade=t=in:st=0:d=0.22,fade=t=out:st={max(0.2, dur - 0.22):.2f}:d=0.22[bg];"
             f"[bg][1:v]overlay=0:0:shortest=1[vid]"
         )
         af = (
             "[2:a]aformat=sample_rates=44100:channel_layouts=stereo,asplit=2[voice0][key];"
-            "[voice0]apad=pad_dur=0.5,highpass=f=85,equalizer=f=250:t=q:w=1:g=1.5,volume=1.05[v];"
-            "[3:a]aformat=sample_rates=44100:channel_layouts=stereo,lowpass=f=2400,volume=0.18[m0];"
-            "[m0][key]sidechaincompress=threshold=0.025:ratio=10:attack=20:release=450:makeup=3[m];"
-            "[4:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.35[sfx];"
+            "[voice0]apad=pad_dur=0.5,highpass=f=85,equalizer=f=240:t=q:w=1:g=1.8,volume=1.06[v];"
+            "[3:a]aformat=sample_rates=44100:channel_layouts=stereo,lowpass=f=4800,volume=0.34[m0];"
+            "[m0][key]sidechaincompress=threshold=0.04:ratio=4:attack=25:release=320:makeup=1.8[m];"
+            "[4:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.68[sfx];"
             "[v][m][sfx]amix=inputs=3:duration=first:normalize=0[a]"
         )
         subprocess.run([
@@ -690,14 +705,27 @@ def main():
         ], check=True)
         seg_videos.append(seg_mp4)
 
-    ct = WORK / "concat.txt"
-    ct.write_text("\n".join(f"file '{v}'" for v in seg_videos))
-    final_cmd = ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(ct)]
+    seg_durs = [cues[i][1] - cues[i][0] + 0.35 for i in range(len(seg_videos))]
+    xf_dur = 0.40
+    transitions = ["smoothleft", "fade", "dissolve", "wiperight"]
+    v_filters, a_filters = [], []
+    cur_v, cur_a = "0:v", "0:a"
+    offset = seg_durs[0] - xf_dur
+    for i in range(1, len(seg_videos)):
+        nv, na = f"vxf{i}", f"axf{i}"
+        tr = transitions[(i - 1) % len(transitions)]
+        v_filters.append(f"[{cur_v}][{i}:v]xfade=transition={tr}:duration={xf_dur}:offset={max(0.1, offset):.2f}[{nv}]")
+        a_filters.append(f"[{cur_a}][{i}:a]acrossfade=d={xf_dur}:c1=tri:c2=tri[{na}]")
+        cur_v, cur_a = nv, na
+        offset += seg_durs[i] - xf_dur
+    final_cmd = ["ffmpeg", "-y"]
     for segment in seg_videos:
         final_cmd.extend(["-i", str(segment)])
     final_cmd.extend([
-        "-filter_complex", audio_crossfade_graph(len(seg_videos)),
-        "-map", "0:v:0", "-map", "[master]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k",
+        "-filter_complex", ";".join(v_filters + a_filters),
+        "-map", f"[{cur_v}]", "-map", f"[{cur_a}]",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2",
         "-movflags", "+faststart", str(OUT_MP4),
     ])
     subprocess.run(final_cmd, check=True)
