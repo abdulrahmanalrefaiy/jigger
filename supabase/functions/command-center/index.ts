@@ -217,7 +217,7 @@ async function generateText(systemPrompt: string, userPrompt: string): Promise<{
     try {
       const result = await postJson("https://openrouter.ai/api/v1/chat/completions", {
         Authorization: `Bearer ${openRouterKey}`,
-        "HTTP-Referer": "https://barmx.pages.dev",
+        "HTTP-Referer": "https://barmx.com",
         "X-Title": "BarMX Autonomous Brain",
       }, {
         model: Deno.env.get("OPENROUTER_MODEL") || "meta-llama/llama-3.3-70b-instruct:free",

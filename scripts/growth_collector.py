@@ -126,7 +126,7 @@ def load_previous_ideas() -> list[str]:
 
 
 def collect_site_ideas() -> dict:
-    site_url = "https://barmx.pages.dev"
+    site_url = "https://barmx.com"
     page_text = ""
     for fetch_url in (site_url, f"https://r.jina.ai/{site_url}"):
         try:
@@ -214,7 +214,7 @@ def search_nominatim(query: str) -> list[dict]:
         "q": clean_q, "format": "jsonv2", "limit": 10, "extratags": 1
     })
     req = urllib.request.Request(url, headers={
-        "User-Agent": "BarMX-GrowthCollector/1.0 (https://barmx.pages.dev)",
+        "User-Agent": "BarMX-GrowthCollector/1.0 (https://barmx.com)",
         "Accept": "application/json",
     })
     with urllib.request.urlopen(req, timeout=15) as r:

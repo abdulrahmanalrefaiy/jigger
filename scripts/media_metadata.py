@@ -32,7 +32,7 @@ PROFILES = {
         "title_suffix": "#Shorts",
         "title_limit": 80,
         "description_intro": "Practical bar and cafe operations, pour-cost, and inventory advice",
-        "cta": "Try BarMX JIGGER free for 2 months: https://barmx.pages.dev/",
+        "cta": "Try BarMX JIGGER free for 2 months: https://barmx.com/",
         "hashtags": "#barmanagement #bartender #pourcost #barinventory #barmx #shorts",
     },
     "viral_gaming": {

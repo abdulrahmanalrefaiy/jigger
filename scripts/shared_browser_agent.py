@@ -143,7 +143,7 @@ def run_browser_task(url: str, goal: str, actions_json: str, out_dir: Path):
     print(json.dumps(report, ensure_ascii=False, indent=2)[:2000])
 
 if __name__ == "__main__":
-    u = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1].strip() else "https://barmx.pages.dev"
+    u = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1].strip() else "https://barmx.com"
     g = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2].strip() else "فحص الصفحة واستخراج العناصر"
     a = sys.argv[3] if len(sys.argv) > 3 else "[]"
     run_browser_task(u, g, a, Path("public/browser_state"))

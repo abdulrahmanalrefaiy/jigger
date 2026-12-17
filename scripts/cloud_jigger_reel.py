@@ -246,8 +246,8 @@ Return JSON:
             audit_cta = "Try 2 Free AI Pour-Cost Menu Audits — cut bar waste in 10 seconds"
             res["description"] = (
                 f"{res['description'].rstrip()}\n\n{audit_cta}:\n"
-                "https://barmx.pages.dev/audit\n"
-                "https://barmx.pages.dev\n"
+                "https://barmx.com/audit\n"
+                "https://barmx.com\n"
                 "https://getly.store"
             )
             if audit_cta.lower() not in res["beats"][-1].lower():
@@ -482,10 +482,10 @@ async def capture_app_screens():
         async with async_playwright() as p:
             b = await p.chromium.launch()
             page = await b.new_page(viewport={"width": 430, "height": 932}, device_scale_factor=2)
-            await page.goto("https://barmx.pages.dev/app.html", wait_until="networkidle", timeout=25000)
+            await page.goto("https://barmx.com/app.html", wait_until="networkidle", timeout=25000)
             await page.wait_for_timeout(1200)
             await page.screenshot(path=str(WORK / "app_screen.png"))
-            await page.goto("https://barmx.pages.dev/#live-demo", wait_until="networkidle", timeout=25000)
+            await page.goto("https://barmx.com/#live-demo", wait_until="networkidle", timeout=25000)
             await page.wait_for_timeout(1000)
             await page.screenshot(path=str(WORK / "demo_screen.png"))
             await b.close()

@@ -153,21 +153,21 @@
     <section class="panel">
       <div class="panel-title">
         <span>🌐 نافذة المعاينة والتحكم المشترك</span>
-        <a id="openExtBtn" class="btn" href="https://barmx.pages.dev/audit" target="_blank">↗️ فتح خارجي</a>
+        <a id="openExtBtn" class="btn" href="https://barmx.com/audit" target="_blank">↗️ فتح خارجي</a>
       </div>
       <div class="chips">
-        <button class="chip" onclick="loadFrame('https://barmx.pages.dev/audit')">🍸 /audit</button>
-        <button class="chip" onclick="loadFrame('https://barmx.pages.dev/app.html')">📱 تطبيق JIGGER</button>
-        <button class="chip" onclick="loadFrame('https://barmx.pages.dev/')">🏠 الرئيسية</button>
-        <button class="chip" onclick="loadFrame('https://barmx.pages.dev/status')">📊 الحالة</button>
-        <button class="chip" onclick="loadFrame('https://barmx.pages.dev/workspace')">🚀 مساحة العمل</button>
+        <button class="chip" onclick="loadFrame('https://barmx.com/audit')">🍸 /audit</button>
+        <button class="chip" onclick="loadFrame('https://barmx.com/app.html')">📱 تطبيق JIGGER</button>
+        <button class="chip" onclick="loadFrame('https://barmx.com/')">🏠 الرئيسية</button>
+        <button class="chip" onclick="loadFrame('https://barmx.com/status')">📊 الحالة</button>
+        <button class="chip" onclick="loadFrame('https://barmx.com/workspace')">🚀 مساحة العمل</button>
       </div>
       <div class="url-bar">
-        <input id="urlInput" class="url-input" value="https://barmx.pages.dev/audit" onkeydown="if(event.key==='Enter') loadFrame()" />
+        <input id="urlInput" class="url-input" value="https://barmx.com/audit" onkeydown="if(event.key==='Enter') loadFrame()" />
         <button class="btn btn-primary" onclick="loadFrame()">انتقال</button>
       </div>
       <div class="frame-wrap">
-        <iframe id="previewFrame" src="https://barmx.pages.dev/audit" title="Shared Preview"></iframe>
+        <iframe id="previewFrame" src="https://barmx.com/audit" title="Shared Preview"></iframe>
       </div>
 
       <div class="panel-title" style="margin-top:4px;"><span>⚡ تشغيل GitHub Actions مباشرة</span></div>
@@ -581,11 +581,11 @@
         <input id="sb-chat-sync" type="checkbox" checked> ربط مع المحادثة
       </label>
       <button onclick="loadBrowserSnapshot()" style="padding:6px 12px;border-radius:8px;background:#334155;color:#fff;border:none;cursor:pointer">🔄 تحديث اللقطة</button>
-      <a id="sb-ext-link" href="https://barmx.pages.dev" target="_blank" rel="noopener" style="padding:6px 12px;border-radius:8px;background:#1e293b;color:#93c5fd;text-decoration:none;border:1px solid #475569">↗️ فتح بتبويب</a>
+      <a id="sb-ext-link" href="https://barmx.com" target="_blank" rel="noopener" style="padding:6px 12px;border-radius:8px;background:#1e293b;color:#93c5fd;text-decoration:none;border:1px solid #475569">↗️ فتح بتبويب</a>
     </div>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-    <input id="sb-url" value="https://barmx.pages.dev" placeholder="أي رابط خارجي (مثال: https://news.ycombinator.com)" style="flex:1;min-width:220px;padding:8px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff">
+    <input id="sb-url" value="https://barmx.com" placeholder="أي رابط خارجي (مثال: https://news.ycombinator.com)" style="flex:1;min-width:220px;padding:8px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff">
     <input id="sb-goal" placeholder="المهمة للذكاء الاصطناعي (مثال: ابحث عن BarMX أو افحص الصفحة)" style="flex:2;min-width:240px;padding:8px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff">
     <button onclick="runSharedBrowser()" style="padding:8px 14px;border-radius:8px;background:#2563eb;color:#fff;border:none;cursor:pointer;font-weight:bold">🚀 تشغيل المتصفح</button>
   </div>
@@ -615,7 +615,7 @@ function addQuickAction(type, selector) {
   document.getElementById("sb-actions").value = JSON.stringify(list);
 }
 async function runSharedBrowser() {
-  const url = (document.getElementById("sb-url").value || "").trim() || "https://barmx.pages.dev";
+  const url = (document.getElementById("sb-url").value || "").trim() || "https://barmx.com";
   const goal = (document.getElementById("sb-goal").value || "").trim() || "فحص الصفحة واستخراج العناصر";
   const actions = (document.getElementById("sb-actions").value || "[]").trim() || "[]";
   document.getElementById("sb-ext-link").href = url;

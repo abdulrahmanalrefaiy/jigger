@@ -2,10 +2,10 @@
 
 ## 1. المشاريع والقنوات الأساسية
 - **BarMX / JIGGER (SaaS + تطبيق إدارة البارات والمقاهي):**
-  - الموقع الرئيسي: `https://barmx.pages.dev/`
-  - التطبيق التفاعلي: `https://barmx.pages.dev/app.html`
-  - لوحة التحكم والاعتماد (17 وكيل): `https://barmx.pages.dev/status.html`
-  - خريطة الموقع: `https://barmx.pages.dev/sitemap.xml`
+  - الموقع الرئيسي: `https://barmx.com/`
+  - التطبيق التفاعلي: `https://barmx.com/app.html`
+  - لوحة التحكم والاعتماد (17 وكيل): `https://barmx.com/status.html`
+  - خريطة الموقع: `https://barmx.com/sitemap.xml`
   - نموذج التسعير: Pro `$19/mo` (شهرين مجاناً + إعداد القائمة مجاناً خلال 15 دقيقة)، الدفع عبر NOWPayments (USDT Polygon) أو Getly.
 - **متجر Zero Capital على Getly:**
   - الرابط: `https://www.getly.store/store/zero-capital-mxcr84x9?sref=zero-capital-mxcr84x9`
@@ -14,7 +14,7 @@
   - المحتوى: قصص أدبية وفلسفية وتاريخية عربية قبل النوم (بدون أي محتوى تجاري).
   - الوتيرة: **4 شورتس يومياً** (`03:00, 09:00, 15:00, 21:00 UTC`) + **حلقة طويلة يومياً** (`18:00 UTC`) مع صورة مصغّرة مخصصة.
 - **قناة gigger app (`@barmx-d8r`) على يوتيوب:**
-  - المحتوى: شورتس إنجليزية عملية لمشاكل البارات والـ Pour Cost % تحوّل المشاهدين إلى `https://barmx.pages.dev/`.
+  - المحتوى: شورتس إنجليزية عملية لمشاكل البارات والـ Pour Cost % تحوّل المشاهدين إلى `https://barmx.com/`.
   - الوتيرة: كل 8 ساعات (`0 */8 * * *`).
 
 ## 2. البنية التقنية والمستودعات

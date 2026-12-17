@@ -190,7 +190,7 @@ Return strict JSON:
         f"🍹 تطوير JIGGER: {plan.get('jigger_feature_idea', '-')}\n"
         f"🌙 تدقيق وأبحاث أثر: {plan.get('athar_qa_note', '-')}\n"
         f"🛡️ منع أخطاء AI: {plan.get('anti_ai_check', '-')}\n\n"
-        f"📋 مراجعة واعتماد: https://barmx.pages.dev/status.html"
+        f"📋 مراجعة واعتماد: https://barmx.com/status.html"
     )
     subprocess.run([
         "curl", "-sSf", "-X", "POST", f"https://api.telegram.org/bot{tg_tok}/sendMessage",

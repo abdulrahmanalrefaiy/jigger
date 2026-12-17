@@ -97,7 +97,7 @@ def fetch_recent_published(project_filter: str) -> list:
 
 
 def check_site_health():
-    urls = ["https://barmx.pages.dev/", "https://barmx.pages.dev/app.html", "https://barmx.pages.dev/status.html"]
+    urls = ["https://barmx.com/", "https://barmx.com/app.html", "https://barmx.com/status.html"]
     results = {}
     for u in urls:
         try:
@@ -300,7 +300,7 @@ def main():
         f"🍹 جيكر: {yt_jigger.get('total_views', '?')} مشاهدة\n"
         f"🎮 قيمنق: {yt_gaming.get('total_views', '?')} مشاهدة\n"
         f"🔬 تطوير R&D: {brief.get('rd_jigger_upgrade', '-')}\n\n"
-        "✅ للاعتماد أو الرفض: https://barmx.pages.dev/status.html"
+        "✅ للاعتماد أو الرفض: https://barmx.com/status.html"
     )
     subprocess.run(["curl", "-sSf", "-X", "POST", f"https://api.telegram.org/bot{tg_tok}/sendMessage", "-d", f"chat_id={tg_chat}", "--data-urlencode", f"text={msg}"], check=False)
 
