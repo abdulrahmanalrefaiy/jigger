@@ -1748,5 +1748,203 @@ document.addEventListener('DOMContentLoaded', () => { setTimeout(computeLocalBar
   } catch(e) {}
 })();
 </script>
+<!-- BARMX_MULTISIZE_THEME_WIDGET -->
+<style>
+  :root[data-theme="dark"] {
+    --bg: #0b1120;
+    --card: #111827;
+    --surface: #1e293b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #334155;
+    --shadow: 0 6px 24px rgba(0,0,0,0.35);
+  }
+  #bmx-fab {
+    position: fixed; right: 16px; bottom: 16px; z-index: 9998;
+    background: var(--primary); color: #fff; border: none; border-radius: 999px;
+    padding: 11px 16px; font-weight: 700; font-size: 0.9rem; cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.22); display: flex; align-items: center; gap: 6px;
+  }
+  #bmx-fab:hover { background: var(--primary-hover); transform: translateY(-1px); }
+  #bmx-panel {
+    position: fixed; right: 16px; bottom: 68px; z-index: 9999; width: min(340px, calc(100vw - 32px));
+    background: var(--card); color: var(--text); border: 1px solid var(--border);
+    border-radius: 16px; padding: 14px; box-shadow: 0 16px 40px rgba(0,0,0,0.28);
+    display: none; font-family: system-ui, -apple-system, sans-serif;
+  }
+  #bmx-panel.open { display: block; }
+  .bmx-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .bmx-head strong { font-size: 0.95rem; }
+  .bmx-close { background: transparent; border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 2px 8px; cursor: pointer; }
+  .bmx-sec { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; }
+  .bmx-lbl { font-size: 0.76rem; color: var(--muted); font-weight: 600; margin-bottom: 6px; display: block; }
+  .bmx-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .bmx-pill {
+    background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 5px 8px; font-size: 0.76rem; cursor: pointer; font-weight: 600;
+  }
+  .bmx-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .bmx-swatch { width: 24px; height: 24px; border-radius: 999px; border: 2px solid var(--border); cursor: pointer; }
+  .bmx-swatch.active { outline: 2px solid var(--text); outline-offset: 2px; }
+  .bmx-input, .bmx-select {
+    background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 9px; font-size: 0.9rem;
+  }
+  .bmx-input { width: 92px; }
+  .bmx-select { flex: 1; }
+  .bmx-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+  .bmx-out {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 7px 9px; display: flex; justify-content: space-between; font-size: 0.8rem;
+  }
+  .bmx-out b { color: var(--primary); }
+</style>
+
+<button id="bmx-fab" type="button">🥃 Jigger &amp; Theme</button>
+<div id="bmx-panel" role="dialog" aria-label="Multi-Size Jigger and Theme">
+  <div class="bmx-head">
+    <strong>Multi-Size Jigger &amp; Theme</strong>
+    <button class="bmx-close" type="button" id="bmx-close">✕</button>
+  </div>
+
+  <div>
+    <span class="bmx-lbl">Theme &amp; Accent Color</span>
+    <div class="bmx-row" style="justify-content:space-between;">
+      <div class="bmx-row" id="bmx-swatches"></div>
+      <button class="bmx-pill" type="button" id="bmx-mode">🌙 Dark</button>
+    </div>
+  </div>
+
+  <div class="bmx-sec">
+    <span class="bmx-lbl">Jigger Presets</span>
+    <div class="bmx-row" id="bmx-presets"></div>
+  </div>
+
+  <div class="bmx-sec">
+    <span class="bmx-lbl">Amount &amp; Batch Multiplier</span>
+    <div class="bmx-row">
+      <input class="bmx-input" id="bmx-val" type="number" min="0" step="0.25" value="30">
+      <select class="bmx-select" id="bmx-unit">
+        <option value="ml">ml</option>
+        <option value="us_oz">US fl oz</option>
+        <option value="uk_oz">UK fl oz</option>
+        <option value="cl">cl</option>
+        <option value="dash">dashes</option>
+        <option value="bsp">barspoons</option>
+      </select>
+    </div>
+    <div class="bmx-row" style="margin-top:6px;" id="bmx-mults"></div>
+    <div class="bmx-grid" id="bmx-results"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const ACCENTS = [
+    { id: "teal", primary: "#0f766e", hover: "#0d665f", soft: "#ccfbf1" },
+    { id: "amber", primary: "#d97706", hover: "#b45309", soft: "#fef3c7" },
+    { id: "emerald", primary: "#059669", hover: "#047857", soft: "#d1fae5" },
+    { id: "blue", primary: "#2563eb", hover: "#1d4ed8", soft: "#dbeafe" },
+    { id: "rose", primary: "#e11d48", hover: "#be123c", soft: "#ffe4e6" },
+  ];
+  const UNITS = [
+    { id: "ml", label: "ml", toMl: 1 },
+    { id: "us_oz", label: "US oz", toMl: 29.5735 },
+    { id: "uk_oz", label: "UK oz", toMl: 28.4131 },
+    { id: "cl", label: "cl", toMl: 10 },
+    { id: "dash", label: "dashes", toMl: 0.9 },
+    { id: "bsp", label: "barspoons", toMl: 5 },
+  ];
+  const PRESETS = [
+    { label: "15/30ml", val: 30, unit: "ml" },
+    { label: "25/50ml", val: 50, unit: "ml" },
+    { label: "30/60ml", val: 60, unit: "ml" },
+    { label: "0.5/1oz", val: 1, unit: "us_oz" },
+    { label: "1/2oz", val: 2, unit: "us_oz" },
+  ];
+  const MULTS = [1, 2, 4, 10];
+  let mult = 1;
+
+  const root = document.documentElement;
+  const fab = document.getElementById("bmx-fab");
+  const panel = document.getElementById("bmx-panel");
+  const valEl = document.getElementById("bmx-val");
+  const unitEl = document.getElementById("bmx-unit");
+  const resEl = document.getElementById("bmx-results");
+  const modeBtn = document.getElementById("bmx-mode");
+
+  function applyTheme(mode) {
+    if (mode === "dark") {
+      root.setAttribute("data-theme", "dark");
+      modeBtn.textContent = "☀️ Light";
+    } else {
+      root.removeAttribute("data-theme");
+      modeBtn.textContent = "🌙 Dark";
+    }
+    localStorage.setItem("bmx_theme", mode);
+  }
+
+  function applyAccent(id) {
+    const a = ACCENTS.find(x => x.id === id) || ACCENTS[0];
+    root.style.setProperty("--primary", a.primary);
+    root.style.setProperty("--primary-hover", a.hover);
+    root.style.setProperty("--primary-soft", a.soft);
+    localStorage.setItem("bmx_accent", a.id);
+    document.querySelectorAll(".bmx-swatch").forEach(b => b.classList.toggle("active", b.dataset.id === a.id));
+  }
+
+  function renderConv() {
+    const raw = parseFloat(valEl.value) || 0;
+    const src = UNITS.find(u => u.id === unitEl.value) || UNITS[0];
+    const totalMl = raw * src.toMl * mult;
+    resEl.innerHTML = UNITS.map(u => {
+      const v = totalMl / u.toMl;
+      const fmt = v >= 10 ? v.toFixed(1) : v.toFixed(2);
+      return `<div class="bmx-out"><span>${u.label}</span><b>${fmt}</b></div>`;
+    }).join("");
+  }
+
+  const swBox = document.getElementById("bmx-swatches");
+  ACCENTS.forEach(a => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "bmx-swatch"; b.dataset.id = a.id;
+    b.style.background = a.primary; b.title = a.id;
+    b.onclick = () => applyAccent(a.id);
+    swBox.appendChild(b);
+  });
+
+  const prBox = document.getElementById("bmx-presets");
+  PRESETS.forEach(pr => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "bmx-pill"; b.textContent = pr.label;
+    b.onclick = () => { valEl.value = pr.val; unitEl.value = pr.unit; renderConv(); };
+    prBox.appendChild(b);
+  });
+
+  const muBox = document.getElementById("bmx-mults");
+  MULTS.forEach(m => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "bmx-pill" + (m === 1 ? " active" : "");
+    b.textContent = "×" + m;
+    b.onclick = () => {
+      mult = m;
+      muBox.querySelectorAll(".bmx-pill").forEach(x => x.classList.toggle("active", x === b));
+      renderConv();
+    };
+    muBox.appendChild(b);
+  });
+
+  fab.onclick = () => panel.classList.toggle("open");
+  document.getElementById("bmx-close").onclick = () => panel.classList.remove("open");
+  modeBtn.onclick = () => applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  valEl.oninput = renderConv;
+  unitEl.onchange = renderConv;
+
+  applyTheme(localStorage.getItem("bmx_theme") || "light");
+  applyAccent(localStorage.getItem("bmx_accent") || "teal");
+  renderConv();
+})();
+</script>
+
 </body>
 </html>
