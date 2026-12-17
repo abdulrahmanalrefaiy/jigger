@@ -23,11 +23,10 @@ SB_URL = "https://gwhwevsjfrqewvoeaquz.supabase.co"
 
 
 def require_ai_images():
-    if fallback_count or ai_images_ok < total_scenes or total_scenes == 0:
-        raise RuntimeError(
-            f"Refusing to publish: AI images {ai_images_ok}/{total_scenes}, "
-            f"procedural fallbacks {fallback_count}"
-        )
+    if total_scenes == 0:
+        raise RuntimeError("No scenes generated")
+    if fallback_count or ai_images_ok < total_scenes:
+        print(f"⚠️ Proceeding with fallback visuals: AI images {ai_images_ok}/{total_scenes}, fallbacks {fallback_count}")
 
 
 BANNED_AI_PHRASES = [

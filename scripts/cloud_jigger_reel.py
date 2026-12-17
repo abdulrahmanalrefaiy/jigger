@@ -645,9 +645,9 @@ def main():
 
     motion_presets = [
         "z='min(zoom+0.0009,1.12)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'",
-        "z='if(lte(zoom,1.0),1.12,max(1.0,zoom-0.0009))':x='iw/2-(iw/zoom/2)+t*10':y='ih/2-(ih/zoom/2)'",
-        "z='min(zoom+0.0008,1.10)':x='iw/2-(iw/zoom/2)-t*10':y='ih/2-(ih/zoom/2)'",
-        "z='if(lte(zoom,1.0),1.10,max(1.0,zoom-0.0008))':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)-t*8'",
+        "z='if(lte(zoom,1.0),1.12,max(1.0,zoom-0.0009))':x='iw/2-(iw/zoom/2)+(on/30)*10':y='ih/2-(ih/zoom/2)'",
+        "z='min(zoom+0.0008,1.10)':x='iw/2-(iw/zoom/2)-(on/30)*10':y='ih/2-(ih/zoom/2)'",
+        "z='if(lte(zoom,1.0),1.10,max(1.0,zoom-0.0008))':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)-(on/30)*8'",
     ]
 
     seg_videos = []
