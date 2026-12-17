@@ -29,14 +29,14 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           if [ -n "$NOWPAYMENTS_IPN_SECRET" ]; then
-            supabase secrets set --project-ref "$PROJECT_REF" NOWPAYMENTS_IPN_SECRET="$NOWPAYMENTS_IPN_SECRET"
+            supabase secrets set --yes --project-ref "$PROJECT_REF" NOWPAYMENTS_IPN_SECRET="$NOWPAYMENTS_IPN_SECRET"
           fi
           if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
-            supabase secrets set --project-ref "$PROJECT_REF" TELEGRAM_BOT_TOKEN="$TELEGRAM_BOT_TOKEN" TELEGRAM_CHAT_ID="$TELEGRAM_CHAT_ID"
+            supabase secrets set --yes --project-ref "$PROJECT_REF" TELEGRAM_BOT_TOKEN="$TELEGRAM_BOT_TOKEN" TELEGRAM_CHAT_ID="$TELEGRAM_CHAT_ID"
           fi
 
       - name: Deploy payment-webhook function
-        run: supabase functions deploy payment-webhook --project-ref "$PROJECT_REF" --no-verify-jwt
+        run: supabase functions deploy payment-webhook --project-ref "$PROJECT_REF" --no-verify-jwt --yes
 
       - name: Push SQL migrations (when DB password is set)
         if: env.SUPABASE_DB_PASSWORD != ''
