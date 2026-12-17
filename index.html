@@ -771,22 +771,22 @@
         <button class="btn outline sm" onclick="closeCheckout()">Close</button>
       </div>
 
-      <div style="text-align:center;">
-        <p style="margin:0 0 10px;color:var(--muted);font-size:0.86rem;">
-          Pay securely inside BarMX with <strong>Visa, Mastercard, Google Pay, or Apple Pay</strong>.
+      <div style="border:1px solid var(--border);border-radius:16px;padding:22px 18px;background:var(--surface,#f8fafc);text-align:center;">
+        <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+          <span style="background:#1e3a8a;color:#fff;padding:4px 10px;border-radius:6px;font-size:0.75rem;font-weight:700;">VISA</span>
+          <span style="background:#b91c1c;color:#fff;padding:4px 10px;border-radius:6px;font-size:0.75rem;font-weight:700;">Mastercard</span>
+          <span style="background:#0f172a;color:#fff;padding:4px 10px;border-radius:6px;font-size:0.75rem;font-weight:700;">Google Pay</span>
+          <span style="background:#0f172a;color:#fff;padding:4px 10px;border-radius:6px;font-size:0.75rem;font-weight:700;">Apple Pay</span>
+        </div>
+        <div id="coPriceBadge" style="font-size:2rem;font-weight:800;color:var(--text);margin:4px 0;">$29</div>
+        <p style="margin:0 0 16px;color:var(--muted);font-size:0.86rem;">
+          Secure card checkout &middot; 256-bit SSL &middot; Instant confirmation
         </p>
-        <iframe
-          id="coFrame"
-          title="BarMX Card Checkout"
-          src="about:blank"
-          style="width:100%;height:540px;border:1px solid var(--border);border-radius:14px;background:#fff;"
-          allow="accelerometer; autoplay; camera; gyroscope; payment; web-share"
-          allowfullscreen
-        ></iframe>
-        <p style="margin:8px 0 0;font-size:0.76rem;color:var(--muted);">
-          Having trouble inside this frame?
-          <a id="coOnramper" href="#" target="_blank" rel="noopener" style="text-decoration:underline;">Open checkout in new tab</a>
-          &middot; Help: <a href="mailto:billing@barmx.com">billing@barmx.com</a>
+        <a id="coOnramper" class="btn" style="width:100%;display:block;text-align:center;font-weight:700;padding:12px 16px;font-size:0.98rem;" href="#" target="_blank" rel="noopener" onclick="return openPayPopup(this.href)">
+          Pay with Visa / Mastercard
+        </a>
+        <p style="margin:12px 0 0;font-size:0.76rem;color:var(--muted);">
+          Opens a secure payment window &middot; Need help? <a href="mailto:billing@barmx.com">billing@barmx.com</a>
         </p>
       </div>
     </div>
@@ -941,10 +941,19 @@
       const npMsg = document.getElementById("coNpMsg"); if (npMsg) npMsg.textContent = "";
       const minAmt = Math.max(20, amount);
       const coUrl = `https://buy.onramper.com/?onlyCryptos=USDT&defaultCrypto=USDT&defaultAmount=${minAmt}&wallets=usdt_polygon:${WALLET}`;
-      const coFrame = document.getElementById("coFrame"); if (coFrame) coFrame.src = coUrl;
+      const pb = document.getElementById("coPriceBadge"); if (pb) pb.textContent = "$" + minAmt;
       const coLink = document.getElementById("coOnramper"); if (coLink) coLink.href = coUrl;
       const cm = document.getElementById("coMail"); if (cm) cm.href = `mailto:billing@barmx.com?subject=${encodeURIComponent(plan + " ($" + amount + ")")}`;
       document.getElementById("checkoutModal").classList.remove("hidden");
+    }
+
+    function openPayPopup(url) {
+      const w = 460, h = 680;
+      const left = Math.max(0, (screen.width - w) / 2);
+      const top = Math.max(0, (screen.height - h) / 2);
+      const win = window.open(url, "BarMXCheckout", `width=${w},height=${h},left=${left},top=${top},resizable=yes,scrollbars=yes`);
+      if (win) { win.focus(); return false; }
+      return true;
     }
 
     function closeCheckout() {
