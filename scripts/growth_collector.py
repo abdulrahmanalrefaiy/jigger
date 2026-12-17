@@ -64,7 +64,24 @@ def groq_json(prompt: str, fallback: dict) -> tuple[dict, str]:
     if not key:
         print("[growth_collector] GROQ_API_KEY missing -> using fallback")
         return fallback, "fallback_no_key"
-    for model in ("llama-3.3-70b-versatile", "llama-3.1-8b-instant"):
+    models = []
+    try:
+        mreq = urllib.request.Request(
+            "https://api.groq.com/openai/v1/models",
+            headers={"Authorization": f"Bearer {key}", "User-Agent": BROWSER_UA},
+        )
+        with urllib.request.urlopen(mreq, timeout=15) as mr:
+            all_ids = [x["id"] for x in json.loads(mr.read().decode("utf-8")).get("data", []) if x.get("id")]
+        skip_kw = ("whisper", "guard", "tts", "orpheus", "playai", "embed", "rerank", "vision", "prompt-guard")
+        chat_ids = [mid for mid in all_ids if not any(k in mid.lower() for k in skip_kw)]
+        chat_ids.sort(key=lambda mid: (0 if "70b" in mid or "versatile" in mid else 1 if "llama" in mid or "qwen" in mid or "gpt-oss" in mid else 2, mid))
+        models = chat_ids[:4]
+        print(f"[growth_collector] live Groq models: {models}")
+    except Exception as e:
+        print(f"[growth_collector] Groq /models failed: {type(e).__name__}: {e}")
+    if not models:
+        models = ["openai/gpt-oss-120b", "llama-3.3-70b-versatile", "llama-3.1-8b-instant"]
+    for model in models:
         try:
             payload = json.dumps({
                 "model": model,
@@ -191,7 +208,35 @@ def parse_bing_results(page_html: str) -> list[dict]:
     return hits
 
 
+def search_nominatim(query: str) -> list[dict]:
+    clean_q = re.sub(r"\b(menu|email|contact)\b", "", query, flags=re.I).strip()
+    url = "https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode({
+        "q": clean_q, "format": "jsonv2", "limit": 10, "extratags": 1
+    })
+    req = urllib.request.Request(url, headers={
+        "User-Agent": "BarMX-GrowthCollector/1.0 (https://barmx.pages.dev)",
+        "Accept": "application/json",
+    })
+    with urllib.request.urlopen(req, timeout=15) as r:
+        items = json.loads(r.read().decode("utf-8"))
+    hits = []
+    for it in items:
+        et = it.get("extratags") or {}
+        web = (et.get("website") or et.get("contact:website") or "").strip()
+        name = (it.get("name") or "").strip()
+        if name and web and _valid_lead_url(web):
+            hits.append({"name": name[:100], "url": web.split("#")[0]})
+    return hits
+
+
 def search_web_leads(query: str) -> list[dict]:
+    try:
+        hits = search_nominatim(query)
+        print(f"[growth_collector] nominatim for '{query}' -> {len(hits)} hits")
+        if hits:
+            return hits
+    except Exception as e:
+        print(f"[growth_collector] nominatim failed for '{query}': {type(e).__name__}: {e}")
     q_enc = urllib.parse.quote(query)
     for label, url, parser in (
         ("ddg_html", f"https://html.duckduckgo.com/html/?q={q_enc}", parse_ddg_results),

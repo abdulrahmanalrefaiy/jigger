@@ -41,5 +41,5 @@ jobs:
       - name: Push SQL migrations (when DB password is set)
         if: env.SUPABASE_DB_PASSWORD != ''
         run: |
-          supabase link --project-ref "$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
-          supabase db push --include-all --yes
+          supabase link --project-ref "$PROJECT_REF"
+          supabase db push --remote --include-all --yes
