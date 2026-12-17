@@ -771,30 +771,23 @@
         <button class="btn outline sm" onclick="closeCheckout()">Close</button>
       </div>
 
-      <div class="pay-opt">
-        <h4>1. Instant Crypto Checkout (NOWPayments &mdash; 340+ Coins)</h4>
-        <p>Pay with USDT, BTC, ETH, SOL, or 340+ cryptocurrencies with automatic settlement.</p>
-        <button class="btn sm" onclick="launchNowPayments()">Generate Live Invoice</button>
-        <p id="coNpMsg" style="margin:6px 0 0;font-size:0.8rem;color:var(--primary);font-weight:600;"></p>
-      </div>
-
-      <div class="pay-opt">
-        <h4>2. Google Pay / Apple Pay / Card &rarr; Direct USDT (Onramper)</h4>
-        <p>Pay with Google Pay, Apple Pay, Visa, or Mastercard (for $20+ orders) and settle directly in USDT (Polygon).</p>
-        <a id="coOnramper" class="btn sm" href="#" target="_blank" rel="noopener">Pay with Google Pay / Card</a>
-      </div>
-
-      <div class="pay-opt">
-        <h4>3. Direct USDT (Polygon) &mdash; 0% Gateway Fee</h4>
-        <div class="mono">0x406dab82a4eBC9409Cc97851af51B4BCce49e9A5</div>
-        <button class="btn outline sm" onclick="copyWallet()">Copy Address</button>
-        <a id="coMail" class="btn outline sm" href="mailto:billing@barmx.com">Email TXID</a>
-      </div>
-
-      <div class="pay-opt">
-        <h4>4. Standard Card Checkout (Getly Store)</h4>
-        <p>Prefer traditional card checkout for digital kits and starter bundles?</p>
-        <a class="btn soft sm" href="https://www.getly.store/store/zero-capital-mxcr84x9?sref=zero-capital-mxcr84x9" target="_blank" rel="noopener">Open Getly Store</a>
+      <div style="text-align:center;">
+        <p style="margin:0 0 10px;color:var(--muted);font-size:0.86rem;">
+          Pay securely inside BarMX with <strong>Visa, Mastercard, Google Pay, or Apple Pay</strong>.
+        </p>
+        <iframe
+          id="coFrame"
+          title="BarMX Card Checkout"
+          src="about:blank"
+          style="width:100%;height:540px;border:1px solid var(--border);border-radius:14px;background:#fff;"
+          allow="accelerometer; autoplay; camera; gyroscope; payment; web-share"
+          allowfullscreen
+        ></iframe>
+        <p style="margin:8px 0 0;font-size:0.76rem;color:var(--muted);">
+          Having trouble inside this frame?
+          <a id="coOnramper" href="#" target="_blank" rel="noopener" style="text-decoration:underline;">Open checkout in new tab</a>
+          &middot; Help: <a href="mailto:billing@barmx.com">billing@barmx.com</a>
+        </p>
       </div>
     </div>
   </div>
@@ -945,14 +938,17 @@
       coAmount = amount;
       coPlan = plan;
       document.getElementById("coTitle").textContent = `${plan} — $${amount}`;
-      document.getElementById("coNpMsg").textContent = "";
+      const npMsg = document.getElementById("coNpMsg"); if (npMsg) npMsg.textContent = "";
       const minAmt = Math.max(20, amount);
-      document.getElementById("coOnramper").href = `https://buy.onramper.com/?onlyCryptos=USDT&defaultCrypto=USDT&defaultAmount=${minAmt}&wallets=usdt_polygon:${WALLET}`;
-      document.getElementById("coMail").href = `mailto:billing@barmx.com?subject=${encodeURIComponent(plan + " ($" + amount + " USDT Polygon)")}`;
+      const coUrl = `https://buy.onramper.com/?onlyCryptos=USDT&defaultCrypto=USDT&defaultAmount=${minAmt}&wallets=usdt_polygon:${WALLET}`;
+      const coFrame = document.getElementById("coFrame"); if (coFrame) coFrame.src = coUrl;
+      const coLink = document.getElementById("coOnramper"); if (coLink) coLink.href = coUrl;
+      const cm = document.getElementById("coMail"); if (cm) cm.href = `mailto:billing@barmx.com?subject=${encodeURIComponent(plan + " ($" + amount + ")")}`;
       document.getElementById("checkoutModal").classList.remove("hidden");
     }
 
     function closeCheckout() {
+      const cf = document.getElementById("coFrame"); if (cf) cf.src = "about:blank";
       document.getElementById("checkoutModal").classList.add("hidden");
     }
 
