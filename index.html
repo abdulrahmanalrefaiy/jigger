@@ -470,6 +470,13 @@
   </script>
 </head>
 <body>
+<!-- BARMX_TOP_BANNER -->
+<div id="bmxBanner" style="background:linear-gradient(90deg,#0f172a,#0f766e);color:#f8fafc;padding:9px 14px;text-align:center;font-size:0.86rem;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:100;">
+  <span>🔥 <strong>Free 2-Drink Margin Check</strong> — See your real pour cost &amp; profit leaks in 10 min.</span>
+  <a href="/audit" style="background:#f59e0b;color:#0f172a;padding:4px 12px;border-radius:999px;font-weight:700;text-decoration:none;font-size:0.8rem;">Start Free Audit</a>
+  <button type="button" aria-label="Dismiss" onclick="document.getElementById('bmxBanner').style.display='none';localStorage.setItem('bmx_banner_off','1')" style="background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:6px;padding:1px 7px;cursor:pointer;font-size:0.75rem;">✕</button>
+</div>
+<script>if(localStorage.getItem('bmx_banner_off')==='1'){var b=document.getElementById('bmxBanner');if(b)b.style.display='none';}</script>
   <div class="wrap">
     <nav>
       <a class="brand" href="./jigger-landing.html">
@@ -505,6 +512,7 @@
           <a class="btn soft" href="#free-setup">Request Free 15-Min Setup</a>
           <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;font-weight:700;" onclick="openCheckout(29, '24-Hour Menu Cost Audit')">$29 24-Hour Menu Cost Audit</button>
           <button class="btn outline" onclick="openCheckout(19, 'JIGGER Pro Monthly')">Upgrade Pro ($19/mo)</button>
+          <button class="btn outline" style="border-color:#0f766e;" onclick="openCheckout(190, 'JIGGER Pro Annual (Save 2 Months)')">Annual Pro ($190/yr)</button>
         </div>
         <p style="margin:10px 0 0;font-size:0.86rem;color:var(--muted);">Want proof first? <a href="/audit" style="color:var(--accent,#f59e0b);text-decoration:underline;">Get a free 2-drink margin audit</a> from your public menu in 10 minutes — no signup needed.</p>
         <div class="trust-row">
@@ -740,7 +748,7 @@
         <h3>BarMX Merchant &amp; Support</h3>
         <p>
           <strong style="color:var(--text);">BarMX</strong> builds digital hospitality SaaS tools (JIGGER).
-          For custom bar deployments, USDT settlement, or support, email <strong style="color:var(--text);">abedrefaiy5@gmail.com</strong>.
+          Sales &amp; audits: <strong style="color:var(--text);">sales@barmx.com</strong> &middot; Support: <strong style="color:var(--text);">support@barmx.com</strong> &middot; Billing: <strong style="color:var(--text);">billing@barmx.com</strong>.
         </p>
       </div>
     </section>
@@ -750,7 +758,7 @@
       <div>
         <a href="./jigger-v2.html">Web App</a> &middot;
         <a href="https://www.getly.store/store/zero-capital-mxcr84x9?sref=zero-capital-mxcr84x9" target="_blank" rel="noopener">Getly Store</a> &middot;
-        <a href="mailto:abedrefaiy5@gmail.com">Support</a>
+        <a href="mailto:support@barmx.com">Support</a>
       </div>
     </footer>
   </div>
@@ -771,16 +779,16 @@
       </div>
 
       <div class="pay-opt">
-        <h4>2. Card / Apple Pay &rarr; Direct USDT (Onramper)</h4>
-        <p>Pay with Visa, Mastercard, or Apple Pay (for $20+ orders) and settle directly in USDT.</p>
-        <a id="coOnramper" class="btn sm" href="#" target="_blank" rel="noopener">Pay with Card / Apple Pay</a>
+        <h4>2. Google Pay / Apple Pay / Card &rarr; Direct USDT (Onramper)</h4>
+        <p>Pay with Google Pay, Apple Pay, Visa, or Mastercard (for $20+ orders) and settle directly in USDT (Polygon).</p>
+        <a id="coOnramper" class="btn sm" href="#" target="_blank" rel="noopener">Pay with Google Pay / Card</a>
       </div>
 
       <div class="pay-opt">
         <h4>3. Direct USDT (Polygon) &mdash; 0% Gateway Fee</h4>
         <div class="mono">0x406dab82a4eBC9409Cc97851af51B4BCce49e9A5</div>
         <button class="btn outline sm" onclick="copyWallet()">Copy Address</button>
-        <a id="coMail" class="btn outline sm" href="mailto:abedrefaiy5@gmail.com">Email TXID</a>
+        <a id="coMail" class="btn outline sm" href="mailto:billing@barmx.com">Email TXID</a>
       </div>
 
       <div class="pay-opt">
@@ -926,7 +934,7 @@
         document.getElementById("leadForm").reset();
       } catch (err) {
         msg.style.color = "var(--danger)";
-        msg.textContent = "Could not reach alert server right now. Please email abedrefaiy5@gmail.com with your venue details.";
+        msg.textContent = "Could not reach alert server right now. Please email hello@barmx.com with your venue details.";
       } finally {
         btn.disabled = false;
         btn.textContent = "Claim Free 15-Min Bar Setup";
@@ -940,7 +948,7 @@
       document.getElementById("coNpMsg").textContent = "";
       const minAmt = Math.max(20, amount);
       document.getElementById("coOnramper").href = `https://buy.onramper.com/?onlyCryptos=USDT&defaultCrypto=USDT&defaultAmount=${minAmt}&wallets=usdt_polygon:${WALLET}`;
-      document.getElementById("coMail").href = `mailto:abedrefaiy5@gmail.com?subject=${encodeURIComponent(plan + " ($" + amount + " USDT Polygon)")}`;
+      document.getElementById("coMail").href = `mailto:billing@barmx.com?subject=${encodeURIComponent(plan + " ($" + amount + " USDT Polygon)")}`;
       document.getElementById("checkoutModal").classList.remove("hidden");
     }
 
