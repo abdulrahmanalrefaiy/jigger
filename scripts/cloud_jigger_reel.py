@@ -8,6 +8,11 @@ BarMX / JIGGER V3 — High-Res Bar & Hospitality Reels (1080x1920, 30 FPS)
 """
 import asyncio, base64, datetime, io, time, json, math, os, random, re, struct, subprocess, urllib.error, urllib.parse, urllib.request, wave
 from pathlib import Path
+try:
+    from asset_pool import fetch_pexels_or_library, save_to_library
+except Exception:
+    fetch_pexels_or_library = None
+    save_to_library = None
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps, ImageStat
 from media_metadata import DuplicateMetadataError, finalize_metadata, history_entry, prompt_guidance
 
@@ -443,7 +448,12 @@ def fetch_bar_scene(prompt: str, out_png: Path, idx: int):
                 print(f"Cloudflare Workers AI HTTP {http_status or 'unavailable'} error JSON: {json.dumps(error_json, ensure_ascii=False)}")
             print(f"Cloudflare Workers AI attempt {attempt + 1}/2 failed for scene {idx}: {last_error}")
     if try_huggingface_flux_fallback(full, out_png):
+        if save_to_library:
+            save_to_library("barmx", out_png)
         ai_images_ok += 1
+        return
+    if fetch_pexels_or_library and fetch_pexels_or_library("barmx", out_png, (W, H)):
+        fallback_count += 1
         return
     fallback_count += 1
     print(f"Using BarMX cinematic fallback after Workers AI failure: {last_error}")
@@ -501,6 +511,7 @@ def make_beat_overlay(story, beat_idx: int, beat_text: str, app_img, demo_img, o
     fb = ImageFont.truetype(f_bold, 50)
     fm = ImageFont.truetype(f_mono, 26)
     fbig = ImageFont.truetype(f_bold, 102)
+    fstat = ImageFont.truetype(f_bold, 34)
 
     d.text((72, 68), "BARMX · JIGGER", font=fm, fill=(245, 158, 11, 255))
     d.text((72, 138), story.get("headline", "BAR POUR-COST MATH")[:28], font=fb, fill=(248, 250, 252, 255))
@@ -508,7 +519,7 @@ def make_beat_overlay(story, beat_idx: int, beat_text: str, app_img, demo_img, o
     if beat_idx in (0, 1):
         d.rounded_rectangle((72, 340, W - 72, 640), radius=28, fill=(28, 14, 14, 215), outline=(239, 68, 68, 255), width=3)
         d.text((112, 375), story.get("stat_big", "-$142 / wk"), font=fbig, fill=(239, 68, 68, 255))
-        d.text((112, 520), story.get("stat_label", "15ml rush over-pour drift"), font=fs, fill=(248, 250, 252, 255))
+        d.text((112, 520), story.get("stat_label", "15ml rush over-pour drift"), font=fstat, fill=(248, 250, 252, 255))
         if demo_img and beat_idx == 1:
             d.rounded_rectangle((268, 678, 812, 1372), radius=30, fill=(20, 16, 12, 220), outline=(245, 158, 11, 220), width=3)
             ov.paste(demo_img.resize((520, 670), Image.Resampling.LANCZOS).convert("RGBA"), (280, 690))
@@ -537,14 +548,14 @@ def make_beat_overlay(story, beat_idx: int, beat_text: str, app_img, demo_img, o
             break
     if len(lines) > 3:
         raise ValueError(f"JIGGER subtitle cannot fit three safe lines: {beat_text}")
-    fs = ImageFont.truetype(f_bold, fs)
+    sub_font = ImageFont.truetype(f_bold, fs)
     line_height = fs + 10
     bh = 36 + len(lines) * line_height
     by = 1580 - bh // 2
     d.rounded_rectangle((64, by, W - 64, by + bh), radius=24, fill=(14, 11, 9, 235), outline=(92, 72, 50, 255), width=2)
     for li, ln in enumerate(lines):
-        bb = d.textbbox((0, 0), ln, font=fs)
-        d.text((W // 2 - (bb[2] - bb[0]) // 2, by + 18 + li * line_height), ln, font=fs, fill=(248, 250, 252, 255))
+        bb = d.textbbox((0, 0), ln, font=sub_font)
+        d.text((W // 2 - (bb[2] - bb[0]) // 2, by + 18 + li * line_height), ln, font=sub_font, fill=(248, 250, 252, 255))
 
     ov.save(out_png)
 
