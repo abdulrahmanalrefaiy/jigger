@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BarMX Control Center — Live Analytics, Workflows &amp; Ops</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="icon" type="image/svg+xml" href="./logo.svg" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./barmx-theme.css" />
+  <style>
+    :root{--bg:#f4f6f9;--card:#fff;--border:rgba(15,118,110,.14);--text:#0f172a;--muted:#64748b;--ok:#15803d;--ok-bg:#dcfce7;--warn:#b45309;--warn-bg:#fef3c7;--bad:#b91c1c;--bad-bg:#fee2e2}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:"Inter","Tajawal",sans-serif;color:var(--text);min-height:100vh}
+    .wrap{max-width:1180px;margin:0 auto;padding:18px 20px 44px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:10px 0 20px}
+    .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text)}
+    .brand img{width:40px;height:40px;border-radius:11px}
+    .brand h1{font-size:1.3rem;margin:0;line-height:1.1}
+    .brand small{color:var(--muted);font-size:.76rem;font-weight:600}
+    .btn{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;text-decoration:none;border:none;border-radius:10px;padding:9px 14px;font-weight:700;font-size:.85rem;cursor:pointer}
+    .btn.secondary{background:#fff;color:var(--text);border:1px solid var(--border);box-shadow:none!important}
+    .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:18px}
+    .kpi,.panel{background:linear-gradient(180deg,#fff,#f8fafc);border:1px solid var(--border);border-radius:16px;padding:16px 18px;box-shadow:0 8px 24px rgba(15,23,42,.05);margin-bottom:16px}
+    .kpi{margin-bottom:0}
+    .kpi label{display:block;font-size:.74rem;font-weight:700;color:var(--muted);text-transform:uppercase}
+    .kpi .val{font-size:1.65rem;font-weight:800;margin:4px 0 2px}
+    .kpi .sub{font-size:.78rem;color:var(--muted)}
+    table{width:100%;border-collapse:collapse;font-size:.85rem}
+    th,td{text-align:left;padding:9px 8px;border-bottom:1px solid #e2e8f0}
+    th{font-size:.73rem;color:var(--muted);text-transform:uppercase}
+    .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.72rem;font-weight:700}
+    .ok{background:var(--ok-bg);color:var(--ok)}.warn{background:var(--warn-bg);color:var(--warn)}.bad{background:var(--bad-bg);color:var(--bad)}
+    .quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}
+    .qcard{display:flex;flex-direction:column;gap:2px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;text-decoration:none;color:var(--text)}
+    .qcard span{font-size:.74rem;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/"><img src="./logo.svg" alt="BarMX" /><div><h1>BarMX Control Center</h1><small id="lr">Live telemetry &middot; barmx.com</small></div></a>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" onclick="refreshAll()">↻ Refresh</button>
+        <a class="btn secondary" href="/dual-control">Dual Control</a>
+        <a class="btn secondary" href="/status">Status</a>
+        <a class="btn secondary" href="/shop">Shop</a>
+      </div>
+    </header>
+    <section class="kpi-grid">
+      <div class="kpi"><label>Site Routes Online</label><div class="val" id="kRoutes">—</div><div class="sub">Live browser check</div></div>
+      <div class="kpi"><label>Workflow Success Rate</label><div class="val" id="kRate">—</div><div class="sub" id="kSub">Last 20 runs</div></div>
+      <div class="kpi"><label>Active Now</label><div class="val" id="kActive">—</div><div class="sub">Running / queued</div></div>
+      <div class="kpi"><label>Latest Commit</label><div class="val" id="kSha" style="font-size:1.3rem">—</div><div class="sub" id="kMsg">main branch</div></div>
+    </section>
+    <section class="panel"><h2 style="margin:0 0 10px;font-size:1.05rem">⚡ Automation &amp; YouTube Runs (Live)</h2><div style="overflow-x:auto"><table><thead><tr><th>Workflow</th><th>Status</th><th>Time (UTC)</th><th>Link</th></tr></thead><tbody id="wfBody"><tr><td colspan="4">Loading...</td></tr></tbody></table></div></section>
+    <section class="panel"><h2 style="margin:0 0 10px;font-size:1.05rem">🌐 Route Health Check</h2><div style="overflow-x:auto"><table><thead><tr><th>Page</th><th>URL</th><th>Status</th></tr></thead><tbody id="hBody"></tbody></table></div></section>
+    <section class="panel"><h2 style="margin:0 0 10px;font-size:1.05rem">🚀 Quick Access</h2><div class="quick">
+      <a class="qcard" href="https://supabase.com/dashboard/project/gwhwevsjfrqewvoeaquz" target="_blank"><strong>Supabase</strong><span>DB &amp; Auth</span></a>
+      <a class="qcard" href="https://dash.cloudflare.com/09a4324bba731015c6b0a634a8af754c/workers-and-pages" target="_blank"><strong>Cloudflare Pages</strong><span>barmx.com &amp; tools</span></a>
+      <a class="qcard" href="https://studio.youtube.com" target="_blank"><strong>YouTube Studio</strong><span>3 Channels</span></a>
+      <a class="qcard" href="https://search.google.com/search-console" target="_blank"><strong>Search Console</strong><span>Sitemap &amp; SEO</span></a>
+      <a class="qcard" href="https://docs.google.com/spreadsheets/d/1miG1aRpz87DfnwbfnMRqjHLLq7ey81Pw6hq5fl9Dbuw/edit" target="_blank"><strong>Leads Sheet</strong><span>BarMX &amp; Zero Capital</span></a>
+      <a class="qcard" href="https://barmx.com/ringfoods" target="_blank"><strong>RingFoods</strong><span>20% Recurring</span></a>
+    </div></section>
+  </div>
+  <script>
+    const REPO="abdulrahmanalrefaiy/jigger";
+    const ROUTES=["https://barmx.com/","https://barmx.com/app","https://barmx.com/shop","https://barmx.com/links","https://barmx.com/audit","https://barmx.com/dual-control","https://barmx.com/status","https://tools.barmx.com/"];
+    async function checkRoutes(){let ok=0;const tb=document.getElementById("hBody");tb.innerHTML="";for(const u of ROUTES){let b='<span class="badge bad">Offline/522</span>';try{const t=performance.now();await fetch(u,{mode:"no-cors",cache:"no-store"});ok++;b=`<span class="badge ok">OK · ${Math.round(performance.now()-t)}ms</span>`;}catch{}tb.innerHTML+=`<tr><td><strong>${u.replace("https://","")}</strong></td><td><a href="${u}" target="_blank" style="color:#0f766e">Open</a></td><td>${b}</td></tr>`;}document.getElementById("kRoutes").textContent=ok+"/"+ROUTES.length;}
+    async function loadGH(){const[rd,cd]=await Promise.all([fetch(`https://api.github.com/repos/${REPO}/actions/runs?per_page=20`).then(r=>r.json()),fetch(`https://api.github.com/repos/${REPO}/commits?per_page=1`).then(r=>r.json())]);const runs=rd.workflow_runs||[],comp=runs.filter(r=>r.status==="completed"),pass=comp.filter(r=>r.conclusion==="success"),act=runs.filter(r=>r.status!=="completed");document.getElementById("kRate").textContent=comp.length?Math.round(pass.length/comp.length*100)+"%":"—";document.getElementById("kSub").textContent=pass.length+"/"+comp.length+" succeeded";document.getElementById("kActive").textContent=act.length;if(cd[0]){document.getElementById("kSha").textContent=cd[0].sha.slice(0,7);document.getElementById("kMsg").textContent=cd[0].commit.message.split("\n")[0].slice(0,48);}document.getElementById("wfBody").innerHTML=runs.slice(0,12).map(r=>`<tr><td><strong>${r.name}</strong></td><td><span class="badge ${r.status!=="completed"?"warn":(r.conclusion==="success"?"ok":"bad")}">${r.status!=="completed"?r.status:r.conclusion}</span></td><td>${(r.created_at||"").slice(5,16).replace("T"," ")}</td><td><a href="${r.html_url}" target="_blank" style="color:#0f766e;font-weight:700">View</a></td></tr>`).join("");}
+    async function refreshAll(){document.getElementById("lr").textContent="Updated "+new Date().toLocaleTimeString();await Promise.all([checkRoutes(),loadGH()]);}
+    refreshAll();
+  </script>
+</body>
+</html>
