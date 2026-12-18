@@ -663,8 +663,8 @@ def upload_short(mp4: Path, title: str, desc: str):
     meta = {
         "snippet": {
             "title": title[:98],
-            "description": desc[:4900],
-            "tags": ["أثر", "أنمي_تاريخي", "قصص_قبل_النوم", "shorts", "تاريخ", "فلسفة", "هدوء"],
+            "description": (desc.rstrip() + "\n\nشو أكثر جملة أو فكرة لمستك بهذا المقطع؟ اكتبها بالتعليقات.\n\nروابطنا الرسمية:\nhttps://barmx.com/links\nhttps://barmx.com/store\n\n#أثر #قصص_قبل_النوم #تاريخ #فلسفة #shorts")[:4900],
+            "tags": ["أثر", "أنمي_تاريخي", "قصص_قبل_النوم", "حكايات_عربية", "قصص_تاريخية", "shorts", "تاريخ", "فلسفة", "هدوء", "تأمل"],
             "categoryId": "24",
             "defaultLanguage": "ar",
         },
@@ -800,8 +800,8 @@ def main():
             "-i", str(chime),
             "-filter_complex", f"{vf};{af}",
             "-map", "[vid]", "-map", "[a]", "-t", f"{seg_dur:.2f}",
-            "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-video_track_timescale", "12288",
-            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2", str(seg_mp4),
+            "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-video_track_timescale", "12288",
+            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2", str(seg_mp4),
         ], check=True)
         seg_videos.append(seg_mp4)
 
@@ -812,7 +812,7 @@ def main():
         final_cmd.extend(["-i", str(segment)])
     final_cmd.extend([
         "-filter_complex", audio_crossfade_graph(len(seg_videos)),
-        "-map", "0:v:0", "-map", "[master]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k",
+        "-map", "0:v:0", "-map", "[master]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
         "-movflags", "+faststart", str(OUT_MP4),
     ])
     subprocess.run(final_cmd, check=True)
