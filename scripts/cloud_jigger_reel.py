@@ -236,7 +236,7 @@ Return JSON:
   "beats": ["...", "...", "...", "..."]
 }}"""}
         ],
-        "temperature": 0.72,
+        "temperature": 0.60,
         "response_format": {"type": "json_object"},
     }
     res = robust_groq_json(payload_base["messages"], temperature=0.60)
