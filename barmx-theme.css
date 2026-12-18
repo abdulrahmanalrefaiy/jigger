@@ -1,34 +1,66 @@
-/* BarMX Unified Gradient Theme (Emerald / Teal / Slate) */
+/* BarMX Unified Dark Theme (Emerald / Teal / Slate) */
 :root {
-  --bmx-g-bg: radial-gradient(circle at 12% 4%, rgba(20, 184, 166, 0.14), transparent 36%),
-              radial-gradient(circle at 88% 10%, rgba(15, 23, 42, 0.08), transparent 38%),
-              linear-gradient(180deg, #ecfdf5 0%, #f4f6f9 28%, #eef2f6 100%);
+  color-scheme: dark;
+  --bg: #0b0f19 !important;
+  --card: #111827 !important;
+  --surface: #0f172a !important;
+  --border: #1e293b !important;
+  --text: #f1f5f9 !important;
+  --muted: #94a3b8 !important;
+  --primary: #14b8a6 !important;
+  --primary-hover: #0d9488 !important;
+  --primary-soft: rgba(20, 184, 166, 0.16) !important;
+  --danger: #f87171 !important;
+  --danger-soft: rgba(239, 68, 68, 0.16) !important;
+  --warn: #fbbf24 !important;
+  --warn-soft: rgba(245, 158, 11, 0.16) !important;
+  --ok: #34d399 !important;
+  --ok-soft: rgba(16, 185, 129, 0.16) !important;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important;
+  --bmx-g-bg: radial-gradient(circle at 12% 4%, rgba(20, 184, 166, 0.16), transparent 38%),
+              radial-gradient(circle at 88% 10%, rgba(245, 158, 11, 0.08), transparent 40%),
+              linear-gradient(180deg, #070b14 0%, #0b0f19 45%, #0f172a 100%);
   --bmx-g-btn: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%);
   --bmx-g-btn-hover: linear-gradient(135deg, #0d665f 0%, #0d9488 100%);
   --bmx-g-dark: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
 }
-body:not(.dark):not([data-theme="dark"]) {
+html, body {
   background: var(--bmx-g-bg) !important;
   background-attachment: fixed !important;
+  color: var(--text) !important;
 }
-.btn:not(.secondary):not(.ghost) {
+header, nav, .topbar, .navbar, .card, .link-card:not(.primary),
+.pricing-card, .feature-card, .modal-card, .lead-card, .faq-item, .panel, .sheet {
+  background: linear-gradient(180deg, #111827 0%, #0f172a 100%) !important;
+  border-color: #1e293b !important;
+  color: var(--text) !important;
+}
+input, select, textarea {
+  background-color: #0f172a !important;
+  color: #f1f5f9 !important;
+  border-color: #334155 !important;
+}
+input::placeholder, textarea::placeholder { color: #64748b !important; }
+.btn:not(.secondary):not(.ghost):not(.outline) {
   background: var(--bmx-g-btn) !important;
   border-color: transparent !important;
-  box-shadow: 0 6px 18px rgba(15, 118, 110, 0.24) !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 18px rgba(15, 118, 110, 0.28) !important;
 }
-.btn:not(.secondary):not(.ghost):hover {
+.btn:not(.secondary):not(.ghost):not(.outline):hover {
   background: var(--bmx-g-btn-hover) !important;
 }
+.btn.outline, .btn.secondary {
+  background: #1e293b !important;
+  color: #f1f5f9 !important;
+  border-color: #334155 !important;
+}
+.btn.outline:hover, .btn.secondary:hover { background: #334155 !important; }
+table, th, td { border-color: #1e293b !important; color: var(--text) !important; }
+th { background: #0f172a !important; }
 .brand-title span, h1 span {
   background: var(--bmx-g-btn);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-}
-body:not(.dark):not([data-theme="dark"]) .card,
-body:not(.dark):not([data-theme="dark"]) .link-card:not(.primary),
-body:not(.dark):not([data-theme="dark"]) .pricing-card,
-body:not(.dark):not([data-theme="dark"]) .feature-card {
-  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-  border-color: rgba(15, 118, 110, 0.14);
 }
