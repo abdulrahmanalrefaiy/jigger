@@ -1,17 +1,17 @@
 {
   "conversion_ideas": [
-    "Launch a \"First 5 Bars Free Setup\" micro‑campaign: create a dedicated landing page with a 2‑drink margin audit form, auto‑email a personalized QR‑code that pre‑loads the bar’s top SKUs, and trigger a $29 discount code that expires 24 h after the audit is completed – the first five respondents who upgrade to Pro within that window become the inaugural paying customers.",
-    "Run a targeted LinkedIn InMail sequence to bar owners/managers in the top 10 hospitality markets, offering a live‑demo sandbox link plus a limited‑time \"Upgrade in 48 h and keep the first month free\" coupon; follow each click with a 5‑minute screen‑share walkthrough and a direct checkout button embedded in the email.",
-    "Partner with a popular bar‑management podcast for a \"Profit Pulse\" episode: sponsor a 30‑second ad that invites listeners to claim a free 2‑drink margin audit via a custom URL, then retarget them with a 24‑hour $29 menu audit offer using Facebook/Instagram lead ads, driving the first paid conversion within the week."
+    "Create an on‑site \"Instant 2‑Drink Audit\" widget that auto‑calculates pour‑cost for any two menu items entered, then immediately shows a \"Save $X today\" badge and a one‑click \"Start 24‑Hour Audit for $29\" checkout button; track completions with UTM to measure first‑paying conversions within 7 days.",
+    "Run a 48‑hour \"Zero‑Waste Bar Challenge\" on Instagram Stories: bars sign up for a free JIGGER sandbox, record their baseline waste, and submit a short video of the app catching an over‑pour; the fastest bar to cut waste by >20% gets a complimentary month of Pro and a featured case study, driving urgency and a paid upgrade.",
+    "Launch a targeted Google Search retargeting campaign that serves a \"You left $950/mo on the table\" ad to visitors who viewed the waste‑calculator page but didn’t convert, linking to a dedicated landing page with a limited‑time $5 discount on the first 24‑Hour Menu Cost Audit if they purchase within 24 hours."
   ],
   "reel_ideas": [
-    "Hook: \"Every 45 ml pour is secretly stealing $1.44 from your till. Watch JIGGER catch it in real time!\" (25 s) – show a split‑screen of a manual pour vs. JIGGER’s instant cost alert.",
-    "Hook: \"What if your bar got a text when a bottle was 5 % low, before the rush? Meet the AI that saves you $1 000 a month.\" (27 s) – demo the WhatsApp export alert and the resulting restock action.",
-    "Hook: \"Spreadsheets cost you hours. This 10‑second PWA shows exact pour cost % for every drink—no math, no drift.\" (26 s) – flash the PWA interface, tap a pour, and display the instant margin percentage."
+    "Hook: \"Every 45 ml pour is secretly stealing $1.44 – watch JIGGER catch it live and turn that loss into profit in 5 seconds!\" (show split‑screen manual vs. app).",
+    "Hook: \"Your bar’s stock is talking – get a text the moment a bottle hits 5% low and stop the rush‑hour stockout before it happens.\" (quick demo of WhatsApp alert and instant reorder).",
+    "Hook: \"Spreadsheets cost you hours; this 10‑second PWA shows exact pour‑cost % for every drink, no math, no drift – see your margin rise instantly.\" (flash the PWA, tap a pour, reveal margin)."
   ],
-  "offer_angle": "Get a free 2‑drink margin check in 10 minutes—no signup required—and unlock a $29 24‑hour Menu Cost Audit to instantly spot hidden waste.",
-  "next_code_task": "Add a sticky \"Free 2‑Drink Margin Check\" button to the hero section of index.html that scrolls smoothly to the audit form, includes a micro‑animation (pulse effect) to draw attention, and logs a click event to Google Analytics for conversion tracking.",
+  "offer_angle": "Get a free 2‑drink margin check now and instantly unlock a $29 24‑Hour Menu Cost Audit to stop waste from draining your profits.",
+  "next_code_task": "Add a sticky bottom‑right CTA button labeled \"Free 2‑Drink Audit\" that opens the audit modal on click; implement it with a small JavaScript snippet and CSS to ensure it’s visible on all viewport sizes and tracks clicks via Google Analytics.",
   "ai_source": "groq:openai/gpt-oss-120b",
-  "updated_at": "2026-12-18T02:55:56.210312+00:00",
+  "updated_at": "2026-12-18T04:06:37.349144+00:00",
   "source_url": "https://barmx.com"
 }
