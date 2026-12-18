@@ -568,7 +568,7 @@ body {
           <a class="btn" href="./jigger-v2.html">Try JIGGER v2 Free</a>
           <a class="btn soft" href="#free-setup">Request Free 15-Min Setup</a>
           <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;font-weight:700;" onclick="openCheckout(29, '24-Hour Menu Cost Audit')">$29 24-Hour Menu Cost Audit</button>
-          <button class="btn outline" onclick="openCheckout(19, 'JIGGER Pro Monthly')">Upgrade Pro ($19/mo)</button>
+          <button class="btn outline" onclick="openCheckout(20, 'JIGGER Pro Monthly')">Upgrade Pro ($20/mo)</button>
           <button class="btn outline" style="border-color:#0f766e;" onclick="openCheckout(190, 'JIGGER Pro Annual (Save 2 Months)')">Annual Pro ($190/yr)</button>
         </div>
         <p style="margin:10px 0 0;font-size:0.86rem;color:var(--muted);">Want proof first? <a href="/audit" style="color:var(--accent,#f59e0b);text-decoration:underline;">Get a free 2-drink margin audit</a> from your public menu in 10 minutes — no signup needed.</p>
@@ -745,13 +745,13 @@ body {
         <div class="card featured">
           <div class="pop-tag">Most Popular</div>
           <h3>JIGGER Pro</h3>
-          <div class="price">$19 <span style="font-size:0.9rem;color:var(--muted);font-weight:500;">/ month</span></div>
+          <div class="price">$20 <span style="font-size:0.9rem;color:var(--muted);font-weight:500;">/ month</span></div>
           <ul class="list">
             <li>Supabase cloud sync &amp; multi-staff</li>
             <li>AI stock &amp; waste optimization</li>
             <li>Priority onboarding support</li>
           </ul>
-          <button class="btn" style="width:100%;" onclick="openCheckout(19, 'JIGGER Pro Monthly')">Subscribe Now ($19)</button>
+          <button class="btn" style="width:100%;" onclick="openCheckout(20, 'JIGGER Pro Monthly')">Subscribe Now ($20)</button>
         </div>
         <div class="card">
           <h3>Full Bar Setup</h3>
@@ -1098,7 +1098,7 @@ body {
 function kaiReply(q){
   const t=q.toLowerCase();
   if(/audit|29|menu|waste|تكلف|منيو/.test(t)) return 'Our <strong>24-Hour Menu Cost Audit ($29)</strong> breaks down pour cost and profit margin per drink with exact fixes. Order in <a href="/shop">BarMX Shop</a> or start free at <a href="/audit">/audit</a>.';
-  if(/price|plan|annual|190|25|pro|سعر|اشتراك/.test(t)) return 'Plans: <strong>Free Trial</strong>, <strong>$25/mo JIGGER Pro</strong>, <strong>$190/yr Annual Pro</strong> (saves $110 + free audit), and <strong>$29 Menu Cost Audit</strong>. Pay with Visa, Mastercard, Google Pay, or Apple Pay in <a href="/shop">/shop</a>.';
+  if(/price|plan|annual|190|25|pro|سعر|اشتراك/.test(t)) return 'Plans: <strong>Free Trial</strong>, <strong>$20/mo JIGGER Pro</strong>, <strong>$190/yr Annual Pro</strong> (saves $110 + free audit), and <strong>$29 Menu Cost Audit</strong>. Pay with Visa, Mastercard, Google Pay, or Apple Pay in <a href="/shop">/shop</a>.';
   if(/app|jigger|launch|تطبيق/.test(t)) return 'Launch the live app directly here: <a href="/app">barmx.com/app</a> — includes inventory tracking, recipes, and our multi-size jigger converter.';
   if(/ring|phone|order|بارتنر|مطعم/.test(t)) return 'Check out our partner <strong>RingFoods AI Ordering</strong> to automate restaurant phone orders: <a href="/ringfoods" target="_blank" rel="noopener">barmx.com/ringfoods</a>.';
   if(/store|getly|template|digital|متجر/.test(t)) return 'Browse hospitality & freelance templates in our <a href="/store" target="_blank" rel="noopener">Zero Capital Store</a> (use code <strong>ZEROCAP20</strong> for 20% off).';
