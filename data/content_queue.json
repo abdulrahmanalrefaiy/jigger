@@ -1,45 +1,45 @@
 {
-  "updated_at": "2026-12-18 21:54 UTC",
-  "blocked_duplicates_total": 22,
-  "new_today": 6,
+  "updated_at": "2026-12-18 21:56 UTC",
+  "blocked_duplicates_total": 26,
+  "new_today": 4,
   "items": [
     {
-      "id": "athar_2026-12-18_1_425786",
-      "hash": "425786c31c77c8b0",
+      "id": "athar_2026-12-18_1_b616a0",
+      "hash": "b616a05abdb9869a",
       "channel": "athar",
       "channel_label": "أثر (Athar)",
       "source": "google_trends",
-      "title": "ناسا",
+      "title": "جورجينا رودريغيز",
       "schedule_utc": "2026-12-18 08:00",
       "status": "planned"
     },
     {
-      "id": "athar_2026-12-18_2_7d69d2",
-      "hash": "7d69d21adce30fee",
+      "id": "athar_2026-12-18_2_774e81",
+      "hash": "774e81424bc8cbce",
       "channel": "athar",
       "channel_label": "أثر (Athar)",
       "source": "google_trends",
-      "title": "جيهان الشماشرجي",
+      "title": "دولة التلاوة مباشر",
       "schedule_utc": "2026-12-18 11:00",
       "status": "planned"
     },
     {
-      "id": "athar_2026-12-18_3_6a6102",
-      "hash": "6a61028b325ed8e5",
+      "id": "athar_2026-12-18_3_a0f377",
+      "hash": "a0f37797fe74d994",
       "channel": "athar",
       "channel_label": "أثر (Athar)",
       "source": "google_trends",
-      "title": "المضايا",
+      "title": "تامي بروس",
       "schedule_utc": "2026-12-18 14:00",
       "status": "planned"
     },
     {
-      "id": "athar_2026-12-18_4_c9012c",
-      "hash": "c9012cba6051c869",
+      "id": "athar_2026-12-18_4_9e708e",
+      "hash": "9e708e673ba1e2e6",
       "channel": "athar",
       "channel_label": "أثر (Athar)",
       "source": "google_trends",
-      "title": "ميوز",
+      "title": "بوندسليغا",
       "schedule_utc": "2026-12-18 17:00",
       "status": "planned"
     },
@@ -61,26 +61,6 @@
       "source": "google_trends",
       "title": "palworld removed epic games store",
       "schedule_utc": "2026-12-18 08:00",
-      "status": "planned"
-    },
-    {
-      "id": "athar_2026-12-18_1_bf5270",
-      "hash": "bf5270dee62ba581",
-      "channel": "athar",
-      "channel_label": "أثر (Athar)",
-      "source": "google_trends",
-      "title": "محمد عبد العزيز",
-      "schedule_utc": "2026-12-18 08:00",
-      "status": "planned"
-    },
-    {
-      "id": "athar_2026-12-18_2_c901a5",
-      "hash": "c901a5a2188b5d93",
-      "channel": "athar",
-      "channel_label": "أثر (Athar)",
-      "source": "google_trends",
-      "title": "ايمن منصور",
-      "schedule_utc": "2026-12-18 11:00",
       "status": "planned"
     },
     {
@@ -121,46 +101,6 @@
       "source": "curated_niche",
       "title": "How specialty cafes cut milk and syrup waste by 18% with fixed recipes",
       "schedule_utc": "2026-12-18 11:00",
-      "status": "planned"
-    },
-    {
-      "id": "athar_2026-12-18_1_313556",
-      "hash": "3135561f309bc02b",
-      "channel": "athar",
-      "channel_label": "أثر (Athar)",
-      "source": "google_trends",
-      "title": "المرتفع السيبيري",
-      "schedule_utc": "2026-12-18 08:00",
-      "status": "planned"
-    },
-    {
-      "id": "athar_2026-12-18_2_f0f5d7",
-      "hash": "f0f5d72cc59dfa73",
-      "channel": "athar",
-      "channel_label": "أثر (Athar)",
-      "source": "google_trends",
-      "title": "مضيق هرمز",
-      "schedule_utc": "2026-12-18 11:00",
-      "status": "planned"
-    },
-    {
-      "id": "athar_2026-12-18_3_ce1c63",
-      "hash": "ce1c63a0e6702fb8",
-      "channel": "athar",
-      "channel_label": "أثر (Athar)",
-      "source": "google_trends",
-      "title": "سبيكة ذهب",
-      "schedule_utc": "2026-12-18 14:00",
-      "status": "planned"
-    },
-    {
-      "id": "athar_2026-12-18_4_a2ad1d",
-      "hash": "a2ad1d9097c40df4",
-      "channel": "athar",
-      "channel_label": "أثر (Athar)",
-      "source": "google_trends",
-      "title": "جامعه كيان",
-      "schedule_utc": "2026-12-18 17:00",
       "status": "planned"
     },
     {

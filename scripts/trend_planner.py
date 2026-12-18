@@ -11,6 +11,7 @@ FEEDS = {
     "gaming": ["https://trends.google.com/trending/rss?geo=US"],
 }
 KEYWORDS = {
+    "athar": ["قصة", "قصص", "تاريخ", "فلسفة", "حكمة", "أسطورة", "رواية", "حكاية", "كتاب", "أدب", "ليل", "صبر", "حضارة", "ميثولوجيا", "تأمل", "نوم", "سفر", "سر"],
     "barmx": ["bar", "coffee", "cafe", "cocktail", "restaurant", "menu", "business", "price", "cost", "ai", "profit", "tip", "drink", "hotel", "food"],
     "gaming": ["game", "gaming", "ps5", "xbox", "steam", "pc", "ai", "gta", "minecraft", "fortnite", "nvidia", "switch", "trailer", "mod", "npc"],
 }
