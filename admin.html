@@ -497,7 +497,8 @@
   </div>
 </section>
 <section id="p-notif" class="pane"><div class="card"><div class="card-head"><div><h2>🔔 مركز الإشعارات الذكي</h2><small style="color:var(--muted)">يضوي فقط عند وجود مراجعة اجتازت فلاتر الجودة وتنتظر قرارك.</small></div><div style="display:flex;gap:6px"><button class="btn sm secondary" type="button" onclick="markAllNotifsRead()">✓ تعليم الكل كمقروء</button><button class="btn sm" type="button" onclick="refreshAll()">↻ تحديث</button></div></div><div class="qa-banner" id="notifSummaryBanner">جاري الفحص...</div><div id="notifList"></div></div></section>
-      <section id="p-videos" class="pane"><div class="card"><div class="card-head"><div><h2>🎬 مراجعة الفيديوهات قبل النشر</h2><small style="color:var(--muted)">عرض مبسّط بدون أكواد — كل فيديو يمر بـ 4 فلاتر جودة قبل ما يوصلك.</small></div><div style="display:flex;gap:6px"><button class="btn sm" type="button" onclick="loadVideos()">↻ فحص</button><a class="btn sm secondary" href="https://studio.youtube.com" target="_blank" rel="noopener">YouTube ↗</a></div></div><div class="qa-banner"><strong>🛡️ الفلاتر:</strong><span class="qa-pill ok">نجاح التوليد</span><span class="qa-pill ok">حجم ≥ 1MB</span><span class="qa-pill ok">غير مكرر</span><span class="qa-pill ok">سليم الهوية</span></div><div class="chips" id="vidQueueTabs" style="margin-bottom:8px"><button class="chip active" data-vq="ready" onclick="setVidQueue(this)">✅ جاهز لمراجعتك (<span id="vqReadyCnt">0</span>)</button><button class="chip" data-vq="approved" onclick="setVidQueue(this)">🚀 معتمد (<span id="vqAppCnt">0</span>)</button><button class="chip" data-vq="blocked" onclick="setVidQueue(this)">⛔ مرفوض بالفلاتر (<span id="vqBlkCnt">0</span>)</button></div><div class="chips" id="vidFilters"><button class="chip active" data-vf="all" onclick="setVidFilter(this)">الكل</button><button class="chip" data-vf="athar" onclick="setVidFilter(this)">أثر</button><button class="chip" data-vf="barmx" onclick="setVidFilter(this)">BarMX</button><button class="chip" data-vf="gaming" onclick="setVidFilter(this)">AI Gaming</button></div><div id="vidList" class="grid-eq" style="margin-top:10px"></div></div><div class="card"><div class="card-head"><h3>▶️ معاينة الفيديو</h3><button class="btn sm secondary" type="button" onclick="localVidFile.click()">📂 فتح MP4</button><input id="localVidFile" type="file" accept="video/mp4,video/*" style="display:none" onchange="previewLocalVideo(event)" /></div><div style="text-align:center;color:var(--muted);padding:10px"><video id="vidPlayer" controls playsinline style="max-width:100%;max-height:480px;border-radius:12px;display:none;margin:0 auto;background:#000"></video><small id="vidPlayerHint">اختر ملف MP4 للمعاينة داخل اللوحة.</small></div></div></section>
+      <section id="p-videos" class="pane"><div class="card"><div class="card-head"><div><h2>🎬 مراجعة الفيديوهات قبل النشر</h2><small style="color:var(--muted)">عرض مبسّط بدون أكواد — كل فيديو يمر بـ 4 فلاتر جودة قبل ما يوصلك.</small></div><div style="display:flex;gap:6px"><button class="btn sm" type="button" onclick="loadVideos()">↻ فحص</button><a class="btn sm secondary" href="https://studio.youtube.com" target="_blank" rel="noopener">YouTube ↗</a></div></div><div class="qa-banner"><strong>🛡️ الفلاتر:</strong><span class="qa-pill ok">نجاح التوليد</span><span class="qa-pill ok">حجم ≥ 1MB</span><span class="qa-pill ok">غير مكرر</span><span class="qa-pill ok">سليم الهوية</span></div><div class="chips" id="vidQueueTabs" style="margin-bottom:8px"><button class="chip active" data-vq="ready" onclick="setVidQueue(this)">✅ جاهز لمراجعتك (<span id="vqReadyCnt">0</span>)</button><button class="chip" data-vq="approved" onclick="setVidQueue(this)">🚀 معتمد (<span id="vqAppCnt">0</span>)</button><button class="chip" data-vq="blocked" onclick="setVidQueue(this)">⛔ مرفوض بالفلاتر (<span id="vqBlkCnt">0</span>)</button></div><div class="chips" id="vidFilters"><button class="chip active" data-vf="all" onclick="setVidFilter(this)">الكل</button><button class="chip" data-vf="athar" onclick="setVidFilter(this)">أثر</button><button class="chip" data-vf="barmx" onclick="setVidFilter(this)">BarMX</button><button class="chip" data-vf="gaming" onclick="setVidFilter(this)">AI Gaming</button></div><div id="directHubList" class="grid-eq" style="margin-top:10px"></div>
+  <div id="vidList" class="grid-eq" style="margin-top:10px"></div></div><div class="card"><div class="card-head"><h3>▶️ معاينة الفيديو</h3><button class="btn sm secondary" type="button" onclick="localVidFile.click()">📂 فتح MP4</button><input id="localVidFile" type="file" accept="video/mp4,video/*" style="display:none" onchange="previewLocalVideo(event)" /></div><div style="text-align:center;color:var(--muted);padding:10px"><video id="vidPlayer" controls playsinline style="max-width:100%;max-height:480px;border-radius:12px;display:none;margin:0 auto;background:#000"></video><small id="vidPlayerHint">اختر ملف MP4 للمعاينة داخل اللوحة.</small></div></div></section>
       <!-- 5. WORKFLOWS & LOGS -->
       <section id="p-runs" class="pane">
         <div class="card">
@@ -1037,6 +1038,27 @@ async function loadTrendQueue(){
 }
 setTimeout(loadTrendQueue, 700);
 if(typeof TITLES!=="undefined") TITLES["p-queue"]="📅 جدول الترندات والنشر";
+</script>
+<script>
+async function loadDirectHubVideos(){
+  const el=document.getElementById("directHubList"); if(!el) return;
+  try{
+    const r=await fetch("./data/ready_videos.json?t="+Date.now());
+    if(!r.ok) return;
+    const d=await r.json();
+    const list=(d.videos||[]).filter(v=>v.mp4_url);
+    if(!list.length){el.innerHTML="";return}
+    el.innerHTML=list.slice(0,12).map(v=>`<div class="vid-card ready">
+      <div class="vid-head"><span class="ch-badge ${esc(v.channel||"other")}">${esc(v.channel)}</span><small style="color:var(--muted)">${esc(v.created_at||"")} · ${v.qa?.size_mb||0} MB</small></div>
+      <strong>${esc(v.title||"فيديو جاهز")}</strong>
+      <video controls playsinline preload="metadata" src="${esc(v.mp4_url)}" style="width:100%;max-height:360px;border-radius:10px;background:#000"></video>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <a class="btn sm" href="${esc(v.mp4_url)}" download target="_blank" rel="noopener">⬇ تحميل MP4 مباشر</a>
+      </div>
+    </div>`).join("");
+  }catch{}
+}
+setTimeout(loadDirectHubVideos, 500);
 </script>
 </body>
 </html>
