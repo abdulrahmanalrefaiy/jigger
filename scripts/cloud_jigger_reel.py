@@ -166,7 +166,7 @@ def log_production(title: str, description: str, topic: str, yt_url: str, qa_sum
 
 
 
-def robust_groq_json(messages, temperature=0.72):
+def robust_groq_json(messages, temperature=0.60):
     key = os.environ["GROQ_API_KEY"]
     models = ("openai/gpt-oss-120b", "llama-3.3-70b-versatile", "llama-3.1-8b-instant")
     last_err = None

@@ -625,6 +625,7 @@ def make_ambient_particles_mp4(out_mp4, w, h, fps=24, dur=6.0, rgb=(255, 208, 12
 
 def build_video(script_data):
     lines = script_data["lines"][:10]
+    anchor = (script_data.get("visual_anchor") or "").strip()
     prompts = script_data.get("visual_prompts") or [
         "futuristic gaming setup neon",
         "cyberpunk city night",
