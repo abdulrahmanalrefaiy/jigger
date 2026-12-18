@@ -296,6 +296,10 @@
     }
 
     async function callCmd(payload) {
+      const { data, error } = await sbClient.auth.getSession();
+      if (error) throw error;
+      userToken = data.session?.access_token || "";
+
       const res = await fetch(CMD_URL, {
         method: "POST",
         headers: {
@@ -520,7 +524,15 @@
           `BROWSER_ACTION: {"url":"https://...","goal":"وصف المهمة","actions":[]}`;
       }
 
-      const res = await callCmd({ command: payloadCmd, session_id: sessionId, history: chatHistory, concise: true });
+      let res;
+      try {
+        res = await callCmd({ command: payloadCmd, session_id: sessionId, history: chatHistory, concise: true });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        document.getElementById("chatStatus").textContent = "غير متصل";
+        appendMsg("assistant", "⚠️ تعذر الاتصال بمركز المحادثة: " + message);
+        return;
+      }
       document.getElementById("chatStatus").textContent = res.provider_used || "متصل";
       if (res.session_id) sessionId = res.session_id;
       let reply = res.reply || res.error || "تعذر الرد";
@@ -555,6 +567,9 @@
 
     (async function init() {
       if (!sbClient) return;
+      sbClient.auth.onAuthStateChange((_event, session) => {
+        userToken = session?.access_token || "";
+      });
       const { data: { session } } = await sbClient.auth.getSession();
       if (session && session.user && ADMIN_EMAILS.has((session.user.email || "").toLowerCase())) {
         userToken = session.access_token;
