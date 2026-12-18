@@ -44,3 +44,12 @@ jobs:
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_ATHAR_REFRESH_TOKEN: ${{ secrets.YOUTUBE_ATHAR_REFRESH_TOKEN }}
         run: python3 scripts/cloud_athar_story.py
+
+      - name: Save generated MP4 for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: athar-story-video-${{ github.run_id }}
+          path: /tmp/athar_cloud_story/athar_v5_story.mp4
+          retention-days: 14
+          if-no-files-found: warn

@@ -44,3 +44,12 @@ jobs:
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
         run: python3 scripts/cloud_jigger_reel.py
+
+      - name: Save generated MP4 for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: barmx-jigger-reel-${{ github.run_id }}
+          path: /tmp/jigger_cloud_reel/jigger_short.mp4
+          retention-days: 14
+          if-no-files-found: warn
