@@ -386,8 +386,18 @@ def build_saas_plan(plan_id: str) -> None:
     send_telegram(f"🚀 Manager built approved SaaS draft for {pid}: saas_drafts/{pid.lower()}/README.md (provider={provider})")
 
 
+def load_guardrails() -> str:
+    p = REPO_ROOT / "docs" / "AI_GUARDRAILS.md"
+    if p.exists():
+        return p.read_text(encoding="utf-8", errors="ignore")[:3500]
+    return ""
+
+
 def build_system_prompt(audit_summary: dict) -> str:
+    guardrails = load_guardrails()
     return (
+        (guardrails + "\n\n") if guardrails else ""
+    ) + (
         "You are the BarMX / JIGGER AI Manager running directly inside the owner's Termux terminal.\n"
         "Respond warmly, concisely, and directly in Arabic (use English only for code/paths/commands).\n"
         "Current live audit snapshot:\n"
