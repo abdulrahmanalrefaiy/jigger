@@ -1,17 +1,17 @@
 {
   "conversion_ideas": [
-    "Run a 48‑hour “Zero‑Loss Sprint” landing page that offers a live‑demo sandbox + a $29 discount code for the first bar that completes the 2‑drink margin audit and upgrades to Pro within 24 h; capture leads via a short form and follow up with a personal Slack DM from the founder.",
-    "Partner with a local wholesale liquor distributor to bundle a free JIGGER QR‑code flyer with every bulk order for the next two weeks; the flyer gives a one‑click “Start Free Audit” that pre‑loads the distributor’s top SKUs and prompts the bar to upgrade for $19/mo after the first week.",
-    "Host a 30‑minute “Shift‑Speed Profit Lab” Zoom workshop for bar managers in your city, where you walk them through loading a sample menu, show real‑time waste savings, and close the session with a limited‑time “Pay $19 now, get the first month free” button embedded in the meeting chat."
+    "Launch a \"First 5 Bars Free Setup\" micro‑campaign: create a dedicated landing page with a 2‑drink margin audit form, auto‑email a personalized QR‑code that pre‑loads the bar’s top SKUs, and trigger a $29 discount code that expires 24 h after the audit is completed – the first five respondents who upgrade to Pro within that window become the inaugural paying customers.",
+    "Run a targeted LinkedIn InMail sequence to bar owners/managers in the top 10 hospitality markets, offering a live‑demo sandbox link plus a limited‑time \"Upgrade in 48 h and keep the first month free\" coupon; follow each click with a 5‑minute screen‑share walkthrough and a direct checkout button embedded in the email.",
+    "Partner with a popular bar‑management podcast for a \"Profit Pulse\" episode: sponsor a 30‑second ad that invites listeners to claim a free 2‑drink margin audit via a custom URL, then retarget them with a 24‑hour $29 menu audit offer using Facebook/Instagram lead ads, driving the first paid conversion within the week."
   ],
   "reel_ideas": [
-    "“Every 45 ml pour you make is a hidden $1.44. Watch JIGGER catch that loss in real time—then see the profit you’ve been missing!” (27 s)",
-    "“What if your bar could auto‑alert you when a bottle is 5 % low, before the night rush? Meet the AI that saves you $1 000 a month.” (26 s)",
-    "“Spreadsheets cost you hours. This 10‑second PWA shows you exact pour cost % for every drink—no math, no drift.” (25 s)"
+    "Hook: \"Every 45 ml pour is secretly stealing $1.44 from your till. Watch JIGGER catch it in real time!\" (25 s) – show a split‑screen of a manual pour vs. JIGGER’s instant cost alert.",
+    "Hook: \"What if your bar got a text when a bottle was 5 % low, before the rush? Meet the AI that saves you $1 000 a month.\" (27 s) – demo the WhatsApp export alert and the resulting restock action.",
+    "Hook: \"Spreadsheets cost you hours. This 10‑second PWA shows exact pour cost % for every drink—no math, no drift.\" (26 s) – flash the PWA interface, tap a pour, and display the instant margin percentage."
   ],
-  "offer_angle": "Get a free, no‑signup 2‑drink margin check and instantly see the $‑saving insights that unlock our $29 24‑Hour Menu Cost Audit.",
-  "next_code_task": "Add a sticky top banner on index.html that announces the free 2‑drink margin check with a prominent CTA button linking to the audit form; ensure it’s responsive and includes an aria‑label for accessibility.",
+  "offer_angle": "Get a free 2‑drink margin check in 10 minutes—no signup required—and unlock a $29 24‑hour Menu Cost Audit to instantly spot hidden waste.",
+  "next_code_task": "Add a sticky \"Free 2‑Drink Margin Check\" button to the hero section of index.html that scrolls smoothly to the audit form, includes a micro‑animation (pulse effect) to draw attention, and logs a click event to Google Analytics for conversion tracking.",
   "ai_source": "groq:openai/gpt-oss-120b",
-  "updated_at": "2026-12-17T20:05:53.087255+00:00",
-  "source_url": "https://barmx.pages.dev"
+  "updated_at": "2026-12-18T02:55:56.210312+00:00",
+  "source_url": "https://barmx.com"
 }
