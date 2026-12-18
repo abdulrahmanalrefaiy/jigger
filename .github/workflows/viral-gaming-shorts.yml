@@ -8,6 +8,9 @@ concurrency:
   group: media-production-viral-gaming
   cancel-in-progress: false
 
+permissions:
+  contents: write
+
 jobs:
   publish-viral-short:
     runs-on: ubuntu-latest
@@ -51,3 +54,28 @@ jobs:
           path: /tmp/viral_short/viral_final.mp4
           retention-days: 14
           if-no-files-found: warn
+
+      - name: Publish MP4 to Hub & ready_videos.json
+        if: success()
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ -f "/tmp/viral_short/viral_final.mp4" ]; then
+            python3 scripts/publish_to_hub.py \
+              --mp4 "/tmp/viral_short/viral_final.mp4" \
+              --channel "gaming" \
+              --title "Refaiy Gaming Viral Short $(date -u +%Y-%m-%d)"
+            git config user.name "BarMX AI Hub Bot"
+            git config user.email "bot@barmx.com"
+            git add data/ready_videos.json
+            if ! git diff --cached --quiet; then
+              git commit -m "chore(hub): add gaming MP4 (Refaiy Gaming Viral Short)"
+              git pull --rebase --autostash origin main || true
+              git push origin main || true
+            fi
+          else
+            echo "MP4 not found at /tmp/viral_short/viral_final.mp4 — skipping hub publish."
+          fi

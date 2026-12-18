@@ -8,6 +8,9 @@ concurrency:
   group: media-production-jigger
   cancel-in-progress: false
 
+permissions:
+  contents: write
+
 jobs:
   render-and-publish:
     runs-on: ubuntu-latest
@@ -53,3 +56,28 @@ jobs:
           path: /tmp/jigger_cloud_reel/jigger_short.mp4
           retention-days: 14
           if-no-files-found: warn
+
+      - name: Publish MP4 to Hub & ready_videos.json
+        if: success()
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ -f "/tmp/jigger_cloud_reel/jigger_short.mp4" ]; then
+            python3 scripts/publish_to_hub.py \
+              --mp4 "/tmp/jigger_cloud_reel/jigger_short.mp4" \
+              --channel "barmx" \
+              --title "BarMX JIGGER Reel $(date -u +%Y-%m-%d)"
+            git config user.name "BarMX AI Hub Bot"
+            git config user.email "bot@barmx.com"
+            git add data/ready_videos.json
+            if ! git diff --cached --quiet; then
+              git commit -m "chore(hub): add barmx MP4 (BarMX JIGGER Reel)"
+              git pull --rebase --autostash origin main || true
+              git push origin main || true
+            fi
+          else
+            echo "MP4 not found at /tmp/jigger_cloud_reel/jigger_short.mp4 — skipping hub publish."
+          fi
