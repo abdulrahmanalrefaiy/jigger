@@ -1,4 +1,18 @@
 {
-  "updated_at": "",
-  "videos": []
+  "updated_at": "2026-12-18 20:17 UTC",
+  "videos": [
+    {
+      "id": "barmx_20261218_201723",
+      "channel": "barmx",
+      "title": "BarMX JIGGER Reel 2026-12-18",
+      "mp4_url": "https://gwhwevsjfrqewvoeaquz.supabase.co/storage/v1/object/public/videos/barmx/20261218_201723.mp4",
+      "telegram_sent": true,
+      "qa": {
+        "size_mb": 11.76,
+        "frame_mean": 37.1,
+        "frame_std": 57.5
+      },
+      "created_at": "2026-12-18 20:17 UTC"
+    }
+  ]
 }
