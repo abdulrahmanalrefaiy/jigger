@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BarMX Shop — Hospitality SaaS, Menu Audits &amp; Digital Tools</title>
+  <meta name="description" content="Shop JIGGER by BarMX hospitality software, 24-hour menu cost audits, Zero Capital digital templates, and RingFoods AI ordering partner offers." />
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="icon" type="image/jpeg" href="./logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root{--bg:#f4f6f9;--card:#fff;--surface:#f8fafc;--border:#e2e8f0;--text:#0f172a;--muted:#64748b;--primary:#0f766e;--primary-hover:#0d665f;--primary-soft:#ccfbf1;--shadow:0 10px 30px rgba(15,23,42,.06)}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:"Inter","Tajawal",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+    .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+    nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text)}
+    .brand img{width:38px;height:38px;border-radius:10px;object-fit:cover}
+    .brand-title{font-weight:800;font-size:1.15rem;display:block;line-height:1.1}
+    .brand-title span{color:var(--primary)}
+    .brand-sub{font-size:.72rem;color:var(--muted);font-weight:600;display:block}
+    .nav-links{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+    .nav-links a:not(.btn){color:var(--muted);text-decoration:none;font-size:.9rem;font-weight:600}
+    .nav-links a:not(.btn):hover{color:var(--primary)}
+    .btn{display:inline-block;background:var(--primary);color:#fff;text-decoration:none;border:none;border-radius:10px;padding:10px 16px;font-weight:700;font-size:.92rem;cursor:pointer;text-align:center}
+    .btn:hover{background:var(--primary-hover)}
+    .btn.secondary{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+    .btn.sm{padding:8px 13px;font-size:.85rem}
+    .hero{text-align:center;padding:42px 0 28px}
+    .pill{display:inline-block;background:var(--primary-soft);color:var(--primary);padding:4px 12px;border-radius:999px;font-size:.78rem;font-weight:700;margin-bottom:12px}
+    h1{font-size:clamp(1.9rem,4vw,2.7rem);line-height:1.15;margin:0 0 12px}
+    .hero p{color:var(--muted);max-width:640px;margin:0 auto}
+    h2{font-size:1.4rem;margin:40px 0 6px}
+    .sec-sub{color:var(--muted);margin:0 0 20px;font-size:.94rem}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+    .card.featured{border:2px solid var(--primary)}
+    .badge{display:inline-block;width:fit-content;background:var(--surface);border:1px solid var(--border);color:var(--primary);font-size:.74rem;font-weight:700;padding:3px 10px;border-radius:999px;margin-bottom:10px}
+    .card h3{margin:0 0 6px;font-size:1.15rem}
+    .price{font-size:1.85rem;font-weight:800;margin:6px 0 10px}
+    .price span{font-size:.9rem;font-weight:600;color:var(--muted)}
+    .card p{color:var(--muted);font-size:.92rem;margin:0 0 16px;flex:1}
+    .card ul{margin:0 0 18px;padding-left:18px;font-size:.89rem}
+    .trust{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;margin:34px 0 10px;padding:14px 18px;background:var(--card);border:1px solid var(--border);border-radius:12px;color:var(--muted);font-size:.86rem;font-weight:600}
+    .partner-box{background:linear-gradient(135deg,#0f172a,#0f766e);color:#f8fafc;border-radius:18px;padding:28px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:24px}
+    .partner-box h3{margin:0 0 6px}
+    .partner-box p{margin:0;color:#cbd5e1;max-width:560px;font-size:.94rem}
+    .partner-box .btn{background:#fff;color:#0f172a}
+    footer{border-top:1px solid var(--border);margin-top:48px;padding:24px 0 36px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;font-size:.86rem;color:var(--muted)}
+    footer a{color:var(--primary);text-decoration:none;font-weight:600}
+    .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.58);display:flex;align-items:center;justify-content:center;padding:16px;z-index:999}
+    .modal-bg.hidden{display:none}
+    .modal{background:var(--card);border-radius:18px;width:100%;max-width:440px;padding:24px;position:relative}
+    .modal-close{position:absolute;top:14px;right:14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:4px 10px;cursor:pointer;font-weight:700}
+    .pay-cards{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px;font-size:.78rem;font-weight:700}
+    .pay-cards span{background:var(--surface);border:1px solid var(--border);padding:4px 10px;border-radius:8px}
+    .modal-note{font-size:.8rem;color:var(--muted);text-align:center;margin-top:12px}
+    .modal-note a{color:var(--primary);font-weight:600;text-decoration:none}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="/"><img src="./logo.jpg" alt="BarMX Logo" /><div><span class="brand-title">BarMX<span>.</span></span><span class="brand-sub">Shop &amp; Digital Suite</span></div></a>
+      <div class="nav-links">
+        <a href="/">Home</a><a href="/app">Web App</a><a href="/audit">Free Audit</a><a href="/links">Links</a>
+        <a href="https://www.youtube.com/@barmx-d8r" target="_blank" rel="noopener">YouTube</a>
+        <a class="btn sm" href="/app">Launch JIGGER</a>
+      </div>
+    </nav>
+    <section class="hero">
+      <div class="pill">BarMX Store &middot; Instant Checkout</div>
+      <h1>Hospitality SaaS, Menu Audits &amp; Digital Tools</h1>
+      <p>Upgrade your bar operations with JIGGER software and 24-hour cost audits, or grab ready-to-use digital templates from our Zero Capital catalog.</p>
+    </section>
+    <h2>1. BarMX SaaS &amp; Services</h2>
+    <p class="sec-sub">Fast checkout with Visa, Mastercard, Google Pay, or Apple Pay.</p>
+    <div class="grid">
+      <div class="card featured">
+        <span class="badge">Most Popular &middot; Fast ROI</span>
+        <h3>24-Hour Menu Cost Audit</h3>
+        <div class="price">$29 <span>one-time</span></div>
+        <p>Send us your current cocktail/coffee menu and get a full margin, pour-cost, and waste report within 24 hours.</p>
+        <ul><li>Pour-cost breakdown per drink</li><li>Exact price &amp; recipe adjustments</li><li>Actionable PDF summary via email</li></ul>
+        <button class="btn" onclick="openCheckout('24-Hour Menu Cost Audit', 29)">Pay with Card — $29</button>
+      </div>
+      <div class="card">
+        <span class="badge">Monthly Plan</span>
+        <h3>JIGGER Pro</h3>
+        <div class="price">$25 <span>/month</span></div>
+        <p>Full live inventory control, recipe-to-stock deduction, multi-size jigger converter, and supplier reorder alerts.</p>
+        <ul><li>Unlimited recipes &amp; stock items</li><li>Real-time shift variance tracking</li><li>Priority support via support@barmx.com</li></ul>
+        <button class="btn" onclick="openCheckout('JIGGER Pro Monthly', 25)">Subscribe — $25/mo</button>
+      </div>
+      <div class="card">
+        <span class="badge">Save $110/yr</span>
+        <h3>JIGGER Annual Pro</h3>
+        <div class="price">$190 <span>/year</span></div>
+        <p>Best value for active bars, cafes, and lounges running daily inventory and cost control year-round.</p>
+        <ul><li>Everything in JIGGER Pro</li><li>Free onboarding menu setup</li><li>Includes 1 Free Menu Cost Audit</li></ul>
+        <button class="btn" onclick="openCheckout('JIGGER Annual Pro', 190)">Go Annual — $190/yr</button>
+      </div>
+    </div>
+    <div class="trust"><span>Visa &amp; Mastercard</span><span>Google Pay &amp; Apple Pay</span><span>24h Delivery on Audits</span><span>Support: billing@barmx.com</span></div>
+    <h2>2. Digital Products &amp; Templates (Zero Capital)</h2>
+    <p class="sec-sub">Instant-download spreadsheets, SOPs, and toolkits via our Getly storefront. Use promo code <strong>ZEROCAP20</strong> for 20% off.</p>
+    <div class="grid">
+      <div class="card"><span class="badge">Getly Storefront</span><h3>Bar &amp; Hospitality Templates</h3><p>Plug-and-play beverage costing sheets, shift checklists, and inventory templates built for real hospitality teams.</p><a class="btn secondary" href="https://barmx.com/store" target="_blank" rel="noopener">Browse on Zero Capital Store &rarr;</a></div>
+      <div class="card"><span class="badge">Promo: ZEROCAP20</span><h3>VA, Freelance &amp; B2B Toolkits</h3><p>Ready-made outreach scripts, logistics sheets, and workflow templates designed to launch fast with zero overhead.</p><a class="btn secondary" href="https://barmx.com/store" target="_blank" rel="noopener">Open Full Catalog &rarr;</a></div>
+    </div>
+    <div class="partner-box">
+      <div><h3>Recommended Partner: RingFoods AI Ordering</h3><p>Automate restaurant phone orders, reduce missed calls, and pair AI ordering with JIGGER cost control.</p></div>
+      <a class="btn" href="https://barmx.com/ringfoods" target="_blank" rel="noopener">Explore RingFoods &rarr;</a>
+    </div>
+    <footer>
+      <div>&copy; 2026 BarMX &middot; JIGGER Hospitality SaaS.</div>
+      <div><a href="/">Home</a> &middot; <a href="/app">Web App</a> &middot; <a href="/links">Links</a> &middot; <a href="https://www.youtube.com/@barmx-d8r" target="_blank" rel="noopener">YouTube</a> &middot; <a href="mailto:support@barmx.com">Support</a></div>
+    </footer>
+  </div>
+  <div id="checkoutModal" class="modal-bg hidden" onclick="if(event.target===this)closeCheckout()">
+    <div class="modal">
+      <button class="modal-close" type="button" onclick="closeCheckout()">✕</button>
+      <h3 id="coTitle">Checkout</h3>
+      <p style="margin:0;color:var(--muted);font-size:.88rem">Pay securely with Visa, Mastercard, Google Pay, or Apple Pay.</p>
+      <div class="pay-cards"><span>Visa</span><span>Mastercard</span><span>Google Pay</span><span>Apple Pay</span></div>
+      <a id="coPayBtn" class="btn" style="width:100%;display:block;padding:12px 16px" href="#" target="_blank" rel="noopener" onclick="return openPayPopup(this.href)">Pay <strong id="coPriceBadge">$29</strong> Now</a>
+      <p class="modal-note">Opens a secure checkout window &middot; Need help? <a id="coMail" href="mailto:billing@barmx.com">billing@barmx.com</a></p>
+    </div>
+  </div>
+  <script>
+    const WALLET="0x406dab82a4eBC9409Cc97851af51B4BCce49e9A5";
+    function openCheckout(plan,amount){const minAmt=Math.max(20,amount);document.getElementById("coTitle").textContent=`${plan} — $${amount}`;document.getElementById("coPriceBadge").textContent=`$${minAmt}`;document.getElementById("coPayBtn").href=`https://buy.onramper.com/?onlyCryptos=USDT&defaultCrypto=USDT&defaultAmount=${minAmt}&wallets=usdt_polygon:${WALLET}`;document.getElementById("coMail").href=`mailto:billing@barmx.com?subject=${encodeURIComponent(plan+" ($"+amount+")")}`;document.getElementById("checkoutModal").classList.remove("hidden");}
+    function openPayPopup(url){const w=460,h=680,l=Math.max(0,(screen.width-w)/2),t=Math.max(0,(screen.height-h)/2);const win=window.open(url,"BarMXCheckout",`width=${w},height=${h},left=${l},top=${t},resizable=yes,scrollbars=yes`);if(win){win.focus();return false;}return true;}
+    function closeCheckout(){document.getElementById("checkoutModal").classList.add("hidden");}
+  </script>
+</body>
+</html>

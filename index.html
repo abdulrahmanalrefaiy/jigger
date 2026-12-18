@@ -491,6 +491,7 @@
         <a href="#compare">Compare</a>
         <a href="#features">Features</a>
         <a href="#pricing">Pricing</a>
+        <a href="/shop">Shop</a>
         <a href="#free-setup">Free Setup</a>
         <a class="btn sm" href="/audit">Free AI Menu Audit</a>
         <a class="btn sm" href="./jigger-v2.html">Launch Live App</a>
@@ -757,6 +758,9 @@
       <div>&copy; 2026 BarMX &middot; JIGGER Hospitality SaaS.</div>
       <div>
         <a href="./jigger-v2.html">Web App</a> &middot;
+        <a href="/shop">Shop</a> &middot;
+        <a href="/links">Links</a> &middot;
+        <a href="https://www.youtube.com/@barmx-d8r" target="_blank" rel="noopener">YouTube</a> &middot;
         <a href="https://www.getly.store/store/zero-capital-mxcr84x9?sref=zero-capital-mxcr84x9" target="_blank" rel="noopener">Getly Store</a> &middot;
         <a href="mailto:support@barmx.com">Support</a>
       </div>
@@ -984,7 +988,7 @@
           msg.textContent = "Invoice ready! Opening checkout...";
           window.open(data.invoice_url, "_blank", "noopener");
         } else {
-          msg.textContent = "Could not create invoice; please use Direct USDT or Getly below.";
+          msg.textContent = "Could not open checkout right now. Please email billing@barmx.com for assistance.";
         }
       } catch (e) {
         msg.textContent = "Error: " + e.message;
