@@ -30,7 +30,7 @@ html, body {
   color: var(--text) !important;
 }
 header, nav, .topbar, .navbar, .card, .link-card:not(.primary),
-.pricing-card, .feature-card, .modal-card, .lead-card, .faq-item, .panel, .sheet {
+.pricing-card, .feature-card, .modal-card, .modal-box, .lead-card, .faq-item, .panel, .sheet {
   background: linear-gradient(180deg, #111827 0%, #0f172a 100%) !important;
   border-color: #1e293b !important;
   color: var(--text) !important;

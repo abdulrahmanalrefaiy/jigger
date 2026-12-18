@@ -1043,7 +1043,7 @@ body {
         const data = await res.json();
         if (data.invoice_url) {
           msg.textContent = "Invoice ready! Opening checkout...";
-          window.open(data.invoice_url, "_blank", "noopener");
+          msg.innerHTML = 'Invoice ready! <a href="' + data.invoice_url + '" style="color:#14b8a6;font-weight:700;text-decoration:underline;">Tap here if not redirected</a>'; window.location.href = data.invoice_url;
         } else {
           msg.textContent = "Could not open checkout right now. Please email billing@barmx.com for assistance.";
         }

@@ -773,7 +773,7 @@ def main():
             f"colorbalance=rs=0.05:gs=0.01:bs=-0.06:rm=0.03:bm=-0.04,"
             f"vignette=PI/4.2,unsharp=3:3:0.30,"
             f"fade=t=in:st=0:d=0.22,fade=t=out:st={max(0.2, dur - 0.22):.2f}:d=0.22[bg];"
-            f"[bg]format=yuv420p[bgf];[bgf][5:v]blend=all_mode=screen:all_opacity=0.45:shortest=1[bg_fx];[bg_fx][1:v]overlay=0:0:shortest=1[vid0];color=c=0x10b981:s={W}x8:r={FPS}:d={dur:.2f}[bar];[vid0][bar]overlay=x='-w+(w*t/{max(0.5, dur):.2f})':y=H-14:shortest=1[vid]"
+            f"[bg]format=yuv420p[bgf];[bgf]format=gbrp[bgfr];[5:v]format=gbrp[p5r];[bgfr][p5r]blend=all_mode=screen:all_opacity=0.40:shortest=1,format=yuv420p[bg_fx];[bg_fx][1:v]overlay=0:0:shortest=1[vid0];color=c=0x10b981:s={W}x8:r={FPS}:d={dur:.2f}[bar];[vid0][bar]overlay=x='-w+(w*t/{max(0.5, dur):.2f})':y=H-14:shortest=1[vid]"
         )
         af = (
             "[2:a]aformat=sample_rates=44100:channel_layouts=stereo,asplit=2[voice0][key];"
@@ -785,7 +785,7 @@ def main():
         )
         subprocess.run([
             "ffmpeg", "-y",
-            *(["-stream_loop", "-1", "-i", str(px_mp4)] if use_px else ["-loop", "1", "-i", str(bg_png)]),
+            *(["-stream_loop", "-1", "-i", str(px_mp4)] if use_px else ["-i", str(bg_png)]),
             "-loop", "1", "-i", str(ov_png),
             "-i", str(beat_mp3s[idx]),
             "-stream_loop", "-1", "-i", str(music),

@@ -667,7 +667,7 @@ def build_video(script_data):
         fc = (
             _bg +
             f"eq=brightness=0.0:contrast=1.12,unsharp=3:3:0.30[bg];"
-            f"[bg]format=yuv420p[bgf];[bgf][5:v]blend=all_mode=screen:all_opacity=0.52:shortest=1[bg_fx];[bg_fx][1:v]overlay=0:0:shortest=1[v0];color=c=0x06b6d4:s=1080x9:r=30:d={dur:.2f}[bar];[v0][bar]overlay=x='-w+(w*t/{max(0.5, dur):.2f})':y=H-14:shortest=1[v];"
+            f"[bg]format=yuv420p[bgf];[bgf]format=gbrp[bgfr];[5:v]format=gbrp[p5r];[bgfr][p5r]blend=all_mode=screen:all_opacity=0.42:shortest=1,format=yuv420p[bg_fx];[bg_fx][1:v]overlay=0:0:shortest=1[v0];color=c=0x06b6d4:s=1080x9:r=30:d={dur:.2f}[bar];[v0][bar]overlay=x='-w+(w*t/{max(0.5, dur):.2f})':y=H-14:shortest=1[v];"
             f"[2:a]aformat=sample_rates=44100:channel_layouts=stereo,asplit=2[sp0][key];"
             f"[sp0]highpass=f=90,equalizer=f=170:t=q:w=1.2:g=2.0,equalizer=f=3400:t=q:w=1.4:g=2.2,equalizer=f=7200:t=q:w=2.0:g=-2.2,lowpass=f=13500,acompressor=threshold=-16dB:ratio=3.5:attack=8:release=120:makeup=2.6,volume=1.08[sp];"
             f"[3:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.18[bed0];"

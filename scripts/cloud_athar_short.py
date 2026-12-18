@@ -857,7 +857,7 @@ def main():
         vf = (
             _bg +
             f"fade=t=in:st=0:d=0.35,fade=t=out:st={max(0.2, seg_dur - 0.35):.2f}:d=0.35[bg];"
-            f"[bg]format=yuv420p[bgf];[bgf][5:v]blend=all_mode=screen:all_opacity=0.62:shortest=1[bg_fx];[bg_fx][1:v]overlay=0:0:shortest=1[vid0];color=c=0xf59e0b:s={W}x8:r={FPS}:d={seg_dur:.2f}[bar];[vid0][bar]overlay=x='-w+(w*t/{max(0.5, seg_dur):.2f})':y=H-14:shortest=1[vid]"
+            f"[bg]format=yuv420p[bgf];[bgf]format=gbrp[bgfr];[5:v]format=gbrp[p5r];[bgfr][p5r]blend=all_mode=screen:all_opacity=0.45:shortest=1,format=yuv420p[bg_fx];[bg_fx][1:v]overlay=0:0:shortest=1[vid0];color=c=0xf59e0b:s={W}x8:r={FPS}:d={seg_dur:.2f}[bar];[vid0][bar]overlay=x='-w+(w*t/{max(0.5, seg_dur):.2f})':y=H-14:shortest=1[vid]"
         )
         af = (
             "[2:a]aformat=sample_rates=44100:channel_layouts=stereo,asplit=2[voice0][key];"
@@ -869,7 +869,7 @@ def main():
         )
         subprocess.run([
             "ffmpeg", "-y",
-            *(["-stream_loop", "-1", "-i", str(px_mp4)] if use_px else ["-loop", "1", "-i", str(raw_scene)]),
+            *(["-stream_loop", "-1", "-i", str(px_mp4)] if use_px else ["-i", str(raw_scene)]),
             "-loop", "1", "-i", str(sub_overlay),
             "-i", str(mp3),
             "-stream_loop", "-1", "-i", str(music),

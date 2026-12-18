@@ -798,11 +798,11 @@ async def build_chapters_media(chapters):
             "[v][m][sfx]amix=inputs=3:duration=first:normalize=0[a]"
         )
         subprocess.run([
-            "ffmpeg", "-y", *(["-stream_loop", "-1", "-i", str(px_mp4)] if use_px else ["-loop", "1", "-i", str(scene_png)]),
+            "ffmpeg", "-y", *(["-stream_loop", "-1", "-i", str(px_mp4)] if use_px else ["-i", str(scene_png)]),
             "-loop", "1", "-i", str(subtitle_png),
             "-i", str(mp3), "-stream_loop", "-1", "-i", str(music), "-i", str(chime),
             "-stream_loop", "-1", "-i", str(particles_mp4),
-            "-filter_complex", f"[0:v]{vf},format=yuv420p[bg0];[bg0][5:v]blend=all_mode=screen:all_opacity=0.60:shortest=1[bg];[bg][1:v]overlay=0:0:shortest=1[vid];{af}",
+            "-filter_complex", f"[0:v]{vf},format=yuv420p[bg0];[bg0]format=gbrp[bg0r];[5:v]format=gbrp[p5r];[bg0r][p5r]blend=all_mode=screen:all_opacity=0.45:shortest=1,format=yuv420p[bg];[bg][1:v]overlay=0:0:shortest=1[vid];{af}",
             "-map", "[vid]", "-map", "[a]", "-t", f"{seg_dur:.2f}",
             "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-video_track_timescale", "15360",
             "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2", str(seg_mp4),
