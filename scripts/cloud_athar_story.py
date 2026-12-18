@@ -826,7 +826,7 @@ async def build_chapters_media(chapters):
         "ffmpeg", "-y", "-loop", "1", "-i", str(outro_png),
         "-stream_loop", "-1", "-i", str(music),
         "-stream_loop", "-1", "-i", str(particles_mp4),
-        "-filter_complex", f"[0:v]{outro_vf},format=yuv420p[obg];[obg][2:v]blend=all_mode=screen:all_opacity=0.55:shortest=1[ovid];[1:a]{outro_af}[oa]",
+        "-filter_complex", f"[0:v]{outro_vf},format=yuv420p[obg];[obg]format=gbrp[obgr];[2:v]format=gbrp[p2r];[obgr][p2r]blend=all_mode=screen:all_opacity=0.42:shortest=1,format=yuv420p[ovid];[1:a]{outro_af}[oa]",
         "-map", "[ovid]", "-map", "[oa]", "-t", f"{outro_dur:.2f}",
         "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-video_track_timescale", "15360",
         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2", str(outro_mp4),
