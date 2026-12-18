@@ -544,6 +544,30 @@ def make_ambient_particles_mp4(out_mp4, w, h, fps=24, dur=6.0, rgb=(255, 208, 12
     proc.stdin.close(); proc.wait()
 
 
+
+def make_ambient_particles_mp4(out_mp4, w, h, fps=24, dur=6.0, rgb=(255, 208, 128), count=28, seed=7):
+    import math, random, subprocess
+    from PIL import Image, ImageDraw, ImageFilter
+    rng = random.Random(seed)
+    total_frames = max(12, int(round(fps * dur)))
+    pts = [(rng.random()*w, rng.random()*h, rng.uniform(2.5,9.0), rng.randint(1,2), rng.uniform(0,math.tau), rng.uniform(8,26), rng.uniform(0.30,0.88)) for _ in range(count)]
+    sw, sh = max(320, w//3), max(180, h//3)
+    cmd = ["ffmpeg","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{sw}x{sh}","-r",str(fps),"-i","-","-vf",f"scale={w}:{h}:flags=bilinear","-c:v","libx264","-preset","ultrafast","-crf","24","-pix_fmt","yuv420p",str(out_mp4)]
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for f in range(total_frames):
+        t = f / total_frames
+        im = Image.new("RGB", (sw, sh), (0, 0, 0))
+        dr = ImageDraw.Draw(im)
+        for x0, y0, rad, loops, phase, amp, alpha in pts:
+            yy = ((y0 - t*loops*h) % h) / 3.0
+            xx = ((x0 + math.sin(t*math.tau + phase)*amp) % w) / 3.0
+            rr = max(1.2, rad / 3.0)
+            k = alpha * (0.65 + 0.35*math.sin(t*math.tau*2 + phase))
+            dr.ellipse((xx-rr, yy-rr, xx+rr, yy+rr), fill=(int(rgb[0]*k), int(rgb[1]*k), int(rgb[2]*k)))
+        proc.stdin.write(im.filter(ImageFilter.GaussianBlur(1.6)).tobytes())
+    proc.stdin.close(); proc.wait()
+
+
 def build_video(script_data):
     lines = script_data["lines"][:10]
     prompts = script_data.get("visual_prompts") or [
@@ -572,6 +596,9 @@ def build_video(script_data):
         particles_mp4 = os.path.join(WORK_DIR, "gaming_particles.mp4")
         if not os.path.exists(particles_mp4):
             make_ambient_particles_mp4(particles_mp4, 1080, 1920, fps=30, dur=5.0, rgb=(56, 224, 255), count=32, seed=41)
+        particles_mp4 = os.path.join(WORK_DIR, "gaming_particles.mp4")
+        if not os.path.exists(particles_mp4):
+            make_ambient_particles_mp4(particles_mp4, 1080, 1920, fps=30, dur=5.0, rgb=(56, 224, 255), count=32, seed=41)
         bg_png = bgs[(i // 2) % len(bgs)]
         seg_mp4 = os.path.join(WORK_DIR, f"seg_{i}.mp4")
 
@@ -596,6 +623,7 @@ def build_video(script_data):
                 "-i", mp3,
                 "-stream_loop", "-1", "-i", bed_wav,
                 "-i", sfx_wav,
+                "-stream_loop", "-1", "-i", particles_mp4,
                 "-stream_loop", "-1", "-i", particles_mp4,
                 "-filter_complex", fc,
                 "-map", "[v]", "-map", "[a]", "-t", f"{dur:.2f}",
