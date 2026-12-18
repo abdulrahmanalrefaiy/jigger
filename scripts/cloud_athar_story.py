@@ -662,6 +662,30 @@ async def synth_clear_tts(text: str, speaker: str, out_mp3: Path):
     raise RuntimeError(f"All edge-tts voices failed ({voices}): {type(last_err).__name__}: {last_err}") from last_err
 
 
+
+def make_ambient_particles_mp4(out_mp4, w, h, fps=24, dur=6.0, rgb=(255, 208, 128), count=28, seed=7):
+    import math, random, subprocess
+    from PIL import Image, ImageDraw, ImageFilter
+    rng = random.Random(seed)
+    total_frames = max(12, int(round(fps * dur)))
+    pts = [(rng.random()*w, rng.random()*h, rng.uniform(2.5,9.0), rng.randint(1,2), rng.uniform(0,math.tau), rng.uniform(8,26), rng.uniform(0.30,0.88)) for _ in range(count)]
+    sw, sh = max(320, w//3), max(180, h//3)
+    cmd = ["ffmpeg","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{sw}x{sh}","-r",str(fps),"-i","-","-vf",f"scale={w}:{h}:flags=bilinear","-c:v","libx264","-preset","ultrafast","-crf","24","-pix_fmt","yuv420p",str(out_mp4)]
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for f in range(total_frames):
+        t = f / total_frames
+        im = Image.new("RGB", (sw, sh), (0, 0, 0))
+        dr = ImageDraw.Draw(im)
+        for x0, y0, rad, loops, phase, amp, alpha in pts:
+            yy = ((y0 - t*loops*h) % h) / 3.0
+            xx = ((x0 + math.sin(t*math.tau + phase)*amp) % w) / 3.0
+            rr = max(1.2, rad / 3.0)
+            k = alpha * (0.65 + 0.35*math.sin(t*math.tau*2 + phase))
+            dr.ellipse((xx-rr, yy-rr, xx+rr, yy+rr), fill=(int(rgb[0]*k), int(rgb[1]*k), int(rgb[2]*k)))
+        proc.stdin.write(im.filter(ImageFilter.GaussianBlur(1.6)).tobytes())
+    proc.stdin.close(); proc.wait()
+
+
 async def build_chapters_media(chapters):
     seg_videos, timestamps, cur_t = [], [], 0.0
     media_chapters = []
@@ -680,6 +704,8 @@ async def build_chapters_media(chapters):
     make_harmonious_music(music, 48.0)
     chime = WORK / "chapter_chime.wav"
     make_chapter_chime(chime)
+    particles_mp4 = WORK / "athar_particles.mp4"
+    make_ambient_particles_mp4(particles_mp4, W, H, fps=FPS, dur=8.0, rgb=(255, 205, 118), count=30, seed=11)
 
     chapter_png_cache = {}
 
@@ -713,9 +739,9 @@ async def build_chapters_media(chapters):
         )
         af = (
             "[2:a]aformat=sample_rates=44100:channel_layouts=stereo,asplit=2[voice0][key];"
-            "[voice0]apad=pad_dur=2.0,highpass=f=85,equalizer=f=260:t=q:w=1:g=1.5,volume=1.05[v];"
+            "[voice0]apad=pad_dur=2.0,highpass=f=75,equalizer=f=185:t=q:w=1.2:g=2.2,equalizer=f=2800:t=q:w=1.5:g=1.2,equalizer=f=4400:t=q:w=1.8:g=-2.6,lowpass=f=11200,acompressor=threshold=-20dB:ratio=2.4:attack=15:release=220:makeup=2.2,aecho=0.8:0.65:42:0.08,volume=1.06[v];"
             "[3:a]aformat=sample_rates=44100:channel_layouts=stereo,lowpass=f=2400,volume=0.18[m0];"
-            "[m0][key]sidechaincompress=threshold=0.025:ratio=10:attack=20:release=650:makeup=3[m];"
+            "[m0][key]sidechaincompress=threshold=0.03:ratio=3.5:attack=40:release=900:makeup=1.0[m];"
             "[4:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.22[sfx];"
             "[v][m][sfx]amix=inputs=3:duration=first:normalize=0[a]"
         )
@@ -723,7 +749,8 @@ async def build_chapters_media(chapters):
             "ffmpeg", "-y", "-loop", "1", "-i", str(scene_png),
             "-loop", "1", "-i", str(subtitle_png),
             "-i", str(mp3), "-stream_loop", "-1", "-i", str(music), "-i", str(chime),
-            "-filter_complex", f"[0:v]{vf}[bg];[bg][1:v]overlay=0:0:shortest=1[vid];{af}",
+            "-stream_loop", "-1", "-i", str(particles_mp4),
+            "-filter_complex", f"[0:v]{vf},format=yuv420p[bg0];[bg0][5:v]blend=all_mode=screen:all_opacity=0.60:shortest=1[bg];[bg][1:v]overlay=0:0:shortest=1[vid];{af}",
             "-map", "[vid]", "-map", "[a]", "-t", f"{seg_dur:.2f}",
             "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-video_track_timescale", "15360",
             "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2", str(seg_mp4),
@@ -746,7 +773,9 @@ async def build_chapters_media(chapters):
     subprocess.run([
         "ffmpeg", "-y", "-loop", "1", "-i", str(outro_png),
         "-stream_loop", "-1", "-i", str(music),
-        "-vf", outro_vf, "-af", outro_af, "-t", f"{outro_dur:.2f}",
+        "-stream_loop", "-1", "-i", str(particles_mp4),
+        "-filter_complex", f"[0:v]{outro_vf},format=yuv420p[obg];[obg][2:v]blend=all_mode=screen:all_opacity=0.55:shortest=1[ovid];[1:a]{outro_af}[oa]",
+        "-map", "[ovid]", "-map", "[oa]", "-t", f"{outro_dur:.2f}",
         "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-video_track_timescale", "15360",
         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2", str(outro_mp4),
     ], check=True)

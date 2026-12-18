@@ -640,6 +640,30 @@ def upload_youtube(mp4: Path, title: str, description: str):
     return f"https://youtube.com/shorts/{up['id']}"
 
 
+
+def make_ambient_particles_mp4(out_mp4, w, h, fps=24, dur=6.0, rgb=(255, 208, 128), count=28, seed=7):
+    import math, random, subprocess
+    from PIL import Image, ImageDraw, ImageFilter
+    rng = random.Random(seed)
+    total_frames = max(12, int(round(fps * dur)))
+    pts = [(rng.random()*w, rng.random()*h, rng.uniform(2.5,9.0), rng.randint(1,2), rng.uniform(0,math.tau), rng.uniform(8,26), rng.uniform(0.30,0.88)) for _ in range(count)]
+    sw, sh = max(320, w//3), max(180, h//3)
+    cmd = ["ffmpeg","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{sw}x{sh}","-r",str(fps),"-i","-","-vf",f"scale={w}:{h}:flags=bilinear","-c:v","libx264","-preset","ultrafast","-crf","24","-pix_fmt","yuv420p",str(out_mp4)]
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for f in range(total_frames):
+        t = f / total_frames
+        im = Image.new("RGB", (sw, sh), (0, 0, 0))
+        dr = ImageDraw.Draw(im)
+        for x0, y0, rad, loops, phase, amp, alpha in pts:
+            yy = ((y0 - t*loops*h) % h) / 3.0
+            xx = ((x0 + math.sin(t*math.tau + phase)*amp) % w) / 3.0
+            rr = max(1.2, rad / 3.0)
+            k = alpha * (0.65 + 0.35*math.sin(t*math.tau*2 + phase))
+            dr.ellipse((xx-rr, yy-rr, xx+rr, yy+rr), fill=(int(rgb[0]*k), int(rgb[1]*k), int(rgb[2]*k)))
+        proc.stdin.write(im.filter(ImageFilter.GaussianBlur(1.6)).tobytes())
+    proc.stdin.close(); proc.wait()
+
+
 def main():
     published_list = fetch_published_history()
     topic, approved_row_id = select_fresh_topic(published_list)
@@ -662,6 +686,8 @@ def main():
     make_bar_groove_and_ambience(music, total_dur + 4.0)
     whoosh = WORK / "whoosh.wav"
     make_whoosh_sfx(whoosh)
+    particles_mp4 = WORK / "barmx_bokeh.mp4"
+    make_ambient_particles_mp4(particles_mp4, W, H, fps=FPS, dur=6.0, rgb=(245, 178, 72), count=24, seed=29)
 
     motion_presets = [
         "z='min(zoom+0.00045,1.09)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'",
@@ -679,23 +705,23 @@ def main():
 
         dur = cues[idx][1] - cues[idx][0] + 0.35
         frames = int(dur * FPS) + 2
-        zp = motion_presets[idx % len(motion_presets)]
+        zp = f"z='1+0.045*on/{max(2, frames)}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
         seg_mp4 = WORK / f"seg_{idx}.mp4"
 
         vf = (
-            f"[0:v]scale=2160:3840:flags=lanczos,zoompan={zp}:d={frames}:s={W}x{H}:fps={FPS},setsar=1,"
+            f"[0:v]scale=3240:5760:flags=lanczos,zoompan={zp}:d={frames}:s={W}x{H}:fps={FPS},setsar=1,"
             f"eq=brightness=-0.06:contrast=1.12:saturation=1.14,"
             f"colorbalance=rs=0.05:gs=0.01:bs=-0.06:rm=0.03:bm=-0.04,"
             f"vignette=PI/4.2,unsharp=3:3:0.30,"
             f"fade=t=in:st=0:d=0.22,fade=t=out:st={max(0.2, dur - 0.22):.2f}:d=0.22[bg];"
-            f"[bg][1:v]overlay=0:0:shortest=1[vid]"
+            f"[bg]format=yuv420p[bgf];[bgf][5:v]blend=all_mode=screen:all_opacity=0.45:shortest=1[bg_fx];[bg_fx][1:v]overlay=0:0:shortest=1[vid0];color=c=0x10b981:s={W}x8:r={FPS}:d={dur:.2f}[bar];[vid0][bar]overlay=x='-w+(w*t/{max(0.5, dur):.2f})':y=H-14:shortest=1[vid]"
         )
         af = (
             "[2:a]aformat=sample_rates=44100:channel_layouts=stereo,asplit=2[voice0][key];"
-            "[voice0]apad=pad_dur=0.5,highpass=f=85,equalizer=f=240:t=q:w=1:g=1.8,volume=1.06[v];"
+            "[voice0]apad=pad_dur=0.5,highpass=f=80,equalizer=f=200:t=q:w=1.2:g=2.0,equalizer=f=3200:t=q:w=1.4:g=1.8,equalizer=f=6800:t=q:w=2.0:g=-2.6,lowpass=f=13000,acompressor=threshold=-18dB:ratio=3.0:attack=10:release=160:makeup=2.2,volume=1.08[v];"
             "[3:a]aformat=sample_rates=44100:channel_layouts=stereo,lowpass=f=4800,volume=0.34[m0];"
-            "[m0][key]sidechaincompress=threshold=0.04:ratio=4:attack=25:release=320:makeup=1.8[m];"
-            "[4:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.68[sfx];"
+            "[m0][key]sidechaincompress=threshold=0.035:ratio=3.2:attack=25:release=420:makeup=1.1[m];"
+            "[4:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.42[sfx];"
             "[v][m][sfx]amix=inputs=3:duration=first:normalize=0[a]"
         )
         subprocess.run([
@@ -705,6 +731,7 @@ def main():
             "-i", str(beat_mp3s[idx]),
             "-stream_loop", "-1", "-i", str(music),
             "-i", str(whoosh),
+            "-stream_loop", "-1", "-i", str(particles_mp4),
             "-filter_complex", f"{vf};{af}",
             "-map", "[vid]", "-map", "[a]", "-t", f"{dur:.2f}",
             "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-video_track_timescale", "15360",

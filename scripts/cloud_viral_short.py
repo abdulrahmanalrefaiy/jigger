@@ -520,6 +520,30 @@ def audio_crossfade_graph(segment_count):
     return ";".join(filters)
 
 
+
+def make_ambient_particles_mp4(out_mp4, w, h, fps=24, dur=6.0, rgb=(255, 208, 128), count=28, seed=7):
+    import math, random, subprocess
+    from PIL import Image, ImageDraw, ImageFilter
+    rng = random.Random(seed)
+    total_frames = max(12, int(round(fps * dur)))
+    pts = [(rng.random()*w, rng.random()*h, rng.uniform(2.5,9.0), rng.randint(1,2), rng.uniform(0,math.tau), rng.uniform(8,26), rng.uniform(0.30,0.88)) for _ in range(count)]
+    sw, sh = max(320, w//3), max(180, h//3)
+    cmd = ["ffmpeg","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{sw}x{sh}","-r",str(fps),"-i","-","-vf",f"scale={w}:{h}:flags=bilinear","-c:v","libx264","-preset","ultrafast","-crf","24","-pix_fmt","yuv420p",str(out_mp4)]
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for f in range(total_frames):
+        t = f / total_frames
+        im = Image.new("RGB", (sw, sh), (0, 0, 0))
+        dr = ImageDraw.Draw(im)
+        for x0, y0, rad, loops, phase, amp, alpha in pts:
+            yy = ((y0 - t*loops*h) % h) / 3.0
+            xx = ((x0 + math.sin(t*math.tau + phase)*amp) % w) / 3.0
+            rr = max(1.2, rad / 3.0)
+            k = alpha * (0.65 + 0.35*math.sin(t*math.tau*2 + phase))
+            dr.ellipse((xx-rr, yy-rr, xx+rr, yy+rr), fill=(int(rgb[0]*k), int(rgb[1]*k), int(rgb[2]*k)))
+        proc.stdin.write(im.filter(ImageFilter.GaussianBlur(1.6)).tobytes())
+    proc.stdin.close(); proc.wait()
+
+
 def build_video(script_data):
     lines = script_data["lines"][:10]
     prompts = script_data.get("visual_prompts") or [
@@ -545,23 +569,22 @@ def build_video(script_data):
         mp3 = synth_line(text, speaker, i)
         dur = max(1.4, get_duration(mp3) + 0.14)
         cap_png = make_caption_overlay(text, speaker, i)
+        particles_mp4 = os.path.join(WORK_DIR, "gaming_particles.mp4")
+        if not os.path.exists(particles_mp4):
+            make_ambient_particles_mp4(particles_mp4, 1080, 1920, fps=30, dur=5.0, rgb=(56, 224, 255), count=32, seed=41)
         bg_png = bgs[(i // 2) % len(bgs)]
         seg_mp4 = os.path.join(WORK_DIR, f"seg_{i}.mp4")
 
         frames = int(dur * 30) + 2
-        zoom_expr = (
-            "min(zoom+0.0015,1.16)"
-            if i % 2 == 0
-            else "if(lte(zoom,1.0),1.14,max(1.0,zoom-0.0015))"
-        )
+        zoom_expr = f"1+0.055*on/{max(2, frames)}"
         fc = (
-            f"[0:v]scale=2160:3840:flags=lanczos,zoompan=z='{zoom_expr}':d={frames}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=30,"
+            f"[0:v]scale=3240:5760:flags=lanczos,zoompan=z='{zoom_expr}':d={frames}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=30,"
             f"eq=brightness=-0.06:contrast=1.12,unsharp=3:3:0.30[bg];"
-            f"[bg][1:v]overlay=0:0:shortest=1[v];"
+            f"[bg]format=yuv420p[bgf];[bgf][5:v]blend=all_mode=screen:all_opacity=0.52:shortest=1[bg_fx];[bg_fx][1:v]overlay=0:0:shortest=1[v0];color=c=0x06b6d4:s=1080x9:r=30:d={dur:.2f}[bar];[v0][bar]overlay=x='-w+(w*t/{max(0.5, dur):.2f})':y=H-14:shortest=1[v];"
             f"[2:a]aformat=sample_rates=44100:channel_layouts=stereo,asplit=2[sp0][key];"
-            f"[sp0]highpass=f=85,equalizer=f=250:t=q:w=1:g=1.5,volume=1.08[sp];"
+            f"[sp0]highpass=f=90,equalizer=f=170:t=q:w=1.2:g=2.0,equalizer=f=3400:t=q:w=1.4:g=2.2,equalizer=f=7200:t=q:w=2.0:g=-2.2,lowpass=f=13500,acompressor=threshold=-16dB:ratio=3.5:attack=8:release=120:makeup=2.6,volume=1.08[sp];"
             f"[3:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.18[bed0];"
-            f"[bed0][key]sidechaincompress=threshold=0.025:ratio=10:attack=20:release=350:makeup=3[bed];"
+            f"[bed0][key]sidechaincompress=threshold=0.03:ratio=4.0:attack=15:release=300:makeup=1.2[bed];"
             f"[4:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.38[sfx];"
             f"[sp][bed][sfx]amix=inputs=3:duration=first:normalize=0[a]"
         )
@@ -573,6 +596,7 @@ def build_video(script_data):
                 "-i", mp3,
                 "-stream_loop", "-1", "-i", bed_wav,
                 "-i", sfx_wav,
+                "-stream_loop", "-1", "-i", particles_mp4,
                 "-filter_complex", fc,
                 "-map", "[v]", "-map", "[a]", "-t", f"{dur:.2f}",
                 "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p",

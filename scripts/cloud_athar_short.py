@@ -599,7 +599,7 @@ async def synth_voice(text: str, speaker: str, out_mp3: Path):
     voice = voices.get(speaker, voices["narrator"])
     try:
         rates = {
-            "narrator": ("-2%", "-2Hz"),
+            "narrator": ("-4%", "-2Hz"),
             "hero": ("+0%", "-1Hz"),
             "sage": ("-5%", "-3Hz"),
             "female": ("-2%", "+1Hz"),
@@ -737,6 +737,30 @@ def log_athar_agents(title: str, description: str, topic: str, yt_url: str, qa_s
         raise RuntimeError(f"Published Athar Short but failed to persist metadata: {e}") from e
 
 
+
+def make_ambient_particles_mp4(out_mp4, w, h, fps=24, dur=6.0, rgb=(255, 208, 128), count=28, seed=7):
+    import math, random, subprocess
+    from PIL import Image, ImageDraw, ImageFilter
+    rng = random.Random(seed)
+    total_frames = max(12, int(round(fps * dur)))
+    pts = [(rng.random()*w, rng.random()*h, rng.uniform(2.5,9.0), rng.randint(1,2), rng.uniform(0,math.tau), rng.uniform(8,26), rng.uniform(0.30,0.88)) for _ in range(count)]
+    sw, sh = max(320, w//3), max(180, h//3)
+    cmd = ["ffmpeg","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{sw}x{sh}","-r",str(fps),"-i","-","-vf",f"scale={w}:{h}:flags=bilinear","-c:v","libx264","-preset","ultrafast","-crf","24","-pix_fmt","yuv420p",str(out_mp4)]
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for f in range(total_frames):
+        t = f / total_frames
+        im = Image.new("RGB", (sw, sh), (0, 0, 0))
+        dr = ImageDraw.Draw(im)
+        for x0, y0, rad, loops, phase, amp, alpha in pts:
+            yy = ((y0 - t*loops*h) % h) / 3.0
+            xx = ((x0 + math.sin(t*math.tau + phase)*amp) % w) / 3.0
+            rr = max(1.2, rad / 3.0)
+            k = alpha * (0.65 + 0.35*math.sin(t*math.tau*2 + phase))
+            dr.ellipse((xx-rr, yy-rr, xx+rr, yy+rr), fill=(int(rgb[0]*k), int(rgb[1]*k), int(rgb[2]*k)))
+        proc.stdin.write(im.filter(ImageFilter.GaussianBlur(1.6)).tobytes())
+    proc.stdin.close(); proc.wait()
+
+
 def main():
     published_list = fetch_published_history()
     topic, approved_row_id = select_fresh_topic(published_list)
@@ -751,6 +775,8 @@ def main():
     make_cinematic_soundscape(music, 40.0, mood=mood)
     chime = WORK / "chime.wav"
     make_transition_chime(chime)
+    particles_mp4 = WORK / "athar_short_particles.mp4"
+    make_ambient_particles_mp4(particles_mp4, W, H, fps=FPS, dur=6.0, rgb=(255, 206, 122), count=26, seed=19)
 
     motion_presets = [
         "z='min(zoom+0.0008,1.12)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'",
@@ -782,13 +808,13 @@ def main():
         vf = (
             f"[0:v]scale=3240:5760:flags=lanczos,zoompan={zp}:d={frames}:s={W}x{H}:fps={FPS},setsar=1,unsharp=3:3:0.25,"
             f"fade=t=in:st=0:d=0.35,fade=t=out:st={max(0.2, seg_dur - 0.35):.2f}:d=0.35[bg];"
-            f"[bg][1:v]overlay=0:0:shortest=1[vid]"
+            f"[bg]format=yuv420p[bgf];[bgf][5:v]blend=all_mode=screen:all_opacity=0.62:shortest=1[bg_fx];[bg_fx][1:v]overlay=0:0:shortest=1[vid0];color=c=0xf59e0b:s={W}x8:r={FPS}:d={seg_dur:.2f}[bar];[vid0][bar]overlay=x='-w+(w*t/{max(0.5, seg_dur):.2f})':y=H-14:shortest=1[vid]"
         )
         af = (
             "[2:a]aformat=sample_rates=44100:channel_layouts=stereo,asplit=2[voice0][key];"
-            "[voice0]apad=pad_dur=0.8,highpass=f=85,equalizer=f=260:t=q:w=1:g=1.5,volume=1.05[v];"
+            "[voice0]apad=pad_dur=0.8,highpass=f=75,equalizer=f=190:t=q:w=1.2:g=2.2,equalizer=f=2800:t=q:w=1.5:g=1.4,equalizer=f=4500:t=q:w=1.8:g=-2.4,lowpass=f=11500,acompressor=threshold=-20dB:ratio=2.5:attack=15:release=200:makeup=2.3,aecho=0.8:0.65:38:0.07,volume=1.06[v];"
             "[3:a]aformat=sample_rates=44100:channel_layouts=stereo,lowpass=f=2400,volume=0.18[m0];"
-            "[m0][key]sidechaincompress=threshold=0.025:ratio=10:attack=20:release=450:makeup=3[m];"
+            "[m0][key]sidechaincompress=threshold=0.03:ratio=3.5:attack=35:release=600:makeup=1.0[m];"
             "[4:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.35[sfx];"
             "[v][m][sfx]amix=inputs=3:duration=first:normalize=0[a]"
         )
@@ -799,6 +825,7 @@ def main():
             "-i", str(mp3),
             "-stream_loop", "-1", "-i", str(music),
             "-i", str(chime),
+            "-stream_loop", "-1", "-i", str(particles_mp4),
             "-filter_complex", f"{vf};{af}",
             "-map", "[vid]", "-map", "[a]", "-t", f"{seg_dur:.2f}",
             "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-video_track_timescale", "12288",
