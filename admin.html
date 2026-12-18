@@ -980,5 +980,32 @@ async function loadYouTubeStats(){
 }
 if(typeof TITLES!=="undefined") TITLES["p-yt"]="📺 قنوات يوتيوب (آخر 350 يوم)";
 </script>
+<script>
+async function loadYtFromRepo(){
+  const grid=document.getElementById("ytStatsGrid"); if(!grid) return;
+  try{
+    const r=await fetch("./data/yt_stats.json?t="+Date.now());
+    if(!r.ok) throw new Error("لم يتم توليد data/yt_stats.json بعد — أضف روابط القنوات وشغّل YouTube Analytics Sync");
+    const d=await r.json();
+    grid.innerHTML=(d.channels||[]).map(c=>{
+      const sb=c.handle?`https://socialblade.com/youtube/handle/${encodeURIComponent(c.handle.replace(/^@/,""))}`:(c.channel_id?`https://socialblade.com/youtube/channel/${encodeURIComponent(c.channel_id)}`:"https://socialblade.com");
+      const weak=(c.weak_videos||[]).slice(0,2).map(v=>`<div style="font-size:.76rem;color:#f59e0b">⚠️ للمراجعة: ${esc((v.title||"").slice(0,48))} (${Number(v.views||0).toLocaleString()})</div>`).join("");
+      return `<div class="vid-card ${c.source==="unconfigured"?"blocked":"ready"}">
+        <div class="vid-head"><span class="ch-badge ${esc(c.cls||"other")}">${esc(c.label||c.title)}</span><small style="color:var(--muted)">${esc(c.source)}</small></div>
+        <div style="font-size:1.55rem;font-weight:800">${Number(c.views_350d||0).toLocaleString()} <small style="font-size:.76rem;color:var(--muted)">مشاهدة (آخر ${d.window_days||350} يوم)</small></div>
+        <small style="color:var(--muted)">الفيديوهات: ${c.video_count_350d||0} · المشتركون: ${Number(c.subscribers||0).toLocaleString()}</small>
+        ${weak}
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+          <a class="btn sm secondary" href="${sb}" target="_blank" rel="noopener">📊 SocialBlade ↗</a>
+          <a class="btn sm secondary" href="https://studio.youtube.com" target="_blank" rel="noopener">YouTube Studio ↗</a>
+        </div>
+      </div>`;
+    }).join("") + `<div style="grid-column:1/-1"><small style="color:var(--muted)">آخر تحديث تلقائي: ${esc(d.updated_at||"")}</small></div>`;
+  }catch(e){
+    if(!getYtCfg().key) grid.innerHTML=`<div class="empty-box">${esc(e.message)}</div>`;
+  }
+}
+setTimeout(loadYtFromRepo, 600);
+</script>
 </body>
 </html>

@@ -1,0 +1,51 @@
+{
+  "updated_at": "2026-12-18 16:36 UTC",
+  "window_days": 350,
+  "channels": [
+    {
+      "source": "unconfigured",
+      "channel_id": "",
+      "title": "أثر (Athar)",
+      "subscribers": 0,
+      "total_views": 0,
+      "video_count_350d": 0,
+      "views_350d": 0,
+      "videos": [],
+      "weak_videos": [],
+      "key": "athar",
+      "label": "أثر (Athar)",
+      "handle": "",
+      "cls": "athar"
+    },
+    {
+      "source": "unconfigured",
+      "channel_id": "",
+      "title": "BarMX / JIGGER",
+      "subscribers": 0,
+      "total_views": 0,
+      "video_count_350d": 0,
+      "views_350d": 0,
+      "videos": [],
+      "weak_videos": [],
+      "key": "barmx",
+      "label": "BarMX / JIGGER",
+      "handle": "",
+      "cls": "barmx"
+    },
+    {
+      "source": "unconfigured",
+      "channel_id": "",
+      "title": "AI Gaming",
+      "subscribers": 0,
+      "total_views": 0,
+      "video_count_350d": 0,
+      "views_350d": 0,
+      "videos": [],
+      "weak_videos": [],
+      "key": "gaming",
+      "label": "AI Gaming",
+      "handle": "",
+      "cls": "gaming"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+name: BarMX YouTube Analytics & AI Review
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 6 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q yt-dlp
+      - name: Fetch YouTube 350-day stats
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          YT_CHANNEL_ATHAR: ${{ secrets.YT_CHANNEL_ATHAR }}
+          YT_CHANNEL_BARMX: ${{ secrets.YT_CHANNEL_BARMX }}
+          YT_CHANNEL_GAMING: ${{ secrets.YT_CHANNEL_GAMING }}
+        run: python3 scripts/fetch_yt_stats.py
+      - name: Commit updated data/yt_stats.json
+        run: |
+          git config user.name "barmx-bot"
+          git config user.email "bot@barmx.com"
+          git add data/yt_stats.json
+          git diff --cached --quiet || git commit -m "chore(yt): auto-sync 350-day channel stats"
+          git push origin main || true
+      - name: Run AI Manager Debate with YT Stats
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          TELEGRAM_WEBHOOK_URL: ${{ secrets.TELEGRAM_WEBHOOK_URL }}
+        run: python3 scripts/agent_debate.py

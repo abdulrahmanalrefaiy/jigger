@@ -191,12 +191,12 @@ def main():
         "You are the strict, accountable AI Manager for Abdulrahman Al-Refaiy (BarMX / JIGGER / Zero Capital / Athar / AI Gaming). "
         "Your specialist agents (growth, saas, qa, content) pitch up to 4 proposals. "
         "1. NEVER propose or approve building a new SaaS unless it directly maps to a PLAN-XX item in docs/MASTER_PLAN.md AND states a real validated customer pain. "
-        "2. Reject vague, cosmetic, or filler ideas. "
+        "2. Use youtube_350d_stats to audit post-publish performance, flag weak videos, propose hook/title/retention fixes inspired by top similar channels, and flag broken pipeline code. Reject vague cosmetic ideas. "
         "3. Score risk_score 0-100 (<50 low-risk reversible only; >=50 DNS, pricing, checkout, deleting, or SaaS feature builds -> MUST be needs_owner). "
         "4. Write all Arabic fields cleanly. "
         'Return JSON: {"summary_ar":"...","proposals":[{"agent_role":"qa|growth|saas|content","plan_ref":"PLAN-01|PLAN-02|INFRA|NONE","title":"...","hypothesis":"...","evidence":"...","expected_impact":"...","rollback_plan":"...","risk_score":50,"need_validated":true,"manager_verdict":"approve_auto|needs_owner|reject","manager_reason":"..."}]}'
     )
-    user_prompt = json.dumps({"master_plan_md": read_master_plan(), "live_http_probes": probes, "date_utc": run_id}, ensure_ascii=False)
+    user_prompt = json.dumps({"master_plan_md": read_master_plan(), "live_http_probes": probes, "date_utc": run_id, "youtube_350d_stats": (json.load(open("data/yt_stats.json", encoding="utf-8")) if os.path.exists("data/yt_stats.json") else {})}, ensure_ascii=False)
     try:
         result = call_llm_json(system_prompt, user_prompt)
     except Exception as e:
