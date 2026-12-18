@@ -158,21 +158,32 @@ def select_fresh_topic(published_list):
 
 def generate_script(chosen, published_list, attempt=0):
     recent = " | ".join(p.split("|")[0][:55] for p in published_list[:10])
-    prompt = f"""Write a super punchy, viral 35-45 second English YouTube Short script as a fast two-person debate/banter (Speaker A: curious/skeptical, Speaker B: sharp insider dropping mind-blowing facts).
+    prompt = f"""Write a razor-sharp, high-retention 35-45 second English YouTube Short for **Refaiy Gaming (AI Gaming & Hidden Game Mechanics)** as a fast two-speaker banter:
+- Speaker A: sharp skeptical gamer asking what everyone is thinking.
+- Speaker B: knowledgeable game-tech insider explaining the REAL mechanic clearly without jargon dumps.
 Topic: {chosen}
 DO NOT repeat any of these recently published titles: [{recent}]
 
-Rules:
-- 8 to 10 short, punchy dialogue lines total (each line 6 to 13 words max) forming ONE cohesive story with natural human reactions ("Wait, seriously?!", "No way they actually coded that..."). Use only words the speakers say aloud; no stage directions, speaker labels, or meta narration in text.
-- Line 1 MUST be an explosive 1-second hook that stops scrolling.
-- Last line MUST end with a sharp cliffhanger or question for comments ("Drop your take below").
-- Provide 5 distinct vertical 9:16 prompts tailored to each beat, with shot progression: wide neon establishing world; intimate over-the-shoulder medium shot; dramatic emotional rim-lit close-up; kinetic gameplay macro/detail; poetic wide night finale. High-contrast cyberpunk and Unreal Engine 5 cinematic keyframes, no text or watermark. Include an SEO YouTube Shorts title (<65 chars, #Shorts).
+Retention Arc (8 to 10 lines total, 6 to 14 words each):
+1. Lines 1-2 (0-5s Hook): pattern-interrupt claim or surprising question that stops scrolling IMMEDIATELY (no greetings, no "Did you know").
+2. Lines 3-4 (5-14s Doubt): Speaker A pushes back skeptically so the viewer feels heard.
+3. Lines 5-7 (14-30s The Real Mechanic): break down ONE concrete game design, AI, physics, sound, or psychology mechanism in plain visual words.
+4. Line 8 (30-37s The Twist / Player Impact): why this secretly changes how you play or feel in-game.
+5. Lines 9-10 (37-42s Polarizing Closer): sharp question that forces gamers to debate in the comments.
+
+Accuracy & Quality Rules:
+- Only words spoken aloud in "text" — NO stage directions, NO speaker labels, NO emojis, NO hashtags in spoken lines.
+- NO fake stats, NO invented patch version numbers, NO fabricated developer quotes, and never state unconfirmed rumors as guaranteed facts (frame upcoming titles clearly as "reported" or "design theory").
+- Add a single "visual_anchor" (1 sentence describing the exact game world, lighting palette, camera style, and main subject) so all 5 scenes feel like one cohesive movie trailer.
+- Provide 5 distinct vertical 9:16 "visual_prompts" built around that SAME visual_anchor (1: wide establishing world, 2: over-the-shoulder action, 3: rim-lit close-up, 4: macro UI/controller/physics detail, 5: dramatic wide finale). Unreal Engine 5 cinematic lighting, NO text, NO logos, NO watermarks.
+- SEO YouTube Shorts title (<65 chars, #Shorts).
 - {prompt_guidance("viral_gaming")}
 
 Return ONLY valid JSON:
 {{
   "title": "...",
   "description": "...",
+  "visual_anchor": "...",
   "visual_prompts": ["...", "...", "...", "...", "..."],
   "lines": [
     {{"speaker": "A", "text": "..."}},
@@ -190,7 +201,7 @@ Return ONLY valid JSON:
                 data={
                     "model": model,
                     "messages": [{"role": "user", "content": prompt}],
-                    "temperature": 0.78,
+                    "temperature": 0.58,
                     "response_format": {"type": "json_object"},
                 },
                 timeout=40,
