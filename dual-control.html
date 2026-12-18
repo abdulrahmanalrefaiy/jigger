@@ -154,21 +154,21 @@
     <section class="panel">
       <div class="panel-title">
         <span>🌐 نافذة المعاينة والتحكم المشترك</span>
-        <a id="openExtBtn" class="btn" href="https://barmx.com/audit" target="_blank">↗️ فتح خارجي</a>
+        <a id="openExtBtn" class="btn" href="/audit" target="_blank">↗️ فتح خارجي</a>
       </div>
       <div class="chips">
-        <button class="chip" onclick="loadFrame('https://barmx.com/audit')">🍸 /audit</button>
-        <button class="chip" onclick="loadFrame('https://barmx.com/app.html')">📱 تطبيق JIGGER</button>
-        <button class="chip" onclick="loadFrame('https://barmx.com/')">🏠 الرئيسية</button>
-        <button class="chip" onclick="loadFrame('https://barmx.com/status')">📊 الحالة</button>
-        <button class="chip" onclick="loadFrame('https://barmx.com/workspace')">🚀 مساحة العمل</button>
+        <button class="chip" onclick="loadFrame('/audit')">🍸 /audit</button>
+        <button class="chip" onclick="loadFrame('/app.html')">📱 تطبيق JIGGER</button>
+        <button class="chip" onclick="loadFrame('/')">🏠 الرئيسية</button>
+        <button class="chip" onclick="loadFrame('/status')">📊 الحالة</button>
+        <button class="chip" onclick="loadFrame('/workspace')">🚀 مساحة العمل</button>
       </div>
       <div class="url-bar">
-        <input id="urlInput" class="url-input" value="https://barmx.com/audit" onkeydown="if(event.key==='Enter') loadFrame()" />
+        <input id="urlInput" class="url-input" value="/audit" onkeydown="if(event.key==='Enter') loadFrame()" />
         <button class="btn btn-primary" onclick="loadFrame()">انتقال</button>
       </div>
       <div class="frame-wrap">
-        <iframe id="previewFrame" src="https://barmx.com/audit" title="Shared Preview"></iframe>
+        <iframe id="previewFrame" src="/audit" title="Shared Preview"></iframe>
       </div>
 
       <div class="panel-title" style="margin-top:4px;"><span>⚡ تشغيل GitHub Actions مباشرة</span></div>
