@@ -271,14 +271,18 @@ def build_clear_story(ep, published_list):
     )
     p1 = groq_chat([
         {"role": "system", "content": sys_msg},
-        {"role": "user", "content": f"""اكتب النصف الأول من حلقة أنمي تاريخي هادئة قبل النوم (حوالي 900 كلمة) حول:
+        {"role": "user", "content": f"""اكتب النصف الأول من حلقة أنمي تاريخي هادئة قبل النوم (حوالي 650 كلمة مركّزة وغنيّة بالتفاصيل بدون حشو) حول:
 الموضوع: {ep['topic']}
 العنوان المقترح: {ep['title']}
 ممنوع تكرار المواضيع السابقة: [{recent_titles}]
 
 شروط السرد:
 - يبدأ المدخل بهوك إنساني دافئ ومفاجئ يأسر المستمع في أول 5 ثوانٍ.
-- وصف حسي حيّ للمكان والأصوات والضوء وردود فعل الشخصيات، بدون إطالة مملة.
+- قاعدة منع الملل (إلزامية): كل فصل يجب أن يتضمّن 5 عناصر ملموسة بدل الكلام الإنشائي المكرر:
+  1) مكان وزمان وأدوات حقيقية محددة، 2) حقيقة تاريخية/علمية دقيقة أو تفصيل حسي ملموس (رائحة، ملمس، صوت، وزن، رقم)،
+  3) عقبة أو صراع حقيقي واجهته الشخصية، 4) اكتشاف أو قرار مدهش، 5) جملة ربط هادئة (mini-cliffhanger) تشد المستمع للفصل التالي.
+- بدّل الإيقاع بهدوء كل 90 ثانية بين سرد وصفي وحقيقة تاريخية مدهشة ولحظة إنسانية قريبة، وتجنّب تماماً الحشو أو تكرار التأملات العامة.
+- اجعل لكل فصل `visual_prompt` يصف الشيء/المكان المذكور فعلياً في ذلك الفصل (لا تكرر نفس المنظر).
 - أضف لكل فصل `visual_prompt` بالإنجليزية يصف مشهداً مختلفاً بأسلوب أنمي تاريخي سينمائي (Makoto Shinkai / Studio Ghibli palette, warm golden lantern light vs deep indigo night sky, volumetric dust motes, sharp cel-shaded linework, no text, no watermark).
 - رتّب اللقطات بالتتابع: 1 wide establishing، 2 intimate medium over-the-shoulder، 3 dramatic emotional close-up with rim lighting، 4 poetic wide sunset/night finale، ثم كرر التسلسل.
 - اجعل الفصول مزيجاً من السرد والحوار المباشر، ونوّع المتحدثين. أضف لكل فصل `speaker` (narrator | hero | sage | female)، و`speaker_label` اسماً عربياً للشخصية أو "الراوي"، و`text`.
@@ -298,7 +302,7 @@ def build_clear_story(ep, published_list):
     ])
     p2 = groq_chat([
         {"role": "system", "content": sys_msg},
-        {"role": "user", "content": f"""        أكمل النصف الثاني من نفس الحلقة حول: {ep['topic']} (حوالي 900 كلمة إضافية) بنفس الأسلوب العربي السلس والهادئ. نوّع الشخصيات الناطقة وأضف لكل فصل speaker (narrator | hero | sage | female)، وspeaker_label عربياً، وtext، وvisual_prompt أنمي تاريخي فريد؛ لقطة قريبة للحوار وواسعة للسرد، no text.
+        {"role": "user", "content": f"""        أكمل النصف الثاني من نفس الحلقة حول: {ep['topic']} (حوالي 650 كلمة مركّزة وغنيّة بالتفاصيل بدون حشو إضافية) بنفس الأسلوب العربي السلس والهادئ. نوّع الشخصيات الناطقة وأضف لكل فصل speaker (narrator | hero | sage | female)، وspeaker_label عربياً، وtext، وvisual_prompt أنمي تاريخي فريد؛ لقطة قريبة للحوار وواسعة للسرد، no text.
 أعد JSON فقط:
 {{
   "chapters": [
