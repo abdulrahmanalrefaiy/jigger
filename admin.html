@@ -232,6 +232,32 @@
     .lat-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--p), var(--p2)); }
     #toast { position: fixed; left: 16px; bottom: 16px; background: #0f172a; color: #fff; padding: 10px 15px; border: 1px solid var(--p); border-radius: 10px; font-size: .83rem; font-weight: 700; display: none; z-index: 1100; }
     .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #10b981; margin-left: 5px; box-shadow: 0 0 8px #10b981; }
+
+    @keyframes notifPulse{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.72),0 0 14px rgba(245,158,11,.45)}50%{box-shadow:0 0 0 7px rgba(245,158,11,0),0 0 22px rgba(239,68,68,.65)}}
+    .notif-btn{position:relative;transition:.2s}
+    .notif-btn.glow{background:linear-gradient(135deg,#f59e0b,#ef4444)!important;color:#fff!important;border-color:transparent!important;animation:notifPulse 1.6s infinite}
+    .notif-dot{display:none;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#fff;color:#b91c1c;font-size:.7rem;font-weight:800;align-items:center;justify-content:center;margin-right:4px}
+    .notif-btn.glow .notif-dot{display:inline-flex}
+    .nav-btn.glow-side{background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.55);color:#fbbf24}
+    .qa-row{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+    .qa-pill{font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:999px;border:1px solid var(--border);background:rgba(148,163,184,.1);color:var(--muted)}
+    .qa-pill.ok{background:rgba(16,185,129,.14);color:#10b981;border-color:rgba(16,185,129,.35)}
+    .qa-pill.bad{background:rgba(239,68,68,.14);color:#ef4444;border-color:rgba(239,68,68,.35)}
+    .vid-card{border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:14px;display:flex;flex-direction:column;gap:8px}
+    .vid-card.ready{border-right:4px solid #10b981}.vid-card.blocked{border-right:4px solid #ef4444;opacity:.9}.vid-card.approved{border-right:4px solid #3b82f6}
+    .vid-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+    .ch-badge{font-size:.74rem;font-weight:800;padding:3px 9px;border-radius:999px;color:#fff;background:#475569}
+    .ch-badge.athar{background:linear-gradient(135deg,#6366f1,#8b5cf6)}.ch-badge.barmx{background:linear-gradient(135deg,#f59e0b,#ea580c)}.ch-badge.gaming{background:linear-gradient(135deg,#06b6d4,#2563eb)}
+    .notif-item{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--surface);margin-bottom:9px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+    .notif-item.unread{border-right:4px solid #f59e0b;background:rgba(245,158,11,.06)}
+    .empty-box{text-align:center;padding:24px 14px;color:var(--muted);border:1px dashed var(--border);border-radius:12px;font-size:.88rem}
+    .qa-banner{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 13px;border-radius:11px;margin-bottom:12px;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.28);font-size:.82rem}
+    .risk-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:.74rem;font-weight:800}
+    .risk-low{background:rgba(16,185,129,.15);color:#10b981;border:1px solid rgba(16,185,129,.35)}
+    .risk-mid{background:rgba(245,158,11,.16);color:#f59e0b;border:1px solid rgba(245,158,11,.4)}
+    .risk-high{background:rgba(239,68,68,.16);color:#ef4444;border:1px solid rgba(239,68,68,.4)}
+    .risk-bar{height:6px;width:100%;border-radius:999px;background:rgba(148,163,184,.22);overflow:hidden;margin:5px 0}.risk-bar span{display:block;height:100%;border-radius:999px}
+    .auto-toggle{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;color:var(--muted);cursor:pointer}
   </style>
 </head>
 <body>
@@ -243,6 +269,7 @@
     <div class="mob-tabs" id="mobTabs">
       <button class="mob-tab active" data-pane="p-dash" onclick="openPaneById('p-dash')">📊 القيادة</button>
       <button class="mob-tab" data-pane="p-chat" onclick="openPaneById('p-chat')">🤖 الشريك AI</button>
+      <button class="mob-tab notif-btn" id="mobNotifBtn" data-pane="p-notif" onclick="openPaneById('p-notif')">🔔 الإشعارات <span class="notif-dot" id="cntNotifMob">0</span></button>
       <button class="mob-tab" data-pane="p-approvals" onclick="openPaneById('p-approvals')">🛡️ الاعتمادات <span class="pill-cnt" id="cntMob">0</span></button>
       <button class="mob-tab" data-pane="p-ide" onclick="openPaneById('p-ide')">💻 البرمجة</button>
       <button class="mob-tab" data-pane="p-videos" onclick="openPaneById('p-videos')">🎬 الفيديوهات</button>
@@ -267,7 +294,8 @@
       <div class="s-lbl">المراقبة والتشغيل</div>
       <button class="nav-btn" data-pane="p-videos" onclick="openPane(this)"><span class="nav-ic">🎬 <span class="nav-txt">مراجعة الفيديوهات</span></span><span class="kbd">Alt+5</span></button>
       <button class="nav-btn" data-pane="p-runs" onclick="openPane(this)"><span class="nav-ic">⚡ <span class="nav-txt">التشغيلات</span></span><span class="kbd">Alt+6</span></button>
-      <button class="nav-btn" data-pane="p-health" onclick="openPane(this)"><span class="nav-ic">🌐 <span class="nav-txt">فحص المواقع</span></span><span class="kbd">Alt+6</span></button>
+      <button class="nav-btn" id="sideNotifBtn" data-pane="p-notif" onclick="openPane(this)"><span class="nav-ic">🔔 <span class="nav-txt">الإشعارات</span></span><span class="pill-cnt" id="cntNotifSide">0</span></button>
+      <button class="nav-btn" data-pane="p-health" onclick="openPane(this)"><span class="nav-ic">🌐 <span class="nav-txt">فحص المواقع</span></span><span class="kbd">Alt+8</span></button>
 
       <div class="s-lbl">النظام</div>
       <button class="nav-btn" data-pane="p-settings" onclick="openPane(this)"><span class="nav-ic">⚙️ <span class="nav-txt">الإعدادات الشاملة</span></span><span class="kbd">Alt+7</span></button>
@@ -289,6 +317,7 @@
           <small id="lastSync"><span class="status-dot"></span>تشغيل مستقل 24/7 — جاري جلب البيانات الحية...</small>
         </div>
         <div class="actions">
+          <button class="btn sm secondary notif-btn" id="topNotifBtn" type="button" onclick="openPaneById('p-notif')">🔔 الإشعارات <span class="notif-dot" id="topNotifCnt">0</span></button>
           <button class="btn sm warn" type="button" onclick="openPaneById('p-approvals')">🛡️ <span id="topPend">0</span> بانتظار الاعتماد</button>
           <button class="btn sm secondary" type="button" onclick="toggleMode()">🌓</button>
           <button class="btn sm" type="button" onclick="refreshAll()">↻ تحديث</button>
@@ -335,7 +364,9 @@
       <section id="p-chat" class="pane">
         <div class="card" style="margin-bottom:10px;padding:12px 14px;">
           <div class="chat-top-ctrl">
-            <div><label class="fl" style="margin-top:0">المزود (Provider)</label><select id="chatPv"></select></div>
+            <div><label class="fl" style="margin-top:0">المزود (Provider)</label><label class="auto-toggle"><input type="checkbox" id="autoExecToggle" checked onchange="localStorage.setItem('barmx_auto_exec',this.checked?'1':'0')"> تنفيذ ذاتي (&lt;50)</label>
+              <button class="btn sm secondary" type="button" onclick="testTelegramAlert()">📲 تليغرام</button>
+              <select id="chatPv"></select></div>
             <div>
               <label class="fl" style="margin-top:0">الوضع / التخصص</label>
               <select id="chatRole">
@@ -382,6 +413,7 @@
           <div class="chips" id="actFilters">
             <button class="chip active" data-af="all" onclick="setActFilter(this)">الكل</button>
             <button class="chip" data-af="pending" onclick="setActFilter(this)">بانتظار الاعتماد</button>
+            <button class="chip" data-af="auto_done" onclick="setActFilter(this)">⚡ نفّذها المدير (&lt;50)</button>
             <button class="chip" data-af="approved" onclick="setActFilter(this)">معتمدة</button>
             <button class="chip" data-af="rejected" onclick="setActFilter(this)">مرفوضة</button>
           </div>
@@ -436,37 +468,8 @@
         </div>
       </section>
 
-            <section id="p-videos" class="pane">
-        <div class="card">
-          <div class="card-head">
-            <div><h2>🎬 مكتبة مراجعة الفيديوهات قبل النشر (GitHub Artifacts)</h2><small style="color:var(--muted)">كل فيديو يتولّد يُحفظ تلقائياً كـ Artifact لـ 14 يوماً.</small></div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap">
-              <button class="btn sm" type="button" onclick="loadVideos()">↻ تحديث</button>
-              <a class="btn sm secondary" href="https://github.com/abdulrahmanalrefaiy/jigger/actions" target="_blank" rel="noopener">Actions ↗</a>
-              <a class="btn sm secondary" href="https://studio.youtube.com" target="_blank" rel="noopener">YouTube ↗</a>
-            </div>
-          </div>
-          <div class="chips" id="vidFilters">
-            <button class="chip active" data-vf="all" onclick="setVidFilter(this)">الكل</button>
-            <button class="chip" data-vf="athar" onclick="setVidFilter(this)">أثر</button>
-            <button class="chip" data-vf="barmx" onclick="setVidFilter(this)">BarMX</button>
-            <button class="chip" data-vf="gaming" onclick="setVidFilter(this)">Gaming</button>
-          </div>
-          <div id="vidList" class="grid-eq"></div>
-        </div>
-        <div class="card">
-          <div class="card-head">
-            <h3>▶️ مشغّل المعاينة المباشر (ملف MP4 منزّل من GitHub)</h3>
-            <button class="btn sm secondary" type="button" onclick="localVidFile.click()">📂 اختر MP4</button>
-            <input id="localVidFile" type="file" accept="video/mp4,video/*" style="display:none" onchange="previewLocalVideo(event)" />
-          </div>
-          <div style="text-align:center;color:var(--muted);padding:10px">
-            <video id="vidPlayer" controls playsinline style="max-width:100%;max-height:520px;border-radius:12px;display:none;margin:0 auto;background:#000"></video>
-            <small id="vidPlayerHint">اختر أي ملف MP4 نزّلته من القائمة فوق للمعاينة داخل اللوحة.</small>
-          </div>
-        </div>
-      </section>
-
+            <section id="p-notif" class="pane"><div class="card"><div class="card-head"><div><h2>🔔 مركز الإشعارات الذكي</h2><small style="color:var(--muted)">يضوي فقط عند وجود مراجعة اجتازت فلاتر الجودة وتنتظر قرارك.</small></div><div style="display:flex;gap:6px"><button class="btn sm secondary" type="button" onclick="markAllNotifsRead()">✓ تعليم الكل كمقروء</button><button class="btn sm" type="button" onclick="refreshAll()">↻ تحديث</button></div></div><div class="qa-banner" id="notifSummaryBanner">جاري الفحص...</div><div id="notifList"></div></div></section>
+      <section id="p-videos" class="pane"><div class="card"><div class="card-head"><div><h2>🎬 مراجعة الفيديوهات قبل النشر</h2><small style="color:var(--muted)">عرض مبسّط بدون أكواد — كل فيديو يمر بـ 4 فلاتر جودة قبل ما يوصلك.</small></div><div style="display:flex;gap:6px"><button class="btn sm" type="button" onclick="loadVideos()">↻ فحص</button><a class="btn sm secondary" href="https://studio.youtube.com" target="_blank" rel="noopener">YouTube ↗</a></div></div><div class="qa-banner"><strong>🛡️ الفلاتر:</strong><span class="qa-pill ok">نجاح التوليد</span><span class="qa-pill ok">حجم ≥ 1MB</span><span class="qa-pill ok">غير مكرر</span><span class="qa-pill ok">سليم الهوية</span></div><div class="chips" id="vidQueueTabs" style="margin-bottom:8px"><button class="chip active" data-vq="ready" onclick="setVidQueue(this)">✅ جاهز لمراجعتك (<span id="vqReadyCnt">0</span>)</button><button class="chip" data-vq="approved" onclick="setVidQueue(this)">🚀 معتمد (<span id="vqAppCnt">0</span>)</button><button class="chip" data-vq="blocked" onclick="setVidQueue(this)">⛔ مرفوض بالفلاتر (<span id="vqBlkCnt">0</span>)</button></div><div class="chips" id="vidFilters"><button class="chip active" data-vf="all" onclick="setVidFilter(this)">الكل</button><button class="chip" data-vf="athar" onclick="setVidFilter(this)">أثر</button><button class="chip" data-vf="barmx" onclick="setVidFilter(this)">BarMX</button><button class="chip" data-vf="gaming" onclick="setVidFilter(this)">AI Gaming</button></div><div id="vidList" class="grid-eq" style="margin-top:10px"></div></div><div class="card"><div class="card-head"><h3>▶️ معاينة الفيديو</h3><button class="btn sm secondary" type="button" onclick="localVidFile.click()">📂 فتح MP4</button><input id="localVidFile" type="file" accept="video/mp4,video/*" style="display:none" onchange="previewLocalVideo(event)" /></div><div style="text-align:center;color:var(--muted);padding:10px"><video id="vidPlayer" controls playsinline style="max-width:100%;max-height:480px;border-radius:12px;display:none;margin:0 auto;background:#000"></video><small id="vidPlayerHint">اختر ملف MP4 للمعاينة داخل اللوحة.</small></div></div></section>
       <!-- 5. WORKFLOWS & LOGS -->
       <section id="p-runs" class="pane">
         <div class="card">
@@ -526,6 +529,12 @@
               <button class="btn sm secondary" type="button" onclick="preset('openrouter')">OpenRouter</button>
               <button class="btn sm secondary" type="button" onclick="preset('openai')">OpenAI</button>
               <button class="btn sm secondary" type="button" onclick="preset('gemini')">Gemini</button>
+              <button class="btn sm secondary" type="button" onclick="preset('deepseek')">DeepSeek</button>
+              <button class="btn sm secondary" type="button" onclick="preset('together')">Together</button>
+              <button class="btn sm secondary" type="button" onclick="preset('mistral')">Mistral</button>
+              <button class="btn sm secondary" type="button" onclick="preset('fireworks')">Fireworks</button>
+              <button class="btn sm secondary" type="button" onclick="preset('xai')">xAI Grok</button>
+              <button class="btn sm secondary" type="button" onclick="preset('cohere')">Cohere</button>
               <button class="btn sm secondary" type="button" onclick="clearPv()">تفريغ</button>
             </div>
           </div>
@@ -641,7 +650,7 @@
     }
     function openPane(btn){openPaneById(btn.dataset.pane)}
     function openSet(chip){document.querySelectorAll(".set-tabs .chip,.set-pane").forEach(x=>x.classList.remove("active"));chip.classList.add("active");document.getElementById(chip.dataset.sp).classList.add("active")}
-    document.addEventListener("keydown",e=>{if(e.altKey&&e.key>="1"&&e.key<="7"){const btns=document.querySelectorAll("aside .nav-btn");if(btns[e.key-1])openPane(btns[e.key-1])}});
+    document.addEventListener("keydown",e=>{if(e.altKey&&e.key>="1"&&e.key<="9"){const btns=document.querySelectorAll("aside .nav-btn");if(btns[e.key-1])openPane(btns[e.key-1])}});
 
     // Auto-refresh
     function setAutoRefresh(ms){
@@ -890,5 +899,32 @@ Use "workflow" with target like "athar-shorts.yml". Use "termux" for bash/git/gh
     if(localStorage.getItem("barmx_gh_pat"))ghPat.value=localStorage.getItem("barmx_gh_pat");
     renderProviders();renderActs();renderChat();renderSnips();renderSuggestions();refreshAll();
   </script>
+<script>
+const TG_DEFAULT_URL="https://gwhwevsjfrqewvoeaquz.supabase.co/functions/v1/notify-telegram";
+const VREV_KEY="barmx_video_reviews_v1",NREAD_KEY="barmx_notifs_read_v1";
+let vidQueue="ready",evalVideos=[];
+const getVidReviews=()=>{try{return JSON.parse(localStorage.getItem(VREV_KEY)||"{}")}catch{return{}}};
+const saveVidReviews=m=>localStorage.setItem(VREV_KEY,JSON.stringify(m));
+const getReadNotifs=()=>{try{return JSON.parse(localStorage.getItem(NREAD_KEY)||"[]")}catch{return[]}};
+const saveReadNotifs=a=>localStorage.setItem(NREAD_KEY,JSON.stringify(a.slice(-100)));
+function setVidQueue(btn){document.querySelectorAll("#vidQueueTabs .chip").forEach(x=>x.classList.remove("active"));btn.classList.add("active");vidQueue=btn.dataset.vq;renderVideos()}
+function channelMeta(n){n=(n||"").toLowerCase();if(n.includes("athar")&&n.includes("story"))return{key:"athar",label:"أثر — قصة طويلة",cls:"athar"};if(n.includes("athar"))return{key:"athar",label:"أثر — شورت عربي",cls:"athar"};if(n.includes("jigger")||n.includes("barmx"))return{key:"barmx",label:"BarMX — إعلان B2B",cls:"barmx"};if(n.includes("gaming")||n.includes("viral"))return{key:"gaming",label:"AI Gaming — شورت",cls:"gaming"};return{key:"other",label:"محتوى جديد",cls:"other"}}
+function humanDate(iso){if(!iso)return"غير معروف";try{const d=new Date(iso);return d.toLocaleDateString("ar-LB",{month:"short",day:"numeric"})+" · "+d.toLocaleTimeString("ar-LB",{hour:"2-digit",minute:"2-digit"})}catch{return iso.slice(0,16).replace("T"," ")}}
+function evaluateVideoQA(a,seen){const reasons=[],sizeMB=(a.size_in_bytes||0)/1048576,exp=!!a.expired,okRun=!a.workflow_run||!a.workflow_run.conclusion||a.workflow_run.conclusion==="success",rn=(a.name||"").toLowerCase(),dk=channelMeta(rn).label+"_"+(a.created_at||"").slice(0,13),dup=seen.has(dk);seen.add(dk);const bad=rn.includes("pages-dev")||rn.includes("debug");const gates=[{name:"نجاح التوليد",ok:okRun},{name:"حجم صالح",ok:sizeMB>=1},{name:"غير مكرر",ok:!exp&&!dup},{name:"سليم الهوية",ok:!bad}];if(!okRun)reasons.push("التشغيلة ما اكتملت بنجاح");if(sizeMB<1)reasons.push("حجم الملف صغير جداً");if(exp)reasons.push("منتهي الصلاحية");if(dup)reasons.push("مكرر");if(bad)reasons.push("ملف تجريبي");return{passed:!reasons.length,gates,reasons,sizeMB}}
+window.loadVideos=async function(){try{const pat=localStorage.getItem("barmx_gh_pat");const r=await fetch(`https://api.github.com/repos/${REPO}/actions/artifacts?per_page=40`,{headers:pat?{Authorization:"Bearer "+pat}:{}});const d=await r.json();allArtifacts=d.artifacts||[];const seen=new Set(),revs=getVidReviews();evalVideos=allArtifacts.map(a=>{const meta=channelMeta(a.name),qa=evaluateVideoQA(a,seen),dec=revs[String(a.id)]||null;const bucket=dec==="approved"?"approved":dec==="rejected"?"blocked":qa.passed?"ready":"blocked";return{id:String(a.id),name:a.name,runId:a.workflow_run?.id||"",createdAt:a.created_at||"",meta,qa,dec,bucket}});renderVideos();updateNotifications()}catch(e){vidList.innerHTML=`<div class="empty-box">تعذّر الجلب: ${esc(e.message)}</div>`}};
+window.decideVideo=function(id,dec){const m=getVidReviews();m[String(id)]=dec;saveVidReviews(m);const v=evalVideos.find(x=>x.id===String(id));if(v){v.dec=dec;v.bucket=dec==="approved"?"approved":"blocked"}renderVideos();updateNotifications();toast(dec==="approved"?"✅ تم الاعتماد":"⛔ تم الرفض")};
+window.renderVideos=function(){const rc=evalVideos.filter(v=>v.bucket==="ready").length,ac=evalVideos.filter(v=>v.bucket==="approved").length,bc=evalVideos.filter(v=>v.bucket==="blocked").length;["vqReadyCnt","vqAppCnt","vqBlkCnt"].forEach((id,i)=>{const el=document.getElementById(id);if(el)el.textContent=[rc,ac,bc][i]});const list=evalVideos.filter(v=>v.bucket===vidQueue&&(vidFilter==="all"||v.meta.key===vidFilter));if(!list.length){vidList.innerHTML='<div class="empty-box">لا توجد فيديوهات في هذا القسم حالياً 🎉</div>';return}vidList.innerHTML=list.map(v=>`<div class="vid-card ${v.bucket}"><div class="vid-head"><span class="ch-badge ${v.meta.cls}">${esc(v.meta.label)}</span><small style="color:var(--muted)">${humanDate(v.createdAt)} · ${v.qa.sizeMB.toFixed(1)} MB</small></div><strong>${v.bucket==="ready"?"جاهز لموافقتك":v.bucket==="approved"?"معتمد للنشر":"لم يجتز الفلاتر"}</strong><div class="qa-row">${v.qa.gates.map(g=>`<span class="qa-pill ${g.ok?"ok":"bad"}">${g.ok?"✓":"✕"} ${g.name}</span>`).join("")}</div>${!v.qa.passed?`<small style="color:#ef4444">${esc(v.qa.reasons.join(" · "))}</small>`:""}<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${v.bucket==="ready"?`<button class="btn sm" onclick="decideVideo('${v.id}','approved')">✅ اعتماد</button><button class="btn sm danger" onclick="decideVideo('${v.id}','rejected')">✕ رفض</button><button class="btn sm secondary" onclick="downloadArtifactZip(${v.id},'${esc(v.meta.label)}')">⬇ تنزيل</button>`:`<button class="btn sm secondary" onclick="decideVideo('${v.id}','pending')">↩ إرجاع</button>`}</div></div>`).join("")};
+function updateNotifications(){const read=new Set(getReadNotifs()),items=[];evalVideos.filter(v=>v.bucket==="ready").forEach(v=>items.push({id:"vid_"+v.id,unread:!read.has("vid_"+v.id),title:"🎬 فيديو جاهز: "+v.meta.label,sub:"اجتاز 4/4 فلاتر · "+humanDate(v.createdAt),go:"p-videos"}));(typeof getActs==="function"?getActs():[]).filter(a=>a.status==="pending").forEach(a=>items.push({id:"act_"+a.id,unread:!read.has("act_"+a.id),title:"🛡️ أمر بانتظار اعتمادك: "+(a.title||""),sub:"موقوف ببوابة الخطورة",go:"p-approvals"}));const cnt=items.filter(i=>i.unread).length;["topNotifBtn","mobNotifBtn"].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.toggle("glow",cnt>0)});const sb=document.getElementById("sideNotifBtn");if(sb)sb.classList.toggle("glow-side",cnt>0);["topNotifCnt","cntNotifMob","cntNotifSide"].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=cnt});const bn=document.getElementById("notifSummaryBanner"),nl=document.getElementById("notifList");if(bn)bn.innerHTML=cnt?`💡 عندك <strong>${cnt}</strong> مراجعة اجتازت الفلاتر وتحتاج قرارك.`:`✅ لا توجد مراجعات جديدة.`;if(nl)nl.innerHTML=items.length?items.map(i=>`<div class="notif-item ${i.unread?"unread":""}"><div><strong>${esc(i.title)}</strong><div><small style="color:var(--muted)">${esc(i.sub)}</small></div></div><button class="btn sm" onclick="openNotifTarget('${i.id}','${i.go}')">فتح</button></div>`).join(""):'<div class="empty-box">هادئ الآن ✨</div>'}
+function openNotifTarget(nid,pane){const r=new Set(getReadNotifs());r.add(nid);saveReadNotifs([...r]);updateNotifications();openPaneById(pane)}
+function markAllNotifsRead(){const r=new Set(getReadNotifs());evalVideos.filter(v=>v.bucket==="ready").forEach(v=>r.add("vid_"+v.id));(typeof getActs==="function"?getActs():[]).filter(a=>a.status==="pending").forEach(a=>r.add("act_"+a.id));saveReadNotifs([...r]);updateNotifications();toast("✅ تم التعليم كمقروء")}
+window.preset=function(k){const m={groq:["Groq","openai/gpt-oss-120b","https://api.groq.com/openai/v1/chat/completions"],openrouter:["OpenRouter","meta-llama/llama-3.3-70b-instruct:free","https://openrouter.ai/api/v1/chat/completions"],openai:["OpenAI","gpt-4o-mini","https://api.openai.com/openai/v1/chat/completions"],gemini:["Gemini","gemini-2.5-flash","https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"],deepseek:["DeepSeek","deepseek-chat","https://api.deepseek.com/chat/completions"],together:["Together AI","meta-llama/Llama-3.3-70B-Instruct-Turbo","https://api.together.xyz/v1/chat/completions"],mistral:["Mistral","mistral-large-latest","https://api.mistral.ai/v1/chat/completions"],fireworks:["Fireworks","accounts/fireworks/models/llama-v3p3-70b-instruct","https://api.fireworks.ai/inference/v1/chat/completions"],xai:["xAI Grok","grok-2-latest","https://api.x.ai/v1/chat/completions"],cohere:["Cohere","command-r-plus","https://api.cohere.ai/compatibility/v1/chat/completions"]}[k];if(!m)return;pvName.value=m[0];pvModel.value=m[1];pvUrl.value=m[2]};
+async function callSmartAI(msgs,temp=0.35){const all=getP();if(!all.length)throw new Error("أضف بروفايدر من الإعدادات");let err;for(const p of all){try{const r=await fetch(p.url,{method:"POST",headers:{"Content-Type":"application/json",...(p.key?{Authorization:"Bearer "+p.key}:{})},body:JSON.stringify({model:p.model,messages:msgs,temperature:temp})});if(!r.ok)throw new Error(p.name+" HTTP "+r.status);const d=await r.json();const t=d.choices?.[0]?.message?.content;if(t)return{text:t,provider:p}}catch(e){err=e}}throw err||new Error("فشلت كل البروفايدرز")}
+function computeRiskScore(o){if(typeof o.risk_score==="number"&&!isNaN(o.risk_score))return Math.max(0,Math.min(100,Math.round(o.risk_score)));const c=(o.command||"").toLowerCase(),t=(o.type||"").toLowerCase();if(t==="terminal"&&/^(ping |get |gh$|providers$|help$)/.test(c.trim()))return 12;if(/rm\s+-rf|drop|delete|reset\s+--hard|secret|token|payment|payout/.test(c))return 92;if(t==="workflow")return 58;if(t==="code"||/git push|deploy|supabase|cloudflare/.test(c))return 72;return 55}
+function riskBadgeHtml(s){const cls=s<50?"risk-low":s<75?"risk-mid":"risk-high",lbl=s<50?"آمن · تنفيذ ذاتي":s<75?"خطورة متوسطة":"خطير · موافقة إلزامية",col=s<50?"#10b981":s<75?"#f59e0b":"#ef4444";return`<span class="risk-badge ${cls}">خطورة ${s}/100 · ${lbl}</span><div class="risk-bar"><span style="width:${s}%;background:${col}"></span></div>`}
+async function sendManagerTelegram(title,score,reason,cmd){const u=localStorage.getItem("barmx_tg_url")||TG_DEFAULT_URL;const msg=`🚨 تنبيه من مدير BarMX الذكي\nالمهمة: ${title}\nالخطورة: ${score}/100\nالسبب: ${reason||"يحتاج موافقتك"}\nالأمر: ${String(cmd||"").slice(0,200)}\nhttps://barmx.com/admin`;try{const r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:msg,text:msg})});return r.ok}catch{return false}}
+async function testTelegramAlert(){toast("جاري اختبار تليغرام...");const ok=await sendManagerTelegram("اختبار مدير BarMX",65,"تأكيد وصول تنبيهات الخطورة >= 50","ping https://barmx.com");toast(ok?"✅ وصل إشعار تليغرام!":"⚠️ تعذّر الإرسال")}
+TITLES["p-notif"]="🔔 مركز الإشعارات الذكي";
+updateNotifications();
+</script>
 </body>
 </html>
