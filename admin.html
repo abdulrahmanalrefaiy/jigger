@@ -272,6 +272,7 @@
       <button class="mob-tab notif-btn" id="mobNotifBtn" data-pane="p-notif" onclick="openPaneById('p-notif')">🔔 الإشعارات <span class="notif-dot" id="cntNotifMob">0</span></button>
       <button class="mob-tab" data-pane="p-approvals" onclick="openPaneById('p-approvals')">🛡️ الاعتمادات <span class="pill-cnt" id="cntMob">0</span></button>
       <button class="mob-tab" data-pane="p-ide" onclick="openPaneById('p-ide')">💻 البرمجة</button>
+      <button class="mob-tab" data-pane="p-yt" onclick="openPaneById('p-yt')">📺 يوتيوب</button>
       <button class="mob-tab" data-pane="p-videos" onclick="openPaneById('p-videos')">🎬 الفيديوهات</button>
       <button class="mob-tab" data-pane="p-runs" onclick="openPaneById('p-runs')">⚡ التشغيلات</button>
       <button class="mob-tab" data-pane="p-settings" onclick="openPaneById('p-settings')">⚙️ الإعدادات</button>
@@ -292,6 +293,7 @@
       <button class="nav-btn" data-pane="p-ide" onclick="openPane(this)"><span class="nav-ic">💻 <span class="nav-txt">استوديو البرمجة</span></span><span class="kbd">Alt+4</span></button>
 
       <div class="s-lbl">المراقبة والتشغيل</div>
+      <button class="nav-btn" data-pane="p-yt" onclick="openPane(this)"><span class="nav-ic">📺 <span class="nav-txt">قنوات يوتيوب</span></span><span class="kbd">Alt+9</span></button>
       <button class="nav-btn" data-pane="p-videos" onclick="openPane(this)"><span class="nav-ic">🎬 <span class="nav-txt">مراجعة الفيديوهات</span></span><span class="kbd">Alt+5</span></button>
       <button class="nav-btn" data-pane="p-runs" onclick="openPane(this)"><span class="nav-ic">⚡ <span class="nav-txt">التشغيلات</span></span><span class="kbd">Alt+6</span></button>
       <button class="nav-btn" id="sideNotifBtn" data-pane="p-notif" onclick="openPane(this)"><span class="nav-ic">🔔 <span class="nav-txt">الإشعارات</span></span><span class="pill-cnt" id="cntNotifSide">0</span></button>
@@ -468,7 +470,22 @@
         </div>
       </section>
 
-            <section id="p-notif" class="pane"><div class="card"><div class="card-head"><div><h2>🔔 مركز الإشعارات الذكي</h2><small style="color:var(--muted)">يضوي فقط عند وجود مراجعة اجتازت فلاتر الجودة وتنتظر قرارك.</small></div><div style="display:flex;gap:6px"><button class="btn sm secondary" type="button" onclick="markAllNotifsRead()">✓ تعليم الكل كمقروء</button><button class="btn sm" type="button" onclick="refreshAll()">↻ تحديث</button></div></div><div class="qa-banner" id="notifSummaryBanner">جاري الفحص...</div><div id="notifList"></div></div></section>
+            <section id="p-yt" class="pane">
+  <div class="card">
+    <div class="card-head">
+      <div><h2>📺 أداء قنوات يوتيوب (آخر 350 يوم)</h2><small style="color:var(--muted)">أدخل مفتاح YouTube Data API v3 ومعرّف كل قناة (Channel ID) لجلب المشاهدات الحقيقية لآخر 350 يوم.</small></div>
+      <button class="btn sm" type="button" onclick="loadYouTubeStats()">↻ تحديث الأرقام</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0">
+      <div><label class="fl">YouTube Data API Key</label><input id="ytApiKey" type="password" placeholder="AIza..." onchange="saveYtCfg()" /></div>
+      <div><label class="fl">Channel ID — أثر</label><input id="ytChAthar" placeholder="UC..." onchange="saveYtCfg()" /></div>
+      <div><label class="fl">Channel ID — BarMX / JIGGER</label><input id="ytChBarmx" placeholder="UC..." onchange="saveYtCfg()" /></div>
+      <div><label class="fl">Channel ID — AI Gaming</label><input id="ytChGaming" placeholder="UC..." onchange="saveYtCfg()" /></div>
+    </div>
+    <div id="ytStatsGrid" class="grid-eq" style="margin-top:12px"><div class="empty-box">أدخل المفتاح ومعرّفات القنوات ثم اضغط «تحديث الأرقام».</div></div>
+  </div>
+</section>
+<section id="p-notif" class="pane"><div class="card"><div class="card-head"><div><h2>🔔 مركز الإشعارات الذكي</h2><small style="color:var(--muted)">يضوي فقط عند وجود مراجعة اجتازت فلاتر الجودة وتنتظر قرارك.</small></div><div style="display:flex;gap:6px"><button class="btn sm secondary" type="button" onclick="markAllNotifsRead()">✓ تعليم الكل كمقروء</button><button class="btn sm" type="button" onclick="refreshAll()">↻ تحديث</button></div></div><div class="qa-banner" id="notifSummaryBanner">جاري الفحص...</div><div id="notifList"></div></div></section>
       <section id="p-videos" class="pane"><div class="card"><div class="card-head"><div><h2>🎬 مراجعة الفيديوهات قبل النشر</h2><small style="color:var(--muted)">عرض مبسّط بدون أكواد — كل فيديو يمر بـ 4 فلاتر جودة قبل ما يوصلك.</small></div><div style="display:flex;gap:6px"><button class="btn sm" type="button" onclick="loadVideos()">↻ فحص</button><a class="btn sm secondary" href="https://studio.youtube.com" target="_blank" rel="noopener">YouTube ↗</a></div></div><div class="qa-banner"><strong>🛡️ الفلاتر:</strong><span class="qa-pill ok">نجاح التوليد</span><span class="qa-pill ok">حجم ≥ 1MB</span><span class="qa-pill ok">غير مكرر</span><span class="qa-pill ok">سليم الهوية</span></div><div class="chips" id="vidQueueTabs" style="margin-bottom:8px"><button class="chip active" data-vq="ready" onclick="setVidQueue(this)">✅ جاهز لمراجعتك (<span id="vqReadyCnt">0</span>)</button><button class="chip" data-vq="approved" onclick="setVidQueue(this)">🚀 معتمد (<span id="vqAppCnt">0</span>)</button><button class="chip" data-vq="blocked" onclick="setVidQueue(this)">⛔ مرفوض بالفلاتر (<span id="vqBlkCnt">0</span>)</button></div><div class="chips" id="vidFilters"><button class="chip active" data-vf="all" onclick="setVidFilter(this)">الكل</button><button class="chip" data-vf="athar" onclick="setVidFilter(this)">أثر</button><button class="chip" data-vf="barmx" onclick="setVidFilter(this)">BarMX</button><button class="chip" data-vf="gaming" onclick="setVidFilter(this)">AI Gaming</button></div><div id="vidList" class="grid-eq" style="margin-top:10px"></div></div><div class="card"><div class="card-head"><h3>▶️ معاينة الفيديو</h3><button class="btn sm secondary" type="button" onclick="localVidFile.click()">📂 فتح MP4</button><input id="localVidFile" type="file" accept="video/mp4,video/*" style="display:none" onchange="previewLocalVideo(event)" /></div><div style="text-align:center;color:var(--muted);padding:10px"><video id="vidPlayer" controls playsinline style="max-width:100%;max-height:480px;border-radius:12px;display:none;margin:0 auto;background:#000"></video><small id="vidPlayerHint">اختر ملف MP4 للمعاينة داخل اللوحة.</small></div></div></section>
       <!-- 5. WORKFLOWS & LOGS -->
       <section id="p-runs" class="pane">
@@ -925,6 +942,43 @@ async function sendManagerTelegram(title,score,reason,cmd){const u=localStorage.
 async function testTelegramAlert(){toast("جاري اختبار تليغرام...");const ok=await sendManagerTelegram("اختبار مدير BarMX",65,"تأكيد وصول تنبيهات الخطورة >= 50","ping https://barmx.com");toast(ok?"✅ وصل إشعار تليغرام!":"⚠️ تعذّر الإرسال")}
 TITLES["p-notif"]="🔔 مركز الإشعارات الذكي";
 updateNotifications();
+</script>
+<script>
+const YT_CFG_KEY = "barmx_yt_cfg_v1";
+function getYtCfg(){try{return JSON.parse(localStorage.getItem(YT_CFG_KEY)||"{}")}catch{return{}}}
+function saveYtCfg(){localStorage.setItem(YT_CFG_KEY,JSON.stringify({key:ytApiKey.value.trim(),athar:ytChAthar.value.trim(),barmx:ytChBarmx.value.trim(),gaming:ytChGaming.value.trim()}))}
+(function initYt(){const c=getYtCfg();if(document.getElementById("ytApiKey")){ytApiKey.value=c.key||"";ytChAthar.value=c.athar||"";ytChBarmx.value=c.barmx||"";ytChGaming.value=c.gaming||""}})();
+async function loadYouTubeStats(){
+  saveYtCfg();
+  const c=getYtCfg(), grid=document.getElementById("ytStatsGrid");
+  if(!c.key){grid.innerHTML='<div class="empty-box">أدخل YouTube Data API Key أولاً.</div>';return}
+  const since=new Date(Date.now()-350*864e5).toISOString();
+  const chs=[["أثر (Athar)",c.athar,"athar"],["BarMX / JIGGER",c.barmx,"barmx"],["AI Gaming",c.gaming,"gaming"]].filter(x=>x[1]);
+  if(!chs.length){grid.innerHTML='<div class="empty-box">أدخل Channel ID واحد على الأقل (يبدأ بـ UC).</div>';return}
+  grid.innerHTML='<div class="empty-box">جاري جلب إحصائيات آخر 350 يوم...</div>';
+  const cards=[];
+  for(const [label,cid,cls] of chs){
+    try{
+      const chR=await fetch(`https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&id=${encodeURIComponent(cid)}&key=${encodeURIComponent(c.key)}`);
+      const chJ=await chR.json(); const ch=chJ.items?.[0];
+      if(!ch) throw new Error("القناة غير موجودة");
+      const sR=await fetch(`https://www.googleapis.com/youtube/v3/search?part=id&channelId=${encodeURIComponent(cid)}&publishedAfter=${encodeURIComponent(since)}&type=video&maxResults=50&key=${encodeURIComponent(c.key)}`);
+      const sJ=await sR.json();
+      const ids=(sJ.items||[]).map(i=>i.id?.videoId).filter(Boolean);
+      let views350=0;
+      if(ids.length){
+        const vR=await fetch(`https://www.googleapis.com/youtube/v3/videos?part=statistics&id=${ids.join(",")}&key=${encodeURIComponent(c.key)}`);
+        const vJ=await vR.json();
+        views350=(vJ.items||[]).reduce((sum,v)=>sum+Number(v.statistics?.viewCount||0),0);
+      }
+      cards.push(`<div class="vid-card ready"><div class="vid-head"><span class="ch-badge ${cls}">${esc(label)}</span><small style="color:var(--muted)">${esc(ch.snippet?.title||"")}</small></div><div style="font-size:1.5rem;font-weight:800">${views350.toLocaleString()} <small style="font-size:.78rem;color:var(--muted)">مشاهدة (آخر 350 يوم)</small></div><small style="color:var(--muted)">الفيديوهات المحسوبة: ${ids.length} · المشتركون: ${Number(ch.statistics?.subscriberCount||0).toLocaleString()} · الإجمالي: ${Number(ch.statistics?.viewCount||0).toLocaleString()}</small></div>`);
+    }catch(e){
+      cards.push(`<div class="vid-card blocked"><strong>${esc(label)}</strong><small style="color:#ef4444">${esc(e.message)}</small></div>`);
+    }
+  }
+  grid.innerHTML=cards.join("");
+}
+if(typeof TITLES!=="undefined") TITLES["p-yt"]="📺 قنوات يوتيوب (آخر 350 يوم)";
 </script>
 </body>
 </html>
