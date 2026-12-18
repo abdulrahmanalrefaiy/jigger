@@ -243,16 +243,16 @@ def groq_short(topic: str, published_list: list):
                     "القواعد:\n"
                     "1. `title`: عنوان يوتيوب شورتس مشوّق جداً يثير الفضول (أقل من 75 حرفاً، ينتهي بـ | أثر #Shorts).\n"
                     "2. `hook`: عبارة قصيرة جداً من 3 إلى 5 كلمات لبيانات الفيديو، ولا تضعها أعلى الصورة.\n"
-                    "3. `beats`: مصفوفة من 4 عناصر مترابطة (هوك قوي -> تصاعد الحدث -> ذروة القصة -> خاتمة دافئة).\n"
+                    "3. `beats`: مصفوفة من 4 مشاهد بنفس المكان واللحظة: (1 هوك حسي مألوف في أول 3 ثوانٍ بلا أي مقدمة -> 2 جملة واحدة تعمّق المشهد -> 3 الذروة والمعنى الإنساني الواحد -> 4 قفلة دافئة تنتهي بسؤال تأملي واحد يفتح التعليقات). استخدم جملاً قصيرة (8–12 كلمة) مع وقفات نفس (... و ،).\n"
                     "4. استخدم `speaker`: \"narrator\" و`speaker_label`: \"الراوي\" في جميع المشاهد الأربعة، وأضف `visual_anchor` إنجليزي ثابت، و`text` من 18 كلمة كحد أقصى.\n"
                     "5. `text` كلمات منطوقة طبيعية فقط، بلا stage directions أو أسماء متحدثين أو meta-narration؛ استخدم (... و ،) ولا تكتب «يجيب البطل متسائلاً:» أو «يهمس الحكيم:».\n"
                     "6. ترتيب الكاميرا إلزامي: مشهد 1 لقطة تأسيسية واسعة جوية؛ 2 لقطة متوسطة حميمة فوق الكتف؛ 3 لقطة قريبة عاطفية درامية بإضاءة حواف؛ 4 لقطة واسعة شاعرية عند الغروب/الليل.\n"
                     "7. لوحة أنمي تاريخي متماسكة مستوحاة من Makoto Shinkai وStudio Ghibli: ضوء فوانيس ذهبي مقابل سماء نيليّة، ذرات غبار حجمية، خطوط cel-shaded حادة، no text, no watermark.\n"
                     "6. `mood`: night_wind | ember_hearth | ocean_voyage | quiet_rain\n"
                     "7. `description`: وصف عربي مشوّق من سطرين.\n"
-                    'أعد JSON فقط: {"title": "...", "hook": "...", "mood": "night_wind", "beats": [{"speaker":"narrator","speaker_label":"الراوي","text":"...","visual_prompt":"wide historical anime shot, no text"}], "description": "..."}'
+                    'أعد JSON فقط: {"title": "...", "hook": "...", "visual_anchor": "same stone room, warm brass lantern, deep indigo rain night, Makoto Shinkai anime style", "mood": "night_wind", "beats": [{"speaker":"narrator","speaker_label":"الراوي","text":"...","visual_prompt":"wide historical anime shot, no text"}], "description": "..."}'
                 )},
-            ], temperature=0.76)
+            ], temperature=0.62)
         except Exception as e:
             print("groq_short attempt error:", e)
             continue
