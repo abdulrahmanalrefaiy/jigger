@@ -785,7 +785,7 @@ async def build_chapters_media(chapters):
         fade_in = "fade=t=in:st=0:d=0.9," if ch.get("chunk_idx", 0) == 0 else ""
         zp = f"z='1+0.03*on/{max(2, frames)}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
         vf = (
-            f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},setsar=1,eq=brightness=0.0:contrast=1.08,{fade_in}fade=t=out:st={max(0.4, seg_dur - 0.35):.2f}:d=0.35"
+            f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},setsar=1,eq=brightness=0.06:contrast=1.10,{fade_in}fade=t=out:st={max(0.4, seg_dur - 0.35):.2f}:d=0.35"
             if use_px else
             f"scale=3840:2160:flags=lanczos,zoompan={zp}:d={frames}:s={W}x{H}:fps={FPS},setsar=1,unsharp=3:3:0.25,{fade_in}fade=t=out:st={max(0.4, seg_dur - 0.35):.2f}:d=0.35"
         )
@@ -804,7 +804,7 @@ async def build_chapters_media(chapters):
             "-stream_loop", "-1", "-i", str(particles_mp4),
             "-filter_complex", f"[0:v]{vf},format=yuv420p[bg0];[bg0]format=gbrp[bg0r];[5:v]format=gbrp[p5r];[bg0r][p5r]blend=all_mode=screen:all_opacity=0.45:shortest=1,format=yuv420p[bg];[bg][1:v]overlay=0:0:shortest=1[vid];{af}",
             "-map", "[vid]", "-map", "[a]", "-t", f"{seg_dur:.2f}",
-            "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-video_track_timescale", "15360",
+            "-c:v", "libx264", "-preset", "medium", "-crf", "24", "-video_track_timescale", "15360",
             "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2", str(seg_mp4),
         ], check=True)
         seg_videos.append(seg_mp4)
@@ -828,7 +828,7 @@ async def build_chapters_media(chapters):
         "-stream_loop", "-1", "-i", str(particles_mp4),
         "-filter_complex", f"[0:v]{outro_vf},format=yuv420p[obg];[obg]format=gbrp[obgr];[2:v]format=gbrp[p2r];[obgr][p2r]blend=all_mode=screen:all_opacity=0.42:shortest=1,format=yuv420p[ovid];[1:a]{outro_af}[oa]",
         "-map", "[ovid]", "-map", "[oa]", "-t", f"{outro_dur:.2f}",
-        "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-video_track_timescale", "15360",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "24", "-video_track_timescale", "15360",
         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2", str(outro_mp4),
     ], check=True)
     seg_videos.append(outro_mp4)

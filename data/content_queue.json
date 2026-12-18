@@ -1,8 +1,68 @@
 {
-  "updated_at": "2026-12-18 19:07 UTC",
-  "blocked_duplicates_total": 16,
+  "updated_at": "2026-12-18 21:54 UTC",
+  "blocked_duplicates_total": 22,
   "new_today": 6,
   "items": [
+    {
+      "id": "athar_2026-12-18_1_425786",
+      "hash": "425786c31c77c8b0",
+      "channel": "athar",
+      "channel_label": "أثر (Athar)",
+      "source": "google_trends",
+      "title": "ناسا",
+      "schedule_utc": "2026-12-18 08:00",
+      "status": "planned"
+    },
+    {
+      "id": "athar_2026-12-18_2_7d69d2",
+      "hash": "7d69d21adce30fee",
+      "channel": "athar",
+      "channel_label": "أثر (Athar)",
+      "source": "google_trends",
+      "title": "جيهان الشماشرجي",
+      "schedule_utc": "2026-12-18 11:00",
+      "status": "planned"
+    },
+    {
+      "id": "athar_2026-12-18_3_6a6102",
+      "hash": "6a61028b325ed8e5",
+      "channel": "athar",
+      "channel_label": "أثر (Athar)",
+      "source": "google_trends",
+      "title": "المضايا",
+      "schedule_utc": "2026-12-18 14:00",
+      "status": "planned"
+    },
+    {
+      "id": "athar_2026-12-18_4_c9012c",
+      "hash": "c9012cba6051c869",
+      "channel": "athar",
+      "channel_label": "أثر (Athar)",
+      "source": "google_trends",
+      "title": "ميوز",
+      "schedule_utc": "2026-12-18 17:00",
+      "status": "planned"
+    },
+    {
+      "id": "barmx_2026-12-18_1_3aa624",
+      "hash": "3aa62404782aba88",
+      "channel": "barmx",
+      "channel_label": "BarMX / JIGGER",
+      "source": "curated_niche",
+      "title": "3 numbers every bar manager checks before locking up at 2 AM",
+      "schedule_utc": "2026-12-18 08:00",
+      "status": "planned"
+    },
+    {
+      "id": "gaming_2026-12-18_1_b0d3e5",
+      "hash": "b0d3e58c423765bf",
+      "channel": "gaming",
+      "channel_label": "AI Gaming",
+      "source": "google_trends",
+      "title": "palworld removed epic games store",
+      "schedule_utc": "2026-12-18 08:00",
+      "status": "planned"
+    },
     {
       "id": "athar_2026-12-18_1_bf5270",
       "hash": "bf5270dee62ba581",
