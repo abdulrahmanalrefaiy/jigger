@@ -49,15 +49,48 @@ def fetch_via_ytdlp(ch):
         target = f"https://www.youtube.com/channel/{ch['channel_id']}"
     if not target:
         return None
-    try:
-        res = subprocess.run(["yt-dlp", "--dump-single-json", "--flat-playlist", "--playlist-end", "60", target + "/videos"], capture_output=True, text=True, timeout=60)
-        if res.returncode != 0 or not res.stdout.strip():
-            return None
-        data = json.loads(res.stdout)
-    except Exception:
+    vids_map, meta = {}, {}
+    for suffix in ("/videos", "/shorts"):
+        try:
+            res = subprocess.run(
+                ["yt-dlp", "--dump-single-json", "--flat-playlist", "--playlist-end", "60", target + suffix],
+                capture_output=True, text=True, timeout=60,
+            )
+            if res.returncode != 0 or not res.stdout.strip():
+                continue
+            d = json.loads(res.stdout)
+            if not meta:
+                meta = d
+            elif not meta.get("channel_follower_count") and d.get("channel_follower_count"):
+                meta["channel_follower_count"] = d.get("channel_follower_count")
+            for e in (d.get("entries") or []):
+                if not e or not e.get("id"):
+                    continue
+                vid = e["id"]
+                vids_map[vid] = {
+                    "id": vid,
+                    "title": e.get("title", ""),
+                    "published_at": e.get("upload_date", ""),
+                    "views": int(e.get("view_count") or 0),
+                    "likes": 0,
+                }
+        except Exception:
+            continue
+    if not vids_map and not meta:
         return None
-    vids = [{"id": e.get("id", ""), "title": e.get("title", ""), "published_at": e.get("upload_date", ""), "views": int(e.get("view_count") or 0), "likes": 0} for e in (data.get("entries") or []) if e]
-    return {"source": "yt_dlp_no_key", "channel_id": data.get("channel_id") or ch.get("channel_id", ""), "title": data.get("channel") or data.get("title") or ch["name"], "subscribers": int(data.get("channel_follower_count") or 0), "total_views": sum(v["views"] for v in vids), "video_count_350d": len(vids), "views_350d": sum(v["views"] for v in vids), "videos": sorted(vids, key=lambda x: x["views"], reverse=True)[:10], "weak_videos": sorted(vids, key=lambda x: x["views"])[:5]}
+    vids = list(vids_map.values())
+    return {
+        "source": "yt_dlp_no_key",
+        "channel_id": meta.get("channel_id") or ch.get("channel_id", ""),
+        "title": meta.get("channel") or meta.get("title") or ch["name"],
+        "subscribers": int(meta.get("channel_follower_count") or 0),
+        "total_views": sum(v["views"] for v in vids),
+        "video_count_350d": len(vids),
+        "views_350d": sum(v["views"] for v in vids),
+        "videos": sorted(vids, key=lambda x: x["views"], reverse=True)[:10],
+        "weak_videos": sorted(vids, key=lambda x: x["views"])[:5],
+    }
+
 
 def fetch_via_rss(ch):
     cid = ch.get("channel_id", "").strip()

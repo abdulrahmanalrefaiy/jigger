@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18 20:51 UTC",
+  "updated_at": "2026-12-18 20:56 UTC",
   "window_days": 350,
   "channels": [
     {
@@ -8,7 +8,7 @@
       "title": "أثر",
       "subscribers": 0,
       "total_views": 972,
-      "video_count_350d": 17,
+      "video_count_350d": 39,
       "views_350d": 972,
       "videos": [
         {
@@ -91,31 +91,31 @@
           "likes": 0
         },
         {
-          "id": "JzF-sOEaq_U",
-          "title": "أجنحة من شمع: قصة إيكاروس والحدود الخفية بين الطموح والهلاك | أثر قصص قبل النوم",
+          "id": "CjGvcCzhVvQ",
+          "title": "سفن الخشب فوق الجبال: لحظة غيرت تاريخ القسطنطينية | أثر #Shorts",
           "published_at": "",
-          "views": 1,
+          "views": 0,
           "likes": 0
         },
         {
-          "id": "PMNIyIGbfn0",
-          "title": "أجنحة من شمع: لماذا يسقط الحالمون حين يقتربون من الشمس؟ | قصة إيكاروس قبل النوم",
+          "id": "r-LdhLAygeo",
+          "title": "زينب بن علي وتدبيرها للمعسكر في معركة الجمل | أثر #Shorts",
           "published_at": "",
-          "views": 2,
+          "views": 0,
           "likes": 0
         },
         {
-          "id": "coXSjTfqFPY",
-          "title": "مريم العجلية في حلب: قراءة السماء قبل النوم | أثر",
+          "id": "hrT74EQ2OSQ",
+          "title": "لحظة دخول طارق بن زياد إلى الأندلس: ما الذي دار في ذهن | أثر #Shorts",
           "published_at": "",
-          "views": 4,
+          "views": 0,
           "likes": 0
         },
         {
-          "id": "9fJf4Q3CPRs",
-          "title": "قصة ساندرو الفارسي ومعركة نهر الفرات في القرن السابع | أثر",
+          "id": "LZ7fnHeSBEc",
+          "title": "رسالة القائد صلاح الدين الأيوبي عن الفروسية والأخلاق في أصعب | أثر #Shorts",
           "published_at": "",
-          "views": 4,
+          "views": 0,
           "likes": 0
         }
       ],
@@ -125,30 +125,244 @@
       "cls": "athar"
     },
     {
-      "source": "unconfigured",
-      "channel_id": "",
-      "title": "BarMX / JIGGER",
+      "source": "yt_dlp_no_key",
+      "channel_id": "UCnRFomCfGaUZC37W98h6ouw",
+      "title": "gigger app",
       "subscribers": 0,
       "total_views": 0,
-      "video_count_350d": 0,
+      "video_count_350d": 13,
       "views_350d": 0,
-      "videos": [],
-      "weak_videos": [],
+      "videos": [
+        {
+          "id": "z8I0NuWB57g",
+          "title": "One‑Minute RFID Keg Tip: Auto‑Track Pour Costs #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "kw8mo1q9GTA",
+          "title": "3 Must‑Check Numbers Before 2 AM Lockup #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "HvDHjIA4m18",
+          "title": "Stop Shift Flavor Swings: Consistent Iced Coffee & Cocktails #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "sIsPz1DAbTI",
+          "title": "Hidden $380/Month Leak in Your Gin & Tequila Wells #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "YMmPIMaGw3w",
+          "title": "Cut Coffee Bar Waste 18% with Recipe Cards #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "eo4XGvgJRDY",
+          "title": "Train a New Barback on Bottle Specs in 10 Minutes #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "yvibxVDy57U",
+          "title": "60‑Sec Pre‑Shift Check Saves Friday Night 86s #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "ilx8KQvgdTw",
+          "title": "Slash Pour Waste by 30% with a QR‑Code Stock Sheet #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "c3oqjKToh5s",
+          "title": "Slash Pour Costs with a Real‑Time Inventory Dashboard #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "WVwkDWJcaso",
+          "title": "Cut Pour Costs Fast with Live Inventory #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        }
+      ],
+      "weak_videos": [
+        {
+          "id": "z8I0NuWB57g",
+          "title": "One‑Minute RFID Keg Tip: Auto‑Track Pour Costs #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "kw8mo1q9GTA",
+          "title": "3 Must‑Check Numbers Before 2 AM Lockup #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "HvDHjIA4m18",
+          "title": "Stop Shift Flavor Swings: Consistent Iced Coffee & Cocktails #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "sIsPz1DAbTI",
+          "title": "Hidden $380/Month Leak in Your Gin & Tequila Wells #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "YMmPIMaGw3w",
+          "title": "Cut Coffee Bar Waste 18% with Recipe Cards #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        }
+      ],
       "key": "barmx",
       "label": "BarMX / JIGGER",
       "handle": "barmx-d8r",
       "cls": "barmx"
     },
     {
-      "source": "unconfigured",
-      "channel_id": "",
-      "title": "AI Gaming",
+      "source": "yt_dlp_no_key",
+      "channel_id": "UCZcRKiIJDu33JlY2_sBYWDA",
+      "title": "ai gaming",
       "subscribers": 0,
       "total_views": 0,
-      "video_count_350d": 0,
+      "video_count_350d": 11,
       "views_350d": 0,
-      "videos": [],
-      "weak_videos": [],
+      "videos": [
+        {
+          "id": "Sy2ipekv9L0",
+          "title": "Solo Indie Dev Beats Billion‑Dollar Studios on Steam! #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "YW29FMrNjsc",
+          "title": "Why PS2 Games Feel Smoother Than New Releases #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "8j3-lnZB3vw",
+          "title": "Minecraft Seeds Recreate Real Landmarks? #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "c4EqF3_HEEQ",
+          "title": "Elden Ring’s 24‑Hour Patch: The Secret Glitch They Erased #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "dwCvJZyRQK0",
+          "title": "Hidden AI NPC Rewrites Game Physics Live! #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "SYVMUwQNpJs",
+          "title": "Audio Crashes = Speedrun Cheats? #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "bIjyKwmbCls",
+          "title": "One Line Code Turned NPC Into Godlike Boss #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "s5qYErG3N3U",
+          "title": "Fortnite's Secret Wall‑Walk Glitch EXPOSED! #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "kb-vmjwaHHc",
+          "title": "Why Game Studios Hide Secret Rooms Outside Maps #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "iytLZeQuoMM",
+          "title": "How Mobile Games Hack Your Brain to Make You Spend #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        }
+      ],
+      "weak_videos": [
+        {
+          "id": "Sy2ipekv9L0",
+          "title": "Solo Indie Dev Beats Billion‑Dollar Studios on Steam! #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "YW29FMrNjsc",
+          "title": "Why PS2 Games Feel Smoother Than New Releases #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "8j3-lnZB3vw",
+          "title": "Minecraft Seeds Recreate Real Landmarks? #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "c4EqF3_HEEQ",
+          "title": "Elden Ring’s 24‑Hour Patch: The Secret Glitch They Erased #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "dwCvJZyRQK0",
+          "title": "Hidden AI NPC Rewrites Game Physics Live! #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        }
+      ],
       "key": "gaming",
       "label": "AI Gaming",
       "handle": "refaiygaming2027",
