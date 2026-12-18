@@ -705,9 +705,9 @@ async def build_chapters_media(chapters):
         frames = int(seg_dur * FPS) + 2
         zp = motion_presets[idx % len(motion_presets)]
         vf = (
-            f"scale=2208:1242,"
+            f"scale=3840:2160:flags=lanczos,"
             f"zoompan={zp}:d={frames}:s={W}x{H}:fps={FPS},"
-            f"setsar=1,fade=t=in:st=0:d=0.8,fade=t=out:st={max(0.5, seg_dur - 0.8):.2f}:d=0.8"
+            f"setsar=1,unsharp=3:3:0.30,fade=t=in:st=0:d=0.8,fade=t=out:st={max(0.5, seg_dur - 0.8):.2f}:d=0.8"
         )
         af = (
             "[2:a]aformat=sample_rates=44100:channel_layouts=stereo,asplit=2[voice0][key];"
@@ -723,8 +723,8 @@ async def build_chapters_media(chapters):
             "-i", str(mp3), "-stream_loop", "-1", "-i", str(music), "-i", str(chime),
             "-filter_complex", f"[0:v]{vf}[bg];[bg][1:v]overlay=0:0:shortest=1[vid];{af}",
             "-map", "[vid]", "-map", "[a]", "-t", f"{seg_dur:.2f}",
-            "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-video_track_timescale", "15360",
-            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2", str(seg_mp4),
+            "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-video_track_timescale", "15360",
+            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2", str(seg_mp4),
         ], check=True)
         seg_videos.append(seg_mp4)
         cur_t += seg_dur
@@ -736,17 +736,17 @@ async def build_chapters_media(chapters):
     outro_frames = int(outro_dur * FPS) + 2
     timestamps.append(f"{fmt_ts(cur_t)} موسيقى هادئة للنوم العميق")
     outro_vf = (
-        f"scale=2208:1242,"
+        f"scale=3840:2160:flags=lanczos,"
         f"zoompan=z='min(zoom+0.00012,1.06)':d={outro_frames}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s={W}x{H}:fps={FPS},"
-        f"setsar=1,fade=t=in:st=0:d=1.2,fade=t=out:st=110:d=10"
+        f"setsar=1,unsharp=3:3:0.30,fade=t=in:st=0:d=1.2,fade=t=out:st=110:d=10"
     )
     outro_af = "aformat=sample_rates=44100:channel_layouts=stereo,lowpass=f=2200,volume=0.32,afade=t=out:st=108:d=12"
     subprocess.run([
         "ffmpeg", "-y", "-loop", "1", "-i", str(outro_png),
         "-stream_loop", "-1", "-i", str(music),
         "-vf", outro_vf, "-af", outro_af, "-t", f"{outro_dur:.2f}",
-        "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-video_track_timescale", "15360",
-        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2", str(outro_mp4),
+        "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-video_track_timescale", "15360",
+        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2", str(outro_mp4),
     ], check=True)
     seg_videos.append(outro_mp4)
 
@@ -757,7 +757,7 @@ async def build_chapters_media(chapters):
         final_cmd.extend(["-i", str(segment)])
     final_cmd.extend([
         "-filter_complex", audio_crossfade_graph(len(seg_videos)),
-        "-map", "0:v:0", "-map", "[master]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k",
+        "-map", "0:v:0", "-map", "[master]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
         "-movflags", "+faststart", str(OUT_MP4),
     ])
     subprocess.run(final_cmd, check=True)
