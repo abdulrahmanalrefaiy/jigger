@@ -224,7 +224,7 @@ def groq_short(topic: str, published_list: list):
         "تكتب قصة متكاملة ومترابطة في 4 مشاهد قصيرة، بأسلوب عربي فصيح معاصر دافئ وقريب من القلب، "
         "مع ردّات فعل طبيعية وإنسانية (تساؤل، دهشة، تأمل) ووقفات نفس حقيقية (... و ،). "
         "نص كل beat كلمات منطوقة فقط مع تشكيل عربي خفيف للنطق: ممنوع stage directions أو وصف المتحدث أو مقدمة مثل «يجيب البطل متسائلاً:» أو «يهمس الحكيم:». "
-        "نوّع الأصوات بين الراوي والبطل والحكيم والشخصية النسائية، واجعل حوار الشخصيات طبيعياً ومميزاً. "
+        "ركّز 100% على فكرة واحدة وحكاية واحدة فقط بلا تشتت، واستخدم صوت الراوي (speaker=narrator) في كل المشاهد الأربعة، وأنشئ visual_anchor إنجليزي ثابت للمكان والشخصية والإضاءة. "
         "لكل مشهد برومبت بصري خاص: لقطة أنمي تاريخية سينمائية قريبة للشخصية المتكلمة أو لقطة واسعة جوية للسرد، مع no text. "
         "ممنوع تماماً عبارات الذكاء الاصطناعي المستهلكة (دعونا نغوص، في خضم، في نهاية المطاف، تجدر الإشارة، رحلة عبر الزمن). أعد JSON فقط."
         + " " + prompt_guidance("athar_short")
@@ -244,7 +244,7 @@ def groq_short(topic: str, published_list: list):
                     "1. `title`: عنوان يوتيوب شورتس مشوّق جداً يثير الفضول (أقل من 75 حرفاً، ينتهي بـ | أثر #Shorts).\n"
                     "2. `hook`: عبارة قصيرة جداً من 3 إلى 5 كلمات لبيانات الفيديو، ولا تضعها أعلى الصورة.\n"
                     "3. `beats`: مصفوفة من 4 عناصر مترابطة (هوك قوي -> تصاعد الحدث -> ذروة القصة -> خاتمة دافئة).\n"
-                    "4. يحتوي كل عنصر على `speaker` من narrator | hero | sage | female، و`speaker_label` اسم عربي مناسب أو الراوي، و`text` من 18 كلمة كحد أقصى.\n"
+                    "4. استخدم `speaker`: \"narrator\" و`speaker_label`: \"الراوي\" في جميع المشاهد الأربعة، وأضف `visual_anchor` إنجليزي ثابت، و`text` من 18 كلمة كحد أقصى.\n"
                     "5. `text` كلمات منطوقة طبيعية فقط، بلا stage directions أو أسماء متحدثين أو meta-narration؛ استخدم (... و ،) ولا تكتب «يجيب البطل متسائلاً:» أو «يهمس الحكيم:».\n"
                     "6. ترتيب الكاميرا إلزامي: مشهد 1 لقطة تأسيسية واسعة جوية؛ 2 لقطة متوسطة حميمة فوق الكتف؛ 3 لقطة قريبة عاطفية درامية بإضاءة حواف؛ 4 لقطة واسعة شاعرية عند الغروب/الليل.\n"
                     "7. لوحة أنمي تاريخي متماسكة مستوحاة من Makoto Shinkai وStudio Ghibli: ضوء فوانيس ذهبي مقابل سماء نيليّة، ذرات غبار حجمية، خطوط cel-shaded حادة، no text, no watermark.\n"
@@ -280,7 +280,8 @@ def groq_short(topic: str, published_list: list):
                     "dramatic emotional close-up with rim lighting",
                     "poetic wide sunset or night finale shot",
                 )[len(beats) % 4]
-                prompt = f"{shot_direction}, {prompt}".strip(", ")
+                anchor = str(res.get("visual_anchor") or "").strip()
+                prompt = f"{shot_direction}, {anchor}, {prompt}".strip(", ")
                 if "historical anime" not in prompt.lower():
                     prompt = f"historical anime scene, {prompt}".strip(", ")
                 if "no text" not in prompt.lower():
@@ -777,9 +778,9 @@ def main():
         seg_mp4 = WORK / f"seg_{idx}.mp4"
         seg_dur = dur + 0.55
         frames = int(seg_dur * FPS) + 2
-        zp = motion_presets[idx % len(motion_presets)]
+        zp = f"z='1+0.045*on/{max(2, frames)}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
         vf = (
-            f"[0:v]scale=1240:2204,zoompan={zp}:d={frames}:s={W}x{H}:fps={FPS},setsar=1,"
+            f"[0:v]scale=3240:5760:flags=lanczos,zoompan={zp}:d={frames}:s={W}x{H}:fps={FPS},setsar=1,unsharp=3:3:0.25,"
             f"fade=t=in:st=0:d=0.35,fade=t=out:st={max(0.2, seg_dur - 0.35):.2f}:d=0.35[bg];"
             f"[bg][1:v]overlay=0:0:shortest=1[vid]"
         )

@@ -665,12 +665,14 @@ async def synth_clear_tts(text: str, speaker: str, out_mp3: Path):
 async def build_chapters_media(chapters):
     seg_videos, timestamps, cur_t = [], [], 0.0
     media_chapters = []
-    for chapter in chapters:
+    for ch_i, chapter in enumerate(chapters):
         words = chapter["text"].split()
         chunks = [" ".join(words[start:start + 12]) for start in range(0, len(words), 12)]
         for chunk_idx, chunk in enumerate(chunks):
             media_chapters.append({
                 **chapter,
+                "chapter_idx": ch_i,
+                "chunk_idx": chunk_idx,
                 "text": chunk,
                 "heading": chapter["heading"] if chunk_idx == 0 else f"{chapter['heading']}، متابعة",
             })
@@ -679,12 +681,7 @@ async def build_chapters_media(chapters):
     chime = WORK / "chapter_chime.wav"
     make_chapter_chime(chime)
 
-    motion_presets = [
-        "z='min(zoom+0.0004,1.10)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'",
-        "z='if(lte(zoom,1.0),1.10,max(1.0,zoom-0.0004))':x='iw/2-(iw/zoom/2)+on*4/24':y='ih/2-(ih/zoom/2)'",
-        "z='min(zoom+0.00035,1.09)':x='iw/2-(iw/zoom/2)-on*4/24':y='ih/2-(ih/zoom/2)+on*2/24'",
-        "z='if(lte(zoom,1.0),1.09,max(1.0,zoom-0.00035))':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)-on*3/24'",
-    ]
+    chapter_png_cache = {}
 
     for idx, ch in enumerate(media_chapters):
         mp3 = WORK / f"ch_{idx}.mp3"
@@ -695,19 +692,24 @@ async def build_chapters_media(chapters):
         ).stdout.strip())
         timestamps.append(f"{fmt_ts(cur_t)} {ch['heading']}")
 
-        scene_png = WORK / f"scene_{idx}.png"
-        fetch_scene_image(ch.get("visual_prompt", "historical anime night sky over ancient city"), idx, scene_png)
+        ch_i = ch.get("chapter_idx", idx)
+        if ch_i not in chapter_png_cache:
+            cached_png = WORK / f"chapter_scene_{ch_i}.png"
+            fetch_scene_image(ch.get("visual_prompt", "historical anime night sky over ancient city"), ch_i, cached_png)
+            chapter_png_cache[ch_i] = cached_png
+        scene_png = chapter_png_cache[ch_i]
         subtitle_png = WORK / f"subtitle_{idx}.png"
         make_story_subtitle_overlay(ch, idx, subtitle_png)
 
         seg_mp4 = WORK / f"seg_{idx}.mp4"
         seg_dur = dur + 1.5
         frames = int(seg_dur * FPS) + 2
-        zp = motion_presets[idx % len(motion_presets)]
+        fade_in = "fade=t=in:st=0:d=0.9," if ch.get("chunk_idx", 0) == 0 else ""
+        zp = f"z='1+0.03*on/{max(2, frames)}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
         vf = (
             f"scale=3840:2160:flags=lanczos,"
             f"zoompan={zp}:d={frames}:s={W}x{H}:fps={FPS},"
-            f"setsar=1,unsharp=3:3:0.30,fade=t=in:st=0:d=0.8,fade=t=out:st={max(0.5, seg_dur - 0.8):.2f}:d=0.8"
+            f"setsar=1,unsharp=3:3:0.25,{fade_in}fade=t=out:st={max(0.4, seg_dur - 0.35):.2f}:d=0.35"
         )
         af = (
             "[2:a]aformat=sample_rates=44100:channel_layouts=stereo,asplit=2[voice0][key];"
@@ -730,7 +732,7 @@ async def build_chapters_media(chapters):
         cur_t += seg_dur
         print(f"Story chunk {idx + 1}/{len(media_chapters)} rendered ({used_voice}, {seg_dur:.1f}s)")
 
-    outro_png = WORK / f"scene_{len(media_chapters) - 1}.png"
+    outro_png = chapter_png_cache.get(max(chapter_png_cache.keys()), WORK / "chapter_scene_0.png")
     outro_mp4 = WORK / "seg_outro.mp4"
     outro_dur = 120.0
     outro_frames = int(outro_dur * FPS) + 2
