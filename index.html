@@ -443,7 +443,63 @@
       margin-bottom: 8px;
       color: var(--text);
     }
-  </style>
+  
+/* BARMX_GRADIENT_KAI_V1 */
+body {
+  background: radial-gradient(circle at 12% 4%, rgba(20, 184, 166, 0.14), transparent 36%),
+              radial-gradient(circle at 88% 10%, rgba(15, 23, 42, 0.08), transparent 38%),
+              linear-gradient(180deg, #ecfdf5 0%, #f4f6f9 26%, #eef2f6 100%) !important;
+}
+.btn {
+  background: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%) !important;
+  box-shadow: 0 6px 18px rgba(15, 118, 110, 0.24) !important;
+}
+.btn:hover { background: linear-gradient(135deg, #0d665f 0%, #0d9488 100%) !important; }
+.hero-copy h1 span, .brand-title span {
+  background: linear-gradient(135deg, #0f766e, #14b8a6);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.card, .pricing-card, .feature-card {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid rgba(15, 118, 110, 0.12);
+}
+#kai-fab {
+  position: fixed; right: 18px; bottom: 18px; z-index: 9998;
+  display: inline-flex; align-items: center; gap: 8px;
+  background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
+  color: #fff; border: 1px solid rgba(94, 234, 212, 0.45);
+  border-radius: 999px; padding: 12px 18px; font-weight: 800; font-size: 0.9rem;
+  cursor: pointer; box-shadow: 0 12px 28px rgba(15, 23, 42, 0.30);
+}
+#kai-fab:hover { transform: translateY(-2px); }
+#kai-panel {
+  position: fixed; right: 18px; bottom: 74px; z-index: 9999;
+  width: min(350px, calc(100vw - 28px)); max-height: 70vh;
+  background: #ffffff; border: 1px solid #cbd5e1; border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+  display: none; flex-direction: column; overflow: hidden;
+  font-family: "Inter", "Tajawal", sans-serif;
+}
+#kai-panel.open { display: flex; }
+.kai-head {
+  background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
+  color: #f8fafc; padding: 13px 16px; display: flex; justify-content: space-between; align-items: center;
+}
+.kai-head strong { font-size: 0.96rem; }
+.kai-head small { display: block; font-size: 0.72rem; color: #99f6e4; }
+.kai-close { background: rgba(255,255,255,0.14); border: none; color: #fff; border-radius: 8px; padding: 4px 9px; cursor: pointer; font-weight: 700; }
+#kai-msgs { padding: 12px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 8px; background: #f8fafc; max-height: 300px; }
+.kai-m { padding: 9px 12px; border-radius: 12px; font-size: 0.84rem; line-height: 1.45; max-width: 90%; }
+.kai-m.bot { background: #fff; border: 1px solid #e2e8f0; color: #0f172a; align-self: flex-start; }
+.kai-m.user { background: linear-gradient(135deg,#0f766e,#14b8a6); color: #fff; align-self: flex-end; }
+.kai-m a { color: #0f766e; font-weight: 700; }
+.kai-quick { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; background: #fff; border-top: 1px solid #e2e8f0; }
+.kai-quick button { background: #f0fdfa; color: #0f766e; border: 1px solid #99f6e4; border-radius: 999px; padding: 4px 10px; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
+.kai-form { display: flex; gap: 6px; padding: 10px; background: #fff; border-top: 1px solid #e2e8f0; }
+.kai-form input { flex: 1; border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px 10px; font-size: 0.85rem; outline: none; }
+.kai-form button { background: linear-gradient(135deg,#0f766e,#14b8a6); color: #fff; border: none; border-radius: 10px; padding: 0 14px; font-weight: 700; cursor: pointer; }
+
+</style>
   <link rel="canonical" href="https://barmx.com/" />
   <meta name="robots" content="index, follow" />
   <meta name="keywords" content="bar inventory software, pour cost calculator, cocktail costing app, liquor inventory management, JIGGER, BarMX" />
@@ -480,7 +536,7 @@
   <div class="wrap">
     <nav>
       <a class="brand" href="./jigger-landing.html">
-        <img src="data:image/jpeg;base64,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" alt="JIGGER by BarMX Logo" />
+        <img src="./logo.svg" alt="JIGGER by BarMX Logo" style="background:transparent;" />
         <div class="brand-text">
           <span class="brand-title">JIGGER<span>.</span></span>
           <span class="brand-sub">by BarMX Hospitality</span>
@@ -1015,5 +1071,48 @@
   } catch(e) {}
 })();
 </script>
+
+<!-- BARMX_KAI_WIDGET -->
+<button id="kai-fab" type="button" onclick="document.getElementById('kai-panel').classList.toggle('open')">✨ Ask Kai AI</button>
+<div id="kai-panel" aria-label="Kai AI Assistant">
+  <div class="kai-head">
+    <div><strong>Kai &middot; BarMX AI</strong><small>Instant help &middot; Pricing, Audits &amp; App</small></div>
+    <button class="kai-close" type="button" onclick="document.getElementById('kai-panel').classList.remove('open')">✕</button>
+  </div>
+  <div id="kai-msgs">
+    <div class="kai-m bot">Hi! I'm <strong>Kai</strong>, your BarMX assistant. Ask me about our <strong>$29 Menu Cost Audit</strong>, <strong>JIGGER App</strong>, pricing, or RingFoods!</div>
+  </div>
+  <div class="kai-quick">
+    <button type="button" onclick="kaiAsk('$29 Audit')">$29 Audit</button>
+    <button type="button" onclick="kaiAsk('Pricing')">Pricing</button>
+    <button type="button" onclick="kaiAsk('Launch App')">Web App</button>
+    <button type="button" onclick="kaiAsk('RingFoods')">RingFoods</button>
+    <button type="button" onclick="kaiAsk('Support')">Support</button>
+  </div>
+  <form class="kai-form" onsubmit="event.preventDefault();const i=document.getElementById('kai-in');if(i.value.trim()){kaiAsk(i.value.trim());i.value='';}">
+    <input id="kai-in" type="text" placeholder="Ask Kai anything..." autocomplete="off" />
+    <button type="submit">Send</button>
+  </form>
+</div>
+<script>
+function kaiReply(q){
+  const t=q.toLowerCase();
+  if(/audit|29|menu|waste|تكلف|منيو/.test(t)) return 'Our <strong>24-Hour Menu Cost Audit ($29)</strong> breaks down pour cost and profit margin per drink with exact fixes. Order in <a href="/shop">BarMX Shop</a> or start free at <a href="/audit">/audit</a>.';
+  if(/price|plan|annual|190|25|pro|سعر|اشتراك/.test(t)) return 'Plans: <strong>Free Trial</strong>, <strong>$25/mo JIGGER Pro</strong>, <strong>$190/yr Annual Pro</strong> (saves $110 + free audit), and <strong>$29 Menu Cost Audit</strong>. Pay with Visa, Mastercard, Google Pay, or Apple Pay in <a href="/shop">/shop</a>.';
+  if(/app|jigger|launch|تطبيق/.test(t)) return 'Launch the live app directly here: <a href="/app">barmx.com/app</a> — includes inventory tracking, recipes, and our multi-size jigger converter.';
+  if(/ring|phone|order|بارتنر|مطعم/.test(t)) return 'Check out our partner <strong>RingFoods AI Ordering</strong> to automate restaurant phone orders: <a href="/ringfoods" target="_blank" rel="noopener">barmx.com/ringfoods</a>.';
+  if(/store|getly|template|digital|متجر/.test(t)) return 'Browse hospitality & freelance templates in our <a href="/store" target="_blank" rel="noopener">Zero Capital Store</a> (use code <strong>ZEROCAP20</strong> for 20% off).';
+  if(/pay|card|visa|apple|google|دفع/.test(t)) return 'Checkout supports <strong>Visa, Mastercard, Google Pay, and Apple Pay</strong> securely via <a href="/shop">barmx.com/shop</a>. Need billing help? <a href="mailto:billing@barmx.com">billing@barmx.com</a>.';
+  if(/contact|support|email|help|تواصل|دعم/.test(t)) return 'Reach our team anytime: <a href="mailto:hello@barmx.com">hello@barmx.com</a> &middot; Support: <a href="mailto:support@barmx.com">support@barmx.com</a> &middot; YouTube: <a href="https://www.youtube.com/@barmx-d8r" target="_blank" rel="noopener">@barmx-d8r</a>.';
+  return 'I can help with the <strong>$29 Menu Cost Audit</strong>, <strong>JIGGER App</strong>, <strong>Pricing</strong>, <strong>RingFoods</strong>, or <strong>Support</strong>. Visit <a href="/links">barmx.com/links</a> for all links!';
+}
+function kaiAsk(q){
+  const box=document.getElementById('kai-msgs');
+  const u=document.createElement('div'); u.className='kai-m user'; u.textContent=q; box.appendChild(u);
+  const b=document.createElement('div'); b.className='kai-m bot'; b.innerHTML=kaiReply(q); box.appendChild(b);
+  box.scrollTop=box.scrollHeight;
+}
+</script>
+
 </body>
 </html>
