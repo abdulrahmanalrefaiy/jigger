@@ -108,9 +108,21 @@ def save_supabase(proposals, run_id):
         print(f"[warn] Supabase insert failed: {e}", file=sys.stderr)
         return False
 
-def send_telegram(text):
+def send_telegram(text, run_id="", proposals=None):
     url = os.environ.get("TELEGRAM_WEBHOOK_URL", TG_DEFAULT)
-    req = urllib.request.Request(url, data=json.dumps({"message": text, "text": text}).encode("utf-8"), headers={"Content-Type": "application/json", "User-Agent": UA}, method="POST")
+    body = {"message": text, "text": text}
+    if proposals:
+        rows = []
+        for idx, prop in enumerate(proposals[:3], 1):
+            if prop.get("manager_verdict") == "needs_owner":
+                rows.append([
+                    {"text": f"✅ اعتمد #{idx}", "callback_data": f"approve:{run_id}:{idx}"},
+                    {"text": f"❌ ارفض #{idx}", "callback_data": f"reject:{run_id}:{idx}"},
+                    {"text": f"❓ اشرح #{idx}", "callback_data": f"explain:{run_id}:{idx}"},
+                ])
+        rows.append([{"text": "🌐 فتح اللوحة", "url": "https://barmx.com/admin"}])
+        body["reply_markup"] = {"inline_keyboard": rows}
+    req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), headers={"Content-Type": "application/json", "User-Agent": UA}, method="POST")
     try:
         with urllib.request.urlopen(req, timeout=15) as r:
             return 200 <= r.status < 300
@@ -170,7 +182,7 @@ def main():
         f.write(digest + "\n")
     print(digest)
     if not args.dry_run:
-        print(f"\n[status] supabase={save_supabase(report['proposals'], run_id)} telegram={send_telegram(digest)}")
+        print(f"\n[status] supabase={save_supabase(report['proposals'], run_id)} telegram={send_telegram(digest, run_id, report['proposals'])}")
 
 if __name__ == "__main__":
     main()
