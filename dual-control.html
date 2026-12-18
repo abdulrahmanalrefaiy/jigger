@@ -2,666 +2,99 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#050811" />
-  <title>التحكم المزدوج — BarMX & أثر</title>
-  <link rel="manifest" href="/manifest.json" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #050811;
-      --panel: #0b1222;
-      --card: #111b33;
-      --border: rgba(148, 163, 184, 0.16);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --emerald: #10b981;
-      --cyan: #06b6d4;
-      --amber: #f59e0b;
-      --rose: #f43f5e;
-    }
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0; min-height: 100%;
-      font-family: 'Tajawal', system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at 15% 0%, rgba(16,185,129,0.12), transparent 45%),
-                  radial-gradient(circle at 85% 0%, rgba(6,182,212,0.10), transparent 45%), var(--bg);
-      color: var(--text);
-    }
-    .topbar {
-      position: sticky; top: 0; z-index: 50;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 12px 18px; background: rgba(11, 18, 34, 0.9); backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border); flex-wrap: wrap;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 1.05rem; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 12px var(--emerald); }
-    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .btn {
-      font-family: inherit; font-weight: 700; font-size: 0.82rem;
-      padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--card); color: var(--text); cursor: pointer; text-decoration: none;
-      display: inline-flex; align-items: center; gap: 6px;
-    }
-    .btn:hover { border-color: rgba(255,255,255,0.32); }
-    .btn-primary {
-      background: linear-gradient(135deg, var(--emerald), var(--cyan));
-      color: #041311; border: none; font-weight: 900;
-    }
-    .layout {
-      display: grid; grid-template-columns: 1.05fr 1fr; gap: 16px;
-      max-width: 1520px; margin: 0 auto; padding: 14px;
-    }
-    @media (max-width: 1024px) { .layout { grid-template-columns: 1fr; } }
-    .panel {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 12px;
-    }
-    .panel-title { font-weight: 900; font-size: 0.98rem; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .url-bar { display: flex; gap: 8px; flex-wrap: wrap; }
-    .url-input {
-      flex: 1; min-width: 180px; padding: 9px 12px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--card); color: var(--text);
-      font-family: inherit; font-size: 0.84rem; direction: ltr; text-align: left;
-    }
-    .frame-wrap {
-      position: relative; width: 100%; height: 480px; border-radius: 14px;
-      overflow: hidden; border: 1px solid var(--border); background: #03060d;
-    }
-    .frame-wrap iframe { width: 100%; height: 100%; border: 0; background: #fff; }
-    .chips { display: flex; gap: 6px; flex-wrap: wrap; }
-    .chip {
-      font-family: inherit; font-size: 0.76rem; padding: 5px 10px; border-radius: 999px;
-      background: rgba(6,182,212,0.12); border: 1px solid rgba(6,182,212,0.3);
-      color: #67e8f9; cursor: pointer;
-    }
-    .chat-box {
-      min-height: 320px; max-height: 440px; overflow-y: auto;
-      display: flex; flex-direction: column; gap: 10px; padding: 10px;
-      background: rgba(5, 8, 17, 0.55); border-radius: 14px; border: 1px solid var(--border);
-    }
-    .msg { padding: 10px 13px; border-radius: 13px; font-size: 0.88rem; line-height: 1.6; max-width: 92%; white-space: pre-wrap; word-break: break-word; }
-    .msg-u { align-self: flex-start; background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(6,182,212,0.16)); border: 1px solid rgba(16,185,129,0.3); }
-    .msg-a { align-self: flex-end; background: var(--card); border: 1px solid var(--border); }
-    .chat-input-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .chat-input {
-      flex: 1; min-width: 180px; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--card); color: var(--text); font-family: inherit; font-size: 0.9rem;
-    }
-    .grid-launch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    @media (max-width: 560px) { .grid-launch { grid-template-columns: 1fr; } }
-    .launch-btn {
-      text-align: right; padding: 10px 12px; border-radius: 12px;
-      background: var(--card); border: 1px solid var(--border); color: var(--text);
-      font-family: inherit; cursor: pointer;
-    }
-    .launch-btn:hover { border-color: var(--emerald); }
-    .launch-btn b { display: block; font-size: 0.86rem; margin-bottom: 2px; }
-    .launch-btn span { font-size: 0.74rem; color: var(--muted); }
-    .list { display: flex; flex-direction: column; gap: 7px; max-height: 220px; overflow-y: auto; }
-    .brain-panel { grid-column: 1 / -1; }
-    .brain-tabs { display: flex; gap: 7px; flex-wrap: wrap; }
-    .brain-tab { font-family: inherit; background: var(--card); color: var(--muted); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; cursor: pointer; }
-    .brain-tab.active { color: #041311; background: linear-gradient(135deg, var(--emerald), var(--cyan)); border-color: transparent; font-weight: 900; }
-    .brain-content { display: flex; flex-direction: column; gap: 10px; }
-    .brain-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-    .brain-item p { margin: 0; color: var(--muted); font-size: 0.84rem; line-height: 1.6; white-space: pre-wrap; }
-    .brain-form { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; }
-    .brain-input, .brain-textarea { width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit; }
-    .brain-textarea { min-height: 84px; resize: vertical; }
-    .brain-item-actions { display: flex; gap: 7px; flex-wrap: wrap; }
-    .btn-danger { border-color: rgba(244,63,94,0.5); color: #fda4af; }
-    .row {
-      background: var(--card); border: 1px solid var(--border); border-radius: 11px;
-      padding: 9px 11px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      font-size: 0.82rem;
-    }
-    .badge { padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; white-space: nowrap; }
-    .b-ok { background: rgba(16,185,129,0.16); color: #34d399; }
-    .b-run { background: rgba(245,158,11,0.18); color: #fbbf24; }
-    .b-err { background: rgba(244,63,94,0.18); color: #fb7185; }
-    .attach-note { font-size: 0.76rem; color: #34d399; display: none; }
-    .toast {
-      position: fixed; bottom: 18px; left: 18px; z-index: 999;
-      background: #0f172a; border: 1px solid var(--emerald); color: #fff;
-      padding: 10px 16px; border-radius: 12px; font-size: 0.86rem; display: none;
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BarMX Dual Control — لوحة التحكم والطرفية</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="icon" type="image/svg+xml" href="./logo.svg" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./barmx-theme.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{--card:#fff;--border:rgba(15,118,110,.16);--text:#0f172a;--muted:#64748b;--primary:#0f766e;--ok:#15803d;--ok-bg:#dcfce7;--warn:#b45309;--warn-bg:#fef3c7;--bad:#b91c1c;--bad-bg:#fee2e2}
+    *{box-sizing:border-box}body{margin:0;font-family:"Tajawal","Inter",sans-serif;color:var(--text);min-height:100vh}
+    .layout{display:grid;grid-template-columns:255px 1fr;min-height:100vh}
+    @media(max-width:860px){.layout{grid-template-columns:1fr}aside.side{position:fixed;right:-275px;top:0;bottom:0;width:260px;z-index:900;transition:right .2s ease}aside.side.open{right:0}.mob-bar{display:flex!important}}
+    aside.side{background:linear-gradient(180deg,#0f172a,#0f3f3c);color:#f8fafc;padding:18px 14px;display:flex;flex-direction:column;gap:6px}
+    .side-brand{display:flex;align-items:center;gap:10px;padding:6px 8px 14px;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:8px;color:#fff;text-decoration:none}
+    .side-brand img{width:34px;height:34px;border-radius:9px}.side-brand small{font-size:.72rem;color:#99f6e4;display:block}
+    .nav-btn{width:100%;text-align:right;background:transparent;color:#cbd5e1;border:none;border-radius:10px;padding:10px 12px;font-family:inherit;font-size:.9rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px}
+    .nav-btn.active{background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff}
+    .side-foot{margin-top:auto;padding-top:12px;border-top:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;gap:6px}.side-foot a{color:#99f6e4;text-decoration:none;font-size:.8rem;padding:4px 8px}
+    .mob-bar{display:none;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#0f172a,#0f766e);color:#fff;padding:10px 14px;position:sticky;top:0;z-index:800}
+    main{padding:20px;max-width:1040px;width:100%}.top-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}.top-row h1{margin:0;font-size:1.3rem}
+    .btn{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;border:none;border-radius:10px;padding:8px 14px;font-family:inherit;font-weight:700;font-size:.84rem;cursor:pointer;text-decoration:none}
+    .btn.secondary{background:#fff;color:var(--text);border:1px solid var(--border);box-shadow:none!important}.btn.danger{background:var(--bad-bg);color:var(--bad);border:1px solid #fecaca;box-shadow:none!important}.btn.sm{padding:5px 10px;font-size:.78rem}
+    .card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:0 8px 24px rgba(15,23,42,.05);margin-bottom:16px}
+    .pane{display:none}.pane.active{display:block}.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+    .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.73rem;font-weight:700}.b-ok{background:var(--ok-bg);color:var(--ok)}.b-warn{background:var(--warn-bg);color:var(--warn)}.b-bad{background:var(--bad-bg);color:var(--bad)}
+    input,textarea{width:100%;padding:9px 11px;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;font-size:.88rem}
+    label.fl{display:block;font-size:.78rem;font-weight:700;color:var(--muted);margin:9px 0 4px}
+    .prov-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:11px;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:8px;background:#f8fafc}
+    .prov-meta{font-size:.78rem;color:var(--muted);direction:ltr;text-align:left}
+    .term-wrap{background:#0b1220;color:#a7f3d0;border-radius:14px;padding:14px;font-family:ui-monospace,Menlo,monospace;direction:ltr;text-align:left}
+    .term-out{min-height:200px;max-height:340px;overflow-y:auto;white-space:pre-wrap;font-size:.82rem;background:rgba(255,255,255,.04);padding:8px;border-radius:8px;margin-bottom:10px}
+    .term-in{background:#111b2e;color:#e2e8f0;border:1px solid #1e3a5f;font-family:inherit}
+    #toast{position:fixed;left:18px;bottom:18px;background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;font-size:.84rem;font-weight:700;display:none;z-index:999}
+  </style>
 </head>
 <body>
-  <div id="adminGate" style="position:fixed;inset:0;z-index:9999;background:rgba(5,8,17,0.96);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;padding:24px;">
-    <div style="max-width:420px;width:100%;background:#0f172a;border:1px solid rgba(148,163,184,0.22);border-radius:18px;padding:28px;text-align:center;">
-      <div style="font-size:2.1rem;margin-bottom:8px;">🎛️</div>
-      <h2 style="margin:0 0 8px;font-size:1.3rem;">صفحة التحكم المزدوج — BarMX & أثر</h2>
-      <p id="gateMsg" style="margin:0 0 20px;color:#94a3b8;font-size:0.9rem;line-height:1.6;">سجّل الدخول بحساب Google الأدمن لفتح المعاينة المشتركة وغرفة الأوامر الذكية.</p>
-      <button onclick="loginWithGoogle()" class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;">🔐 تسجيل الدخول بحساب Google</button>
-    </div>
+  <div class="mob-bar"><strong>BarMX Dual Control</strong><button class="btn sm secondary" onclick="document.getElementById('bmxSide').classList.toggle('open')">☰ الأقسام</button></div>
+  <div class="layout">
+    <aside class="side" id="bmxSide">
+      <a class="side-brand" href="/"><img src="./logo.svg" alt="BarMX" /><div><strong>Dual Control</strong><small>خفيف · قسم واحد بكل مرة</small></div></a>
+      <button class="nav-btn active" data-pane="p-overview" onclick="openPane(this)">📊 نظرة عامة والاتصال</button>
+      <button class="nav-btn" data-pane="p-decisions" onclick="openPane(this)">📥 طابور القرارات</button>
+      <button class="nav-btn" data-pane="p-rules" onclick="openPane(this)">✍️ قواعد أسلوبي</button>
+      <button class="nav-btn" data-pane="p-knowledge" onclick="openPane(this)">🗄️ خزنة الأكواد</button>
+      <button class="nav-btn" data-pane="p-providers" onclick="openPane(this)">⚙️ إعدادات الشات والبروفايدرز</button>
+      <button class="nav-btn" data-pane="p-terminal" onclick="openPane(this)">💻 الطرفية والبرمجة</button>
+      <div class="side-foot"><a href="/status">↗ Status</a><a href="/admin">↗ Admin</a><a href="/chat">↗ Chat</a><a href="/shop">↗ Shop</a></div>
+    </aside>
+    <main>
+      <div class="top-row"><h1 id="paneTitle">📊 نظرة عامة والاتصال</h1><div style="display:flex;gap:8px;align-items:center"><span id="authBadge" class="badge b-warn">غير مسجل</span><button id="authBtn" class="btn sm" onclick="toggleAuth()">دخول Google</button></div></div>
+      <section id="p-overview" class="pane active"><div class="grid-2">
+        <div class="card"><h3 style="margin:0 0 8px">Supabase &amp; Command Center</h3><p id="cmdStatus" style="margin:0 0 12px;color:var(--muted);font-size:.88rem">اضغط فحص الاتصال للتأكد من صلاحية الـ JWT.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" onclick="checkBackend()">🩺 فحص الخادم</button><button class="btn sm secondary" onclick="loadBrain()">↻ تحديث</button></div></div>
+        <div class="card"><h3 style="margin:0 0 8px">البروفايدرز المحفوظين</h3><div id="ovProvCount" style="font-size:1.5rem;font-weight:800;color:var(--primary)">0</div><p style="margin:4px 0 10px;color:var(--muted);font-size:.84rem">إضافة / تعديل / حذف / اختبار مباشر.</p><button class="btn sm secondary" onclick="openPane(document.querySelector('[data-pane=p-providers]'))">إدارة ←</button></div>
+      </div></section>
+      <section id="p-decisions" class="pane"><div class="card"><div style="display:flex;justify-content:space-between;margin-bottom:10px"><strong>طابور القرارات</strong><button class="btn sm" onclick="loadBrain()">↻ تحميل</button></div><div id="decisionsList" style="color:var(--muted)">سجّل دخول عبر Google واضغط تحميل.</div></div></section>
+      <section id="p-rules" class="pane"><div class="card"><div style="display:flex;gap:8px;margin-bottom:12px"><input id="newRuleInput" placeholder="قاعدة جديدة..." /><button class="btn sm" onclick="addRule()">إضافة</button></div><div id="rulesList" style="color:var(--muted)">لا توجد بيانات بعد.</div></div></section>
+      <section id="p-knowledge" class="pane"><div class="card"><div id="knowledgeList" style="color:var(--muted)">سجّل دخول واضغط تحديث.</div></div></section>
+      <section id="p-providers" class="pane">
+        <div class="card">
+          <h3 style="margin:0 0 8px">⚙️ إعدادات الشات — إدارة البروفايدرز</h3>
+          <div class="grid-2"><div><label class="fl">الاسم</label><input id="pvName" placeholder="Groq Main" /></div><div><label class="fl">الموديل</label><input id="pvModel" placeholder="openai/gpt-oss-120b" dir="ltr" /></div></div>
+          <label class="fl">Base URL</label><input id="pvUrl" placeholder="https://api.groq.com/openai/v1/chat/completions" dir="ltr" />
+          <label class="fl">API Key (محفوظ محلياً فقط)</label><input id="pvKey" type="password" placeholder="gsk_... / sk-..." dir="ltr" /><input id="pvEditId" type="hidden" />
+          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn sm" onclick="saveProvider()">💾 حفظ</button><button class="btn sm secondary" onclick="presetProvider('groq')">Groq</button><button class="btn sm secondary" onclick="presetProvider('openrouter')">OpenRouter</button><button class="btn sm secondary" onclick="presetProvider('openai')">OpenAI</button><button class="btn sm secondary" onclick="clearProviderForm()">إلغاء</button></div>
+        </div>
+        <div class="card"><div id="provList"></div></div>
+      </section>
+      <section id="p-terminal" class="pane"><div class="card"><div class="term-wrap"><div id="termOut" class="term-out">BarMX Terminal ready. Type: help | providers | ping URL | gh | js EXPR | clear&#10;</div><textarea id="termIn" class="term-in" rows="3" placeholder="ping https://barmx.com"></textarea><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn sm" onclick="runTerm()">▶ تنفيذ</button><button class="btn sm secondary" onclick="runQuick('providers')">البروفايدرز</button><button class="btn sm secondary" onclick="runQuick('gh')">GitHub</button><button class="btn sm secondary" onclick="document.getElementById('termOut').textContent=''">مسح</button></div></div></div></section>
+    </main>
   </div>
-
-  <header class="topbar">
-    <div class="brand"><span class="dot"></span> التحكم المزدوج — BarMX & أثر</div>
-    <div class="nav-actions">
-      <button class="btn" onclick="refreshAll()">🔄 تحديث الحالة</button>
-      <button class="btn" id="userBadge" onclick="signOutAdmin()">👤 الأدمن</button>
-    </div>
-  </header>
-
-  <main class="layout">
-    <!-- Left: Dual Control Browser Preview -->
-    <section class="panel">
-      <div class="panel-title">
-        <span>🌐 نافذة المعاينة والتحكم المشترك</span>
-        <a id="openExtBtn" class="btn" href="/audit" target="_blank">↗️ فتح خارجي</a>
-      </div>
-      <div class="chips">
-        <button class="chip" onclick="loadFrame('/audit')">🍸 /audit</button>
-        <button class="chip" onclick="loadFrame('/app.html')">📱 تطبيق JIGGER</button>
-        <button class="chip" onclick="loadFrame('/')">🏠 الرئيسية</button>
-        <button class="chip" onclick="loadFrame('/status')">📊 الحالة</button>
-        <button class="chip" onclick="loadFrame('/workspace')">🚀 مساحة العمل</button>
-      </div>
-      <div class="url-bar">
-        <input id="urlInput" class="url-input" value="/audit" onkeydown="if(event.key==='Enter') loadFrame()" />
-        <button class="btn btn-primary" onclick="loadFrame()">انتقال</button>
-      </div>
-      <div class="frame-wrap">
-        <iframe id="previewFrame" src="/audit" title="Shared Preview"></iframe>
-      </div>
-
-      <div class="panel-title" style="margin-top:4px;"><span>⚡ تشغيل GitHub Actions مباشرة</span></div>
-      <div class="grid-launch">
-        <button class="launch-btn" onclick="dispatchWf('athar-shorts.yml','شورتس أثر')"><b>🌙 شورتس أثر (أنمي)</b><span>athar-shorts.yml</span></button>
-        <button class="launch-btn" onclick="dispatchWf('athar-daily-story.yml','قصة أثر 1080p')"><b>📖 قصة أثر الطويلة</b><span>athar-daily-story.yml</span></button>
-        <button class="launch-btn" onclick="dispatchWf('barmx-jigger-reels.yml','ريلز BarMX')"><b>🍸 ريلز BarMX + /audit</b><span>barmx-jigger-reels.yml</span></button>
-        <button class="launch-btn" onclick="dispatchWf('revenue-hunter-daily.yml','رصد فرص الدخل')"><b>💰 رصد فرص الدخل</b><span>revenue-hunter-daily.yml</span></button>
-        <button class="launch-btn" onclick="dispatchWf('team-ops-research.yml','الأبحاث والمحاسبة')"><b>📊 الأبحاث والمحاسبة</b><span>team-ops-research.yml</span></button>
-        <button class="launch-btn" onclick="dispatchWf('deploy-cloudflare.yml','نشر الموقع')"><b>🌐 نشر Cloudflare Pages</b><span>deploy-cloudflare.yml</span></button>
-      </div>
-    </section>
-
-    <!-- Right: AI Command Console + File Context + Live Runs -->
-    <section class="panel">
-      <div class="panel-title">
-        <span>🤖 وحدة الأوامر المشتركة (Gemini + Groq + OpenRouter مجاني)</span>
-        <span style="font-size:0.76rem;color:var(--muted);" id="chatStatus">متصل</span>
-      </div>
-      <div class="chips">
-        <button class="chip" onclick="quickAsk('اعطني ملخص حالة القنوات والعمل اليوم')">📊 ملخص اليوم</button>
-        <button class="chip" onclick="quickAsk('شو وضع آخر تشغيلات شورتس أثر؟')">🎬 فحص أثر</button>
-        <button class="chip" onclick="quickAsk('اقترح خطة بيع فورية لـ BarMX و Getly اليوم')">💡 خطة مبيعات</button>
-      </div>
-      <div class="chat-box" id="chatBox">
-        <div class="msg msg-a">أهلاً بك في صفحة التحكم المزدوج! يمكنك معاينة صفحاتك على اليمين وإرسال الأوامر أو إرفاق أي ملف نصي/برمجي مباشرة هنا لتحليله وتنفيذه.</div>
-      </div>
-      <div id="attachNote" class="attach-note"></div>
-      <div class="chat-input-row">
-        <input type="file" id="fileInput" style="display:none" accept=".txt,.md,.json,.html,.js,.ts,.py,.yml,.yaml,.csv" onchange="handleFileSelect(event)" />
-        <button class="btn" onclick="document.getElementById('fileInput').click()">📎 ملف</button>
-        <input id="chatInput" class="chat-input" placeholder="اكتب أمرك أو سؤالك هنا..." onkeydown="if(event.key==='Enter') sendChat()" />
-        <button class="btn btn-primary" onclick="sendChat()">إرسال</button>
-      </div>
-
-      <div class="panel-title" style="margin-top:4px;"><span>⚙️ آخر تشغيلات GitHub Actions</span></div>
-      <div class="list" id="runsList"></div>
-
-      <div class="panel-title" style="margin-top:4px;"><span>📒 سجل الإنتاج (production_ledger)</span></div>
-      <div class="list" id="ledgerList"></div>
-    </section>
-
-    <section class="panel brain-panel">
-      <div class="panel-title">
-        <span>🧠 العقل الذاتي وتعلّم الأسلوب</span>
-        <button class="btn btn-primary" type="button" data-brain-action="run-cycle">▶️ تشغيل دورة التعلّم</button>
-      </div>
-      <div class="brain-tabs" role="tablist" aria-label="أقسام العقل الذاتي">
-        <button class="brain-tab active" type="button" role="tab" aria-selected="true" data-brain-tab="decisions">📥 طابور القرارات</button>
-        <button class="brain-tab" type="button" role="tab" aria-selected="false" data-brain-tab="rules">✍️ قواعد أسلوبي</button>
-        <button class="brain-tab" type="button" role="tab" aria-selected="false" data-brain-tab="knowledge">🗄️ خزنة الأكواد والمعلومات</button>
-      </div>
-      <div id="brainContent" class="brain-content" role="tabpanel">
-        <div style="color:var(--muted);font-size:0.84rem;">جارٍ تحميل حالة العقل الذاتي...</div>
-      </div>
-    </section>
-  </main>
-
-  <div id="toast" class="toast"></div>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <div id="toast"></div>
   <script>
-    const SUPA_URL = "https://gwhwevsjfrqewvoeaquz.supabase.co";
-    const SUPA_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd3aHdldnNqZnJxZXd2b2VhcXV6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMTU1NjMsImV4cCI6MjExMjY5MTU2M30.z4OD5mPZ_EN0Zn9jVMFXaWODeFMIJRrw28MhSsIkeiU";
-    const CMD_URL = `${SUPA_URL}/functions/v1/command-center`;
-    const ADMIN_EMAILS = new Set(["abedrefaiy5@gmail.com", "abedrefaiy63627@gmail.com"]);
-    const sbClient = window.supabase ? window.supabase.createClient(SUPA_URL, SUPA_KEY) : null;
-
-    let userToken = "";
-    let sessionId = null;
-    let chatHistory = [];
-    let attachedFileText = "";
-    let attachedFileName = "";
-    let brainState = { decisions: [], rules: [], knowledge: [] };
-    let activeBrainTab = "decisions";
-
-    function escapeHtml(value) {
-      return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[char]));
-    }
-
-    function toast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.style.display = "block";
-      setTimeout(() => { t.style.display = "none"; }, 3500);
-    }
-
-    function loadFrame(url) {
-      const target = (url || document.getElementById("urlInput").value || "").trim();
-      if (!target) return;
-      document.getElementById("urlInput").value = target;
-      document.getElementById("previewFrame").src = target;
-      document.getElementById("openExtBtn").href = target;
-    }
-
-    function handleFileSelect(ev) {
-      const f = ev.target.files && ev.target.files[0];
-      if (!f) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        attachedFileText = String(reader.result || "").slice(0, 12000);
-        attachedFileName = f.name;
-        const note = document.getElementById("attachNote");
-        note.textContent = `📎 مرفق جاهز للإرسال: ${f.name} (${attachedFileText.length} حرف)`;
-        note.style.display = "block";
-      };
-      reader.readAsText(f);
-    }
-
-    async function loginWithGoogle() {
-      if (!sbClient) return;
-      await sbClient.auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo: window.location.origin + window.location.pathname },
-      });
-    }
-
-    async function signOutAdmin() {
-      if (sbClient && confirm("تسجيل الخروج من صفحة التحكم المزدوج؟")) {
-        await sbClient.auth.signOut();
-        location.reload();
-      }
-    }
-
-    async function callCmd(payload) {
-      const { data, error } = await sbClient.auth.getSession();
-      if (error) throw error;
-      userToken = data.session?.access_token || "";
-
-      const res = await fetch(CMD_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": SUPA_KEY,
-          ...(userToken ? { "Authorization": "Bearer " + userToken } : {}),
-        },
-        body: JSON.stringify(payload),
-      });
-      return await res.json().catch(() => ({}));
-    }
-
-    async function refreshAll() {
-      const data = await callCmd({ action: "get_brain_state" });
-      if (!data.ok) {
-        toast("⚠️ " + (data.error || "تعذر التحديث"));
-        return;
-      }
-      const runsEl = document.getElementById("runsList");
-      runsEl.innerHTML = (data.workflows || []).slice(0, 8).map(r => {
-        const cls = r.conclusion === "success" ? "b-ok" : (r.status === "in_progress" || r.status === "queued") ? "b-run" : "b-err";
-        const label = r.conclusion || r.status;
-        return `<div class="row">
-          <div><b>${escapeHtml(r.workflow_name || r.name)}</b><div style="font-size:0.74rem;color:var(--muted)">#${escapeHtml(r.id)}</div></div>
-          <a class="badge ${cls}" href="${escapeHtml(r.html_url)}" target="_blank" rel="noopener" style="text-decoration:none">${escapeHtml(label)}</a>
-        </div>`;
-      }).join("") || '<div style="color:var(--muted);font-size:0.84rem;">لا توجد تشغيلات حديثة</div>';
-
-      const ledEl = document.getElementById("ledgerList");
-      ledEl.innerHTML = (data.ledger || []).slice(0, 8).map(item => `
-        <div class="row">
-          <div><b>${escapeHtml(item.task_title || item.project || "مهمة")}</b><div style="font-size:0.74rem;color:var(--muted)">${escapeHtml(item.project || "")} • ${escapeHtml(item.department || "")}</div></div>
-          <span class="badge ${item.status === "published" || item.status === "approved" ? "b-ok" : "b-run"}">${escapeHtml(item.status || "pending")}</span>
-        </div>
-      `).join("") || '<div style="color:var(--muted);font-size:0.84rem;">السجل فارغ</div>';
-      brainState = {
-        decisions: Array.isArray(data.decisions) ? data.decisions : [],
-        rules: Array.isArray(data.rules) ? data.rules : [],
-        knowledge: Array.isArray(data.knowledge) ? data.knowledge : [],
-      };
-      renderBrainTab();
-    }
-
-    function showBrainTab(tab) {
-      activeBrainTab = tab;
-      document.querySelectorAll("[data-brain-tab]").forEach(button => {
-        const selected = button.dataset.brainTab === tab;
-        button.classList.toggle("active", selected);
-        button.setAttribute("aria-selected", String(selected));
-      });
-      renderBrainTab();
-    }
-
-    function renderBrainTab() {
-      const content = document.getElementById("brainContent");
-      if (!content) return;
-      if (activeBrainTab === "decisions") {
-        const pending = brainState.decisions.filter(item => item.status === "pending");
-        content.innerHTML = pending.map(item => `
-          <article class="brain-item">
-            <div class="panel-title"><span>${escapeHtml(item.title)}</span><span class="badge b-run">${escapeHtml(item.priority || "normal")}</span></div>
-            <p>${escapeHtml(item.description)}</p>
-            ${item.rationale ? `<p><b>السبب:</b> ${escapeHtml(item.rationale)}</p>` : ""}
-            <input class="brain-input" data-resolution-note placeholder="ملاحظة عند الرفض أو التعديل (مطلوبة)" aria-label="ملاحظة القرار" />
-            <div class="brain-item-actions">
-              <button class="btn btn-primary" type="button" data-brain-action="resolve" data-id="${escapeHtml(item.id)}" data-resolution="approved">✅ موافقة</button>
-              <button class="btn btn-danger" type="button" data-brain-action="resolve" data-id="${escapeHtml(item.id)}" data-resolution="rejected" data-title="${escapeHtml(item.title)}" data-description="${escapeHtml(item.description)}">❌ رفض</button>
-              <button class="btn" type="button" data-brain-action="resolve" data-id="${escapeHtml(item.id)}" data-resolution="modified" data-title="${escapeHtml(item.title)}" data-description="${escapeHtml(item.description)}">✏️ تعديل وموافقة</button>
-            </div>
-          </article>
-        `).join("") || '<div style="color:var(--muted);font-size:0.84rem;">لا توجد قرارات بانتظار الموافقة.</div>';
-        return;
-      }
-
-      if (activeBrainTab === "rules") {
-        content.innerHTML = `
-          <div class="brain-form">
-            <input class="brain-input" id="newRuleInput" maxlength="2000" placeholder="أضف قاعدة أسلوب أو تفضيل جديد..." />
-            <button class="btn btn-primary" type="button" data-brain-action="save-rule">حفظ القاعدة</button>
-          </div>
-          ${brainState.rules.map(rule => `
-            <article class="brain-item" data-rule-row="${escapeHtml(rule.id)}">
-              <textarea class="brain-textarea" data-rule-edit aria-label="نص القاعدة">${escapeHtml(rule.rule)}</textarea>
-              <div class="brain-item-actions">
-                <span class="badge ${rule.enabled ? "b-ok" : "b-err"}">${rule.enabled ? "مفعّلة" : "متوقفة"} · ${escapeHtml(rule.source || "user")}</span>
-                <button class="btn" type="button" data-brain-action="update-rule" data-id="${escapeHtml(rule.id)}">حفظ التعديل</button>
-                <button class="btn" type="button" data-brain-action="toggle-rule" data-id="${escapeHtml(rule.id)}" data-enabled="${!rule.enabled}">${rule.enabled ? "إيقاف" : "تفعيل"}</button>
-              </div>
-            </article>
-          `).join("") || '<div style="color:var(--muted);font-size:0.84rem;">لا توجد قواعد محفوظة بعد.</div>'}`;
-        return;
-      }
-
-      content.innerHTML = `
-        <div class="brain-form">
-          <input class="brain-input" id="newKnowledgeTitle" maxlength="180" placeholder="عنوان المعلومة أو الملف" />
-          <input class="brain-input" id="newKnowledgeCategory" maxlength="80" placeholder="التصنيف (اختياري)" />
-          <textarea class="brain-textarea" id="newKnowledgeContent" maxlength="20000" placeholder="ألصق الكود أو المعلومات التي تريد حفظها..."></textarea>
-          <button class="btn btn-primary" type="button" data-brain-action="save-knowledge">حفظ في الخزنة</button>
-        </div>
-        ${brainState.knowledge.map(item => `
-          <article class="brain-item">
-            <div class="panel-title"><span>${escapeHtml(item.title)}</span><span class="badge">${escapeHtml(item.category || "general")}</span></div>
-            <p>${escapeHtml(item.content)}</p>
-            <div class="brain-item-actions"><button class="btn btn-danger" type="button" data-brain-action="delete-knowledge" data-id="${escapeHtml(item.id)}">حذف</button></div>
-          </article>
-        `).join("") || '<div style="color:var(--muted);font-size:0.84rem;">الخزنة فارغة.</div>'}`;
-    }
-
-    async function handleBrainAction(event) {
-      const button = event.target.closest("[data-brain-action]");
-      if (!button) return;
-      const action = button.dataset.brainAction;
-      try {
-        let result;
-        if (action === "run-cycle") {
-          button.disabled = true;
-          toast("⏳ جارٍ تحليل القواعد والخزنة والتشغيلات...");
-          result = await callCmd({ action: "run_autonomous_cycle" });
-        } else if (action === "save-rule") {
-          result = await callCmd({ action: "save_rule", rule: document.getElementById("newRuleInput").value.trim() });
-        } else if (action === "update-rule") {
-          const rule = button.closest("[data-rule-row]").querySelector("[data-rule-edit]").value.trim();
-          result = await callCmd({ action: "save_rule", id: button.dataset.id, rule });
-        } else if (action === "toggle-rule") {
-          result = await callCmd({ action: "toggle_rule", id: button.dataset.id, enabled: button.dataset.enabled === "true" });
-        } else if (action === "save-knowledge") {
-          result = await callCmd({
-            action: "save_knowledge",
-            title: document.getElementById("newKnowledgeTitle").value.trim(),
-            category: document.getElementById("newKnowledgeCategory").value.trim(),
-            content: document.getElementById("newKnowledgeContent").value.trim(),
-          });
-        } else if (action === "delete-knowledge") {
-          if (!confirm("حذف هذه المعلومة من الخزنة؟")) return;
-          result = await callCmd({ action: "delete_knowledge", id: button.dataset.id });
-        } else if (action === "resolve") {
-          const resolution = button.dataset.resolution;
-          const row = button.closest(".brain-item");
-          const note = row.querySelector("[data-resolution-note]").value.trim();
-          if (resolution !== "approved" && !note) {
-            toast("⚠️ أضف ملاحظة توضح سبب الرفض أو التعديل");
-            return;
-          }
-          const payload = { action: "resolve_decision", id: button.dataset.id, resolution, note };
-          if (resolution === "modified") {
-            payload.updated_title = prompt("العنوان المعدّل:", button.dataset.title || "");
-            payload.updated_description = prompt("الوصف المعدّل:", button.dataset.description || "");
-            if (payload.updated_title === null || payload.updated_description === null) return;
-          }
-          result = await callCmd(payload);
-        }
-        if (!result?.ok) throw new Error(result?.error || "تعذر تنفيذ الإجراء");
-        if (result.notification_errors?.length) {
-          toast("⚠️ حُفظت القرارات لكن فشل تنبيه تيليغرام: " + result.notification_errors.join("، "));
-        } else {
-          toast("✅ تم الحفظ");
-        }
-        await refreshAll();
-      } catch (error) {
-        toast("⚠️ " + (error.message || "تعذر تنفيذ الإجراء"));
-      } finally {
-        button.disabled = false;
-      }
-    }
-
-    async function dispatchWf(wf, label) {
-      toast("⏳ جاري إرسال أمر تشغيل: " + label);
-      const res = await callCmd({ action: "dispatch_workflow", workflow: wf });
-      if (res.ok) {
-        toast("✅ بدأ تشغيل " + label);
-        setTimeout(refreshAll, 2500);
-      } else {
-        toast("⚠️ " + (res.error || "فشل التشغيل"));
-      }
-    }
-
-    function appendMsg(role, text) {
-      const box = document.getElementById("chatBox");
-      const div = document.createElement("div");
-      div.className = "msg " + (role === "user" ? "msg-u" : "msg-a");
-      div.textContent = text;
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function quickAsk(text) {
-      document.getElementById("chatInput").value = text;
-      sendChat();
-    }
-
-    let latestBrowserState = null;
-
-    async function sendChat() {
-      const inp = document.getElementById("chatInput");
-      let rawCmd = inp.value.trim();
-      if (!rawCmd && !attachedFileText) return;
-      let cmd = rawCmd;
-      if (attachedFileText) {
-        cmd = (cmd || "حلّل هذا الملف:") + `\n\n--- محتوى الملف (${attachedFileName}) ---\n${attachedFileText}`;
-        attachedFileText = "";
-        attachedFileName = "";
-        document.getElementById("attachNote").style.display = "none";
-        document.getElementById("fileInput").value = "";
-      }
-      inp.value = "";
-      appendMsg("user", (rawCmd || cmd).slice(0, 600) + ((rawCmd || cmd).length > 600 ? "..." : ""));
-      document.getElementById("chatStatus").textContent = "يفكر...";
-
-      const syncBrowser = document.getElementById("sb-chat-sync")?.checked;
-      let payloadCmd = cmd;
-      if (syncBrowser) {
-        const ctx = latestBrowserState ? {
-          url: latestBrowserState.final_url || latestBrowserState.url,
-          title: latestBrowserState.title,
-          inputs: (latestBrowserState.inputs || []).slice(0, 10),
-          buttons: (latestBrowserState.buttons || []).slice(0, 12),
-          text_preview: (latestBrowserState.extract || "").slice(0, 1200),
-        } : { status: "ready", note: "لا توجد لقطة سابقة بعد، يمكنك فتح أي رابط يطلبه المستخدم." };
-        payloadCmd += `\n\n[سياق المتصفح السحابي الحالي]\n${JSON.stringify(ctx, null, 0)}\n` +
-          `[تعليمة]: إذا طلب المستخدم فتح رابط أو موقع أو البحث أو الضغط أو تعبئة حقل، أضف في آخر سطر من ردك:\n` +
-          `BROWSER_ACTION: {"url":"https://...","goal":"وصف المهمة","actions":[]}`;
-      }
-
-      let res;
-      try {
-        res = await callCmd({ command: payloadCmd, session_id: sessionId, history: chatHistory, concise: true });
-      } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        document.getElementById("chatStatus").textContent = "غير متصل";
-        appendMsg("assistant", "⚠️ تعذر الاتصال بمركز المحادثة: " + message);
-        return;
-      }
-      document.getElementById("chatStatus").textContent = res.provider_used || "متصل";
-      if (res.session_id) sessionId = res.session_id;
-      let reply = res.reply || res.error || "تعذر الرد";
-
-      const actionMatch = reply.match(/BROWSER_ACTION:\s*(\{[\s\S]*?\})/);
-      let triggered = false;
-      if (actionMatch) {
-        try {
-          const act = JSON.parse(actionMatch[1]);
-          reply = reply.replace(/BROWSER_ACTION:\s*\{[\s\S]*?\}/, "").trim() + "\n\n🚀 تم إرسال الأمر للمتصفح السحابي تلقائياً...";
-          if (act.url) document.getElementById("sb-url").value = act.url;
-          if (act.goal) document.getElementById("sb-goal").value = act.goal;
-          if (act.actions) document.getElementById("sb-actions").value = JSON.stringify(act.actions);
-          runSharedBrowser();
-          triggered = true;
-        } catch (e) {}
-      }
-      if (!triggered && syncBrowser && /(افتح|تصفح|ادخل|open|browse)/i.test(rawCmd)) {
-        const urlMatch = rawCmd.match(/https?:\/\/[^\s]+|(?:[a-z0-9-]+\.)+(?:com|dev|org|net|io|ai|co)(?:\/[^\s]*)?/i);
-        if (urlMatch) {
-          const u = urlMatch[0].startsWith("http") ? urlMatch[0] : "https://" + urlMatch[0];
-          document.getElementById("sb-url").value = u;
-          document.getElementById("sb-goal").value = rawCmd;
-          runSharedBrowser();
-          reply += `\n\n🚀 تم تشغيل المتصفح السحابي على ${u}`;
-        }
-      }
-
-      appendMsg("assistant", reply);
-      chatHistory.push({ role: "user", content: rawCmd || cmd }, { role: "assistant", content: reply });
-    }
-
-    (async function init() {
-      if (!sbClient) return;
-      sbClient.auth.onAuthStateChange((_event, session) => {
-        userToken = session?.access_token || "";
-      });
-      const { data: { session } } = await sbClient.auth.getSession();
-      if (session && session.user && ADMIN_EMAILS.has((session.user.email || "").toLowerCase())) {
-        userToken = session.access_token;
-        document.getElementById("adminGate").style.display = "none";
-        document.getElementById("userBadge").textContent = "👤 " + session.user.email.split("@")[0];
-        refreshAll();
-      } else if (session && session.user) {
-        document.getElementById("gateMsg").textContent = "هذا الحساب (" + session.user.email + ") غير مخول للوصول.";
-        await sbClient.auth.signOut();
-      }
-    })();
-
-    document.querySelectorAll("[data-brain-tab]").forEach(button => {
-      button.addEventListener("click", () => showBrainTab(button.dataset.brainTab));
-    });
-    document.getElementById("brainContent").addEventListener("click", handleBrainAction);
-    document.querySelector('[data-brain-action="run-cycle"]').addEventListener("click", handleBrainAction);
+    const SUPA_URL="https://gwhwevsjfrqewvoeaquz.supabase.co",SUPA_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd3aHdldnNqZnJxZXd2b2VhcXV6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMTU1NjMsImV4cCI6MjExMjY5MTU2M30.z4OD5mPZ_EN0Zn9jVMFXaWODeFMIJRrw28MhSsIkeiU",CMD_URL=`${SUPA_URL}/functions/v1/command-center`,sb=window.supabase?window.supabase.createClient(SUPA_URL,SUPA_KEY):null,PK="barmx_custom_providers";
+    const toast=m=>{const t=document.getElementById("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",3000)};
+    function openPane(b){document.querySelectorAll(".nav-btn,.pane").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.getElementById(b.dataset.pane).classList.add("active");document.getElementById("paneTitle").textContent=b.textContent;document.getElementById("bmxSide").classList.remove("open")}
+    async function refreshAuth(){if(!sb)return;const{data}=await sb.auth.getSession(),badge=document.getElementById("authBadge"),btn=document.getElementById("authBtn");if(data.session){badge.className="badge b-ok";badge.textContent=data.session.user.email||"مسجل";btn.textContent="خروج"}else{badge.className="badge b-warn";badge.textContent="غير مسجل";btn.textContent="دخول Google"}}
+    async function toggleAuth(){if(!sb)return;const{data}=await sb.auth.getSession();if(data.session){await sb.auth.signOut();refreshAuth()}else await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href}})}
+    async function callCmd(body){const{data}=await sb.auth.getSession();if(!data.session)throw new Error("سجّل دخول Google أولاً (401 بدون JWT)");const r=await fetch(CMD_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPA_KEY,"Authorization":"Bearer "+data.session.access_token},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"HTTP "+r.status);return j}
+    async function checkBackend(){const el=document.getElementById("cmdStatus");try{const r=await callCmd({action:"status"});el.innerHTML=`<span class="badge b-ok">متصل</span> ${r.provider_used||"command-center"}`}catch(e){el.innerHTML=`<span class="badge b-bad">تنبيه</span> ${e.message}`}}
+    async function loadBrain(){try{const d=await callCmd({action:"get_brain_state"});document.getElementById("decisionsList").innerHTML=(d.decisions||d.pending_decisions||[]).map(x=>`<div class="prov-row"><strong>${x.title||x.id}</strong></div>`).join("")||"لا توجد قرارات.";document.getElementById("rulesList").innerHTML=(d.rules||d.persona_rules||[]).map(r=>`<div class="prov-row">${r.rule||r.text||""}</div>`).join("")||"لا توجد قواعد.";document.getElementById("knowledgeList").innerHTML=(d.knowledge||[]).map(k=>`<div class="prov-row"><strong>${k.title||k.key||"item"}</strong></div>`).join("")||"الخزنة فارغة.";toast("✅ تم التحديث")}catch(e){toast("⚠️ "+e.message)}}
+    async function addRule(){const v=document.getElementById("newRuleInput").value.trim();if(!v)return;try{await callCmd({action:"save_rule",rule:v});document.getElementById("newRuleInput").value="";loadBrain()}catch(e){toast("⚠️ "+e.message)}}
+    const bmxProviders=()=>{try{return JSON.parse(localStorage.getItem(PK)||"[]")}catch{return[]}},setP=a=>{localStorage.setItem(PK,JSON.stringify(a));renderProviders()};
+    function presetProvider(t){const m={groq:["Groq","https://api.groq.com/openai/v1/chat/completions","openai/gpt-oss-120b"],openrouter:["OpenRouter","https://openrouter.ai/api/v1/chat/completions","meta-llama/llama-3.3-70b-instruct:free"],openai:["OpenAI","https://api.openai.com/v1/chat/completions","gpt-4o-mini"]}[t];pvName.value=m[0];pvUrl.value=m[1];pvModel.value=m[2]}
+    function clearProviderForm(){["pvName","pvModel","pvUrl","pvKey","pvEditId"].forEach(i=>document.getElementById(i).value="")}
+    function saveProvider(){const n=pvName.value.trim(),m=pvModel.value.trim(),u=pvUrl.value.trim(),k=pvKey.value.trim(),e=pvEditId.value;if(!n||!m||!u)return toast("أكمل الحقول");const a=bmxProviders();if(e){const i=a.findIndex(x=>x.id===e);if(i>=0)a[i]={id:e,name:n,model:m,url:u,key:k||a[i].key}}else a.push({id:"pv_"+Date.now(),name:n,model:m,url:u,key:k});setP(a);clearProviderForm();toast("✅ تم الحفظ")}
+    function editProvider(id){const p=bmxProviders().find(x=>x.id===id);if(!p)return;pvEditId.value=p.id;pvName.value=p.name;pvModel.value=p.model;pvUrl.value=p.url;pvKey.value=p.key||""}
+    function deleteProvider(id){setP(bmxProviders().filter(x=>x.id!==id));toast("🗑️ تم الحذف")}
+    async function testProvider(id){const p=bmxProviders().find(x=>x.id===id);if(!p)return;try{const r=await fetch(p.url,{method:"POST",headers:{"Content-Type":"application/json",...(p.key?{Authorization:"Bearer "+p.key}:{})},body:JSON.stringify({model:p.model,messages:[{role:"user",content:"OK"}],max_tokens:5})});toast(r.ok?"✅ "+p.name+" شغال!":"⚠️ HTTP "+r.status)}catch(e){toast("⚠️ "+e.message)}}
+    function renderProviders(){const a=bmxProviders();ovProvCount.textContent=a.length;provList.innerHTML=a.length?a.map(p=>`<div class="prov-row"><div><strong>${p.name}</strong> <span class="badge b-ok">${p.model}</span><div class="prov-meta">${p.url} · ${p.key?"••••"+p.key.slice(-4):"no key"}</div></div><div style="display:flex;gap:6px"><button class="btn sm secondary" onclick="testProvider('${p.id}')">اختبار</button><button class="btn sm secondary" onclick="editProvider('${p.id}')">تعديل</button><button class="btn sm danger" onclick="deleteProvider('${p.id}')">حذف</button></div></div>`).join(""):"لا يوجد بروفايدرز محفوظين بعد."}
+    function tLog(t){const o=termOut;o.textContent+=t+"\n";o.scrollTop=o.scrollHeight}function runQuick(c){termIn.value=c;runTerm()}
+    async function runTerm(){const r=termIn.value.trim();if(!r)return;tLog("> "+r);if(r==="clear")termOut.textContent="";else if(r==="help")tLog("Commands: providers | ping URL | gh | js EXPR | clear");else if(r==="providers")tLog(JSON.stringify(bmxProviders().map(p=>({name:p.name,model:p.model,url:p.url,hasKey:!!p.key})),null,2));else if(r==="gh"){const d=await(await fetch("https://api.github.com/repos/abdulrahmanalrefaiy/jigger/actions/runs?per_page=5")).json();(d.workflow_runs||[]).forEach(x=>tLog(`[${x.status}/${x.conclusion||"-"}] ${x.name}`))}else if(r.startsWith("ping ")){const u=r.slice(5).trim(),t=performance.now();try{await fetch(u,{mode:"no-cors",cache:"no-store"});tLog(`OK ${Math.round(performance.now()-t)}ms: ${u}`)}catch(e){tLog("ERR "+e.message)}}else if(r.startsWith("js ")){try{tLog(String(eval(r.slice(3))))}catch(e){tLog("ERR "+e.message)}}else tLog("Type: help")}
+    refreshAuth();renderProviders();if(sb)sb.auth.onAuthStateChange(()=>refreshAuth());
   </script>
-
-<section id="shared-browser-panel" style="margin:20px 0;padding:16px;border:1px solid #334155;border-radius:12px;background:#0f172a;color:#f8fafc;direction:rtl">
-  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
-    <h3 style="margin:0">🌐 المتصفح السحابي المشترك (تصفح مزدوج مع المحادثة)</h3>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-      <label style="font-size:12px;color:#93c5fd;display:flex;align-items:center;gap:4px;cursor:pointer">
-        <input id="sb-chat-sync" type="checkbox" checked> ربط مع المحادثة
-      </label>
-      <button onclick="loadBrowserSnapshot()" style="padding:6px 12px;border-radius:8px;background:#334155;color:#fff;border:none;cursor:pointer">🔄 تحديث اللقطة</button>
-      <a id="sb-ext-link" href="https://barmx.com" target="_blank" rel="noopener" style="padding:6px 12px;border-radius:8px;background:#1e293b;color:#93c5fd;text-decoration:none;border:1px solid #475569">↗️ فتح بتبويب</a>
-    </div>
-  </div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-    <input id="sb-url" value="https://barmx.com" placeholder="أي رابط خارجي (مثال: https://news.ycombinator.com)" style="flex:1;min-width:220px;padding:8px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff">
-    <input id="sb-goal" placeholder="المهمة للذكاء الاصطناعي (مثال: ابحث عن BarMX أو افحص الصفحة)" style="flex:2;min-width:240px;padding:8px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff">
-    <button onclick="runSharedBrowser()" style="padding:8px 14px;border-radius:8px;background:#2563eb;color:#fff;border:none;cursor:pointer;font-weight:bold">🚀 تشغيل المتصفح</button>
-  </div>
-  <textarea id="sb-actions" rows="2" placeholder='أوامر يدوية اختيارية JSON، أو اضغط على أي حقل/زر بالأسفل لإضافته تلقائياً' style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#cbd5e1;font-family:monospace;font-size:12px;margin-bottom:10px"></textarea>
-  <div id="sb-meta" style="font-size:13px;color:#94a3b8;margin-bottom:8px">بانتظار تحميل آخر لقطة...</div>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;align-items:start">
-    <img id="sb-img" src="/public/browser_state/browser_latest.png" onerror="this.style.display='none'" style="width:100%;border-radius:8px;border:1px solid #334155">
-    <div style="background:#1e293b;padding:10px;border-radius:8px;border:1px solid #334155;max-height:420px;overflow:auto;font-size:12px">
-      <div style="font-weight:bold;margin-bottom:6px;color:#38bdf8">📋 اضغط على حقل أو زر لإضافته للأوامر:</div>
-      <div id="sb-dom" style="margin-bottom:8px;color:#e2e8f0"></div>
-      <pre id="sb-extract" style="white-space:pre-wrap;color:#cbd5e1;margin:0;font-family:inherit"></pre>
-    </div>
-  </div>
-</section>
-<script>
-function addQuickAction(type, selector) {
-  let list = [];
-  try { list = JSON.parse(document.getElementById("sb-actions").value || "[]"); } catch (e) { list = []; }
-  if (!Array.isArray(list)) list = [];
-  if (type === "fill") {
-    const val = prompt("أدخل النص المطلوب كتابته في " + selector + ":", "");
-    if (val === null) return;
-    list.push({ type: "fill", selector, value: val });
-  } else {
-    list.push({ type: "click", selector });
-  }
-  document.getElementById("sb-actions").value = JSON.stringify(list);
-}
-async function runSharedBrowser() {
-  const url = (document.getElementById("sb-url").value || "").trim() || "https://barmx.com";
-  const goal = (document.getElementById("sb-goal").value || "").trim() || "فحص الصفحة واستخراج العناصر";
-  const actions = (document.getElementById("sb-actions").value || "[]").trim() || "[]";
-  document.getElementById("sb-ext-link").href = url;
-  toast("⏳ جاري تشغيل المتصفح السحابي على: " + url);
-  const res = await callCmd({ action: "dispatch_workflow", workflow: "shared-browser.yml", inputs: { url, goal, actions } });
-  if (res.ok) {
-    toast("✅ بدأ المتصفح السحابي، اضغط تحديث اللقطة بعد ~25 ثانية");
-    setTimeout(loadBrowserSnapshot, 25000);
-  } else {
-    toast("⚠️ " + (res.error || "فشل التشغيل"));
-  }
-}
-async function loadBrowserSnapshot() {
-  const img = document.getElementById("sb-img");
-  img.style.display = "block";
-  img.src = "/public/browser_state/browser_latest.png?t=" + Date.now();
-  try {
-    const r = await fetch("/public/browser_state/browser_report.json?t=" + Date.now());
-    if (!r.ok) return;
-    const d = await r.json();
-    latestBrowserState = d;
-    document.getElementById("sb-meta").textContent = `🔗 ${d.final_url || d.url} | 📄 ${d.title || "-"} | 🕒 ${d.updated_at || ""}`;
-    document.getElementById("sb-ext-link").href = d.final_url || d.url || "#";
-    const ins = (d.inputs || []).slice(0, 10).map(i => `<button type="button" onclick='addQuickAction("fill", ${JSON.stringify(i.selector)})' style="background:#0f172a;color:#e2e8f0;padding:3px 7px;margin:2px;border-radius:4px;border:1px solid #475569;cursor:pointer;font-size:11px">✏️ ${escapeHtml(i.placeholder || i.name || i.selector)}</button>`).join("");
-    const btns = (d.buttons || []).filter(b => b.selector).slice(0, 10).map(b => `<button type="button" onclick='addQuickAction("click", ${JSON.stringify(b.selector)})' style="background:#0f172a;color:#93c5fd;padding:3px 7px;margin:2px;border-radius:4px;border:1px solid #3b82f6;cursor:pointer;font-size:11px">🖱️ ${escapeHtml(b.text || b.selector)}</button>`).join("");
-    document.getElementById("sb-dom").innerHTML = (ins ? `<div>حقول: ${ins}</div>` : "") + (btns ? `<div style="margin-top:4px">أزرار: ${btns}</div>` : "");
-    document.getElementById("sb-extract").textContent = (d.extract || "").slice(0, 2000);
-  } catch (e) {}
-}
-loadBrowserSnapshot();
-</script>
 </body>
 </html>
