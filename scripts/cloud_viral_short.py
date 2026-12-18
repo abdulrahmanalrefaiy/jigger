@@ -555,8 +555,8 @@ def build_video(script_data):
             else "if(lte(zoom,1.0),1.14,max(1.0,zoom-0.0015))"
         )
         fc = (
-            f"[0:v]scale=1240:2204,zoompan=z='{zoom_expr}':d={frames}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=30,"
-            f"eq=brightness=-0.06:contrast=1.12[bg];"
+            f"[0:v]scale=2160:3840:flags=lanczos,zoompan=z='{zoom_expr}':d={frames}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=30,"
+            f"eq=brightness=-0.06:contrast=1.12,unsharp=3:3:0.30[bg];"
             f"[bg][1:v]overlay=0:0:shortest=1[v];"
             f"[2:a]aformat=sample_rates=44100:channel_layouts=stereo,asplit=2[sp0][key];"
             f"[sp0]highpass=f=85,equalizer=f=250:t=q:w=1:g=1.5,volume=1.08[sp];"
@@ -575,7 +575,7 @@ def build_video(script_data):
                 "-i", sfx_wav,
                 "-filter_complex", fc,
                 "-map", "[v]", "-map", "[a]", "-t", f"{dur:.2f}",
-                "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
+                "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p",
                 "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2", seg_mp4,
             ],
             check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
@@ -614,7 +614,8 @@ def upload_youtube(video_path, title, description):
     meta = json.dumps({
         "snippet": {
             "title": title[:95],
-            "description": description[:4900],
+            "description": (description.rstrip() + "\n\nDo you agree or disagree? Drop your take in the comments.\n\nOfficial Links: https://barmx.com/links\nDigital Store: https://barmx.com/store\n\n#gaming #gamingshorts #gamedesign #gamer #shorts")[:4900],
+            "tags": ["gaming", "gamingshorts", "gamingfacts", "gamedesign", "fpsgaming", "esports", "gamer", "videogames", "pcgaming", "shorts"],
             "categoryId": "20",
         },
         "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False},
