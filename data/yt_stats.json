@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18 16:36 UTC",
+  "updated_at": "2026-12-18 16:50 UTC",
   "window_days": 350,
   "channels": [
     {
@@ -14,7 +14,7 @@
       "weak_videos": [],
       "key": "athar",
       "label": "أثر (Athar)",
-      "handle": "",
+      "handle": "abdulrahmanrefaiy",
       "cls": "athar"
     },
     {
@@ -29,7 +29,7 @@
       "weak_videos": [],
       "key": "barmx",
       "label": "BarMX / JIGGER",
-      "handle": "",
+      "handle": "barmx-d8r",
       "cls": "barmx"
     },
     {
@@ -44,7 +44,7 @@
       "weak_videos": [],
       "key": "gaming",
       "label": "AI Gaming",
-      "handle": "",
+      "handle": "refaiygaming2027",
       "cls": "gaming"
     }
   ]
