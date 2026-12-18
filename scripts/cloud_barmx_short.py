@@ -5,7 +5,7 @@ SCENES = [
     ("Most bars lose up to 20 percent of their profit before the bottle even hits the rail.", "sleek neon cocktail bar counter, bartender pouring craft drink, moody lighting"),
     ("Guessing pours and manual spreadsheets silently drain your margins every single shift.", "bartender stressed over messy paper inventory sheets at bar"),
     ("Track every ounce, standardize your recipes, and spot your exact Pour Cost in seconds.", "clean glowing futuristic holographic cocktail inventory dashboard in modern bar"),
-    ("Try the free BarMX menu audit today at barmx dot pages dot dev.", "confident head bartender smiling behind luxury illuminated bar")
+    ("Try the free BarMX menu audit today at barmx dot com.", "confident head bartender smiling behind luxury illuminated bar")
 ]
 
 render_pro_short(

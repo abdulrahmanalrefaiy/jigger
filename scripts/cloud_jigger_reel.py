@@ -505,8 +505,14 @@ async def build_tts(beats):
     cues, files, cur_t = [], [], 0.0
     for idx, txt in enumerate(beats):
         mp3 = WORK / f"b_{idx}.mp3"
-        comm = edge_tts.Communicate(txt, voice="en-US-AndrewNeural", rate="+0%", pitch="-1Hz")
-        await comm.save(str(mp3))
+        _used = None
+        try:
+            from studio_engine import try_studio_voice
+            _used = try_studio_voice(txt, mp3, "barmx")
+        except Exception: pass
+        if not _used:
+            comm = edge_tts.Communicate(txt, voice="en-US-AndrewNeural", rate="+0%", pitch="-1Hz")
+            await comm.save(str(mp3))
         dur = float(subprocess.run(
             ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(mp3)],
             capture_output=True, text=True, check=True,

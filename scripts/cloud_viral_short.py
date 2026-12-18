@@ -481,6 +481,10 @@ async def _edge_save(text, voice, rate, out_mp3):
 
 def synth_line(text, speaker, idx):
     out_mp3 = os.path.join(WORK_DIR, f"line_{idx}.mp3")
+    try:
+        from studio_engine import try_studio_voice
+        if try_studio_voice(text, out_mp3, "gaming"): return out_mp3
+    except Exception: pass
     voice = VOICE_A if speaker == "A" else VOICE_B
     rate = "+5%" if speaker == "A" else "+7%"
     for attempt in range(2):

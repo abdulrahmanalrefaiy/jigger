@@ -587,6 +587,11 @@ def make_subtitle_overlay(beat_text: str, speaker: str, speaker_label: str, out_
 
 async def synth_voice(text: str, speaker: str, out_mp3: Path):
     try:
+        from studio_engine import try_studio_voice
+        _p = try_studio_voice(text, out_mp3, 'athar_short')
+        if _p: return _p
+    except Exception as _e: print('studio_voice fallback:', _e)
+    try:
         import edge_tts
     except ImportError as e:
         raise RuntimeError("edge-tts is unavailable; install the workflow dependency before generating voice audio") from e
