@@ -652,9 +652,6 @@ def build_video(script_data):
         particles_mp4 = os.path.join(WORK_DIR, "gaming_particles.mp4")
         if not os.path.exists(particles_mp4):
             make_ambient_particles_mp4(particles_mp4, 1080, 1920, fps=30, dur=5.0, rgb=(56, 224, 255), count=32, seed=41)
-        particles_mp4 = os.path.join(WORK_DIR, "gaming_particles.mp4")
-        if not os.path.exists(particles_mp4):
-            make_ambient_particles_mp4(particles_mp4, 1080, 1920, fps=30, dur=5.0, rgb=(56, 224, 255), count=32, seed=41)
         bg_png = bgs[(i // 2) % len(bgs)]
         px_queries = ["neon gaming setup", "cyberpunk city night", "gaming keyboard neon", "arcade neon"]
         px_mp4 = os.path.join(WORK_DIR, f"px_game_{i}.mp4")
@@ -678,12 +675,11 @@ def build_video(script_data):
         subprocess.run(
             [
                 "ffmpeg", "-y",
-                *(["-stream_loop", "-1", "-i", px_mp4] if use_px else ["-loop", "1", "-i", bg_png]),
+                *(["-stream_loop", "-1", "-i", px_mp4] if use_px else ["-i", bg_png]),
                 "-loop", "1", "-i", cap_png,
                 "-i", mp3,
                 "-stream_loop", "-1", "-i", bed_wav,
                 "-i", sfx_wav,
-                "-stream_loop", "-1", "-i", particles_mp4,
                 "-stream_loop", "-1", "-i", particles_mp4,
                 "-filter_complex", fc,
                 "-map", "[v]", "-map", "[a]", "-t", f"{dur:.2f}",
@@ -811,6 +807,14 @@ if __name__ == "__main__":
     print("TITLE:", script["title"])
     mp4 = build_video(script)
     require_ai_images()
+    _chk_png = str(mp4) + ".qa_frame.png"
+    subprocess.run(["ffmpeg", "-y", "-ss", "2", "-i", str(mp4), "-frames:v", "1", _chk_png], capture_output=True)
+    if os.path.exists(_chk_png):
+        from PIL import Image as _Im, ImageStat as _St
+        _st = _St.Stat(_Im.open(_chk_png).convert("RGB"))
+        os.remove(_chk_png)
+        if sum(_st.mean) / 3.0 < 16.0 or max(_st.stddev) < 10.0:
+            raise RuntimeError(f"QA FAILED: black/blank frame detected (mean={sum(_st.mean)/3:.1f}, std={max(_st.stddev):.1f})")
     print("VIDEO_DUR:", get_duration(mp4))
     url = upload_youtube(mp4, script["title"], script.get("description", ""))
     print("PUBLISHED:", url)

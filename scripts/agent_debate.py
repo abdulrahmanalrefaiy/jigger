@@ -219,7 +219,16 @@ def main():
         f.write(digest + "\n")
     print(digest)
     if not args.dry_run:
-        print(f"\n[status] supabase={save_supabase(report['proposals'], run_id)} telegram={send_telegram(digest, run_id, report['proposals'])} email={send_email_report('🧠 تقرير مدير BarMX الذكي — ' + report['timestamp'], digest, '<div dir="rtl" style="font-family:Arial,sans-serif;line-height:1.7;background:#0f172a;color:#f8fafc;padding:20px;border-radius:12px">' + digest.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;').replace('\n','<br>') + '<br><br><a href="https://barmx.com/admin" style="background:#f59e0b;color:#111;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold;margin-left:8px">🌐 فتح لوحة التحكم</a>' + '<a href="https://github.com/abdulrahmanalrefaiy/jigger/blob/main/docs/MASTER_PLAN.md" style="background:#334155;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold">📋 خطة MASTER_PLAN</a></div>')}")
+        sb_ok = save_supabase(report['proposals'], run_id)
+        tg_ok = send_telegram(digest, run_id, report['proposals'])
+        em_html = (
+            '<div dir="rtl" style="font-family:Arial,sans-serif;line-height:1.7;background:#0f172a;color:#f8fafc;padding:20px;border-radius:12px">'
+            + digest.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('\n', '<br>')
+            + '<br><br><a href="https://barmx.com/admin" style="background:#f59e0b;color:#111;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold;margin-left:8px">فتح لوحة التحكم</a>'
+            + '<a href="https://github.com/abdulrahmanalrefaiy/jigger/blob/main/docs/MASTER_PLAN.md" style="background:#334155;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold">خطة MASTER_PLAN</a></div>'
+        )
+        em_ok = send_email_report('تقرير مدير BarMX الذكي - ' + report['timestamp'], digest, em_html)
+        print(f"\n[status] supabase={sb_ok} telegram={tg_ok} email={em_ok}")
 
 if __name__ == "__main__":
     main()
