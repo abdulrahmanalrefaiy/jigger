@@ -1,0 +1,34 @@
+/* BarMX Unified Gradient Theme (Emerald / Teal / Slate) */
+:root {
+  --bmx-g-bg: radial-gradient(circle at 12% 4%, rgba(20, 184, 166, 0.14), transparent 36%),
+              radial-gradient(circle at 88% 10%, rgba(15, 23, 42, 0.08), transparent 38%),
+              linear-gradient(180deg, #ecfdf5 0%, #f4f6f9 28%, #eef2f6 100%);
+  --bmx-g-btn: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%);
+  --bmx-g-btn-hover: linear-gradient(135deg, #0d665f 0%, #0d9488 100%);
+  --bmx-g-dark: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
+}
+body:not(.dark):not([data-theme="dark"]) {
+  background: var(--bmx-g-bg) !important;
+  background-attachment: fixed !important;
+}
+.btn:not(.secondary):not(.ghost) {
+  background: var(--bmx-g-btn) !important;
+  border-color: transparent !important;
+  box-shadow: 0 6px 18px rgba(15, 118, 110, 0.24) !important;
+}
+.btn:not(.secondary):not(.ghost):hover {
+  background: var(--bmx-g-btn-hover) !important;
+}
+.brand-title span, h1 span {
+  background: var(--bmx-g-btn);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+body:not(.dark):not([data-theme="dark"]) .card,
+body:not(.dark):not([data-theme="dark"]) .link-card:not(.primary),
+body:not(.dark):not([data-theme="dark"]) .pricing-card,
+body:not(.dark):not([data-theme="dark"]) .feature-card {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border-color: rgba(15, 118, 110, 0.14);
+}
