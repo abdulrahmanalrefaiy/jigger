@@ -521,6 +521,46 @@ def audio_crossfade_graph(segment_count):
 
 
 
+
+def fetch_pixabay_broll(query, out_mp4, idx=0, min_w=720):
+    import os, json, urllib.request, urllib.parse
+    from pathlib import Path
+    key = os.environ.get("PIXABAY_API_KEY", "").strip()
+    if not key:
+        return False
+    out_p = Path(out_mp4)
+    if out_p.exists() and out_p.stat().st_size > 100_000:
+        return True
+    try:
+        url = f"https://pixabay.com/api/videos/?key={urllib.parse.quote(key)}&q={urllib.parse.quote(query)}&per_page=8&safesearch=true"
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            hits = json.loads(r.read().decode("utf-8")).get("hits") or []
+        if not hits:
+            return False
+        pick = hits[idx % len(hits)].get("videos") or {}
+        vurl = ""
+        for tier in ("large", "medium", "small"):
+            cand = pick.get(tier) or {}
+            if cand.get("url") and int(cand.get("width") or 0) >= min_w:
+                vurl = cand["url"]
+                break
+        if not vurl:
+            vurl = (pick.get("medium") or pick.get("small") or {}).get("url", "")
+        if not vurl:
+            return False
+        vreq = urllib.request.Request(vurl, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(vreq, timeout=45) as vr:
+            data = vr.read()
+        if len(data) < 100_000:
+            return False
+        out_p.write_bytes(data)
+        print(f"Pixabay B-roll OK ({query}): {len(data)} bytes")
+        return True
+    except Exception as e:
+        print(f"Pixabay B-roll skipped ({query}): {e}")
+        return False
+
 def make_ambient_particles_mp4(out_mp4, w, h, fps=24, dur=6.0, rgb=(255, 208, 128), count=28, seed=7):
     import math, random, subprocess
     from PIL import Image, ImageDraw, ImageFilter
@@ -600,12 +640,16 @@ def build_video(script_data):
         if not os.path.exists(particles_mp4):
             make_ambient_particles_mp4(particles_mp4, 1080, 1920, fps=30, dur=5.0, rgb=(56, 224, 255), count=32, seed=41)
         bg_png = bgs[(i // 2) % len(bgs)]
+        px_queries = ["neon gaming setup", "cyberpunk city night", "gaming keyboard neon", "arcade neon"]
+        px_mp4 = os.path.join(WORK_DIR, f"px_game_{i}.mp4")
+        use_px = fetch_pixabay_broll(px_queries[i % len(px_queries)], px_mp4, i, min_w=720)
         seg_mp4 = os.path.join(WORK_DIR, f"seg_{i}.mp4")
 
         frames = int(dur * 30) + 2
         zoom_expr = f"1+0.055*on/{max(2, frames)}"
+        _bg = f"[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,setsar=1," if use_px else f"[0:v]scale=3240:5760:flags=lanczos,zoompan=z='{zoom_expr}':d={frames}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=30,"
         fc = (
-            f"[0:v]scale=3240:5760:flags=lanczos,zoompan=z='{zoom_expr}':d={frames}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=30,"
+            _bg +
             f"eq=brightness=-0.06:contrast=1.12,unsharp=3:3:0.30[bg];"
             f"[bg]format=yuv420p[bgf];[bgf][5:v]blend=all_mode=screen:all_opacity=0.52:shortest=1[bg_fx];[bg_fx][1:v]overlay=0:0:shortest=1[v0];color=c=0x06b6d4:s=1080x9:r=30:d={dur:.2f}[bar];[v0][bar]overlay=x='-w+(w*t/{max(0.5, dur):.2f})':y=H-14:shortest=1[v];"
             f"[2:a]aformat=sample_rates=44100:channel_layouts=stereo,asplit=2[sp0][key];"
@@ -618,7 +662,7 @@ def build_video(script_data):
         subprocess.run(
             [
                 "ffmpeg", "-y",
-                "-loop", "1", "-i", bg_png,
+                *(["-stream_loop", "-1", "-i", px_mp4] if use_px else ["-loop", "1", "-i", bg_png]),
                 "-loop", "1", "-i", cap_png,
                 "-i", mp3,
                 "-stream_loop", "-1", "-i", bed_wav,

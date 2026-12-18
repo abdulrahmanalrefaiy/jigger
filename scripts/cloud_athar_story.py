@@ -663,6 +663,46 @@ async def synth_clear_tts(text: str, speaker: str, out_mp3: Path):
 
 
 
+
+def fetch_pixabay_broll(query, out_mp4, idx=0, min_w=720):
+    import os, json, urllib.request, urllib.parse
+    from pathlib import Path
+    key = os.environ.get("PIXABAY_API_KEY", "").strip()
+    if not key:
+        return False
+    out_p = Path(out_mp4)
+    if out_p.exists() and out_p.stat().st_size > 100_000:
+        return True
+    try:
+        url = f"https://pixabay.com/api/videos/?key={urllib.parse.quote(key)}&q={urllib.parse.quote(query)}&per_page=8&safesearch=true"
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            hits = json.loads(r.read().decode("utf-8")).get("hits") or []
+        if not hits:
+            return False
+        pick = hits[idx % len(hits)].get("videos") or {}
+        vurl = ""
+        for tier in ("large", "medium", "small"):
+            cand = pick.get(tier) or {}
+            if cand.get("url") and int(cand.get("width") or 0) >= min_w:
+                vurl = cand["url"]
+                break
+        if not vurl:
+            vurl = (pick.get("medium") or pick.get("small") or {}).get("url", "")
+        if not vurl:
+            return False
+        vreq = urllib.request.Request(vurl, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(vreq, timeout=45) as vr:
+            data = vr.read()
+        if len(data) < 100_000:
+            return False
+        out_p.write_bytes(data)
+        print(f"Pixabay B-roll OK ({query}): {len(data)} bytes")
+        return True
+    except Exception as e:
+        print(f"Pixabay B-roll skipped ({query}): {e}")
+        return False
+
 def make_ambient_particles_mp4(out_mp4, w, h, fps=24, dur=6.0, rgb=(255, 208, 128), count=28, seed=7):
     import math, random, subprocess
     from PIL import Image, ImageDraw, ImageFilter
@@ -727,15 +767,18 @@ async def build_chapters_media(chapters):
         subtitle_png = WORK / f"subtitle_{idx}.png"
         make_story_subtitle_overlay(ch, idx, subtitle_png)
 
+        px_queries = ["rain window night", "candle flame dark", "starry night sky", "cozy fireplace night"]
+        px_mp4 = WORK / f"px_ch_{ch_i}.mp4"
+        use_px = fetch_pixabay_broll(px_queries[ch_i % len(px_queries)], px_mp4, ch_i, min_w=960)
         seg_mp4 = WORK / f"seg_{idx}.mp4"
         seg_dur = dur + 1.5
         frames = int(seg_dur * FPS) + 2
         fade_in = "fade=t=in:st=0:d=0.9," if ch.get("chunk_idx", 0) == 0 else ""
         zp = f"z='1+0.03*on/{max(2, frames)}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
         vf = (
-            f"scale=3840:2160:flags=lanczos,"
-            f"zoompan={zp}:d={frames}:s={W}x{H}:fps={FPS},"
-            f"setsar=1,unsharp=3:3:0.25,{fade_in}fade=t=out:st={max(0.4, seg_dur - 0.35):.2f}:d=0.35"
+            f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},setsar=1,eq=brightness=-0.06:contrast=1.08,{fade_in}fade=t=out:st={max(0.4, seg_dur - 0.35):.2f}:d=0.35"
+            if use_px else
+            f"scale=3840:2160:flags=lanczos,zoompan={zp}:d={frames}:s={W}x{H}:fps={FPS},setsar=1,unsharp=3:3:0.25,{fade_in}fade=t=out:st={max(0.4, seg_dur - 0.35):.2f}:d=0.35"
         )
         af = (
             "[2:a]aformat=sample_rates=44100:channel_layouts=stereo,asplit=2[voice0][key];"
@@ -746,7 +789,7 @@ async def build_chapters_media(chapters):
             "[v][m][sfx]amix=inputs=3:duration=first:normalize=0[a]"
         )
         subprocess.run([
-            "ffmpeg", "-y", "-loop", "1", "-i", str(scene_png),
+            "ffmpeg", "-y", *(["-stream_loop", "-1", "-i", str(px_mp4)] if use_px else ["-loop", "1", "-i", str(scene_png)]),
             "-loop", "1", "-i", str(subtitle_png),
             "-i", str(mp3), "-stream_loop", "-1", "-i", str(music), "-i", str(chime),
             "-stream_loop", "-1", "-i", str(particles_mp4),

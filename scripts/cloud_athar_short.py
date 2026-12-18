@@ -738,6 +738,46 @@ def log_athar_agents(title: str, description: str, topic: str, yt_url: str, qa_s
 
 
 
+
+def fetch_pixabay_broll(query, out_mp4, idx=0, min_w=720):
+    import os, json, urllib.request, urllib.parse
+    from pathlib import Path
+    key = os.environ.get("PIXABAY_API_KEY", "").strip()
+    if not key:
+        return False
+    out_p = Path(out_mp4)
+    if out_p.exists() and out_p.stat().st_size > 100_000:
+        return True
+    try:
+        url = f"https://pixabay.com/api/videos/?key={urllib.parse.quote(key)}&q={urllib.parse.quote(query)}&per_page=8&safesearch=true"
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            hits = json.loads(r.read().decode("utf-8")).get("hits") or []
+        if not hits:
+            return False
+        pick = hits[idx % len(hits)].get("videos") or {}
+        vurl = ""
+        for tier in ("large", "medium", "small"):
+            cand = pick.get(tier) or {}
+            if cand.get("url") and int(cand.get("width") or 0) >= min_w:
+                vurl = cand["url"]
+                break
+        if not vurl:
+            vurl = (pick.get("medium") or pick.get("small") or {}).get("url", "")
+        if not vurl:
+            return False
+        vreq = urllib.request.Request(vurl, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(vreq, timeout=45) as vr:
+            data = vr.read()
+        if len(data) < 100_000:
+            return False
+        out_p.write_bytes(data)
+        print(f"Pixabay B-roll OK ({query}): {len(data)} bytes")
+        return True
+    except Exception as e:
+        print(f"Pixabay B-roll skipped ({query}): {e}")
+        return False
+
 def make_ambient_particles_mp4(out_mp4, w, h, fps=24, dur=6.0, rgb=(255, 208, 128), count=28, seed=7):
     import math, random, subprocess
     from PIL import Image, ImageDraw, ImageFilter
@@ -801,12 +841,16 @@ def main():
         fetch_vertical_anime_scene(beat["visual_prompt"], raw_scene, seed_offset=idx * 41)
         make_subtitle_overlay(beat_txt, speaker, beat["speaker_label"], sub_overlay)
 
+        px_queries = ["lantern night", "moon clouds night", "candlelight dark", "calm ocean night"]
+        px_mp4 = WORK / f"px_short_{idx}.mp4"
+        use_px = fetch_pixabay_broll(px_queries[idx % len(px_queries)], px_mp4, idx, min_w=720)
         seg_mp4 = WORK / f"seg_{idx}.mp4"
         seg_dur = dur + 0.55
         frames = int(seg_dur * FPS) + 2
         zp = f"z='1+0.045*on/{max(2, frames)}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
+        _bg = f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},setsar=1,eq=brightness=-0.06:contrast=1.08," if use_px else f"[0:v]scale=3240:5760:flags=lanczos,zoompan={zp}:d={frames}:s={W}x{H}:fps={FPS},setsar=1,unsharp=3:3:0.25,"
         vf = (
-            f"[0:v]scale=3240:5760:flags=lanczos,zoompan={zp}:d={frames}:s={W}x{H}:fps={FPS},setsar=1,unsharp=3:3:0.25,"
+            _bg +
             f"fade=t=in:st=0:d=0.35,fade=t=out:st={max(0.2, seg_dur - 0.35):.2f}:d=0.35[bg];"
             f"[bg]format=yuv420p[bgf];[bgf][5:v]blend=all_mode=screen:all_opacity=0.62:shortest=1[bg_fx];[bg_fx][1:v]overlay=0:0:shortest=1[vid0];color=c=0xf59e0b:s={W}x8:r={FPS}:d={seg_dur:.2f}[bar];[vid0][bar]overlay=x='-w+(w*t/{max(0.5, seg_dur):.2f})':y=H-14:shortest=1[vid]"
         )
@@ -820,7 +864,7 @@ def main():
         )
         subprocess.run([
             "ffmpeg", "-y",
-            "-loop", "1", "-i", str(raw_scene),
+            *(["-stream_loop", "-1", "-i", str(px_mp4)] if use_px else ["-loop", "1", "-i", str(raw_scene)]),
             "-loop", "1", "-i", str(sub_overlay),
             "-i", str(mp3),
             "-stream_loop", "-1", "-i", str(music),

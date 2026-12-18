@@ -641,6 +641,46 @@ def upload_youtube(mp4: Path, title: str, description: str):
 
 
 
+
+def fetch_pixabay_broll(query, out_mp4, idx=0, min_w=720):
+    import os, json, urllib.request, urllib.parse
+    from pathlib import Path
+    key = os.environ.get("PIXABAY_API_KEY", "").strip()
+    if not key:
+        return False
+    out_p = Path(out_mp4)
+    if out_p.exists() and out_p.stat().st_size > 100_000:
+        return True
+    try:
+        url = f"https://pixabay.com/api/videos/?key={urllib.parse.quote(key)}&q={urllib.parse.quote(query)}&per_page=8&safesearch=true"
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            hits = json.loads(r.read().decode("utf-8")).get("hits") or []
+        if not hits:
+            return False
+        pick = hits[idx % len(hits)].get("videos") or {}
+        vurl = ""
+        for tier in ("large", "medium", "small"):
+            cand = pick.get(tier) or {}
+            if cand.get("url") and int(cand.get("width") or 0) >= min_w:
+                vurl = cand["url"]
+                break
+        if not vurl:
+            vurl = (pick.get("medium") or pick.get("small") or {}).get("url", "")
+        if not vurl:
+            return False
+        vreq = urllib.request.Request(vurl, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(vreq, timeout=45) as vr:
+            data = vr.read()
+        if len(data) < 100_000:
+            return False
+        out_p.write_bytes(data)
+        print(f"Pixabay B-roll OK ({query}): {len(data)} bytes")
+        return True
+    except Exception as e:
+        print(f"Pixabay B-roll skipped ({query}): {e}")
+        return False
+
 def make_ambient_particles_mp4(out_mp4, w, h, fps=24, dur=6.0, rgb=(255, 208, 128), count=28, seed=7):
     import math, random, subprocess
     from PIL import Image, ImageDraw, ImageFilter
@@ -706,10 +746,14 @@ def main():
         dur = cues[idx][1] - cues[idx][0] + 0.35
         frames = int(dur * FPS) + 2
         zp = f"z='1+0.045*on/{max(2, frames)}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
+        px_queries = ["cocktail pouring", "bartender bar", "whiskey ice glass", "night bar drinks"]
+        px_mp4 = WORK / f"px_bar_{idx}.mp4"
+        use_px = fetch_pixabay_broll(px_queries[idx % len(px_queries)], px_mp4, idx, min_w=720)
         seg_mp4 = WORK / f"seg_{idx}.mp4"
 
+        _bg = f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},setsar=1," if use_px else f"[0:v]scale=3240:5760:flags=lanczos,zoompan={zp}:d={frames}:s={W}x{H}:fps={FPS},setsar=1,"
         vf = (
-            f"[0:v]scale=3240:5760:flags=lanczos,zoompan={zp}:d={frames}:s={W}x{H}:fps={FPS},setsar=1,"
+            _bg +
             f"eq=brightness=-0.06:contrast=1.12:saturation=1.14,"
             f"colorbalance=rs=0.05:gs=0.01:bs=-0.06:rm=0.03:bm=-0.04,"
             f"vignette=PI/4.2,unsharp=3:3:0.30,"
@@ -726,7 +770,7 @@ def main():
         )
         subprocess.run([
             "ffmpeg", "-y",
-            "-loop", "1", "-i", str(bg_png),
+            *(["-stream_loop", "-1", "-i", str(px_mp4)] if use_px else ["-loop", "1", "-i", str(bg_png)]),
             "-loop", "1", "-i", str(ov_png),
             "-i", str(beat_mp3s[idx]),
             "-stream_loop", "-1", "-i", str(music),
