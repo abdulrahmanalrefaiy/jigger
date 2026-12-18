@@ -1,46 +1,36 @@
 {
-  "updated_at": "2026-12-18 21:56 UTC",
-  "blocked_duplicates_total": 26,
-  "new_today": 4,
+  "updated_at": "2026-12-18 21:57 UTC",
+  "blocked_duplicates_total": 29,
+  "new_today": 3,
   "items": [
     {
-      "id": "athar_2026-12-18_1_b616a0",
-      "hash": "b616a05abdb9869a",
+      "id": "athar_2026-12-18_1_6c22a6",
+      "hash": "6c22a64476dbc38c",
       "channel": "athar",
       "channel_label": "أثر (Athar)",
-      "source": "google_trends",
-      "title": "جورجينا رودريغيز",
+      "source": "curated_niche",
+      "title": "كيف غيّر قرار صغير في منتصف الليل مصير عائلة كاملة",
       "schedule_utc": "2026-12-18 08:00",
       "status": "planned"
     },
     {
-      "id": "athar_2026-12-18_2_774e81",
-      "hash": "774e81424bc8cbce",
+      "id": "athar_2026-12-18_2_2a5714",
+      "hash": "2a57145e55aefa12",
       "channel": "athar",
       "channel_label": "أثر (Athar)",
-      "source": "google_trends",
-      "title": "دولة التلاوة مباشر",
+      "source": "curated_niche",
+      "title": "ثلاث دقائق صمت قبل أن ينفتح الباب القديم",
       "schedule_utc": "2026-12-18 11:00",
       "status": "planned"
     },
     {
-      "id": "athar_2026-12-18_3_a0f377",
-      "hash": "a0f37797fe74d994",
+      "id": "athar_2026-12-18_3_ff7d27",
+      "hash": "ff7d2792c36cd654",
       "channel": "athar",
       "channel_label": "أثر (Athar)",
-      "source": "google_trends",
-      "title": "تامي بروس",
+      "source": "curated_niche",
+      "title": "الحكمة المخفية في انتظار القطار الأخير تحت المطر",
       "schedule_utc": "2026-12-18 14:00",
-      "status": "planned"
-    },
-    {
-      "id": "athar_2026-12-18_4_9e708e",
-      "hash": "9e708e673ba1e2e6",
-      "channel": "athar",
-      "channel_label": "أثر (Athar)",
-      "source": "google_trends",
-      "title": "بوندسليغا",
-      "schedule_utc": "2026-12-18 17:00",
       "status": "planned"
     },
     {

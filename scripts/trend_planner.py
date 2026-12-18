@@ -56,7 +56,7 @@ def is_on_niche(ch, title):
             return False
         if any(w in title for w in ["ضد", "مباراة", "دوري", "هدف", "طقس"]):
             return False
-        return True
+        return any(k in title for k in KEYWORDS[ch])
     tl = title.lower()
     if not re.search(r"[a-z]{3,}", tl) or " vs " in tl:
         return False
