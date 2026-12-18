@@ -216,13 +216,14 @@ def groq_story(topic: str, published_list: list, attempt: int = 0):
 DO NOT repeat these previously published titles: [{recent}]
 
 Rules:
-- 4 connected story beats (Hook -> Pain/Reaction -> Real Math + barmx.pages.dev/app.html Fix -> Crisp CTA).
+- 4 connected story beats (Hook -> Pain/Reaction -> Real Math + barmx.com/app Fix -> Crisp CTA).
 - Natural spoken English with contractions ("you're", "don't", "here's") and authentic bar-floor reactions ("Think 15ml doesn't matter? Watch what happens on a Friday rush...").
 - Provide 4 distinct vertical 9:16 moody craft-bar visual prompts (one for each beat, cinematic photography, amber lighting, no text).
 - Direct each frame as a cinematic progression: wide establishing bar shot; intimate medium over-the-shoulder app/workflow shot; dramatic close-up of a measured pour with rim light; poetic wide closing shot. Use macro cocktail photography, dark-slate studio lighting, moody luxury, no text or watermark.
 - The final beat must include this exact CTA: "Try 2 Free AI Pour-Cost Menu Audits — cut bar waste in 10 seconds."
-- Mention barmx.pages.dev/audit naturally only in the final CTA beat.
-- Return a fresh, specific description describing this exact topic, with a practical manager takeaway. {prompt_guidance("jigger")}
+- Mention barmx.com/audit naturally only in the final CTA beat.
+- Write hooks for real bartenders, bar managers, cafe owners, and restaurant owners who comment and save practical profit tips.
+- Return a fresh, specific description describing this exact topic, with a practical manager takeaway and 1 short question to spark comments. {prompt_guidance("jigger")}
 Return JSON:
 {{
   "title": "Short punchy YouTube title under 80 chars + #Shorts",
@@ -245,10 +246,16 @@ Return JSON:
             )
             audit_cta = "Try 2 Free AI Pour-Cost Menu Audits — cut bar waste in 10 seconds"
             res["description"] = (
-                f"{res['description'].rstrip()}\n\n{audit_cta}:\n"
-                "https://barmx.com/audit\n"
-                "https://barmx.com\n"
-                "https://getly.store"
+                f"{res['description'].rstrip()}\n\n"
+                "What's the #1 drink-waste or pour-cost leak at your bar? Drop it in the comments.\n\n"
+                f"{audit_cta}:\n"
+                "Free AI Menu Audit: https://barmx.com/audit\n"
+                "Official Website: https://barmx.com\n"
+                "JIGGER Web App: https://barmx.com/app\n"
+                "BarMX Shop ($29 Audit & Pro): https://barmx.com/shop\n"
+                "AI Phone Ordering Partner: https://barmx.com/ringfoods\n"
+                "All Official Links: https://barmx.com/links\n\n"
+                "#barmanagement #bartender #barowner #pourcost #hospitality #barmx #shorts"
             )
             if audit_cta.lower() not in res["beats"][-1].lower():
                 res["beats"][-1] = f"{res['beats'][-1].rstrip()} {audit_cta}."
@@ -614,7 +621,7 @@ def upload_youtube(mp4: Path, title: str, description: str):
         "snippet": {
             "title": title[:98],
             "description": description[:4900],
-            "tags": ["barmanagement", "bartender", "pourcost", "barinventory", "barmx", "shorts"],
+            "tags": ["barmanagement", "bartender", "barowner", "pourcost", "barinventory", "hospitality", "restaurantowner", "cocktailbar", "menucosting", "drinkcosting", "barmx", "shorts"],
             "categoryId": "28",
         },
         "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False},
@@ -700,8 +707,8 @@ def main():
             "-i", str(whoosh),
             "-filter_complex", f"{vf};{af}",
             "-map", "[vid]", "-map", "[a]", "-t", f"{dur:.2f}",
-            "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-video_track_timescale", "15360",
-            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2", str(seg_mp4),
+            "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-video_track_timescale", "15360",
+            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2", str(seg_mp4),
         ], check=True)
         seg_videos.append(seg_mp4)
 
@@ -724,8 +731,8 @@ def main():
     final_cmd.extend([
         "-filter_complex", ";".join(v_filters + a_filters),
         "-map", f"[{cur_v}]", "-map", f"[{cur_a}]",
-        "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
-        "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2",
         "-movflags", "+faststart", str(OUT_MP4),
     ])
     subprocess.run(final_cmd, check=True)
