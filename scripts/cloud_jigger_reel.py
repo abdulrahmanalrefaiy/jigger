@@ -212,7 +212,8 @@ def groq_story(topic: str, published_list: list, attempt: int = 0):
     payload_base = {
         "messages": [
             {"role": "system", "content": "Return strict JSON only. Sound like a real veteran bar manager talking naturally to peers with genuine reactions and zero AI fluff. Spoken beats must contain only natural words actually said aloud, never stage directions, speaker labels, or meta narration."},
-            {"role": "user", "content": f"""Write a cohesive 38-second English YouTube Short script on: "{topic}".
+            {"role": "user", "content": f"""Write a sharp, agency-grade 28-second English B2B commercial YouTube Short script on: "{topic}".
+Position BarMX (barmx.com) as the flagship hospitality profit platform and mention zero fabricated client counts or fake testimonials — use transparent real bar math only.
 DO NOT repeat these previously published titles: [{recent}]
 
 Rules:
@@ -223,7 +224,7 @@ Rules:
 - The final beat must include this exact CTA: "Try 2 Free AI Pour-Cost Menu Audits — cut bar waste in 10 seconds."
 - Mention barmx.com/audit naturally only in the final CTA beat.
 - Write hooks for real bartenders, bar managers, cafe owners, and restaurant owners who comment and save practical profit tips.
-- Return a fresh, specific description describing this exact topic, with a practical manager takeaway and 1 short question to spark comments. {prompt_guidance("jigger")}
+- Return a fresh B2B description with a concrete takeaway, 1 short comment question, and clean links: barmx.com/audit (Free AI Menu Audit), barmx.com/shop (Full $29 Audit & Pro), barmx.com/ringfoods (24/7 AI Restaurant Orders Partner), and barmx.com/links. {prompt_guidance("jigger")}
 Return JSON:
 {{
   "title": "Short punchy YouTube title under 80 chars + #Shorts",
@@ -238,7 +239,7 @@ Return JSON:
         "temperature": 0.72,
         "response_format": {"type": "json_object"},
     }
-    res = robust_groq_json(payload_base["messages"], temperature=0.72)
+    res = robust_groq_json(payload_base["messages"], temperature=0.60)
     if len(res.get("beats", [])) >= 4:
         try:
             res["title"], res["description"] = finalize_metadata(
