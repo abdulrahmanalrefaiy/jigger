@@ -1,0 +1,26 @@
+name: BarMX Daily Trend Queue & Dedup
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "15 */6 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python3 scripts/trend_planner.py
+      - name: Commit updated queue & ledger
+        run: |
+          git config user.name "barmx-bot"
+          git config user.email "bot@barmx.com"
+          git add data/content_queue.json data/published_ledger.json
+          git diff --cached --quiet || git commit -m "chore(queue): auto-update trend schedule & dedup ledger"
+          git push origin main || true

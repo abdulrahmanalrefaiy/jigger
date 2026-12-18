@@ -1,0 +1,107 @@
+{
+  "updated_at": "2026-12-18 19:05 UTC",
+  "blocked_duplicates_total": 10,
+  "new_today": 10,
+  "items": [
+    {
+      "id": "athar_2026-12-18_1_313556",
+      "hash": "3135561f309bc02b",
+      "channel": "athar",
+      "channel_label": "أثر (Athar)",
+      "source": "google_trends",
+      "title": "المرتفع السيبيري",
+      "schedule_utc": "2026-12-18 08:00",
+      "status": "planned"
+    },
+    {
+      "id": "athar_2026-12-18_2_f0f5d7",
+      "hash": "f0f5d72cc59dfa73",
+      "channel": "athar",
+      "channel_label": "أثر (Athar)",
+      "source": "google_trends",
+      "title": "مضيق هرمز",
+      "schedule_utc": "2026-12-18 11:00",
+      "status": "planned"
+    },
+    {
+      "id": "athar_2026-12-18_3_ce1c63",
+      "hash": "ce1c63a0e6702fb8",
+      "channel": "athar",
+      "channel_label": "أثر (Athar)",
+      "source": "google_trends",
+      "title": "سبيكة ذهب",
+      "schedule_utc": "2026-12-18 14:00",
+      "status": "planned"
+    },
+    {
+      "id": "athar_2026-12-18_4_a2ad1d",
+      "hash": "a2ad1d9097c40df4",
+      "channel": "athar",
+      "channel_label": "أثر (Athar)",
+      "source": "google_trends",
+      "title": "جامعه كيان",
+      "schedule_utc": "2026-12-18 17:00",
+      "status": "planned"
+    },
+    {
+      "id": "barmx_2026-12-18_1_91b4cb",
+      "hash": "91b4cba27a851480",
+      "channel": "barmx",
+      "channel_label": "BarMX / JIGGER",
+      "source": "google_trends",
+      "title": "syrup breakfast restaurant",
+      "schedule_utc": "2026-12-18 08:00",
+      "status": "planned"
+    },
+    {
+      "id": "barmx_2026-12-18_2_400cb1",
+      "hash": "400cb1975afad8c0",
+      "channel": "barmx",
+      "channel_label": "BarMX / JIGGER",
+      "source": "curated_niche",
+      "title": "Why a 15ml free-pour drift quietly drains $142 every Friday night",
+      "schedule_utc": "2026-12-18 11:00",
+      "status": "planned"
+    },
+    {
+      "id": "gaming_2026-12-18_1_6ea823",
+      "hash": "6ea823fbb0078efb",
+      "channel": "gaming",
+      "channel_label": "AI Gaming",
+      "source": "curated_niche",
+      "title": "How AI NPCs are replacing scripted dialogue forever",
+      "schedule_utc": "2026-12-18 08:00",
+      "status": "planned"
+    },
+    {
+      "id": "gaming_2026-12-18_2_94eb90",
+      "hash": "94eb908841ed8a19",
+      "channel": "gaming",
+      "channel_label": "AI Gaming",
+      "source": "curated_niche",
+      "title": "Why photorealistic indie games are beating AAA studios in 2026",
+      "schedule_utc": "2026-12-18 11:00",
+      "status": "planned"
+    },
+    {
+      "id": "gaming_2026-12-18_3_dc4ade",
+      "hash": "dc4ade7af7db557c",
+      "channel": "gaming",
+      "channel_label": "AI Gaming",
+      "source": "curated_niche",
+      "title": "The hidden frame-gen trick doubling FPS on mid-range GPUs",
+      "schedule_utc": "2026-12-18 14:00",
+      "status": "planned"
+    },
+    {
+      "id": "gaming_2026-12-18_4_67c317",
+      "hash": "67c317f6d6ca60cb",
+      "channel": "gaming",
+      "channel_label": "AI Gaming",
+      "source": "curated_niche",
+      "title": "Why one tiny physics bug made this game go viral overnight",
+      "schedule_utc": "2026-12-18 17:00",
+      "status": "planned"
+    }
+  ]
+}

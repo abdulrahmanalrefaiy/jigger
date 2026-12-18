@@ -293,6 +293,7 @@
       <button class="nav-btn" data-pane="p-ide" onclick="openPane(this)"><span class="nav-ic">💻 <span class="nav-txt">استوديو البرمجة</span></span><span class="kbd">Alt+4</span></button>
 
       <div class="s-lbl">المراقبة والتشغيل</div>
+      <button class="nav-btn" data-pane="p-queue" onclick="openPane(this)"><span class="nav-ic">📅 <span class="nav-txt">جدول الترندات</span></span><span class="kbd">Alt+0</span></button>
       <button class="nav-btn" data-pane="p-yt" onclick="openPane(this)"><span class="nav-ic">📺 <span class="nav-txt">قنوات يوتيوب</span></span><span class="kbd">Alt+9</span></button>
       <button class="nav-btn" data-pane="p-videos" onclick="openPane(this)"><span class="nav-ic">🎬 <span class="nav-txt">مراجعة الفيديوهات</span></span><span class="kbd">Alt+5</span></button>
       <button class="nav-btn" data-pane="p-runs" onclick="openPane(this)"><span class="nav-ic">⚡ <span class="nav-txt">التشغيلات</span></span><span class="kbd">Alt+6</span></button>
@@ -470,7 +471,17 @@
         </div>
       </section>
 
-            <section id="p-yt" class="pane">
+            <section id="p-queue" class="pane">
+  <div class="card">
+    <div class="card-head">
+      <div><h2>📅 جدول الترندات والنشر (بدون تكرار)</h2><small style="color:var(--muted)">أفكار مجدولة تلقائياً من الترندات مع بصمة منع تكرار — جاهزة للتوليد والتحميل على التليفون.</small></div>
+      <button class="btn sm" type="button" onclick="loadTrendQueue()">↻ تحديث</button>
+    </div>
+    <div class="qa-banner" id="queueSummary">جاري التحميل...</div>
+    <div id="queueList" class="grid-eq"></div>
+  </div>
+</section>
+<section id="p-yt" class="pane">
   <div class="card">
     <div class="card-head">
       <div><h2>📺 أداء قنوات يوتيوب (آخر 350 يوم)</h2><small style="color:var(--muted)">أدخل مفتاح YouTube Data API v3 ومعرّف كل قناة (Channel ID) لجلب المشاهدات الحقيقية لآخر 350 يوم.</small></div>
@@ -1006,6 +1017,26 @@ async function loadYtFromRepo(){
   }
 }
 setTimeout(loadYtFromRepo, 600);
+</script>
+<script>
+async function loadTrendQueue(){
+  const box=document.getElementById("queueList"), sum=document.getElementById("queueSummary");
+  if(!box) return;
+  try{
+    const r=await fetch("./data/content_queue.json?t="+Date.now());
+    if(!r.ok) throw new Error("شغّل BarMX Daily Trend Queue أولاً");
+    const d=await r.json();
+    if(sum) sum.innerHTML=`🛡️ سجل منع التكرار: <strong>${d.blocked_duplicates_total||0}</strong> فكرة محفوظة · أُضيف اليوم: <strong>${d.new_today||0}</strong> · آخر تحديث: ${esc(d.updated_at||"")}`;
+    box.innerHTML=(d.items||[]).slice(0,24).map(it=>`<div class="vid-card ready">
+      <div class="vid-head"><span class="ch-badge ${esc(it.channel||"other")}">${esc(it.channel_label||it.channel)}</span><small style="color:var(--muted)">${esc(it.schedule_utc||"")}</small></div>
+      <strong>${esc(it.title||"")}</strong>
+      <small style="color:var(--muted)">المصدر: ${it.source==="google_trends"?"🔥 ترند مباشر":"⭐ محتوى متخصص"} · الحالة: ${esc(it.status||"planned")}</small>
+      <button class="btn sm secondary" onclick="navigator.clipboard?.writeText(${JSON.stringify(it.title||"")});toast('✅ تم نسخ العنوان')">📋 نسخ العنوان</button>
+    </div>`).join("");
+  }catch(e){ box.innerHTML=`<div class="empty-box">${esc(e.message)}</div>`; }
+}
+setTimeout(loadTrendQueue, 700);
+if(typeof TITLES!=="undefined") TITLES["p-queue"]="📅 جدول الترندات والنشر";
 </script>
 </body>
 </html>
