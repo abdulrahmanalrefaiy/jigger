@@ -1,17 +1,124 @@
 {
-  "updated_at": "2026-12-18 16:50 UTC",
+  "updated_at": "2026-12-18 20:51 UTC",
   "window_days": 350,
   "channels": [
     {
-      "source": "unconfigured",
-      "channel_id": "",
-      "title": "أثر (Athar)",
+      "source": "yt_dlp_no_key",
+      "channel_id": "UCvZvZ1DbkS7L9rF2RiFEc4A",
+      "title": "أثر",
       "subscribers": 0,
-      "total_views": 0,
-      "video_count_350d": 0,
-      "views_350d": 0,
-      "videos": [],
-      "weak_videos": [],
+      "total_views": 970,
+      "video_count_350d": 17,
+      "views_350d": 970,
+      "videos": [
+        {
+          "id": "DE2hQzKPJ5M",
+          "title": "أثر \" الخير بلا إله ، والشر بلا شيطان\" قصص لنوم عميق",
+          "published_at": "",
+          "views": 375,
+          "likes": 0
+        },
+        {
+          "id": "7wLl2BJuSms",
+          "title": "أثر \" عشتار ــ نزول الحب إلى العالم السفلي \" قصص قبل النوم",
+          "published_at": "",
+          "views": 286,
+          "likes": 0
+        },
+        {
+          "id": "cWpDlV7UGEY",
+          "title": "أثر \" كسرنا أصنامنا القديمة ... فهل عبدنا حطامها؟\" قصة قبل النوم",
+          "published_at": "",
+          "views": 86,
+          "likes": 0
+        },
+        {
+          "id": "kymG7SkvfTI",
+          "title": "أثر \"هل كنت كافراً ولم تدر .. حين دعوت الله ولم يأت\" قصص قصيرة قبل النوم",
+          "published_at": "",
+          "views": 83,
+          "likes": 0
+        },
+        {
+          "id": "FOC6gVxbu7o",
+          "title": "أثر \"جريمة كتبها دوستويفسكي وارتكبها قارئ: حين تجاوز الأدب حدود الورق\" قصص ورواية قبل النوم",
+          "published_at": "",
+          "views": 66,
+          "likes": 0
+        },
+        {
+          "id": "wmZwpx1WqbM",
+          "title": "الرجل الذي خاف من كل شيء... فكتب ما لم يجرؤ أحد على قوله | حكاية كافكا لنوم عميق",
+          "published_at": "",
+          "views": 17,
+          "likes": 0
+        },
+        {
+          "id": "dwvgXxyRgwg",
+          "title": "أجنحة من شمع: لماذا يسقط الحالمون حين يقتربون من الشمس؟ | قصة إيكاروس قبل النوم",
+          "published_at": "",
+          "views": 14,
+          "likes": 0
+        },
+        {
+          "id": "sPT67LzbaxM",
+          "title": "قصة سارة الفاطمية في معركة القادسية | أثر",
+          "published_at": "",
+          "views": 9,
+          "likes": 0
+        },
+        {
+          "id": "f-C67QLYzXs",
+          "title": "أجنحة من شمع: لماذا يسقط الحالمون حين يقتربون من الشمس؟ | قصة إيكاروس قبل النوم",
+          "published_at": "",
+          "views": 8,
+          "likes": 0
+        },
+        {
+          "id": "LT4kQsXhLO0",
+          "title": "الرجل الذي خاف من كل شيء... فكتب ما لم يجرؤ أحد على قوله | حكاية كافكا لنوم عميق",
+          "published_at": "",
+          "views": 7,
+          "likes": 0
+        }
+      ],
+      "weak_videos": [
+        {
+          "id": "M7Pw9kZxfGY",
+          "title": "أبو بكر الرازي وذكاء اختيار مستشفى بغداد: حكاية الهواء النقي | أثر",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "JzF-sOEaq_U",
+          "title": "أجنحة من شمع: قصة إيكاروس والحدود الخفية بين الطموح والهلاك | أثر قصص قبل النوم",
+          "published_at": "",
+          "views": 1,
+          "likes": 0
+        },
+        {
+          "id": "PMNIyIGbfn0",
+          "title": "أجنحة من شمع: لماذا يسقط الحالمون حين يقتربون من الشمس؟ | قصة إيكاروس قبل النوم",
+          "published_at": "",
+          "views": 2,
+          "likes": 0
+        },
+        {
+          "id": "coXSjTfqFPY",
+          "title": "مريم العجلية في حلب: قراءة السماء قبل النوم | أثر",
+          "published_at": "",
+          "views": 3,
+          "likes": 0
+        },
+        {
+          "id": "9fJf4Q3CPRs",
+          "title": "قصة ساندرو الفارسي ومعركة نهر الفرات في القرن السابع | أثر",
+          "published_at": "",
+          "views": 4,
+          "likes": 0
+        }
+      ],
       "key": "athar",
       "label": "أثر (Athar)",
       "handle": "abdulrahmanrefaiy",
