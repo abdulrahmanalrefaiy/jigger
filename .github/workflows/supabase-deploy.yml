@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - "supabase/functions/payment-webhook/**"
+      - "supabase/functions/command-center/**"
       - "supabase/migrations/**"
       - ".github/workflows/supabase-deploy.yml"
 
@@ -37,6 +38,9 @@ jobs:
 
       - name: Deploy payment-webhook function
         run: supabase functions deploy payment-webhook --project-ref "$PROJECT_REF" --no-verify-jwt --yes
+
+      - name: Deploy command-center function
+        run: supabase functions deploy command-center --project-ref "$PROJECT_REF" --no-verify-jwt --yes
 
       - name: Push SQL migrations (when DB password is set)
         if: env.SUPABASE_DB_PASSWORD != ''
