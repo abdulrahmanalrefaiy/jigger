@@ -1,77 +1,847 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BarMX Control Center — Live Analytics, Workflows &amp; Ops</title>
+  <title>BarMX Studio &amp; Command Center — لوحة التحكم المتكاملة</title>
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#0f766e" />
   <link rel="icon" type="image/svg+xml" href="./logo.svg" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./barmx-theme.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root{--bg:#f4f6f9;--card:#fff;--border:rgba(15,118,110,.14);--text:#0f172a;--muted:#64748b;--ok:#15803d;--ok-bg:#dcfce7;--warn:#b45309;--warn-bg:#fef3c7;--bad:#b91c1c;--bad-bg:#fee2e2}
-    *{box-sizing:border-box}
-    body{margin:0;font-family:"Inter","Tajawal",sans-serif;color:var(--text);min-height:100vh}
-    .wrap{max-width:1180px;margin:0 auto;padding:18px 20px 44px}
-    header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:10px 0 20px}
-    .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text)}
-    .brand img{width:40px;height:40px;border-radius:11px}
-    .brand h1{font-size:1.3rem;margin:0;line-height:1.1}
-    .brand small{color:var(--muted);font-size:.76rem;font-weight:600}
-    .btn{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;text-decoration:none;border:none;border-radius:10px;padding:9px 14px;font-weight:700;font-size:.85rem;cursor:pointer}
-    .btn.secondary{background:#fff;color:var(--text);border:1px solid var(--border);box-shadow:none!important}
-    .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:18px}
-    .kpi,.panel{background:linear-gradient(180deg,#fff,#f8fafc);border:1px solid var(--border);border-radius:16px;padding:16px 18px;box-shadow:0 8px 24px rgba(15,23,42,.05);margin-bottom:16px}
-    .kpi{margin-bottom:0}
-    .kpi label{display:block;font-size:.74rem;font-weight:700;color:var(--muted);text-transform:uppercase}
-    .kpi .val{font-size:1.65rem;font-weight:800;margin:4px 0 2px}
-    .kpi .sub{font-size:.78rem;color:var(--muted)}
-    table{width:100%;border-collapse:collapse;font-size:.85rem}
-    th,td{text-align:left;padding:9px 8px;border-bottom:1px solid #e2e8f0}
-    th{font-size:.73rem;color:var(--muted);text-transform:uppercase}
-    .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.72rem;font-weight:700}
-    .ok{background:var(--ok-bg);color:var(--ok)}.warn{background:var(--warn-bg);color:var(--warn)}.bad{background:var(--bad-bg);color:var(--bad)}
-    .quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}
-    .qcard{display:flex;flex-direction:column;gap:2px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;text-decoration:none;color:var(--text)}
-    .qcard span{font-size:.74rem;color:var(--muted)}
+    :root {
+      --p: #10b981; --p2: #06b6d4;
+      --bg: #070d18;
+      --bg-grad: radial-gradient(circle at 12% 4%, rgba(16,185,129,.16), transparent 34%), radial-gradient(circle at 88% 8%, rgba(6,182,212,.14), transparent 36%), linear-gradient(180deg, #070d18 0%, #0b1424 100%);
+      --card: rgba(15, 23, 42, 0.90);
+      --surface: rgba(30, 41, 59, 0.72);
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --ok: #34d399; --ok-bg: rgba(16,185,129,.16);
+      --warn: #fbbf24; --warn-bg: rgba(245,158,11,.16);
+      --bad: #fb7185; --bad-bg: rgba(244,63,94,.16);
+      --shadow: 0 12px 32px rgba(0,0,0,.35);
+      --side-w: 224px;
+    }
+    body.light {
+      --bg: #eef2f6;
+      --bg-grad: radial-gradient(circle at 12% 4%, rgba(20,184,166,.15), transparent 36%), radial-gradient(circle at 88% 8%, rgba(15,23,42,.08), transparent 38%), linear-gradient(180deg, #ecfdf5 0%, #f1f5f9 35%, #e2e8f0 100%);
+      --card: #ffffff;
+      --surface: #f8fafc;
+      --border: rgba(15,118,110,.16);
+      --text: #0f172a;
+      --muted: #64748b;
+      --ok: #15803d; --ok-bg: #dcfce7;
+      --warn: #b45309; --warn-bg: #fef3c7;
+      --bad: #b91c1c; --bad-bg: #fee2e2;
+      --shadow: 0 10px 26px rgba(15,23,42,.07);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: "Tajawal", "Inter", sans-serif; color: var(--text);
+      background: var(--bg-grad); background-attachment: fixed; min-height: 100vh;
+    }
+
+    /* Layout: compact collapsible sidebar on wide desktop, hidden off-canvas drawer on <=1100px */
+    .app { display: grid; grid-template-columns: var(--side-w) 1fr; min-height: 100vh; transition: grid-template-columns .2s ease; }
+    body.side-mini { --side-w: 66px; }
+    body.side-mini .nav-txt, body.side-mini .kbd, body.side-mini .s-lbl, body.side-mini .brand-txt, body.side-mini .side-links { display: none; }
+    body.side-mini .nav-btn { justify-content: center; padding: 10px; }
+    body.side-mini .brand { justify-content: center; padding: 4px 0 12px; }
+
+    .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 900; backdrop-filter: blur(2px); }
+    .drawer-backdrop.open { display: block; }
+
+    aside.side {
+      background: linear-gradient(180deg, #060b14 0%, #0b1b26 100%);
+      border-left: 1px solid rgba(148,163,184,.14); color: #f8fafc;
+      padding: 14px 10px; display: flex; flex-direction: column; gap: 4px;
+      position: sticky; top: 0; height: 100vh; overflow-y: auto; z-index: 950;
+    }
+    @media (max-width: 1100px) {
+      .app { grid-template-columns: 1fr !important; }
+      aside.side {
+        position: fixed; right: -260px; top: 0; bottom: 0; width: 245px;
+        transition: right .22s ease; box-shadow: -12px 0 40px rgba(0,0,0,.55);
+      }
+      aside.side.open { right: 0; }
+      body.side-mini .nav-txt, body.side-mini .s-lbl, body.side-mini .brand-txt, body.side-mini .side-links { display: block; }
+      body.side-mini .nav-btn { justify-content: space-between; padding: 9px 11px; }
+      .desk-collapse { display: none !important; }
+      .mob-bar { display: flex !important; }
+    }
+
+    .brand { display: flex; align-items: center; gap: 9px; padding: 4px 6px 12px; border-bottom: 1px solid rgba(255,255,255,.1); margin-bottom: 4px; color: #fff; text-decoration: none; }
+    .brand img { width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0; }
+    .brand strong { display: block; font-size: .96rem; line-height: 1.1; }
+    .brand small { font-size: .68rem; color: #5eead4; }
+    .s-lbl { font-size: .66rem; color: #64748b; font-weight: 800; padding: 9px 8px 2px; letter-spacing: .04em; }
+    .nav-btn {
+      width: 100%; text-align: right; background: transparent; color: #cbd5e1;
+      border: 1px solid transparent; border-radius: 10px; padding: 9px 10px;
+      font-family: inherit; font-size: .86rem; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      transition: background .15s, color .15s; white-space: nowrap;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,.07); color: #fff; }
+    .nav-btn.active { background: linear-gradient(135deg, var(--p), var(--p2)); color: #041311; box-shadow: 0 6px 14px rgba(16,185,129,.25); }
+    .nav-ic { display: inline-flex; align-items: center; gap: 7px; }
+    .kbd { font-size: .62rem; opacity: .6; font-family: ui-monospace, monospace; direction: ltr; }
+    .pill-cnt { background: #f59e0b; color: #111827; font-size: .66rem; font-weight: 800; padding: 1px 6px; border-radius: 999px; display: none; }
+    .pill-cnt.show { display: inline-block; }
+
+    .side-links { margin-top: auto; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.1); display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .side-links a { color: #99f6e4; text-decoration: none; font-size: .72rem; padding: 5px; background: rgba(255,255,255,.05); border-radius: 7px; text-align: center; }
+
+    .mob-bar {
+      display: none; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(6,11,20,.96); border-bottom: 1px solid rgba(148,163,184,.16);
+      color: #fff; padding: 8px 12px; position: sticky; top: 0; z-index: 850;
+    }
+    .mob-tabs { display: flex; gap: 5px; overflow-x: auto; padding: 2px 0; scrollbar-width: none; }
+    .mob-tabs::-webkit-scrollbar { display: none; }
+    .mob-tab {
+      background: rgba(255,255,255,.07); color: #e2e8f0; border: 1px solid rgba(148,163,184,.18);
+      border-radius: 8px; padding: 5px 9px; font-size: .76rem; font-weight: 700; white-space: nowrap; cursor: pointer; font-family: inherit;
+    }
+    .mob-tab.active { background: linear-gradient(135deg, var(--p), var(--p2)); color: #041311; border-color: transparent; }
+
+    main { padding: 16px 20px 48px; width: 100%; max-width: 1580px; min-width: 0; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .topbar h1 { margin: 0; font-size: 1.32rem; }
+    .topbar small { display: block; color: var(--muted); font-size: .78rem; font-weight: 600; }
+    .actions { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: linear-gradient(135deg, var(--p), var(--p2)); color: #041311;
+      border: none; border-radius: 9px; padding: 8px 13px; font-family: inherit;
+      font-weight: 800; font-size: .82rem; cursor: pointer; text-decoration: none; white-space: nowrap;
+    }
+    .btn.secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); font-weight: 700; }
+    .btn.danger { background: var(--bad-bg); color: var(--bad); border: 1px solid rgba(244,63,94,.3); }
+    .btn.warn { background: var(--warn-bg); color: var(--warn); border: 1px solid rgba(245,158,11,.35); }
+    .btn.sm { padding: 5px 10px; font-size: .76rem; }
+
+    .pane { display: none; }
+    .pane.active { display: block; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .kpi {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px 16px; box-shadow: var(--shadow); position: relative; overflow: hidden;
+    }
+    .kpi::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(180deg, var(--p), var(--p2)); }
+    .kpi label { font-size: .72rem; color: var(--muted); font-weight: 700; display: block; }
+    .kpi .val { font-size: 1.55rem; font-weight: 800; margin: 3px 0 2px; line-height: 1.1; }
+    .kpi .sub { font-size: .74rem; color: var(--muted); }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px 18px; box-shadow: var(--shadow); margin-bottom: 14px;
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .card h2, .card h3 { margin: 0; font-size: 1.01rem; }
+    .grid-2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; margin-bottom: 14px; }
+    .grid-eq { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 12px; }
+    @media (max-width: 980px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .proj {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 13px;
+      padding: 13px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .proj strong { font-size: .95rem; }
+    .proj small { color: var(--muted); font-size: .79rem; line-height: 1.45; }
+    .sug-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 10px 12px; border-radius: 11px; background: var(--surface);
+      border: 1px solid var(--border); margin-bottom: 7px; font-size: .85rem;
+    }
+
+    /* Approval Action Card */
+    .act-card {
+      background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(245, 158, 11, 0.45);
+      border-right: 4px solid #f59e0b; border-radius: 13px; padding: 12px 14px;
+      margin: 8px 0; display: flex; flex-direction: column; gap: 8px;
+    }
+    body.light .act-card { background: #fffbeb; }
+    .act-card.approved { border-color: rgba(16,185,129,.45); border-right-color: #10b981; }
+    .act-card.rejected { border-color: rgba(244,63,94,.35); border-right-color: #f43f5e; opacity: .72; }
+    .act-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .act-code {
+      background: #050a14; color: #6ee7b7; border: 1px solid rgba(148,163,184,.2);
+      border-radius: 9px; padding: 9px 11px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: .78rem; direction: ltr; text-align: left; white-space: pre-wrap; overflow-x: auto; max-height: 180px;
+    }
+
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .7rem; font-weight: 800; white-space: nowrap; }
+    .ok { background: var(--ok-bg); color: var(--ok); }
+    .warn { background: var(--warn-bg); color: var(--warn); }
+    .bad { background: var(--bad-bg); color: var(--bad); }
+
+    table { width: 100%; border-collapse: collapse; font-size: .83rem; }
+    th, td { text-align: right; padding: 8px 7px; border-bottom: 1px solid var(--border); }
+    th { font-size: .72rem; color: var(--muted); }
+    tr:last-child td { border-bottom: none; }
+
+    input, select, textarea {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 9px;
+      background: var(--surface); color: var(--text); font-family: inherit; font-size: .85rem; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--p); }
+    label.fl { display: block; font-size: .74rem; font-weight: 700; color: var(--muted); margin: 8px 0 3px; }
+
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .chip { background: var(--surface); border: 1px solid var(--border); color: var(--muted); border-radius: 999px; padding: 5px 11px; font-size: .76rem; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .chip.active { background: linear-gradient(135deg, var(--p), var(--p2)); color: #041311; border-color: transparent; }
+
+    /* Full-Width Smart Copilot Chat */
+    .chat-top-ctrl { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; margin-bottom: 10px; }
+    @media (max-width: 720px) { .chat-top-ctrl { grid-template-columns: 1fr; } }
+    .chat-main { background: var(--card); border: 1px solid var(--border); border-radius: 15px; display: flex; flex-direction: column; overflow: hidden; min-height: 66vh; }
+    .chat-msgs { flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; max-height: 58vh; }
+    .msg { padding: 10px 13px; border-radius: 13px; font-size: .88rem; line-height: 1.55; max-width: 92%; white-space: pre-wrap; word-break: break-word; }
+    .msg.user { background: linear-gradient(135deg, var(--p), var(--p2)); color: #041311; font-weight: 600; align-self: flex-start; }
+    .msg.bot { background: var(--surface); border: 1px solid var(--border); color: var(--text); align-self: flex-end; width: min(94%, 820px); }
+    .chat-bar { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--border); background: var(--surface); align-items: flex-end; }
+
+    /* Wide Coding & Terminal Studio */
+    .ide-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; min-height: 68vh; }
+    @media (max-width: 960px) { .ide-grid { grid-template-columns: 1fr; } }
+    .code-area {
+      width: 100%; min-height: 390px; background: #050a14; color: #e2e8f0;
+      border: 1px solid rgba(148,163,184,.2); border-radius: 11px; padding: 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .84rem; line-height: 1.55; direction: ltr; text-align: left;
+    }
+    .term-box {
+      background: #050a14; color: #6ee7b7; border: 1px solid rgba(16,185,129,.25);
+      border-radius: 11px; padding: 13px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      direction: ltr; text-align: left; display: flex; flex-direction: column; height: 100%;
+    }
+    .term-out { flex: 1; min-height: 300px; max-height: 450px; overflow-y: auto; white-space: pre-wrap; font-size: .8rem; line-height: 1.5; margin-bottom: 8px; }
+    .term-in { background: #0f172a; color: #f1f5f9; border: 1px solid #1e3a5f; font-family: inherit; }
+
+    /* Settings */
+    .set-pane { display: none; }
+    .set-pane.active { display: block; }
+    .prov-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 11px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface); margin-bottom: 8px; }
+    .lat-bar { height: 7px; background: rgba(148,163,184,.25); border-radius: 999px; overflow: hidden; min-width: 80px; }
+    .lat-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--p), var(--p2)); }
+    #toast { position: fixed; left: 16px; bottom: 16px; background: #0f172a; color: #fff; padding: 10px 15px; border: 1px solid var(--p); border-radius: 10px; font-size: .83rem; font-weight: 700; display: none; z-index: 1100; }
+    .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #10b981; margin-left: 5px; box-shadow: 0 0 8px #10b981; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <a class="brand" href="/"><img src="./logo.svg" alt="BarMX" /><div><h1>BarMX Control Center</h1><small id="lr">Live telemetry &middot; barmx.com</small></div></a>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn" onclick="refreshAll()">↻ Refresh</button>
-        <a class="btn secondary" href="/dual-control">Dual Control</a>
-        <a class="btn secondary" href="/status">Status</a>
-        <a class="btn secondary" href="/shop">Shop</a>
-      </div>
-    </header>
-    <section class="kpi-grid">
-      <div class="kpi"><label>Site Routes Online</label><div class="val" id="kRoutes">—</div><div class="sub">Live browser check</div></div>
-      <div class="kpi"><label>Workflow Success Rate</label><div class="val" id="kRate">—</div><div class="sub" id="kSub">Last 20 runs</div></div>
-      <div class="kpi"><label>Active Now</label><div class="val" id="kActive">—</div><div class="sub">Running / queued</div></div>
-      <div class="kpi"><label>Latest Commit</label><div class="val" id="kSha" style="font-size:1.3rem">—</div><div class="sub" id="kMsg">main branch</div></div>
-    </section>
-    <section class="panel"><h2 style="margin:0 0 10px;font-size:1.05rem">⚡ Automation &amp; YouTube Runs (Live)</h2><div style="overflow-x:auto"><table><thead><tr><th>Workflow</th><th>Status</th><th>Time (UTC)</th><th>Link</th></tr></thead><tbody id="wfBody"><tr><td colspan="4">Loading...</td></tr></tbody></table></div></section>
-    <section class="panel"><h2 style="margin:0 0 10px;font-size:1.05rem">🌐 Route Health Check</h2><div style="overflow-x:auto"><table><thead><tr><th>Page</th><th>URL</th><th>Status</th></tr></thead><tbody id="hBody"></tbody></table></div></section>
-    <section class="panel"><h2 style="margin:0 0 10px;font-size:1.05rem">🚀 Quick Access</h2><div class="quick">
-      <a class="qcard" href="https://supabase.com/dashboard/project/gwhwevsjfrqewvoeaquz" target="_blank"><strong>Supabase</strong><span>DB &amp; Auth</span></a>
-      <a class="qcard" href="https://dash.cloudflare.com/09a4324bba731015c6b0a634a8af754c/workers-and-pages" target="_blank"><strong>Cloudflare Pages</strong><span>barmx.com &amp; tools</span></a>
-      <a class="qcard" href="https://studio.youtube.com" target="_blank"><strong>YouTube Studio</strong><span>3 Channels</span></a>
-      <a class="qcard" href="https://search.google.com/search-console" target="_blank"><strong>Search Console</strong><span>Sitemap &amp; SEO</span></a>
-      <a class="qcard" href="https://docs.google.com/spreadsheets/d/1miG1aRpz87DfnwbfnMRqjHLLq7ey81Pw6hq5fl9Dbuw/edit" target="_blank"><strong>Leads Sheet</strong><span>BarMX &amp; Zero Capital</span></a>
-      <a class="qcard" href="https://barmx.com/ringfoods" target="_blank"><strong>RingFoods</strong><span>20% Recurring</span></a>
-    </div></section>
+  <div class="drawer-backdrop" id="backdrop" onclick="closeDrawer()"></div>
+
+  <!-- Compact Mobile / Narrow Header (replaces wide sidebar on small screens) -->
+  <div class="mob-bar">
+    <button class="btn sm secondary" type="button" onclick="toggleDrawer()">☰</button>
+    <div class="mob-tabs" id="mobTabs">
+      <button class="mob-tab active" data-pane="p-dash" onclick="openPaneById('p-dash')">📊 القيادة</button>
+      <button class="mob-tab" data-pane="p-chat" onclick="openPaneById('p-chat')">🤖 الشريك AI</button>
+      <button class="mob-tab" data-pane="p-approvals" onclick="openPaneById('p-approvals')">🛡️ الاعتمادات <span class="pill-cnt" id="cntMob">0</span></button>
+      <button class="mob-tab" data-pane="p-ide" onclick="openPaneById('p-ide')">💻 البرمجة</button>
+      <button class="mob-tab" data-pane="p-runs" onclick="openPaneById('p-runs')">⚡ التشغيلات</button>
+      <button class="mob-tab" data-pane="p-settings" onclick="openPaneById('p-settings')">⚙️ الإعدادات</button>
+    </div>
   </div>
+
+  <div class="app">
+    <aside class="side" id="side">
+      <a class="brand" href="/">
+        <img src="./logo.svg" alt="BarMX" />
+        <div class="brand-txt"><strong>BarMX Command</strong><small>24/7 AI &middot; Studio &middot; Ops</small></div>
+      </a>
+
+      <div class="s-lbl">الرئيسية</div>
+      <button class="nav-btn active" data-pane="p-dash" onclick="openPane(this)"><span class="nav-ic">📊 <span class="nav-txt">لوحة القيادة</span></span><span class="kbd">Alt+1</span></button>
+      <button class="nav-btn" data-pane="p-chat" onclick="openPane(this)"><span class="nav-ic">🤖 <span class="nav-txt">الشريك الذكي AI</span></span><span class="kbd">Alt+2</span></button>
+      <button class="nav-btn" data-pane="p-approvals" onclick="openPane(this)"><span class="nav-ic">🛡️ <span class="nav-txt">الاعتمادات</span></span><span class="pill-cnt" id="cntSide">0</span></button>
+      <button class="nav-btn" data-pane="p-ide" onclick="openPane(this)"><span class="nav-ic">💻 <span class="nav-txt">استوديو البرمجة</span></span><span class="kbd">Alt+4</span></button>
+
+      <div class="s-lbl">المراقبة والتشغيل</div>
+      <button class="nav-btn" data-pane="p-runs" onclick="openPane(this)"><span class="nav-ic">⚡ <span class="nav-txt">التشغيلات</span></span><span class="kbd">Alt+5</span></button>
+      <button class="nav-btn" data-pane="p-health" onclick="openPane(this)"><span class="nav-ic">🌐 <span class="nav-txt">فحص المواقع</span></span><span class="kbd">Alt+6</span></button>
+
+      <div class="s-lbl">النظام</div>
+      <button class="nav-btn" data-pane="p-settings" onclick="openPane(this)"><span class="nav-ic">⚙️ <span class="nav-txt">الإعدادات الشاملة</span></span><span class="kbd">Alt+7</span></button>
+
+      <button class="btn sm secondary desk-collapse" type="button" style="margin-top:8px;justify-content:center" onclick="toggleMiniSide()" title="تصغير / توسيع القائمة">⇄</button>
+
+      <div class="side-links">
+        <a href="/shop">المتجر</a><a href="/app">JIGGER</a>
+        <a href="/links">الروابط</a><a href="/audit">Audit</a>
+        <a href="https://studio.youtube.com" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://supabase.com/dashboard/project/gwhwevsjfrqewvoeaquz" target="_blank" rel="noopener">Supabase</a>
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div>
+          <h1 id="pageTitle">📊 لوحة القيادة والمشاريع</h1>
+          <small id="lastSync"><span class="status-dot"></span>تشغيل مستقل 24/7 — جاري جلب البيانات الحية...</small>
+        </div>
+        <div class="actions">
+          <button class="btn sm warn" type="button" onclick="openPaneById('p-approvals')">🛡️ <span id="topPend">0</span> بانتظار الاعتماد</button>
+          <button class="btn sm secondary" type="button" onclick="toggleMode()">🌓</button>
+          <button class="btn sm" type="button" onclick="refreshAll()">↻ تحديث</button>
+          <button id="authBtn" class="btn sm secondary" type="button" onclick="toggleAuth()">دخول Google</button>
+        </div>
+      </div>
+
+      <!-- 1. EXECUTIVE DASHBOARD -->
+      <section id="p-dash" class="pane active">
+        <div class="kpi-grid">
+          <div class="kpi"><label>نسبة نجاح الأتمتة</label><div class="val" id="kRate">—</div><div class="sub" id="kRateSub">آخر 50 تشغيلة</div></div>
+          <div class="kpi"><label>تشغيلات جارية الآن</label><div class="val" id="kActive">—</div><div class="sub">GitHub Actions</div></div>
+          <div class="kpi"><label>حالة صفحات الموقع</label><div class="val" id="kRoutes">—</div><div class="sub">فحص مباشر</div></div>
+          <div class="kpi"><label>أوامر بانتظار اعتمادك</label><div class="val" id="kPend">0</div><div class="sub">Approval Gate مفعّل</div></div>
+          <div class="kpi"><label>المزودين الجاهزين</label><div class="val" id="kProvs">0</div><div class="sub">شغالين 24/7 من المتصفح</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>🧠 شريكك الذكي واقتراحات فورية</h2>
+            <button class="btn sm" type="button" onclick="askAiForPlan()">✨ اطلب خطة وأوامر من البروفايدر</button>
+          </div>
+          <div id="suggestionsBox"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>🏢 مشاريعك ومنصاتك (تعمل تلقائياً حتى لو أغلقت الدردشة)</h2><span class="badge ok">24/7 Autonomous</span></div>
+          <div class="grid-eq">
+            <div class="proj"><strong>🍸 BarMX / JIGGER</strong><small>تطبيق الجرد + $29 Menu Audit + $190/yr Pro. الدفع بالبطاقة فقط عبر <code>barmx.com/shop</code>.</small><div style="display:flex;gap:6px;margin-top:6px"><a class="btn sm" href="/shop">المتجر</a><a class="btn sm secondary" href="/app">التطبيق</a></div></div>
+            <div class="proj"><strong>🌙 قناة أثر (Athar)</strong><small>شورتس 4x يومياً + قصص يومية بجودة 4K Lanczos وCRF 16 و192k عبر GitHub Actions.</small><div style="display:flex;gap:6px;margin-top:6px"><button class="btn sm" onclick="queueAction({title:'تشغيل شورت أثر',type:'workflow',target:'athar-shorts.yml',command:'dispatch athar-shorts.yml (ref: main)',reason:'تشغيل يدوي لقناة أثر'})">▶ شورت</button><button class="btn sm secondary" onclick="queueAction({title:'تشغيل قصة أثر',type:'workflow',target:'athar-daily-story.yml',command:'dispatch athar-daily-story.yml (ref: main)',reason:'تشغيل يدوي لقصة يومية'})">▶ قصة</button></div></div>
+            <div class="proj"><strong>🛒 Zero Capital (Getly)</strong><small>منتجات رقمية وقوالب. كود خصم <code>ZEROCAP20</code>. رابط مباشر: <code>barmx.com/store</code>.</small><div style="display:flex;gap:6px;margin-top:6px"><a class="btn sm" href="https://barmx.com/store" target="_blank">المتجر</a><a class="btn sm secondary" href="https://docs.google.com/spreadsheets/d/1miG1aRpz87DfnwbfnMRqjHLLq7ey81Pw6hq5fl9Dbuw/edit" target="_blank">Sheet</a></div></div>
+            <div class="proj"><strong>🎮 Refaiy Gaming</strong><small>شورتس غيمينغ 4K Lanczos + CRF 17. صفحة الأدوات <code>tools.barmx.com</code>.</small><div style="display:flex;gap:6px;margin-top:6px"><button class="btn sm" onclick="queueAction({title:'تشغيل Gaming Short',type:'workflow',target:'viral-gaming-shorts.yml',command:'dispatch viral-gaming-shorts.yml (ref: main)',reason:'نشر شورت غيمينغ جديد'})">▶ شورت</button><a class="btn sm secondary" href="https://tools.barmx.com" target="_blank">الأدوات</a></div></div>
+            <div class="proj"><strong>📞 RingFoods Partner</strong><small>عمولة 20% متكررة مدى الحياة. الرابط الموحد: <code>barmx.com/ringfoods</code>.</small><div style="display:flex;gap:6px;margin-top:6px"><a class="btn sm" href="https://barmx.com/ringfoods" target="_blank">الرابط</a><button class="btn sm secondary" onclick="navigator.clipboard?.writeText('https://barmx.com/ringfoods');toast('تم نسخ رابط RingFoods')">نسخ</button></div></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card"><div class="card-head"><h2>📈 نشاط القنوات (آخر 50 تشغيلة)</h2></div><canvas id="barChart" height="135"></canvas></div>
+          <div class="card"><div class="card-head"><h2>🎯 نسبة النجاح مقابل الفشل</h2></div><canvas id="donutChart" height="180"></canvas></div>
+        </div>
+      </section>
+
+      <!-- 2. AUTONOMOUS AI COPILOT CHAT (knows the full site & emits Approval Cards) -->
+      <section id="p-chat" class="pane">
+        <div class="card" style="margin-bottom:10px;padding:12px 14px;">
+          <div class="chat-top-ctrl">
+            <div><label class="fl" style="margin-top:0">المزود (Provider)</label><select id="chatPv"></select></div>
+            <div>
+              <label class="fl" style="margin-top:0">الوضع / التخصص</label>
+              <select id="chatRole">
+                <option value="copilot">🧠 شريك كامل (قرارات + اقتراحات + برمجة + أوامر طرفية باعتماد)</option>
+                <option value="dev">💻 مهندس برمجة وأتمتة (كود وتعديلات دقيقة)</option>
+                <option value="growth">📈 مدير نمو ومبيعات BarMX &amp; RingFoods</option>
+                <option value="yt">🎬 استراتيجي يوتيوب (BarMX / أثر / Gaming)</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn sm secondary" type="button" onclick="exportChat()">تصدير</button>
+              <button class="btn sm danger" type="button" onclick="clearChat()">مسح</button>
+            </div>
+          </div>
+          <div class="chips" style="margin:0">
+            <button class="chip" type="button" onclick="quickChat('افحص حالة الموقع والتشغيلات الحالية، واقترح عليي أهم 3 قرارات أو تعديلات برمجية مع أوامر طرفية جاهزة للاعتماد.')">🔍 فحص واقتراح خطة</button>
+            <button class="chip" type="button" onclick="quickChat('عطيني أمر Termux لتحديث المشروع والتحقق من آخر حالة ووركفلو مع بطاقة اعتماد.')">💻 أمر Termux</button>
+            <button class="chip" type="button" onclick="quickChat('بدي أصلح tools.barmx.com (522) وأتأكد من كل روابط barmx.com. شو الخطوات والأوامر؟')">🌐 إصلاح tools.barmx.com</button>
+            <button class="chip" type="button" onclick="quickChat('اكتبلي إيميل بيع قصير بالإنكليزي لعرض $29 Menu Cost Audit لبار في لندن.')">✍️ إيميل بيع BarMX</button>
+          </div>
+        </div>
+        <div class="chat-main">
+          <div id="chatMsgs" class="chat-msgs"></div>
+          <div class="chat-bar">
+            <textarea id="chatInput" rows="2" placeholder="احكي مع شريكك الذكي... (أي أمر طرفي أو تعديل بيطلع لك بطاقة اعتماد قبل التنفيذ) · Ctrl+Enter" style="flex:1"></textarea>
+            <button class="btn" type="button" onclick="sendChat()">إرسال ↑</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. MANDATORY APPROVAL QUEUE -->
+      <section id="p-approvals" class="pane">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>🛡️ صندوق اعتمادات الأوامر والخطط (Approval Gate)</h2>
+              <small style="color:var(--muted)">ولا أمر طرفي أو تعديل أو تشغيل GitHub يتنفّذ تلقائياً إلا بعد ما تضغط <strong>اعتماد وتنفيذ</strong>.</small>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn sm secondary" type="button" onclick="addManualAction()">+ إضافة أمر يدوي للاعتماد</button>
+              <button class="btn sm danger" type="button" onclick="clearDoneActions()">تنظيف المنتهية</button>
+            </div>
+          </div>
+          <div class="chips" id="actFilters">
+            <button class="chip active" data-af="all" onclick="setActFilter(this)">الكل</button>
+            <button class="chip" data-af="pending" onclick="setActFilter(this)">بانتظار الاعتماد</button>
+            <button class="chip" data-af="approved" onclick="setActFilter(this)">معتمدة</button>
+            <button class="chip" data-af="rejected" onclick="setActFilter(this)">مرفوضة</button>
+          </div>
+          <div id="approvalsList"></div>
+        </div>
+      </section>
+
+      <!-- 4. FULL-WIDTH CODING & TERMINAL STUDIO -->
+      <section id="p-ide" class="pane">
+        <div class="card" style="margin-bottom:10px;padding:11px 14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <strong>💻 استوديو البرمجة والطرفية</strong>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn sm secondary" type="button" onclick="loadTpl('termux')">Termux</button>
+              <button class="btn sm secondary" type="button" onclick="loadTpl('python')">Python</button>
+              <button class="btn sm secondary" type="button" onclick="loadTpl('ffmpeg')">FFmpeg HQ</button>
+              <button class="btn sm secondary" type="button" onclick="loadTpl('sql')">Supabase SQL</button>
+              <button class="btn sm" type="button" onclick="saveSnippet()">💾 حفظ</button>
+              <button class="btn sm warn" type="button" onclick="sendEditorToApproval()">🛡️ إرسال للاعتماد</button>
+              <button class="btn sm secondary" type="button" onclick="navigator.clipboard?.writeText(codeEd.value);toast('تم نسخ الكود')">📋 نسخ</button>
+            </div>
+          </div>
+        </div>
+        <div class="ide-grid">
+          <div class="card" style="margin:0;display:flex;flex-direction:column;gap:9px;">
+            <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
+              <input id="snipName" placeholder="اسم الملف (مثال: deploy.sh)" style="flex:1;min-width:150px" />
+              <select id="snipList" style="max-width:190px" onchange="pickSnippet()"></select>
+              <button class="btn sm danger" type="button" onclick="delSnippet()">حذف</button>
+            </div>
+            <textarea id="codeEd" class="code-area" spellcheck="false" placeholder="# اكتب أو عدّل كودك هنا (Bash / Python / JS / SQL / HTML)..."></textarea>
+            <div style="display:flex;gap:7px;flex-wrap:wrap">
+              <button class="btn sm" type="button" onclick="runEditorJs()">▶ تشغيل كـ JS بالطرفية</button>
+              <button class="btn sm secondary" type="button" onclick="sendCodeToChat()">🤖 راجع وطوّر الكود بالشات</button>
+            </div>
+          </div>
+          <div class="term-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
+              <strong style="font-size:.8rem;">TERMINAL &middot; API &amp; LIVE CONSOLE</strong>
+              <button class="btn sm secondary" style="padding:3px 9px;font-size:.7rem" type="button" onclick="tOut.textContent=''">clear</button>
+            </div>
+            <div id="tOut" class="term-out">BarMX Studio Terminal v3 ready. Every AI command requires your approval. Type "help".&#10;</div>
+            <textarea id="tIn" class="term-in" rows="2" placeholder="help | gh | providers | ping https://barmx.com | get URL | js EXPR"></textarea>
+            <div style="display:flex;gap:5px;margin-top:7px;flex-wrap:wrap">
+              <button class="btn sm" type="button" onclick="execTerm()">▶ Execute</button>
+              <button class="btn sm secondary" type="button" onclick="qTerm('gh')">gh</button>
+              <button class="btn sm secondary" type="button" onclick="qTerm('providers')">providers</button>
+              <button class="btn sm secondary" type="button" onclick="qTerm('ping https://barmx.com/shop')">ping shop</button>
+              <button class="btn sm secondary" type="button" onclick="qTerm('ping https://tools.barmx.com')">ping tools</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. WORKFLOWS & LOGS -->
+      <section id="p-runs" class="pane">
+        <div class="card">
+          <div class="card-head">
+            <h2>⚡ التشغيلات والأتمتة (آخر 50 تشغيلة)</h2>
+            <input id="runSearch" placeholder="ابحث عن تشغيل..." style="max-width:210px" oninput="renderRuns()" />
+          </div>
+          <div class="chips" id="runFilters">
+            <button class="chip active" data-f="all" onclick="setFilter(this)">الكل</button>
+            <button class="chip" data-f="athar" onclick="setFilter(this)">أثر</button>
+            <button class="chip" data-f="barmx" onclick="setFilter(this)">BarMX</button>
+            <button class="chip" data-f="gaming" onclick="setFilter(this)">Gaming</button>
+            <button class="chip" data-f="deploy" onclick="setFilter(this)">Deploy</button>
+            <button class="chip" data-f="fail" onclick="setFilter(this)">فشل فقط</button>
+          </div>
+          <div style="overflow-x:auto">
+            <table><thead><tr><th>المهمة</th><th>الحالة</th><th>المدة</th><th>الوقت (UTC)</th><th>إجراء</th></tr></thead><tbody id="runsBody"></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. SITE HEALTH -->
+      <section id="p-health" class="pane">
+        <div class="card">
+          <div class="card-head"><h2>🌐 فحص جميع صفحات الموقع وزمن الاستجابة</h2><button class="btn sm" type="button" onclick="checkSites()">↻ إعادة الفحص</button></div>
+          <div style="overflow-x:auto">
+            <table><thead><tr><th>الصفحة</th><th>الرابط</th><th>الحالة</th><th>الاستجابة</th><th>مؤشر السرعة</th></tr></thead><tbody id="healthBody"></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. UNIFIED CATEGORIZED SETTINGS HUB -->
+      <section id="p-settings" class="pane">
+        <div class="set-tabs chips">
+          <button class="chip active" data-sp="sp-ai" onclick="openSet(this)">🤖 الذكاء الاصطناعي والمزودين</button>
+          <button class="chip" data-sp="sp-keys" onclick="openSet(this)">🔑 المفاتيح والتكاملات</button>
+          <button class="chip" data-sp="sp-auto" onclick="openSet(this)">🔄 التشغيل المستقل 24/7</button>
+          <button class="chip" data-sp="sp-ui" onclick="openSet(this)">🎨 المظهر والألوان</button>
+          <button class="chip" data-sp="sp-backup" onclick="openSet(this)">💾 النسخ الاحتياطي</button>
+        </div>
+
+        <div id="sp-ai" class="set-pane active">
+          <div class="card">
+            <h3>إضافة / تعديل / حذف بروفايدر (Groq / OpenRouter / OpenAI / Gemini / Custom)</h3>
+            <div class="grid-eq">
+              <div><label class="fl">اسم المزود</label><input id="pvName" placeholder="Groq Main" /></div>
+              <div><label class="fl">الموديل</label><input id="pvModel" placeholder="openai/gpt-oss-120b" dir="ltr" /></div>
+            </div>
+            <label class="fl">API Endpoint (OpenAI Compatible)</label>
+            <input id="pvUrl" placeholder="https://api.groq.com/openai/v1/chat/completions" dir="ltr" />
+            <label class="fl">API Key (محفوظ في متصفحك فقط — لا يُرفع لـ GitHub)</label>
+            <input id="pvKey" type="password" placeholder="gsk_... / sk-..." dir="ltr" />
+            <input id="pvEditId" type="hidden" />
+            <div style="display:flex;gap:7px;margin-top:11px;flex-wrap:wrap">
+              <button class="btn sm" type="button" onclick="saveProvider()">💾 حفظ البروفايدر</button>
+              <button class="btn sm secondary" type="button" onclick="preset('groq')">Groq</button>
+              <button class="btn sm secondary" type="button" onclick="preset('openrouter')">OpenRouter</button>
+              <button class="btn sm secondary" type="button" onclick="preset('openai')">OpenAI</button>
+              <button class="btn sm secondary" type="button" onclick="preset('gemini')">Gemini</button>
+              <button class="btn sm secondary" type="button" onclick="clearPv()">تفريغ</button>
+            </div>
+          </div>
+          <div class="card"><h3>البروفايدرز المحفوظين</h3><div id="provList" style="margin-top:10px"></div></div>
+        </div>
+
+        <div id="sp-keys" class="set-pane">
+          <div class="card">
+            <h3>🔑 GitHub Personal Access Token (محلي فقط)</h3>
+            <p style="color:var(--muted);font-size:.84rem">يتيح للوحة تشغيل الـ Workflows مباشرة عند اعتمادك للأمر من صندوق الاعتمادات.</p>
+            <input id="ghPat" type="password" placeholder="ghp_..." dir="ltr" />
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button class="btn sm" type="button" onclick="localStorage.setItem('barmx_gh_pat',ghPat.value.trim());toast('✅ تم حفظ التوكن محلياً');renderSuggestions()">حفظ</button>
+              <button class="btn sm danger" type="button" onclick="localStorage.removeItem('barmx_gh_pat');ghPat.value='';toast('تم المسح')">مسح</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>🗄️ Supabase Command Center</h3>
+            <p id="supaState" style="color:var(--muted);font-size:.85rem">اضغط فحص الاتصال للتأكد من جلسة الدخول.</p>
+            <button class="btn sm" type="button" onclick="testSupa()">🩺 فحص command-center</button>
+          </div>
+        </div>
+
+        <div id="sp-auto" class="set-pane">
+          <div class="card">
+            <h3>🔄 استمرارية العمل 24/7 بدون اعتماد على هذه الدردشة</h3>
+            <p style="color:var(--muted);font-size:.85rem;line-height:1.6">
+              كل شيء هنا يعمل مباشرة من متصفحك مع <strong>GitHub API</strong> و<strong>Supabase</strong> ومزود الذكاء الاصطناعي الخاص بك (بدون الحاجة لوجود المساعد متصلاً). كما أن جداول <strong>GitHub Actions</strong> تستمر بنشر فيديوهات <strong>أثر</strong> و<strong>BarMX</strong> و<strong>Refaiy Gaming</strong> تلقائياً في الخلفية على مدار الساعة.
+            </p>
+            <label class="fl">التحديث التلقائي للوحة أثناء فتح الصفحة</label>
+            <select id="autoRefreshSel" onchange="setAutoRefresh(this.value)" style="max-width:260px">
+              <option value="0">إيقاف (يدوي فقط)</option>
+              <option value="120000">كل دقيقتين</option>
+              <option value="300000">كل 5 دقائق</option>
+              <option value="600000">كل 10 دقائق</option>
+            </select>
+            <div style="margin-top:12px" class="grid-eq">
+              <div class="proj"><strong>⚡ GitHub Actions Cron</strong><small><code>athar-shorts.yml</code> · <code>athar-daily-story.yml</code> · <code>barmx-jigger-reels.yml</code> · <code>viral-gaming-shorts.yml</code> · <code>autonomous-brain-cron.yml</code></small></div>
+              <div class="proj"><strong>🛡️ نظام الاعتماد الإجباري</strong><small>البروفايدر يقترح خطط وأوامر لكن لا ينفّذ أي أمر إلا بعد ضغطك على <strong>اعتماد وتنفيذ</strong>.</small></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="sp-ui" class="set-pane">
+          <div class="card">
+            <h3>🎨 المظهر والألوان الموحّدة</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+              <button class="btn sm secondary" type="button" onclick="setAccent('#10b981','#06b6d4')">Emerald / Cyan</button>
+              <button class="btn sm secondary" type="button" onclick="setAccent('#0f766e','#14b8a6')">Teal Executive</button>
+              <button class="btn sm secondary" type="button" onclick="setAccent('#8b5cf6','#06b6d4')">Violet / Cyan</button>
+              <button class="btn sm secondary" type="button" onclick="setAccent('#f59e0b','#ef4444')">Amber / Coral</button>
+              <button class="btn sm" type="button" onclick="toggleMode()">تبديل Dark / Light</button>
+              <button class="btn sm secondary" type="button" onclick="toggleMiniSide()">تصغير/توسيع القائمة الجانبية</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="sp-backup" class="set-pane">
+          <div class="card">
+            <h3>💾 نسخ احتياطي لكل الإعدادات والمزودين والأكواد والاعتمادات</h3>
+            <p style="color:var(--muted);font-size:.84rem">صدّر إعداداتك كملف JSON أو استرجعها على أي جهاز آخر.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+              <button class="btn sm" type="button" onclick="exportAll()">⬇ تصدير JSON</button>
+              <button class="btn sm secondary" type="button" onclick="importFile.click()">⬆ استيراد JSON</button>
+              <input id="importFile" type="file" accept=".json" style="display:none" onchange="importAll(event)" />
+              <button class="btn sm danger" type="button" onclick="if(confirm('مسح جميع الإعدادات المحلية؟')){localStorage.clear();location.reload();}">إعادة ضبط المصنع</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast"></div>
+
   <script>
     const REPO="abdulrahmanalrefaiy/jigger";
-    const ROUTES=["https://barmx.com/","https://barmx.com/app","https://barmx.com/shop","https://barmx.com/links","https://barmx.com/audit","https://barmx.com/dual-control","https://barmx.com/status","https://tools.barmx.com/"];
-    async function checkRoutes(){let ok=0;const tb=document.getElementById("hBody");tb.innerHTML="";for(const u of ROUTES){let b='<span class="badge bad">Offline/522</span>';try{const t=performance.now();await fetch(u,{mode:"no-cors",cache:"no-store"});ok++;b=`<span class="badge ok">OK · ${Math.round(performance.now()-t)}ms</span>`;}catch{}tb.innerHTML+=`<tr><td><strong>${u.replace("https://","")}</strong></td><td><a href="${u}" target="_blank" style="color:#0f766e">Open</a></td><td>${b}</td></tr>`;}document.getElementById("kRoutes").textContent=ok+"/"+ROUTES.length;}
-    async function loadGH(){const[rd,cd]=await Promise.all([fetch(`https://api.github.com/repos/${REPO}/actions/runs?per_page=20`).then(r=>r.json()),fetch(`https://api.github.com/repos/${REPO}/commits?per_page=1`).then(r=>r.json())]);const runs=rd.workflow_runs||[],comp=runs.filter(r=>r.status==="completed"),pass=comp.filter(r=>r.conclusion==="success"),act=runs.filter(r=>r.status!=="completed");document.getElementById("kRate").textContent=comp.length?Math.round(pass.length/comp.length*100)+"%":"—";document.getElementById("kSub").textContent=pass.length+"/"+comp.length+" succeeded";document.getElementById("kActive").textContent=act.length;if(cd[0]){document.getElementById("kSha").textContent=cd[0].sha.slice(0,7);document.getElementById("kMsg").textContent=cd[0].commit.message.split("\n")[0].slice(0,48);}document.getElementById("wfBody").innerHTML=runs.slice(0,12).map(r=>`<tr><td><strong>${r.name}</strong></td><td><span class="badge ${r.status!=="completed"?"warn":(r.conclusion==="success"?"ok":"bad")}">${r.status!=="completed"?r.status:r.conclusion}</span></td><td>${(r.created_at||"").slice(5,16).replace("T"," ")}</td><td><a href="${r.html_url}" target="_blank" style="color:#0f766e;font-weight:700">View</a></td></tr>`).join("");}
-    async function refreshAll(){document.getElementById("lr").textContent="Updated "+new Date().toLocaleTimeString();await Promise.all([checkRoutes(),loadGH()]);}
-    refreshAll();
+    const SUPA_URL="https://gwhwevsjfrqewvoeaquz.supabase.co";
+    const SUPA_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd3aHdldnNqZnJxZXd2b2VhcXV6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMTU1NjMsImV4cCI6MjExMjY5MTU2M30.z4OD5mPZ_EN0Zn9jVMFXaWODeFMIJRrw28MhSsIkeiU";
+    const CMD_URL=`${SUPA_URL}/functions/v1/command-center`;
+    const sb=window.supabase?window.supabase.createClient(SUPA_URL,SUPA_KEY):null;
+    const PK="barmx_custom_providers", SK="barmx_ide_snippets", CK="barmx_admin_chat", AK="barmx_action_queue";
+    const SITES=[
+      {n:"الصفحة الرئيسية",u:"https://barmx.com/"},{n:"تطبيق JIGGER",u:"https://barmx.com/app"},
+      {n:"المتجر الموحد",u:"https://barmx.com/shop"},{n:"مركز الروابط",u:"https://barmx.com/links"},
+      {n:"التدقيق المجاني",u:"https://barmx.com/audit"},{n:"Dual Control",u:"https://barmx.com/dual-control"},
+      {n:"Status",u:"https://barmx.com/status"},{n:"أدوات الغيمينغ",u:"https://tools.barmx.com/"}
+    ];
+    let allRuns=[],runFilter="all",actFilter="all",barObj=null,donutObj=null,siteOk=0,autoTimer=null;
+    const siteResults={};
+    const toast=m=>{const t=document.getElementById("toast");t.textContent=m;t.style.display="block";clearTimeout(window._tt);window._tt=setTimeout(()=>t.style.display="none",3000)};
+    const esc=s=>String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+    // Theme, Accent, Sidebar
+    function toggleMode(){document.body.classList.toggle("light");localStorage.setItem("barmx_mode",document.body.classList.contains("light")?"light":"dark")}
+    if(localStorage.getItem("barmx_mode")==="light")document.body.classList.add("light");
+    function setAccent(a,b){document.documentElement.style.setProperty("--p",a);document.documentElement.style.setProperty("--p2",b);localStorage.setItem("barmx_acc",JSON.stringify([a,b]));toast("🎨 تم تحديث الألوان")}
+    try{const ac=JSON.parse(localStorage.getItem("barmx_acc")||"null");if(ac){document.documentElement.style.setProperty("--p",ac[0]);document.documentElement.style.setProperty("--p2",ac[1])}}catch{}
+    function toggleMiniSide(){document.body.classList.toggle("side-mini");localStorage.setItem("barmx_side_mini",document.body.classList.contains("side-mini")?"1":"0")}
+    if(localStorage.getItem("barmx_side_mini")==="1")document.body.classList.add("side-mini");
+    function toggleDrawer(){side.classList.toggle("open");backdrop.classList.toggle("open")}
+    function closeDrawer(){side.classList.remove("open");backdrop.classList.remove("open")}
+
+    // Navigation + Alt+1..7
+    const TITLES={"p-dash":"📊 لوحة القيادة والمشاريع","p-chat":"🤖 الشريك الذكي AI (مع اعتمادات)","p-approvals":"🛡️ صندوق اعتمادات الأوامر والخطط","p-ide":"💻 استوديو البرمجة والطرفية","p-runs":"⚡ التشغيلات والأتمتة","p-health":"🌐 فحص المواقع والسرعة","p-settings":"⚙️ الإعدادات الشاملة"};
+    function openPaneById(id){
+      document.querySelectorAll(".nav-btn,.mob-tab,.pane").forEach(x=>x.classList.remove("active"));
+      const nb=document.querySelector(`.nav-btn[data-pane="${id}"]`), mt=document.querySelector(`.mob-tab[data-pane="${id}"]`);
+      if(nb)nb.classList.add("active"); if(mt)mt.classList.add("active");
+      document.getElementById(id).classList.add("active");
+      pageTitle.textContent=TITLES[id]||"BarMX Command";
+      closeDrawer();
+    }
+    function openPane(btn){openPaneById(btn.dataset.pane)}
+    function openSet(chip){document.querySelectorAll(".set-tabs .chip,.set-pane").forEach(x=>x.classList.remove("active"));chip.classList.add("active");document.getElementById(chip.dataset.sp).classList.add("active")}
+    document.addEventListener("keydown",e=>{if(e.altKey&&e.key>="1"&&e.key<="7"){const btns=document.querySelectorAll("aside .nav-btn");if(btns[e.key-1])openPane(btns[e.key-1])}});
+
+    // Auto-refresh
+    function setAutoRefresh(ms){
+      localStorage.setItem("barmx_auto_ms",ms);
+      if(autoTimer)clearInterval(autoTimer);
+      if(+ms>0){autoTimer=setInterval(refreshAll,+ms);toast("🔄 التحديث التلقائي مفعّل")}
+    }
+    const savedAuto=localStorage.getItem("barmx_auto_ms")||"0";
+    setTimeout(()=>{autoRefreshSel.value=savedAuto;if(+savedAuto>0)autoTimer=setInterval(refreshAll,+savedAuto)},50);
+
+    // Auth & Supabase
+    async function refreshAuth(){if(!sb)return;const{data}=await sb.auth.getSession();if(data.session){authBtn.textContent="خروج ("+(data.session.user.email||"").split("@")[0]+")";supaState.innerHTML=`<span class="badge ok">متصل</span> ${esc(data.session.user.email)}`}else{authBtn.textContent="دخول Google";supaState.textContent="غير مسجل دخول."}}
+    async function toggleAuth(){if(!sb)return;const{data}=await sb.auth.getSession();if(data.session){await sb.auth.signOut();refreshAuth()}else await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href}})}
+    async function testSupa(){if(!sb)return;const{data}=await sb.auth.getSession();if(!data.session)return toast("سجّل دخول Google أولاً");try{const r=await fetch(CMD_URL,{method:"POST",headers:{"Content-Type":"application/json",apikey:SUPA_KEY,Authorization:"Bearer "+data.session.access_token},body:JSON.stringify({action:"status"})});const j=await r.json();supaState.innerHTML=r.ok?`<span class="badge ok">OK</span> ${esc(j.provider_used||"command-center")}`:`<span class="badge bad">${r.status}</span> ${esc(j.error||"")}`}catch(e){supaState.textContent="ERR: "+e.message}}
+
+    // GitHub Workflows & Charts
+    async function dispatchWf(wf,label){
+      const pat=localStorage.getItem("barmx_gh_pat");
+      if(!pat){toast("أضف GitHub PAT من الإعدادات أو افتح GitHub");window.open(`https://github.com/${REPO}/actions/workflows/${wf}`,"_blank");return false}
+      try{const r=await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${wf}/dispatches`,{method:"POST",headers:{Authorization:"Bearer "+pat,Accept:"application/vnd.github+json"},body:JSON.stringify({ref:"main"})});toast(r.status===204?"🚀 بدأ: "+label:"⚠️ HTTP "+r.status);return r.status===204}catch(e){toast("⚠️ "+e.message);return false}
+    }
+    function fmtDur(a,b){if(!a||!b)return"—";const s=Math.max(0,Math.round((new Date(b)-new Date(a))/1000));return s<60?s+"s":Math.floor(s/60)+"m "+(s%60)+"s"}
+    function setFilter(c){document.querySelectorAll("#runFilters .chip").forEach(x=>x.classList.remove("active"));c.classList.add("active");runFilter=c.dataset.f;renderRuns()}
+    function renderRuns(){const q=(runSearch.value||"").toLowerCase();const f=allRuns.filter(r=>{const n=(r.name||"").toLowerCase();if(runFilter==="athar"&&!n.includes("athar"))return false;if(runFilter==="barmx"&&!n.includes("barmx")&&!n.includes("jigger"))return false;if(runFilter==="gaming"&&!n.includes("gaming"))return false;if(runFilter==="deploy"&&!n.includes("deploy"))return false;if(runFilter==="fail"&&r.conclusion!=="failure")return false;return!q||n.includes(q)});runsBody.innerHTML=f.map(r=>`<tr><td><strong>${esc(r.name)}</strong></td><td><span class="badge ${r.status!=="completed"?"warn":(r.conclusion==="success"?"ok":"bad")}">${r.status!=="completed"?r.status:r.conclusion}</span></td><td>${fmtDur(r.created_at,r.updated_at)}</td><td dir="ltr">${(r.created_at||"").slice(5,16).replace("T"," ")}</td><td><a href="${r.html_url}" target="_blank" style="color:var(--p);font-weight:700;text-decoration:none">فتح</a></td></tr>`).join("")||'<tr><td colspan="5">لا توجد نتائج.</td></tr>'}
+    function renderCharts(runs){if(typeof Chart==="undefined")return;const comp=runs.filter(r=>r.status==="completed"),ok=comp.filter(r=>r.conclusion==="success").length;if(donutObj)donutObj.destroy();donutObj=new Chart(donutChart,{type:"doughnut",data:{labels:["نجاح","فشل/أخرى"],datasets:[{data:[ok,comp.length-ok],backgroundColor:["#10b981","#f43f5e"],borderWidth:0}]},options:{cutout:"66%",plugins:{legend:{position:"bottom"}}}});const c={};runs.forEach(r=>{const k=(r.name||"").split("—")[0].trim().slice(0,16);c[k]=(c[k]||0)+1});if(barObj)barObj.destroy();barObj=new Chart(barChart,{type:"bar",data:{labels:Object.keys(c),datasets:[{data:Object.values(c),backgroundColor:"#06b6d4",borderRadius:8}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}})}
+    async function loadGH(){try{const d=await(await fetch(`https://api.github.com/repos/${REPO}/actions/runs?per_page=50`)).json();allRuns=d.workflow_runs||[];const comp=allRuns.filter(r=>r.status==="completed"),ok=comp.filter(r=>r.conclusion==="success"),act=allRuns.filter(r=>r.status!=="completed");kRate.textContent=comp.length?Math.round(ok.length/comp.length*100)+"%":"—";kRateSub.textContent=`${ok.length}/${comp.length} نجحت`;kActive.textContent=act.length;renderRuns();renderCharts(allRuns)}catch(e){toast("GitHub ERR: "+e.message)}}
+    async function checkSites(){healthBody.innerHTML="";siteOk=0;for(const s of SITES){let b='<span class="badge bad">Offline/522</span>',msTxt="—",pct=0;siteResults[s.u]="offline";try{const t0=performance.now();await fetch(s.u,{mode:"no-cors",cache:"no-store"});const ms=Math.round(performance.now()-t0);siteOk++;siteResults[s.u]=ms+"ms";b='<span class="badge ok">متصل</span>';msTxt=ms+"ms";pct=Math.max(10,Math.min(100,Math.round(100-ms/25)))}catch{}healthBody.innerHTML+=`<tr><td><strong>${s.n}</strong></td><td dir="ltr"><a href="${s.u}" target="_blank" style="color:var(--p);text-decoration:none">${s.u.replace("https://","")}</a></td><td>${b}</td><td>${msTxt}</td><td><div class="lat-bar"><span style="width:${pct}%"></span></div></td></tr>`}kRoutes.textContent=`${siteOk}/${SITES.length}`;renderSuggestions()}
+
+    // Smart Suggestions
+    function renderSuggestions(){
+      const list=[];
+      if(!getP().length)list.push({t:"أضف مزود ذكاء اصطناعي (مثل Groq أو OpenRouter) لتفعيل الشريك الذكي القادر على اقتراح الخطط والأوامر.",a:"الإعدادات",fn:"openPaneById('p-settings')"});
+      if(!localStorage.getItem("barmx_gh_pat"))list.push({t:"أضف GitHub PAT محلياً لتتمكن من اعتماد وتشغيل فيديوهات أثر وBarMX والغيمينغ مباشرة من اللوحة.",a:"المفاتيح",fn:"openPaneById('p-settings');openSet(document.querySelector('[data-sp=sp-keys]'))"});
+      const pend=getActs().filter(x=>x.status==="pending").length;
+      if(pend)list.push({t:`عندك ${pend} أوامر/خطط بانتظار اعتمادك قبل التنفيذ.`,a:"مراجعة الاعتمادات",fn:"openPaneById('p-approvals')"});
+      if(siteOk<SITES.length)list.push({t:"إحدى الصفحات (غالباً tools.barmx.com — HTTP 522) غير متصلة — راجع الفحص.",a:"فحص الموقع",fn:"openPaneById('p-health')"});
+      list.push({t:"أولوية المبيعات: أرسل مسودات Gmail الـ 16 الجاهزة (بفاصل 30 دقيقة) لإغلاق أول $29 Menu Cost Audit.",a:"فتح المتجر",href:"/shop"});
+      suggestionsBox.innerHTML=list.map(x=>`<div class="sug-item"><span>💡 ${x.t}</span>${x.href?`<a class="btn sm secondary" href="${x.href}">${x.a}</a>`:`<button class="btn sm secondary" onclick="${x.fn}">${x.a}</button>`}</div>`).join("");
+    }
+
+    // Mandatory Approval Queue (Action Cards)
+    const getActs=()=>{try{return JSON.parse(localStorage.getItem(AK)||"[]")}catch{return[]}};
+    const saveActs=a=>{localStorage.setItem(AK,JSON.stringify(a));renderActs();renderSuggestions()};
+    function queueAction(obj,silent){
+      const a=getActs();
+      const item={id:"act_"+Date.now()+"_"+Math.floor(Math.random()*999),title:obj.title||"أمر جديد",type:obj.type||"termux",target:obj.target||"",command:obj.command||"",reason:obj.reason||"",status:"pending",ts:new Date().toISOString()};
+      a.unshift(item);saveActs(a);
+      if(!silent)toast("🛡️ أُضيف لصندوق الاعتمادات: "+item.title);
+      return item;
+    }
+    function setActFilter(c){document.querySelectorAll("#actFilters .chip").forEach(x=>x.classList.remove("active"));c.classList.add("active");actFilter=c.dataset.af;renderActs()}
+    function updatePendBadges(n){
+      kPend.textContent=n; topPend.textContent=n;
+      [cntSide,cntMob].forEach(el=>{el.textContent=n;el.classList.toggle("show",n>0)});
+    }
+    function renderActs(){
+      const all=getActs();
+      updatePendBadges(all.filter(x=>x.status==="pending").length);
+      const list=all.filter(x=>actFilter==="all"||x.status===actFilter);
+      approvalsList.innerHTML=list.length?list.map(renderActCardHtml).join(""):'<p style="color:var(--muted);font-size:.86rem">لا توجد أوامر في هذه الفئة حالياً.</p>';
+    }
+    function renderActCardHtml(a){
+      const stBadge=a.status==="approved"?'<span class="badge ok">✅ معتمد ومنفّذ</span>':a.status==="rejected"?'<span class="badge bad">✖ مرفوض</span>':'<span class="badge warn">⏳ بانتظار اعتمادك</span>';
+      const tpBadge=`<span class="badge" style="background:rgba(6,182,212,.15);color:#22d3ee">${esc(a.type)}</span>`;
+      return `<div class="act-card ${a.status}">
+        <div class="act-head"><strong>${esc(a.title)}</strong><div style="display:flex;gap:5px;align-items:center">${tpBadge}${stBadge}</div></div>
+        ${a.reason?`<small style="color:var(--muted)">${esc(a.reason)}</small>`:""}
+        ${a.target?`<small style="color:var(--muted);direction:ltr;text-align:left">Target: <code>${esc(a.target)}</code></small>`:""}
+        <pre class="act-code">${esc(a.command)}</pre>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          ${a.status==="pending"?`<button class="btn sm" type="button" onclick="approveAct('${a.id}')">✅ اعتماد وتنفيذ</button><button class="btn sm danger" type="button" onclick="rejectAct('${a.id}')">✖ رفض</button>`:""}
+          <button class="btn sm secondary" type="button" onclick="loadActToIde('${a.id}')">💻 فتح بالمحرر</button>
+          <button class="btn sm secondary" type="button" onclick="copyAct('${a.id}')">📋 نسخ</button>
+        </div>
+      </div>`;
+    }
+    async function approveAct(id){
+      const arr=getActs(),a=arr.find(x=>x.id===id);if(!a)return;
+      a.status="approved";saveActs(arr);
+      if(a.type==="workflow"&&a.target){
+        await dispatchWf(a.target,a.title);
+      }else if(a.type==="terminal"){
+        openPaneById("p-ide");tIn.value=a.command;await execTerm();
+      }else if(a.type==="code"){
+        openPaneById("p-ide");snipName.value=a.target||"patch.txt";codeEd.value=a.command;saveSnippet();
+      }else{
+        navigator.clipboard?.writeText(a.command);
+        openPaneById("p-ide");
+        tLog(`\n[APPROVED FOR TERMUX: ${a.title}]\n${a.command}\n(Copied to clipboard — paste in Termux)\n`);
+        toast("✅ تم الاعتماد ونسخ أمر Termux");
+      }
+      renderChat();
+    }
+    function rejectAct(id){const arr=getActs(),a=arr.find(x=>x.id===id);if(!a)return;a.status="rejected";saveActs(arr);renderChat();toast("✖ تم رفض الأمر")}
+    function loadActToIde(id){const a=getActs().find(x=>x.id===id);if(!a)return;openPaneById("p-ide");snipName.value=a.target||"action.sh";codeEd.value=a.command}
+    function copyAct(id){const a=getActs().find(x=>x.id===id);if(!a)return;navigator.clipboard?.writeText(a.command);toast("📋 تم النسخ")}
+    function clearDoneActions(){saveActs(getActs().filter(x=>x.status==="pending"));toast("تم تنظيف الأوامر المنتهية")}
+    function addManualAction(){
+      const title=prompt("عنوان الأمر:");if(!title)return;
+      const command=prompt("اكتب الأمر أو الكود:");if(!command)return;
+      queueAction({title,type:"termux",target:"~/jigger",command,reason:"أمر يدوي مضاف للاعتماد"});
+    }
+    function sendEditorToApproval(){
+      if(!codeEd.value.trim())return toast("المحرر فارغ");
+      queueAction({title:"تعديل/أمر من استوديو البرمجة: "+(snipName.value||"script"),type:"termux",target:snipName.value||"script.sh",command:codeEd.value,reason:"مرسل يدوياً للمراجعة والاعتماد"});
+      openPaneById("p-approvals");
+    }
+
+    // Providers CRUD
+    const getP=()=>{try{return JSON.parse(localStorage.getItem(PK)||"[]")}catch{return[]}};
+    const setP=a=>{localStorage.setItem(PK,JSON.stringify(a));renderProviders();renderSuggestions()};
+    function preset(k){const m={groq:["Groq","openai/gpt-oss-120b","https://api.groq.com/openai/v1/chat/completions"],openrouter:["OpenRouter","meta-llama/llama-3.3-70b-instruct:free","https://openrouter.ai/api/v1/chat/completions"],openai:["OpenAI","gpt-4o-mini","https://api.openai.com/openai/v1/chat/completions"],gemini:["Gemini OpenAI","gemini-2.5-flash","https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"]}[k];pvName.value=m[0];pvModel.value=m[1];pvUrl.value=m[2]}
+    function clearPv(){["pvName","pvModel","pvUrl","pvKey","pvEditId"].forEach(i=>document.getElementById(i).value="")}
+    function saveProvider(){const n=pvName.value.trim(),m=pvModel.value.trim(),u=pvUrl.value.trim(),k=pvKey.value.trim(),e=pvEditId.value;if(!n||!m||!u)return toast("أكمل الحقول");const a=getP();if(e){const i=a.findIndex(x=>x.id===e);if(i>=0)a[i]={id:e,name:n,model:m,url:u,key:k||a[i].key}}else a.push({id:"pv_"+Date.now(),name:n,model:m,url:u,key:k});setP(a);clearPv();toast("✅ تم حفظ البروفايدر")}
+    function editPv(id){const p=getP().find(x=>x.id===id);if(!p)return;pvEditId.value=p.id;pvName.value=p.name;pvModel.value=p.model;pvUrl.value=p.url;pvKey.value=p.key||""}
+    function delPv(id){setP(getP().filter(x=>x.id!==id));toast("🗑️ تم الحذف")}
+    async function testPv(id){const p=getP().find(x=>x.id===id);if(!p)return;try{const r=await fetch(p.url,{method:"POST",headers:{"Content-Type":"application/json",...(p.key?{Authorization:"Bearer "+p.key}:{})},body:JSON.stringify({model:p.model,messages:[{role:"user",content:"OK"}],max_tokens:6})});toast(r.ok?"✅ "+p.name+" شغال!":"⚠️ HTTP "+r.status)}catch(e){toast("⚠️ "+e.message)}}
+    function renderProviders(){const a=getP();kProvs.textContent=a.length;provList.innerHTML=a.length?a.map(p=>`<div class="prov-row"><div><strong>${esc(p.name)}</strong> <span class="badge ok">${esc(p.model)}</span><div style="font-size:.74rem;color:var(--muted);direction:ltr;text-align:left">${esc(p.url)} · ${p.key?"••••"+p.key.slice(-4):"no key"}</div></div><div style="display:flex;gap:5px"><button class="btn sm secondary" onclick="testPv('${p.id}')">اختبار</button><button class="btn sm secondary" onclick="editPv('${p.id}')">تعديل</button><button class="btn sm danger" onclick="delPv('${p.id}')">حذف</button></div></div>`).join(""):"لا يوجد بروفايدرز محفوظين بعد.";chatPv.innerHTML=a.length?a.map(p=>`<option value="${p.id}">${esc(p.name)} (${esc(p.model)})</option>`).join(""):'<option value="">أضف بروفايدر من الإعدادات</option>'}
+
+    // Smart Site-Aware System Prompt (makes provider behave like an executive engineering partner)
+    function buildSystemPrompt(){
+      const recentRuns=allRuns.slice(0,8).map(r=>`- ${r.name}: ${r.status}/${r.conclusion||"-"}`).join("\n")||"No runs loaded yet";
+      const health=SITES.map(s=>`- ${s.u}: ${siteResults[s.u]||"unchecked"}`).join("\n");
+      const snips=Object.keys(getSnips()).join(", ")||"none";
+      const roleMap={
+        copilot:"You are the user's autonomous senior full-stack engineer, DevOps lead, and strategic business co-pilot for BarMX (barmx.com). Speak warm, direct Arabic (English for code/sales copy). Make smart decisions, propose concrete updates, and know everything happening inside the site.",
+        dev:"You are a senior full-stack & Termux/GitHub Actions automation engineer for BarMX/JIGGER. Give clean, copy-paste-ready fixes and exact terminal commands.",
+        growth:"You are the growth & sales director for BarMX (barmx.com), focused on closing $29 Menu Cost Audits, $190/yr Pro, Zero Capital (Getly), and RingFoods (20% recurring).",
+        yt:"You are a viral YouTube strategist for BarMX/JIGGER (@barmx-d8r), Athar (Arabic bedtime stories), and Refaiy Gaming Shorts."
+      };
+      return `${roleMap[chatRole.value]||roleMap.copilot}
+
+=== LIVE PROJECT CONTEXT (REPO: ${REPO}, BRANCH: main) ===
+Projects:
+1) BarMX / JIGGER (https://barmx.com, /app, /audit, /shop, /links, /status, /dual-control, /admin) — Card-only checkout on customer-facing pages.
+2) Athar YouTube (athar-shorts.yml, athar-daily-story.yml) — 4K Lanczos, CRF 16-17, 192k AAC.
+3) BarMX Reels (barmx-jigger-reels.yml) — 1080x1920, CRF 17, loudnorm + sidechaincompress.
+4) Refaiy Gaming (viral-gaming-shorts.yml) — 4K Lanczos, CRF 17. Tools site: https://tools.barmx.com (currently HTTP 522 until Cloudflare Pages project barmx-tools is linked).
+5) Zero Capital (https://barmx.com/store) & RingFoods (https://barmx.com/ringfoods).
+Saved Snippets in IDE: ${snips}
+Termux local path: ~/jigger
+
+Latest GitHub Actions runs:
+${recentRuns}
+
+Latest Site Health:
+${health}
+
+=== MANDATORY APPROVAL PROTOCOL ===
+Whenever you recommend executing a terminal command, Termux script, code file update, or GitHub Actions workflow dispatch, YOU MUST wrap it in a \`\`\`barmx-action JSON block so the dashboard creates an interactive Approval Card requiring the user's explicit approval before execution. Format:
+\`\`\`barmx-action
+{"title":"Short Arabic title","type":"termux|terminal|code|workflow","target":"filename or workflow.yml","command":"exact command or code","reason":"Why this helps"}
+\`\`\`
+Valid "terminal" built-in commands: ping URL | get URL | gh | providers | js EXPR.
+Use "workflow" with target like "athar-shorts.yml". Use "termux" for bash/git/gh commands to run in Termux. Use "code" for full file patches.`;
+    }
+
+    // Parse ```barmx-action blocks from AI replies and queue them as Approval Cards
+    function parseActionsFromReply(text){
+      const re=/```barmx-action\s*([\s\S]*?)```/gi;
+      const ids=[];
+      let m;
+      while((m=re.exec(text))!==null){
+        try{
+          const obj=JSON.parse(m[1].trim());
+          if(obj&&obj.command){
+            const item=queueAction(obj,true);
+            ids.push(item.id);
+          }
+        }catch{}
+      }
+      return {clean:text.replace(re,"").trim(),actionIds:ids};
+    }
+
+    // Chat History & Rendering
+    const getChat=()=>{try{return JSON.parse(localStorage.getItem(CK)||"[]")}catch{return[]}};
+    const saveChat=a=>{localStorage.setItem(CK,JSON.stringify(a));renderChat()};
+    function renderChat(){
+      const a=getChat(),acts=getActs();
+      if(!a.length){
+        chatMsgs.innerHTML='<div class="msg bot">أهلاً شريك! أنا شريكك الذكي جوا لوحة BarMX — بعرف حالة كل الصفحات والتشغيلات والمشاريع، ولما أقترح عليك أمر طرفي أو تعديل أو تشغيل ووركفلو بيطلع لك <strong>بطاقة اعتماد</strong> قبل أي تنفيذ.</div>';
+        return;
+      }
+      chatMsgs.innerHTML=a.map(m=>{
+        const cards=(m.actionIds||[]).map(id=>acts.find(x=>x.id===id)).filter(Boolean).map(renderActCardHtml).join("");
+        return `<div class="msg ${m.role==="user"?"user":"bot"}">${esc(m.content)}${cards}</div>`;
+      }).join("");
+      chatMsgs.scrollTop=chatMsgs.scrollHeight;
+    }
+    function quickChat(t){chatInput.value=t;sendChat()}
+    function askAiForPlan(){openPaneById("p-chat");quickChat("حلّل آخر حالة للموقع والتشغيلات واقترح خطة سريعة فيها أوامر جاهزة ببطاقات اعتماد.")}
+    async function sendChat(){
+      const txt=chatInput.value.trim(),p=getP().find(x=>x.id===chatPv.value);
+      if(!txt)return;
+      if(!p){toast("أضف بروفايدر أولاً من الإعدادات");openPaneById("p-settings");return}
+      const hist=getChat();hist.push({role:"user",content:txt});chatInput.value="";saveChat(hist);
+      const msgsPayload=[{role:"system",content:buildSystemPrompt()},...hist.slice(-12).map(m=>({role:m.role,content:m.content}))];
+      try{
+        const r=await fetch(p.url,{method:"POST",headers:{"Content-Type":"application/json",...(p.key?{Authorization:"Bearer "+p.key}:{})},body:JSON.stringify({model:p.model,messages:msgsPayload})});
+        const d=await r.json();
+        const raw=d.choices?.[0]?.message?.content||JSON.stringify(d,null,2);
+        const parsed=parseActionsFromReply(raw);
+        hist.push({role:"assistant",content:parsed.clean||"جهّزت لك الأوامر ببطاقات الاعتماد تحت:",actionIds:parsed.actionIds});
+        saveChat(hist);
+        if(parsed.actionIds.length)toast(`🛡️ وصل ${parsed.actionIds.length} أمر بانتظار اعتمادك!`);
+      }catch(e){
+        hist.push({role:"assistant",content:"ERROR: "+e.message});saveChat(hist);
+      }
+    }
+    chatInput.addEventListener("keydown",e=>{if(e.ctrlKey&&e.key==="Enter")sendChat()});
+    function clearChat(){saveChat([]);toast("تم مسح المحادثة")}
+    function exportChat(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(getChat(),null,2)],{type:"application/json"}));a.download="barmx-chat.json";a.click()}
+
+    // Wide Coding Studio + Snippets + Terminal
+    const getSnips=()=>{try{return JSON.parse(localStorage.getItem(SK)||"{}")}catch{return{}}};
+    function renderSnips(){const s=getSnips();snipList.innerHTML='<option value="">— الأكواد المحفوظة —</option>'+Object.keys(s).map(k=>`<option value="${k}">${k}</option>`).join("")}
+    function saveSnippet(){const n=snipName.value.trim();if(!n)return toast("أدخل اسم الملف");const s=getSnips();s[n]=codeEd.value;localStorage.setItem(SK,JSON.stringify(s));renderSnips();toast("💾 تم حفظ "+n)}
+    function pickSnippet(){const k=snipList.value,s=getSnips();if(k&&s[k]!==undefined){snipName.value=k;codeEd.value=s[k]}}
+    function delSnippet(){const k=snipName.value.trim()||snipList.value;if(!k)return;const s=getSnips();delete s[k];localStorage.setItem(SK,JSON.stringify(s));renderSnips();toast("🗑️ تم حذف "+k)}
+    function loadTpl(t){const m={termux:"#!/data/data/com.termux/files/usr/bin/bash\ncd ~/jigger && git pull origin main\ngit status",python:'import json, urllib.request\nprint("BarMX Python snippet ready")',ffmpeg:'ffmpeg -y -i input.mp4 -vf "scale=1080:1920:flags=lanczos,unsharp=3:3:0.30" -c:v libx264 -crf 17 -c:a aac -b:a 192k output.mp4',sql:"SELECT id, created_at, status FROM public.payment_events ORDER BY id DESC LIMIT 20;"};snipName.value=t+".txt";codeEd.value=m[t]}
+    function runEditorJs(){try{tLog("> [EDITOR JS]\n"+String(eval(codeEd.value)))}catch(e){tLog("JS ERR: "+e.message)}}
+    function sendCodeToChat(){openPaneById("p-chat");chatInput.value="راجع وحسّن هذا الكود وأعطني أمر التطبيق ببطاقة اعتماد:\n```\n"+codeEd.value+"\n```"}
+
+    const tLog=x=>{tOut.textContent+=x+"\n";tOut.scrollTop=tOut.scrollHeight},qTerm=c=>{tIn.value=c;execTerm()};
+    async function execTerm(){const r=tIn.value.trim();if(!r)return;tLog("> "+r);if(r==="clear")tOut.textContent="";else if(r==="help")tLog("Commands: gh | providers | ping URL | get URL | js EXPR | clear");else if(r==="providers")tLog(JSON.stringify(getP().map(p=>({name:p.name,model:p.model,url:p.url,hasKey:!!p.key})),null,2));else if(r==="gh")allRuns.slice(0,10).forEach(x=>tLog(`[${x.status}/${x.conclusion||"-"}] ${x.name} (${x.id})`));else if(r.startsWith("ping ")){const u=r.slice(5).trim(),t=performance.now();try{await fetch(u,{mode:"no-cors",cache:"no-store"});tLog(`OK ${Math.round(performance.now()-t)}ms: ${u}`)}catch(e){tLog("ERR "+e.message)}}else if(r.startsWith("get ")){try{tLog((await(await fetch(r.slice(4).trim())).text()).slice(0,1400))}catch(e){tLog("ERR "+e.message)}}else if(r.startsWith("js ")){try{tLog(String(eval(r.slice(3))))}catch(e){tLog("ERR "+e.message)}}else tLog("Type: help")}
+
+    // Backup Export/Import
+    function exportAll(){const data={providers:getP(),snippets:getSnips(),chat:getChat(),actions:getActs(),mode:localStorage.getItem("barmx_mode")};const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.download="barmx-studio-backup.json";a.click()}
+    function importAll(ev){const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.providers)localStorage.setItem(PK,JSON.stringify(d.providers));if(d.snippets)localStorage.setItem(SK,JSON.stringify(d.snippets));if(d.chat)localStorage.setItem(CK,JSON.stringify(d.chat));if(d.actions)localStorage.setItem(AK,JSON.stringify(d.actions));renderProviders();renderSnips();renderChat();renderActs();toast("✅ تم الاستيراد بنجاح")}catch{toast("⚠️ ملف غير صالح")}};r.readAsText(f)}
+
+    async function refreshAll(){lastSync.innerHTML='<span class="status-dot"></span>تشغيل مستقل 24/7 — آخر تحديث: '+new Date().toLocaleTimeString();await Promise.all([loadGH(),checkSites(),refreshAuth()])}
+    if(localStorage.getItem("barmx_gh_pat"))ghPat.value=localStorage.getItem("barmx_gh_pat");
+    renderProviders();renderActs();renderChat();renderSnips();renderSuggestions();refreshAll();
   </script>
 </body>
 </html>
