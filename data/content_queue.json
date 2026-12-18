@@ -1,8 +1,68 @@
 {
-  "updated_at": "2026-12-18 19:05 UTC",
-  "blocked_duplicates_total": 10,
-  "new_today": 10,
+  "updated_at": "2026-12-18 19:07 UTC",
+  "blocked_duplicates_total": 16,
+  "new_today": 6,
   "items": [
+    {
+      "id": "athar_2026-12-18_1_bf5270",
+      "hash": "bf5270dee62ba581",
+      "channel": "athar",
+      "channel_label": "أثر (Athar)",
+      "source": "google_trends",
+      "title": "محمد عبد العزيز",
+      "schedule_utc": "2026-12-18 08:00",
+      "status": "planned"
+    },
+    {
+      "id": "athar_2026-12-18_2_c901a5",
+      "hash": "c901a5a2188b5d93",
+      "channel": "athar",
+      "channel_label": "أثر (Athar)",
+      "source": "google_trends",
+      "title": "ايمن منصور",
+      "schedule_utc": "2026-12-18 11:00",
+      "status": "planned"
+    },
+    {
+      "id": "athar_2026-12-18_3_2abb9b",
+      "hash": "2abb9b9719d12424",
+      "channel": "athar",
+      "channel_label": "أثر (Athar)",
+      "source": "curated_niche",
+      "title": "قصة ليلية عن صبر غريب في محطة قطار مهجورة",
+      "schedule_utc": "2026-12-18 14:00",
+      "status": "planned"
+    },
+    {
+      "id": "athar_2026-12-18_4_c0d676",
+      "hash": "c0d676ebaf5fa854",
+      "channel": "athar",
+      "channel_label": "أثر (Athar)",
+      "source": "curated_niche",
+      "title": "سر الرجل الذي كان يترك رسالة واحدة كل فجر",
+      "schedule_utc": "2026-12-18 17:00",
+      "status": "planned"
+    },
+    {
+      "id": "barmx_2026-12-18_1_da5ad1",
+      "hash": "da5ad16a082b0c13",
+      "channel": "barmx",
+      "channel_label": "BarMX / JIGGER",
+      "source": "curated_niche",
+      "title": "The 60-second pre-shift par check that stops 86s during peak rush",
+      "schedule_utc": "2026-12-18 08:00",
+      "status": "planned"
+    },
+    {
+      "id": "barmx_2026-12-18_2_45ee98",
+      "hash": "45ee98d7aa95b53c",
+      "channel": "barmx",
+      "channel_label": "BarMX / JIGGER",
+      "source": "curated_niche",
+      "title": "How specialty cafes cut milk and syrup waste by 18% with fixed recipes",
+      "schedule_utc": "2026-12-18 11:00",
+      "status": "planned"
+    },
     {
       "id": "athar_2026-12-18_1_313556",
       "hash": "3135561f309bc02b",
