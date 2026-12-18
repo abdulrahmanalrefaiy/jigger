@@ -26,7 +26,7 @@ def require_ai_images():
     if total_scenes == 0:
         raise RuntimeError("No scenes generated")
     if fallback_count or ai_images_ok < total_scenes:
-        print(f"⚠️ Proceeding with fallback visuals: AI images {ai_images_ok}/{total_scenes}, fallbacks {fallback_count}")
+        raise RuntimeError(f"ABORT UPLOAD: visual QA failed (ai_images_ok={ai_images_ok}/{total_scenes}, fallback_count={fallback_count})")
 
 
 BANNED_AI_PHRASES = [
@@ -785,7 +785,7 @@ async def build_chapters_media(chapters):
         fade_in = "fade=t=in:st=0:d=0.9," if ch.get("chunk_idx", 0) == 0 else ""
         zp = f"z='1+0.03*on/{max(2, frames)}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
         vf = (
-            f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},setsar=1,eq=brightness=-0.06:contrast=1.08,{fade_in}fade=t=out:st={max(0.4, seg_dur - 0.35):.2f}:d=0.35"
+            f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},setsar=1,eq=brightness=0.0:contrast=1.08,{fade_in}fade=t=out:st={max(0.4, seg_dur - 0.35):.2f}:d=0.35"
             if use_px else
             f"scale=3840:2160:flags=lanczos,zoompan={zp}:d={frames}:s={W}x{H}:fps={FPS},setsar=1,unsharp=3:3:0.25,{fade_in}fade=t=out:st={max(0.4, seg_dur - 0.35):.2f}:d=0.35"
         )

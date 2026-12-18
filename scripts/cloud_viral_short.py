@@ -50,7 +50,7 @@ def require_ai_images():
     if total_scenes == 0:
         raise RuntimeError("No scenes generated")
     if fallback_count or ai_images_ok < total_scenes:
-        print(f"⚠️ Proceeding with {ai_images_ok}/{total_scenes} AI images and {fallback_count} procedural fallbacks")
+        raise RuntimeError(f"ABORT UPLOAD: visual QA failed (ai_images_ok={ai_images_ok}/{total_scenes}, fallback_count={fallback_count})")
 
 
 TOPICS = [
@@ -666,7 +666,7 @@ def build_video(script_data):
         _bg = f"[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,setsar=1," if use_px else f"[0:v]scale=3240:5760:flags=lanczos,zoompan=z='{zoom_expr}':d={frames}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=30,"
         fc = (
             _bg +
-            f"eq=brightness=-0.06:contrast=1.12,unsharp=3:3:0.30[bg];"
+            f"eq=brightness=0.0:contrast=1.12,unsharp=3:3:0.30[bg];"
             f"[bg]format=yuv420p[bgf];[bgf][5:v]blend=all_mode=screen:all_opacity=0.52:shortest=1[bg_fx];[bg_fx][1:v]overlay=0:0:shortest=1[v0];color=c=0x06b6d4:s=1080x9:r=30:d={dur:.2f}[bar];[v0][bar]overlay=x='-w+(w*t/{max(0.5, dur):.2f})':y=H-14:shortest=1[v];"
             f"[2:a]aformat=sample_rates=44100:channel_layouts=stereo,asplit=2[sp0][key];"
             f"[sp0]highpass=f=90,equalizer=f=170:t=q:w=1.2:g=2.0,equalizer=f=3400:t=q:w=1.4:g=2.2,equalizer=f=7200:t=q:w=2.0:g=-2.2,lowpass=f=13500,acompressor=threshold=-16dB:ratio=3.5:attack=8:release=120:makeup=2.6,volume=1.08[sp];"

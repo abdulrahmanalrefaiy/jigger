@@ -31,7 +31,7 @@ def require_ai_images():
     if total_scenes == 0:
         raise RuntimeError("No scenes generated")
     if fallback_count or ai_images_ok < total_scenes:
-        print(f"⚠️ Proceeding with {ai_images_ok}/{total_scenes} AI images and {fallback_count} procedural fallbacks")
+        raise RuntimeError(f"ABORT UPLOAD: visual QA failed (ai_images_ok={ai_images_ok}/{total_scenes}, fallback_count={fallback_count})")
 
 
 TOPICS = [
@@ -608,6 +608,14 @@ def verify_media_qa(mp4: Path):
             mean_db = float(ln.split("mean_volume:")[1].split("dB")[0].strip())
     if mean_db < -55.0:
         raise RuntimeError(f"QA FAILED: audio too quiet ({mean_db} dB)")
+    _chk_png = str(mp4) + ".qa_frame.png"
+    subprocess.run(["ffmpeg", "-y", "-ss", "2", "-i", str(mp4), "-frames:v", "1", _chk_png], capture_output=True)
+    if os.path.exists(_chk_png):
+        from PIL import Image, ImageStat
+        _st = ImageStat.Stat(Image.open(_chk_png).convert("RGB"))
+        os.remove(_chk_png)
+        if sum(_st.mean) / 3.0 < 16.0 or max(_st.stddev) < 10.0:
+            raise RuntimeError(f"QA FAILED: black/blank frame detected (mean={sum(_st.mean)/3:.1f}, std={max(_st.stddev):.1f})")
     qa_summary = f"{w}x{h} 30fps, dur={dur:.1f}s, mean_vol={mean_db:.1f} dB, size={mp4.stat().st_size // 1024} KB"
     print(f"QA PASSED: {qa_summary}")
     return qa_summary
@@ -761,7 +769,7 @@ def main():
         _bg = f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},setsar=1," if use_px else f"[0:v]scale=3240:5760:flags=lanczos,zoompan={zp}:d={frames}:s={W}x{H}:fps={FPS},setsar=1,"
         vf = (
             _bg +
-            f"eq=brightness=-0.06:contrast=1.12:saturation=1.14,"
+            f"eq=brightness=0.0:contrast=1.12:saturation=1.14,"
             f"colorbalance=rs=0.05:gs=0.01:bs=-0.06:rm=0.03:bm=-0.04,"
             f"vignette=PI/4.2,unsharp=3:3:0.30,"
             f"fade=t=in:st=0:d=0.22,fade=t=out:st={max(0.2, dur - 0.22):.2f}:d=0.22[bg];"
