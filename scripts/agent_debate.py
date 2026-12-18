@@ -143,6 +143,43 @@ def format_digest(report, probes):
     lines += ["", "لوحة التحكم: https://barmx.com/admin"]
     return "\n".join(lines)
 
+
+def send_email_report(subject, text_body, html_body):
+    import smtplib
+    from email.mime.text import MIMEText
+    from email.mime.multipart import MIMEMultipart
+    to_email = os.environ.get("OWNER_EMAIL", "abedrefaiy5@gmail.com")
+    resend_key = os.environ.get("RESEND_API_KEY", "")
+    if resend_key:
+        req = urllib.request.Request(
+            "https://api.resend.com/emails",
+            data=json.dumps({
+                "from": os.environ.get("RESEND_FROM", "BarMX Manager <onboarding@resend.dev>"),
+                "to": [to_email], "subject": subject, "text": text_body, "html": html_body,
+            }).encode("utf-8"),
+            headers={"Authorization": f"Bearer {resend_key}", "Content-Type": "application/json", "User-Agent": UA},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=15) as r:
+                return 200 <= r.status < 300
+        except Exception as e:
+            print(f"[warn] Resend email failed: {e}", file=sys.stderr)
+    smtp_user, smtp_pass = os.environ.get("SMTP_USER", ""), os.environ.get("SMTP_PASS", "")
+    if smtp_user and smtp_pass:
+        msg = MIMEMultipart("alternative")
+        msg["Subject"], msg["From"], msg["To"] = subject, smtp_user, to_email
+        msg.attach(MIMEText(text_body, "plain", "utf-8"))
+        msg.attach(MIMEText(html_body, "html", "utf-8"))
+        try:
+            with smtplib.SMTP_SSL(os.environ.get("SMTP_HOST", "smtp.gmail.com"), int(os.environ.get("SMTP_PORT", "465")), timeout=15) as srv:
+                srv.login(smtp_user, smtp_pass)
+                srv.sendmail(smtp_user, [to_email], msg.as_string())
+            return True
+        except Exception as e:
+            print(f"[warn] SMTP email failed: {e}", file=sys.stderr)
+    return False
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
@@ -182,7 +219,7 @@ def main():
         f.write(digest + "\n")
     print(digest)
     if not args.dry_run:
-        print(f"\n[status] supabase={save_supabase(report['proposals'], run_id)} telegram={send_telegram(digest, run_id, report['proposals'])}")
+        print(f"\n[status] supabase={save_supabase(report['proposals'], run_id)} telegram={send_telegram(digest, run_id, report['proposals'])} email={send_email_report('🧠 تقرير مدير BarMX الذكي — ' + report['timestamp'], digest, '<div dir="rtl" style="font-family:Arial,sans-serif;line-height:1.7;background:#0f172a;color:#f8fafc;padding:20px;border-radius:12px">' + digest.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;').replace('\n','<br>') + '<br><br><a href="https://barmx.com/admin" style="background:#f59e0b;color:#111;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold;margin-left:8px">🌐 فتح لوحة التحكم</a>' + '<a href="https://github.com/abdulrahmanalrefaiy/jigger/blob/main/docs/MASTER_PLAN.md" style="background:#334155;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold">📋 خطة MASTER_PLAN</a></div>')}")
 
 if __name__ == "__main__":
     main()
