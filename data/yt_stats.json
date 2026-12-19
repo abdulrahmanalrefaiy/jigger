@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18 20:56 UTC",
+  "updated_at": "2026-12-19 12:41 UTC",
   "window_days": 350,
   "channels": [
     {
@@ -7,9 +7,9 @@
       "channel_id": "UCvZvZ1DbkS7L9rF2RiFEc4A",
       "title": "أثر",
       "subscribers": 0,
-      "total_views": 972,
-      "video_count_350d": 39,
-      "views_350d": 972,
+      "total_views": 975,
+      "video_count_350d": 41,
+      "views_350d": 975,
       "videos": [
         {
           "id": "DE2hQzKPJ5M",
@@ -57,7 +57,7 @@
           "id": "dwvgXxyRgwg",
           "title": "أجنحة من شمع: لماذا يسقط الحالمون حين يقتربون من الشمس؟ | قصة إيكاروس قبل النوم",
           "published_at": "",
-          "views": 14,
+          "views": 15,
           "likes": 0
         },
         {
@@ -84,8 +84,22 @@
       ],
       "weak_videos": [
         {
+          "id": "gLguK1YiZOc",
+          "title": "زرينا وفجر القادسية: حكاية شجاعة قبل النوم | أثر",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
           "id": "M7Pw9kZxfGY",
           "title": "أبو بكر الرازي وذكاء اختيار مستشفى بغداد: حكاية الهواء النقي | أثر",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "QSM2Deahob0",
+          "title": "خليل بن عاص يفتح القاهرة: أسطورة الأنمي العربي | أثر #Shorts",
           "published_at": "",
           "views": 0,
           "likes": 0
@@ -103,20 +117,6 @@
           "published_at": "",
           "views": 0,
           "likes": 0
-        },
-        {
-          "id": "hrT74EQ2OSQ",
-          "title": "لحظة دخول طارق بن زياد إلى الأندلس: ما الذي دار في ذهن | أثر #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
-        },
-        {
-          "id": "LZ7fnHeSBEc",
-          "title": "رسالة القائد صلاح الدين الأيوبي عن الفروسية والأخلاق في أصعب | أثر #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
         }
       ],
       "key": "athar",
@@ -130,9 +130,16 @@
       "title": "gigger app",
       "subscribers": 0,
       "total_views": 0,
-      "video_count_350d": 13,
+      "video_count_350d": 14,
       "views_350d": 0,
       "videos": [
+        {
+          "id": "2HJQV7BEq8o",
+          "title": "Sunday Night Excel Chaos? 2‑Minute Shift Fix #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
         {
           "id": "z8I0NuWB57g",
           "title": "One‑Minute RFID Keg Tip: Auto‑Track Pour Costs #Shorts",
@@ -195,16 +202,16 @@
           "published_at": "",
           "views": 0,
           "likes": 0
-        },
-        {
-          "id": "WVwkDWJcaso",
-          "title": "Cut Pour Costs Fast with Live Inventory #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
         }
       ],
       "weak_videos": [
+        {
+          "id": "2HJQV7BEq8o",
+          "title": "Sunday Night Excel Chaos? 2‑Minute Shift Fix #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
         {
           "id": "z8I0NuWB57g",
           "title": "One‑Minute RFID Keg Tip: Auto‑Track Pour Costs #Shorts",
@@ -232,13 +239,6 @@
           "published_at": "",
           "views": 0,
           "likes": 0
-        },
-        {
-          "id": "YMmPIMaGw3w",
-          "title": "Cut Coffee Bar Waste 18% with Recipe Cards #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
         }
       ],
       "key": "barmx",
@@ -252,9 +252,16 @@
       "title": "ai gaming",
       "subscribers": 0,
       "total_views": 0,
-      "video_count_350d": 11,
+      "video_count_350d": 12,
       "views_350d": 0,
       "videos": [
+        {
+          "id": "UFnTpUJ3u2I",
+          "title": "Stardew Quantum Duplication: Clone Crops Instantly #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
         {
           "id": "Sy2ipekv9L0",
           "title": "Solo Indie Dev Beats Billion‑Dollar Studios on Steam! #Shorts",
@@ -317,16 +324,16 @@
           "published_at": "",
           "views": 0,
           "likes": 0
-        },
-        {
-          "id": "iytLZeQuoMM",
-          "title": "How Mobile Games Hack Your Brain to Make You Spend #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
         }
       ],
       "weak_videos": [
+        {
+          "id": "UFnTpUJ3u2I",
+          "title": "Stardew Quantum Duplication: Clone Crops Instantly #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
         {
           "id": "Sy2ipekv9L0",
           "title": "Solo Indie Dev Beats Billion‑Dollar Studios on Steam! #Shorts",
@@ -351,13 +358,6 @@
         {
           "id": "c4EqF3_HEEQ",
           "title": "Elden Ring’s 24‑Hour Patch: The Secret Glitch They Erased #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
-        },
-        {
-          "id": "dwCvJZyRQK0",
-          "title": "Hidden AI NPC Rewrites Game Physics Live! #Shorts",
           "published_at": "",
           "views": 0,
           "likes": 0
