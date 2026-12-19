@@ -1,17 +1,17 @@
 {
   "conversion_ideas": [
-    "Deploy an exit‑intent modal that offers the free 2‑drink margin check and, upon completion, instantly presents a $29 “24‑Hour Menu Cost Audit” checkout button pre‑filled with the visitor’s email for one‑click purchase.",
-    "Place QR‑code stickers on bar back‑of‑house surfaces (e.g., bottle racks, POS terminals) that link to a micro‑audit landing page; scan triggers the free margin check and, after results, redirects to a limited‑time $29 audit offer with a countdown timer.",
-    "Launch a 48‑hour email sequence to leads captured from the live demo signup: Day 1 delivers the audit results, Day 2 sends a short case‑study video showing $570/mo saved, and Day 3 includes a “Buy the $29 audit now – 10 % off for the next 4 hours” button."
+    "Add a sticky top‑bar that appears after 10 seconds of scrolling, offering an instant \"Free 2‑Drink Margin Check\" with a single email field; upon submit, auto‑populate a hidden checkout for the $29 24‑Hour Audit and display a one‑click \"Buy Now\" button on the same overlay.",
+    "Create a micro‑quiz on the homepage: \"How much waste does a 45 ml pour cost you?\" with three multiple‑choice answers; after the user selects an option, reveal their actual loss and immediately present a limited‑time \"Get the $29 24‑Hour Audit – 15 % off for the next 30 min\" CTA.",
+    "Implement a live‑counter widget showing \"Bars currently saving $X per hour with JIGGER\" that updates in real‑time; when a visitor hovers, expand to a short form for the free margin check and a pre‑filled $29 audit purchase button."
   ],
   "reel_ideas": [
-    "Hook: “A single 45 ml pour steals $1.44 – watch it disappear in 3 seconds!” (quick bottle‑drain animation → JIGGER’s exact‑math screen showing the saved cents).",
-    "Hook: “Spreadsheets bleed profit. 3 taps, zero‑drift, instant margin.” (split‑screen: chaotic Excel rows vs. JIGGER’s clean mobile UI, ending with a green profit meter).",
-    "Hook: “From blind pours to profit‑powered shifts in under 15 minutes.” (fast‑cut of loading bottles, tapping a pour, receiving a low‑par alert, then flashing the $29 audit CTA)."
+    "Hook: \"Every 45 ml pour steals $1.44 – watch it vanish in 3 seconds!\" → split‑screen of a glass draining vs. JIGGER’s exact‑math pop‑up showing saved cents, ending with \"Stop the loss – try our free 2‑drink audit.\"",
+    "Hook: \"Your spreadsheet is leaking profit. 3 taps, zero‑drift, instant margin.\" → rapid cuts from chaotic Excel rows to JIGGER’s clean mobile UI, finishing with a flashing \"$29 24‑Hour Audit\" badge.",
+    "Hook: \"From blind pours to profit‑powered shifts in under 15 minutes.\" → time‑lapse of loading bottles, tapping a pour, receiving a low‑par alert, and a final screen: \"Free margin check → $29 audit – start now!\""
   ],
-  "offer_angle": "Get a free 2‑drink margin check now and instantly unlock a $29 24‑Hour Menu Cost Audit to stop waste from draining your profits.",
-  "next_code_task": "Add a sticky bottom banner on index.html that shows the free 2‑drink audit CTA; after the audit completes, auto‑populate a hidden checkout form with the $29 audit price and a one‑click “Buy Now” button, using JavaScript to pull the visitor’s email from the audit result modal.",
+  "offer_angle": "Unlock a free 2‑drink margin check and instantly see the hidden $1‑plus loss per pour – then upgrade to a $29 24‑Hour Menu Cost Audit to eliminate it forever.",
+  "next_code_task": "Add a floating \"Free 2‑Drink Margin Check\" button that triggers a modal with an email capture form; on submit, use JavaScript to auto‑fill and display the $29 audit checkout button, reducing friction to a single click.",
   "ai_source": "groq:openai/gpt-oss-120b",
-  "updated_at": "2026-12-19T13:40:24.560395+00:00",
+  "updated_at": "2026-12-19T19:24:00.754531+00:00",
   "source_url": "https://barmx.com"
 }
