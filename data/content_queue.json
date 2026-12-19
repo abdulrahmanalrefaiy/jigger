@@ -1,8 +1,38 @@
 {
-  "updated_at": "2026-12-19 16:59 UTC",
-  "blocked_duplicates_total": 30,
-  "new_today": 0,
+  "updated_at": "2026-12-19 21:13 UTC",
+  "blocked_duplicates_total": 33,
+  "new_today": 3,
   "items": [
+    {
+      "id": "barmx_2026-12-19_1_da057b",
+      "hash": "da057b20c90a2742",
+      "channel": "barmx",
+      "channel_label": "BarMX / JIGGER",
+      "source": "google_trends",
+      "title": "barca vs",
+      "schedule_utc": "2026-12-19 08:00",
+      "status": "planned"
+    },
+    {
+      "id": "barmx_2026-12-19_2_ae1312",
+      "hash": "ae13125aca87b677",
+      "channel": "barmx",
+      "channel_label": "BarMX / JIGGER",
+      "source": "google_trends",
+      "title": "steven cairns",
+      "schedule_utc": "2026-12-19 11:00",
+      "status": "planned"
+    },
+    {
+      "id": "gaming_2026-12-19_1_55eb82",
+      "hash": "55eb82c9bbb91094",
+      "channel": "gaming",
+      "channel_label": "AI Gaming",
+      "source": "google_trends",
+      "title": "texas tech game",
+      "schedule_utc": "2026-12-19 08:00",
+      "status": "planned"
+    },
     {
       "id": "barmx_2026-12-19_1_30f1bf",
       "hash": "30f1bfbd6320af6e",
