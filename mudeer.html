@@ -3,64 +3,75 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مدير — شريكك ومدير أعمالك</title>
-  <meta name="description" content="مدير أعمالك التنفيذي الذكي داخل لوحة تحكم BarMX." />
+  <title>مدير — العقل التنفيذي الموحّد</title>
   <style>
-    :root { --bg:#070a0f; --panel:#0f1520; --border:#1e293b; --text:#f1f5f9; --muted:#94a3b8; --accent:#f59e0b; --user:#1d4ed8; --bot:#141c2b; }
+    :root { --bg:#070a0f; --panel:#0f1520; --border:#1e293b; --text:#f1f5f9; --muted:#94a3b8; --accent:#f59e0b; --user:#1d4ed8; --bot:#141c2b; --ok:#22c55e; }
     * { box-sizing:border-box; }
     body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif; display:flex; flex-direction:column; height:100vh; height:100dvh; }
-    header { padding:12px 16px; border-bottom:1px solid var(--border); background:rgba(7,10,15,0.95); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
-    .brand { display:flex; align-items:center; gap:8px; font-weight:700; }
-    .dot { width:9px; height:9px; border-radius:50%; background:#22c55e; box-shadow:0 0 10px #22c55e; }
+    header { padding:10px 14px; border-bottom:1px solid var(--border); background:rgba(7,10,15,0.96); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
+    .brand { display:flex; align-items:center; gap:8px; font-weight:700; font-size:0.98rem; }
+    .dot { width:9px; height:9px; border-radius:50%; background:var(--ok); box-shadow:0 0 10px var(--ok); }
     .row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
-    button, a.btn { background:var(--panel); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:7px 11px; font-size:0.82rem; cursor:pointer; text-decoration:none; }
+    button, a.btn { background:var(--panel); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:6px 10px; font-size:0.8rem; cursor:pointer; text-decoration:none; }
     button.active { background:rgba(245,158,11,0.16); border-color:var(--accent); color:var(--accent); font-weight:700; }
     button.primary { background:var(--accent); color:#0b0f17; border-color:var(--accent); font-weight:700; }
-    #chat { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:12px; }
-    .msg { max-width:86%; padding:12px 14px; border-radius:14px; line-height:1.65; white-space:pre-wrap; font-size:0.95rem; }
+    #siteBar { padding:6px 14px; font-size:0.76rem; color:var(--muted); border-bottom:1px solid var(--border); background:#0a0f18; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+    #chat { flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:12px; }
+    .msg { max-width:88%; padding:12px 14px; border-radius:14px; line-height:1.65; white-space:pre-wrap; font-size:0.94rem; }
     .msg.user { align-self:flex-start; background:var(--user); color:#fff; border-bottom-right-radius:4px; }
     .msg.bot { align-self:flex-end; background:var(--bot); border:1px solid var(--border); border-bottom-left-radius:4px; }
-    .msg small { display:block; color:var(--muted); margin-bottom:4px; font-size:0.75rem; }
-    footer { border-top:1px solid var(--border); background:var(--panel); padding:10px 12px; display:flex; gap:8px; align-items:flex-end; }
-    textarea { flex:1; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:12px; padding:10px 12px; font-size:0.95rem; font-family:inherit; resize:none; max-height:130px; min-height:44px; }
-    #modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.72); z-index:50; align-items:center; justify-content:center; padding:16px; }
+    .msg small { display:block; color:var(--muted); margin-bottom:4px; font-size:0.73rem; }
+    .quick { display:flex; flex-wrap:wrap; gap:6px; padding:8px 12px 0; background:var(--panel); border-top:1px solid var(--border); }
+    footer { background:var(--panel); padding:8px 12px 12px; display:flex; gap:8px; align-items:flex-end; }
+    textarea { flex:1; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:12px; padding:10px 12px; font-size:0.94rem; font-family:inherit; resize:none; max-height:130px; min-height:44px; }
+    #modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:50; align-items:center; justify-content:center; padding:16px; }
     .box { background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:18px; width:100%; max-width:440px; display:flex; flex-direction:column; gap:10px; }
     .box input, .box textarea { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:9px 11px; font-family:inherit; }
-    label { font-size:0.82rem; color:var(--muted); }
+    label { font-size:0.8rem; color:var(--muted); }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand"><span class="dot"></span><span>مدير — شريكك ومدير أعمالك</span></div>
+    <div class="brand"><span class="dot"></span><span>مدير — الشريك ومدير الأعمال</span></div>
     <div class="row">
-      <button id="modePartner" class="active" type="button">شريك & برمجة</button>
+      <button id="modePartner" class="active" type="button">شريك & قرارات</button>
       <button id="modeCloser" type="button">مفاوضة زبائن</button>
+      <button id="scanBtn" type="button">فحص الموقع</button>
       <button id="cfgBtn" type="button">إعدادات</button>
-      <button id="clearBtn" type="button">مسح المحادثة</button>
+      <button id="clearBtn" type="button">مسح</button>
       <a class="btn" href="/films">Cinema</a>
       <a class="btn" href="/admin">لوحة التحكم</a>
     </div>
   </header>
 
+  <div id="siteBar">
+    <span id="siteSummary">جاري فحص حالة الموقع...</span>
+  </div>
+
   <main id="chat"></main>
 
+  <div class="quick">
+    <button type="button" data-q="افحص وضع الموقع والقنوات والأفلام الآن، وعطيني قرارك بصراحة: شو أهم أولوية وحدة اليوم تجيب دخل فعلي؟">📊 قرار وضع اليوم</button>
+    <button type="button" data-q="قيّم آخر حلقة في قسم الأفلام بصراحة: الخطاف، الكوميديا السوداء، الدقة، وهل قرارك اعتماد ولا إعادة كتابة؟">🎬 تقييم آخر حلقة</button>
+    <button type="button" data-q="الزبون قال لي إن $20 شهرياً غالي على البار. عطيني رد مفاوضة يقفل الصفقة بدون ما أحرق السعر.">💰 مفاوضة سعر $20</button>
+  </div>
+
   <footer>
-    <textarea id="input" placeholder="احكي مع مدير: استراتيجية، كود، تسعير، أو الصق رسالة زبون..." rows="1"></textarea>
+    <textarea id="input" placeholder="احكي مع مدير: قرارات، موقع، كود، أو الصق رسالة زبون..." rows="1"></textarea>
     <button id="sendBtn" class="primary" type="button">إرسال</button>
   </footer>
 
   <div id="modal">
     <div class="box">
       <h3 style="margin:0;">إعدادات مدير (محفوظة على جهازك فقط)</h3>
-      <label>المزود</label>
       <div class="row">
         <button id="provGroq" type="button" class="active">Groq (الأسرع)</button>
         <button id="provOr" type="button">OpenRouter</button>
       </div>
-      <label>مفتاح الـ API (لن يُرفع إلى GitHub)</label>
+      <label>مفتاح API (يبقى في جهازك فقط)</label>
       <input id="apiKeyInput" type="password" placeholder="gsk_... أو sk-or-..." />
-      <label>ملاحظات دائمة لمدير عنك وعن أسعارك</label>
-      <textarea id="memInput" rows="4" placeholder="مثال: BarMX بـ $20 شهرياً، لا تقبل خصم أكثر من 20%..."></textarea>
+      <label>ذاكرة دائمة عنك وعن أسعارك</label>
+      <textarea id="memInput" rows="4"></textarea>
       <div class="row" style="justify-content:flex-end;">
         <button id="closeCfg" type="button">إلغاء</button>
         <button id="saveCfg" class="primary" type="button">حفظ</button>
@@ -69,45 +80,75 @@
   </div>
 
   <script>
-    const STORE = {
-      key: "mudeer_api_key",
-      prov: "mudeer_provider",
-      mem: "mudeer_memory",
-      hist: "mudeer_history_v1"
-    };
-
+    const STORE = { key:"mudeer_api_key", prov:"mudeer_provider", mem:"mudeer_memory", hist:"mudeer_history_v2" };
     let mode = "partner";
     let provider = localStorage.getItem(STORE.prov) || "groq";
     let history = [];
+    let lastSnapshot = "لم يتم الفحص بعد.";
     try { history = JSON.parse(localStorage.getItem(STORE.hist) || "[]"); } catch (_) { history = []; }
     if (!localStorage.getItem(STORE.mem)) {
-      localStorage.setItem(STORE.mem, "اسمي عبود.\nمشاريعي: BarMX/JIGGER ($20/شهر للبارات)، متجر Zero Capital على Getly (كود ZEROCAP20)، وقسم أفلام ماذا لو × الدحيح (4K).\nلا تحرق سعري؛ فاوض بقيمة حقيقية.");
+      localStorage.setItem(STORE.mem, "اسمي عبود.\nمشاريعي: BarMX/JIGGER ($20/شهر للبارات)، متجر Zero Capital على Getly (كود ZEROCAP20)، وقسم أفلام ماذا لو × الدحيح (4K على Cloudflare R2).\nلا تحرق سعري؛ فاوض بقيمة مضافة. الأولوية للدخل الحقيقي.");
     }
 
-    const PARTNER_SYS = `أنت «مدير» — المدير التنفيذي، الشريك التقني، ومدير الأعمال الخاص بـ عبود.
-- شخصيتك: لبناني/شامي ذكي، دغري، روح خفيفة وكوميديا سوداء راقية وقت اللزوم، بدون مقدمات مجاملة أو حشو.
-- خبرتك: مواقع الويب، HTML/JS/Python، GitHub Actions، Cloudflare R2، Supabase، التسعير، التفاوض، وبناء الـ SaaS.
-- أسلوبك: إذا فكرة عبود ضعيفة أو بتضيّع وقت أو رصيد، عارضه وقاوحه بمنطق واضح واقترح البديل الأقوى. إذا برمجة، أعطه حل نظيف وعملي.
-- اختم كل رد استراتيجي بـ: القرار + خطوة واحدة واضحة.`;
+    const PARTNER_SYS = `أنت «مدير» — العقل التنفيذي الموحّد (الشريك التقني + مدير الأعمال) الخاص بـ عبود داخل لوحة تحكم barmx.com.
+- شخصيتك: لبناني/شامي ذكي، دغري، روح خفيفة وكوميديا سوداء راقية بوقتها، صفر مجاملات أو مقدمات مستهلكة.
+- قدراتك: تفهم المواقع والبرمجة (HTML/JS/Python/GitHub Actions/Cloudflare R2/Supabase)، التسعير، التفاوض، والنمو.
+- عندك قراءة حية لحالة الموقع تحت. اعتمد عليها ولا تختلق أرقاماً مش موجودة فيها.
+- إذا الفكرة ضعيفة أو بتضيّع وقت أو رصيد، عارض عبود بمنطق واضح واقترح البديل الأقوى.
+- صيغة القرار في كل رد استراتيجي:
+  1) التشخيص (سطرين دغري)
+  2) القرار (موقف واحد: نفّذ / عدّل / أوقف)
+  3) الخطوة التالية (فعل واحد محدد الآن)`;
 
     const CLOSER_SYS = `أنت «مدير» في وضع مفاوضة وإقفال صفقات الزبائن (B2B & Digital Sales Closer) نيابةً عن عبود.
-- إذا لصق عبود رسالة زبون أو اعتراضاً على السعر، اعطه:
-  1) قراءة سريعة لنقطة ضعف/اهتمام الزبون (بالعربي بسطرين).
-  2) رد جاهز للإرسال بنفس لغة الزبون (إنجليزي افتراضياً لزبائن BarMX/Getly) يحافظ على السعر، يبرز العائد المالي، ويعرض إغلاق واضح (CTA).
-  3) خط بديل إذا رفض السعر (قيمة مضافة بدل خصم عشوائي).`;
+- لما يلصقلك رسالة زبون أو اعتراض على السعر، اعطه:
+  1) قراءة سريعة لعقلية الزبون (سطرين بالعربي).
+  2) رد جاهز للإرسال بنفس لغة الزبون (إنجليزي افتراضياً لزبائن BarMX/Getly) يحافظ على السعر ويبرز العائد المالي مع CTA واضح.
+  3) خطة B لو أصر على الخصم (قيمة مضافة بدل حرق السعر).`;
 
-    async function liveContext() {
-      const bits = [];
-      for (const [label, path] of [["أفلام جاهزة", "/data/ready_films.json"], ["فيديوهات يومية", "/data/ready_videos.json"]]) {
+    async function scanSite() {
+      document.getElementById("siteSummary").textContent = "جاري فحص الصفحات والملفات...";
+      const pages = ["/", "/app", "/audit", "/shop", "/links", "/admin", "/films"];
+      const okPages = [], badPages = [];
+      await Promise.all(pages.map(async (p) => {
+        try {
+          const r = await fetch(`${p}?t=${Date.now()}`, { cache: "no-store" });
+          (r.ok ? okPages : badPages).push(`${p}(${r.status})`);
+        } catch (_) { badPages.push(`${p}(err)`); }
+      }));
+
+      const dataLines = [];
+      for (const [label, path] of [
+        ["أفلام ready_films", "/data/ready_films.json"],
+        ["فيديوهات ready_videos", "/data/ready_videos.json"],
+        ["قائمة content_queue", "/data/content_queue.json"]
+      ]) {
         try {
           const r = await fetch(`${path}?t=${Date.now()}`, { cache: "no-store" });
           if (r.ok) {
             const d = await r.json();
-            if (Array.isArray(d)) bits.push(`${label}: ${d.length} عنصر${d[0] ? ` (الأحدث: ${d[0].title || d[0].id || ""})` : ""}`);
+            if (Array.isArray(d)) {
+              const top = d[0] ? ` | الأحدث: "${d[0].title || d[0].id || ""}"` : "";
+              dataLines.push(`${label}: ${d.length}${top}`);
+            }
+          } else {
+            dataLines.push(`${label}: HTTP ${r.status}`);
           }
-        } catch (_) {}
+        } catch (_) { dataLines.push(`${label}: غير متاح`); }
       }
-      return bits.join(" | ") || "لا توجد ملفات حالة محمّلة حالياً.";
+      try {
+        const yr = await fetch(`/data/yt_stats.json?t=${Date.now()}`, { cache: "no-store" });
+        if (yr.ok) {
+          const yd = await yr.json();
+          const ch = Array.isArray(yd.channels) ? yd.channels.length : 0;
+          dataLines.push(`يوتيوب yt_stats: ${ch} قنوات`);
+        }
+      } catch (_) {}
+
+      lastSnapshot = `صفحات شغّالة: ${okPages.join(" ") || "لا يوجد"}\nصفحات بها مشكلة: ${badPages.join(" ") || "لا يوجد"}\n${dataLines.join("\n")}`;
+      const badge = badPages.length ? `⚠️ ${badPages.length} صفحات فيها مشكلة` : `✅ ${okPages.length} صفحات شغّالة`;
+      document.getElementById("siteSummary").textContent = `${badge} • ${dataLines.slice(0, 2).join(" • ")}`;
+      return lastSnapshot;
     }
 
     function addBubble(role, text, tag) {
@@ -127,34 +168,29 @@
     function renderAll() {
       document.getElementById("chat").innerHTML = "";
       if (!history.length) {
-        addBubble("bot", "أهلاً عبود 😅 هلا صرت معك لايف جوا لوحة التحكم. فينّا نناقش كود أو موقع، نساومك على خطة جديدة، أو ترميلي رسالة زبون لأقفلّك الصفقة. (أول مرة: اضغط «إعدادات» وحط مفتاح Groq أو OpenRouter تبعك — بيضل محفوظ على جهازك فقط.)", "مدير • جاهز");
+        addBubble("bot", "أهلاً عبود 😅 هلا صرت العقل الموحّد (الشريك + مدير الأعمال) وموصول لايف بصفحات وملفات barmx.com. اضغط زر قرار سريع تحت أو اسألني دغري. (أول مرة: حط مفتاح Groq/OpenRouter في «إعدادات» — محفوظ على جهازك فقط.)", "مدير • جاهز");
         return;
       }
       history.forEach((m) => addBubble(m.role, m.content, m.role === "user" ? "عبود" : "مدير"));
     }
 
-    async function send() {
+    async function send(overrideText) {
       const input = document.getElementById("input");
-      const text = input.value.trim();
+      const text = (overrideText || input.value).trim();
       if (!text) return;
       const key = (localStorage.getItem(STORE.key) || "").trim();
-      if (!key) {
-        document.getElementById("modal").style.display = "flex";
-        return;
-      }
-      input.value = "";
+      if (!key) { document.getElementById("modal").style.display = "flex"; return; }
+      if (!overrideText) input.value = "";
+
       history.push({ role: "user", content: text });
       localStorage.setItem(STORE.hist, JSON.stringify(history.slice(-24)));
       addBubble("user", text, "عبود");
 
-      const ctx = await liveContext();
+      const snap = await scanSite();
       const mem = localStorage.getItem(STORE.mem) || "";
-      const sys = `${mode === "closer" ? CLOSER_SYS : PARTNER_SYS}\n\n## ذاكرتك عن عبود:\n${mem}\n\n## حالة الموقع الحية:\n${ctx}`;
+      const sys = `${mode === "closer" ? CLOSER_SYS : PARTNER_SYS}\n\n## ذاكرتك عن عبود:\n${mem}\n\n## فحص الموقع الحي الآن:\n${snap}`;
       const messages = [{ role: "system", content: sys }, ...history.slice(-14)];
-
-      const url = provider === "openrouter"
-        ? "https://openrouter.ai/api/v1/chat/completions"
-        : "https://api.groq.com/openai/v1/chat/completions";
+      const url = provider === "openrouter" ? "https://openrouter.ai/api/v1/chat/completions" : "https://api.groq.com/openai/v1/chat/completions";
       const model = provider === "openrouter" ? "google/gemini-2.0-flash-001" : "llama-3.3-70b-versatile";
 
       const btn = document.getElementById("sendBtn");
@@ -163,24 +199,28 @@
         const res = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json", "Authorization": `Bearer ${key}` },
-          body: JSON.stringify({ model, temperature: 0.7, max_tokens: 1200, messages })
+          body: JSON.stringify({ model, temperature: 0.65, max_tokens: 1200, messages })
         });
         const data = await res.json();
         const reply = data?.choices?.[0]?.message?.content?.trim();
-        if (!reply) throw new Error(data?.error?.message || "رد فارغ من الـ API");
+        if (!reply) throw new Error(data?.error?.message || "رد فارغ");
         history.push({ role: "assistant", content: reply });
         localStorage.setItem(STORE.hist, JSON.stringify(history.slice(-24)));
         addBubble("bot", reply, `مدير • ${provider}`);
       } catch (e) {
-        addBubble("bot", `صار خطأ بالاتصال: ${e.message}. تأكد من المفتاح داخل «إعدادات».`, "مدير • خطأ");
+        addBubble("bot", `خطأ اتصال: ${e.message}. تأكد من المفتاح داخل «إعدادات».`, "مدير • خطأ");
       } finally {
         btn.disabled = false; btn.textContent = "إرسال";
       }
     }
 
-    document.getElementById("sendBtn").onclick = send;
+    document.getElementById("sendBtn").onclick = () => send();
+    document.getElementById("scanBtn").onclick = () => scanSite();
     document.getElementById("input").addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
+    });
+    document.querySelectorAll(".quick button[data-q]").forEach((b) => {
+      b.addEventListener("click", () => send(b.dataset.q));
     });
     document.getElementById("modePartner").onclick = () => {
       mode = "partner";
@@ -192,9 +232,7 @@
       document.getElementById("modeCloser").classList.add("active");
       document.getElementById("modePartner").classList.remove("active");
     };
-    document.getElementById("clearBtn").onclick = () => {
-      history = []; localStorage.setItem(STORE.hist, "[]"); renderAll();
-    };
+    document.getElementById("clearBtn").onclick = () => { history = []; localStorage.setItem(STORE.hist, "[]"); renderAll(); };
     document.getElementById("cfgBtn").onclick = () => {
       document.getElementById("apiKeyInput").value = localStorage.getItem(STORE.key) || "";
       document.getElementById("memInput").value = localStorage.getItem(STORE.mem) || "";
@@ -211,7 +249,9 @@
       localStorage.setItem(STORE.mem, document.getElementById("memInput").value.trim());
       document.getElementById("modal").style.display = "none";
     };
+
     renderAll();
+    scanSite();
   </script>
 </body>
 </html>
