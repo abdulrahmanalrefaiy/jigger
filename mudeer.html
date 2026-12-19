@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مدير — شريكك ومدير أعمالك</title>
+  <meta name="description" content="مدير أعمالك التنفيذي الذكي داخل لوحة تحكم BarMX." />
+  <style>
+    :root { --bg:#070a0f; --panel:#0f1520; --border:#1e293b; --text:#f1f5f9; --muted:#94a3b8; --accent:#f59e0b; --user:#1d4ed8; --bot:#141c2b; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif; display:flex; flex-direction:column; height:100vh; height:100dvh; }
+    header { padding:12px 16px; border-bottom:1px solid var(--border); background:rgba(7,10,15,0.95); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+    .brand { display:flex; align-items:center; gap:8px; font-weight:700; }
+    .dot { width:9px; height:9px; border-radius:50%; background:#22c55e; box-shadow:0 0 10px #22c55e; }
+    .row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+    button, a.btn { background:var(--panel); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:7px 11px; font-size:0.82rem; cursor:pointer; text-decoration:none; }
+    button.active { background:rgba(245,158,11,0.16); border-color:var(--accent); color:var(--accent); font-weight:700; }
+    button.primary { background:var(--accent); color:#0b0f17; border-color:var(--accent); font-weight:700; }
+    #chat { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:12px; }
+    .msg { max-width:86%; padding:12px 14px; border-radius:14px; line-height:1.65; white-space:pre-wrap; font-size:0.95rem; }
+    .msg.user { align-self:flex-start; background:var(--user); color:#fff; border-bottom-right-radius:4px; }
+    .msg.bot { align-self:flex-end; background:var(--bot); border:1px solid var(--border); border-bottom-left-radius:4px; }
+    .msg small { display:block; color:var(--muted); margin-bottom:4px; font-size:0.75rem; }
+    footer { border-top:1px solid var(--border); background:var(--panel); padding:10px 12px; display:flex; gap:8px; align-items:flex-end; }
+    textarea { flex:1; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:12px; padding:10px 12px; font-size:0.95rem; font-family:inherit; resize:none; max-height:130px; min-height:44px; }
+    #modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.72); z-index:50; align-items:center; justify-content:center; padding:16px; }
+    .box { background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:18px; width:100%; max-width:440px; display:flex; flex-direction:column; gap:10px; }
+    .box input, .box textarea { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:9px 11px; font-family:inherit; }
+    label { font-size:0.82rem; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="dot"></span><span>مدير — شريكك ومدير أعمالك</span></div>
+    <div class="row">
+      <button id="modePartner" class="active" type="button">شريك & برمجة</button>
+      <button id="modeCloser" type="button">مفاوضة زبائن</button>
+      <button id="cfgBtn" type="button">إعدادات</button>
+      <button id="clearBtn" type="button">مسح المحادثة</button>
+      <a class="btn" href="/films">Cinema</a>
+      <a class="btn" href="/admin">لوحة التحكم</a>
+    </div>
+  </header>
+
+  <main id="chat"></main>
+
+  <footer>
+    <textarea id="input" placeholder="احكي مع مدير: استراتيجية، كود، تسعير، أو الصق رسالة زبون..." rows="1"></textarea>
+    <button id="sendBtn" class="primary" type="button">إرسال</button>
+  </footer>
+
+  <div id="modal">
+    <div class="box">
+      <h3 style="margin:0;">إعدادات مدير (محفوظة على جهازك فقط)</h3>
+      <label>المزود</label>
+      <div class="row">
+        <button id="provGroq" type="button" class="active">Groq (الأسرع)</button>
+        <button id="provOr" type="button">OpenRouter</button>
+      </div>
+      <label>مفتاح الـ API (لن يُرفع إلى GitHub)</label>
+      <input id="apiKeyInput" type="password" placeholder="gsk_... أو sk-or-..." />
+      <label>ملاحظات دائمة لمدير عنك وعن أسعارك</label>
+      <textarea id="memInput" rows="4" placeholder="مثال: BarMX بـ $20 شهرياً، لا تقبل خصم أكثر من 20%..."></textarea>
+      <div class="row" style="justify-content:flex-end;">
+        <button id="closeCfg" type="button">إلغاء</button>
+        <button id="saveCfg" class="primary" type="button">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORE = {
+      key: "mudeer_api_key",
+      prov: "mudeer_provider",
+      mem: "mudeer_memory",
+      hist: "mudeer_history_v1"
+    };
+
+    let mode = "partner";
+    let provider = localStorage.getItem(STORE.prov) || "groq";
+    let history = [];
+    try { history = JSON.parse(localStorage.getItem(STORE.hist) || "[]"); } catch (_) { history = []; }
+    if (!localStorage.getItem(STORE.mem)) {
+      localStorage.setItem(STORE.mem, "اسمي عبود.\nمشاريعي: BarMX/JIGGER ($20/شهر للبارات)، متجر Zero Capital على Getly (كود ZEROCAP20)، وقسم أفلام ماذا لو × الدحيح (4K).\nلا تحرق سعري؛ فاوض بقيمة حقيقية.");
+    }
+
+    const PARTNER_SYS = `أنت «مدير» — المدير التنفيذي، الشريك التقني، ومدير الأعمال الخاص بـ عبود.
+- شخصيتك: لبناني/شامي ذكي، دغري، روح خفيفة وكوميديا سوداء راقية وقت اللزوم، بدون مقدمات مجاملة أو حشو.
+- خبرتك: مواقع الويب، HTML/JS/Python، GitHub Actions، Cloudflare R2، Supabase، التسعير، التفاوض، وبناء الـ SaaS.
+- أسلوبك: إذا فكرة عبود ضعيفة أو بتضيّع وقت أو رصيد، عارضه وقاوحه بمنطق واضح واقترح البديل الأقوى. إذا برمجة، أعطه حل نظيف وعملي.
+- اختم كل رد استراتيجي بـ: القرار + خطوة واحدة واضحة.`;
+
+    const CLOSER_SYS = `أنت «مدير» في وضع مفاوضة وإقفال صفقات الزبائن (B2B & Digital Sales Closer) نيابةً عن عبود.
+- إذا لصق عبود رسالة زبون أو اعتراضاً على السعر، اعطه:
+  1) قراءة سريعة لنقطة ضعف/اهتمام الزبون (بالعربي بسطرين).
+  2) رد جاهز للإرسال بنفس لغة الزبون (إنجليزي افتراضياً لزبائن BarMX/Getly) يحافظ على السعر، يبرز العائد المالي، ويعرض إغلاق واضح (CTA).
+  3) خط بديل إذا رفض السعر (قيمة مضافة بدل خصم عشوائي).`;
+
+    async function liveContext() {
+      const bits = [];
+      for (const [label, path] of [["أفلام جاهزة", "/data/ready_films.json"], ["فيديوهات يومية", "/data/ready_videos.json"]]) {
+        try {
+          const r = await fetch(`${path}?t=${Date.now()}`, { cache: "no-store" });
+          if (r.ok) {
+            const d = await r.json();
+            if (Array.isArray(d)) bits.push(`${label}: ${d.length} عنصر${d[0] ? ` (الأحدث: ${d[0].title || d[0].id || ""})` : ""}`);
+          }
+        } catch (_) {}
+      }
+      return bits.join(" | ") || "لا توجد ملفات حالة محمّلة حالياً.";
+    }
+
+    function addBubble(role, text, tag) {
+      const div = document.createElement("div");
+      div.className = `msg ${role === "user" ? "user" : "bot"}`;
+      if (tag) {
+        const sm = document.createElement("small");
+        sm.textContent = tag;
+        div.appendChild(sm);
+      }
+      div.appendChild(document.createTextNode(text));
+      const chat = document.getElementById("chat");
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function renderAll() {
+      document.getElementById("chat").innerHTML = "";
+      if (!history.length) {
+        addBubble("bot", "أهلاً عبود 😅 هلا صرت معك لايف جوا لوحة التحكم. فينّا نناقش كود أو موقع، نساومك على خطة جديدة، أو ترميلي رسالة زبون لأقفلّك الصفقة. (أول مرة: اضغط «إعدادات» وحط مفتاح Groq أو OpenRouter تبعك — بيضل محفوظ على جهازك فقط.)", "مدير • جاهز");
+        return;
+      }
+      history.forEach((m) => addBubble(m.role, m.content, m.role === "user" ? "عبود" : "مدير"));
+    }
+
+    async function send() {
+      const input = document.getElementById("input");
+      const text = input.value.trim();
+      if (!text) return;
+      const key = (localStorage.getItem(STORE.key) || "").trim();
+      if (!key) {
+        document.getElementById("modal").style.display = "flex";
+        return;
+      }
+      input.value = "";
+      history.push({ role: "user", content: text });
+      localStorage.setItem(STORE.hist, JSON.stringify(history.slice(-24)));
+      addBubble("user", text, "عبود");
+
+      const ctx = await liveContext();
+      const mem = localStorage.getItem(STORE.mem) || "";
+      const sys = `${mode === "closer" ? CLOSER_SYS : PARTNER_SYS}\n\n## ذاكرتك عن عبود:\n${mem}\n\n## حالة الموقع الحية:\n${ctx}`;
+      const messages = [{ role: "system", content: sys }, ...history.slice(-14)];
+
+      const url = provider === "openrouter"
+        ? "https://openrouter.ai/api/v1/chat/completions"
+        : "https://api.groq.com/openai/v1/chat/completions";
+      const model = provider === "openrouter" ? "google/gemini-2.0-flash-001" : "llama-3.3-70b-versatile";
+
+      const btn = document.getElementById("sendBtn");
+      btn.disabled = true; btn.textContent = "...";
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${key}` },
+          body: JSON.stringify({ model, temperature: 0.7, max_tokens: 1200, messages })
+        });
+        const data = await res.json();
+        const reply = data?.choices?.[0]?.message?.content?.trim();
+        if (!reply) throw new Error(data?.error?.message || "رد فارغ من الـ API");
+        history.push({ role: "assistant", content: reply });
+        localStorage.setItem(STORE.hist, JSON.stringify(history.slice(-24)));
+        addBubble("bot", reply, `مدير • ${provider}`);
+      } catch (e) {
+        addBubble("bot", `صار خطأ بالاتصال: ${e.message}. تأكد من المفتاح داخل «إعدادات».`, "مدير • خطأ");
+      } finally {
+        btn.disabled = false; btn.textContent = "إرسال";
+      }
+    }
+
+    document.getElementById("sendBtn").onclick = send;
+    document.getElementById("input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
+    });
+    document.getElementById("modePartner").onclick = () => {
+      mode = "partner";
+      document.getElementById("modePartner").classList.add("active");
+      document.getElementById("modeCloser").classList.remove("active");
+    };
+    document.getElementById("modeCloser").onclick = () => {
+      mode = "closer";
+      document.getElementById("modeCloser").classList.add("active");
+      document.getElementById("modePartner").classList.remove("active");
+    };
+    document.getElementById("clearBtn").onclick = () => {
+      history = []; localStorage.setItem(STORE.hist, "[]"); renderAll();
+    };
+    document.getElementById("cfgBtn").onclick = () => {
+      document.getElementById("apiKeyInput").value = localStorage.getItem(STORE.key) || "";
+      document.getElementById("memInput").value = localStorage.getItem(STORE.mem) || "";
+      document.getElementById("provGroq").classList.toggle("active", provider === "groq");
+      document.getElementById("provOr").classList.toggle("active", provider === "openrouter");
+      document.getElementById("modal").style.display = "flex";
+    };
+    document.getElementById("provGroq").onclick = () => { provider = "groq"; document.getElementById("provGroq").classList.add("active"); document.getElementById("provOr").classList.remove("active"); };
+    document.getElementById("provOr").onclick = () => { provider = "openrouter"; document.getElementById("provOr").classList.add("active"); document.getElementById("provGroq").classList.remove("active"); };
+    document.getElementById("closeCfg").onclick = () => { document.getElementById("modal").style.display = "none"; };
+    document.getElementById("saveCfg").onclick = () => {
+      localStorage.setItem(STORE.key, document.getElementById("apiKeyInput").value.trim());
+      localStorage.setItem(STORE.prov, provider);
+      localStorage.setItem(STORE.mem, document.getElementById("memInput").value.trim());
+      document.getElementById("modal").style.display = "none";
+    };
+    renderAll();
+  </script>
+</body>
+</html>
