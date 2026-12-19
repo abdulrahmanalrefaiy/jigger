@@ -404,5 +404,51 @@ Craft IPA Draft - cost $2.60, sell $7.50"></textarea>
       }
     });
   </script>
+
+<!-- OxaPay Backup Checkout Button -->
+<div style="max-width:420px;margin:16px auto;padding:0 12px;">
+  <button
+    id="oxapay-btn"
+    type="button"
+    onclick="payWithOxaPay()"
+    style="width:100%;padding:12px 16px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#f8fafc;font-size:15px;font-weight:600;cursor:pointer;"
+  >
+    Pay $20 with OxaPay (Crypto Backup)
+  </button>
+  <p id="oxapay-msg" style="margin:6px 0 0;font-size:13px;color:#f87171;display:none;"></p>
+</div>
+<script>
+  async function payWithOxaPay() {
+    const btn = document.getElementById("oxapay-btn");
+    const msg = document.getElementById("oxapay-msg");
+    btn.disabled = true;
+    btn.textContent = "Creating OxaPay invoice...";
+    msg.style.display = "none";
+
+    try {
+      const res = await fetch("https://gwhwevsjfrqewvoeaquz.supabase.co/functions/v1/create-oxapay-invoice", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          amount: 20,
+          order_id: "barmx-" + Date.now(),
+          description: "BarMX / JIGGER Pro"
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.payment_url) {
+        throw new Error(data.error || "Could not create invoice");
+      }
+      window.location.href = data.payment_url;
+    } catch (err) {
+      msg.textContent = "Payment error: " + (err.message || "Try again");
+      msg.style.display = "block";
+      btn.disabled = false;
+      btn.textContent = "Pay $20 with OxaPay (Crypto Backup)";
+    }
+  }
+</script>
+
 </body>
 </html>
