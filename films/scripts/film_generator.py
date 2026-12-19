@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Standalone High-Quality Hybrid Film & Documentary Generator."""
+"""Cloud-Optimized 4K Long-Form Documentary Generator."""
 import argparse
 import asyncio
 import json
@@ -15,152 +15,113 @@ def run(cmd):
 
 
 def get_duration(path):
-    out = subprocess.check_output([
-        "ffprobe", "-v", "error",
-        "-show_entries", "format=duration",
-        "-of", "default=noprint_wrappers=1:nokey=1",
-        str(path),
-    ], text=True).strip()
-    return float(out)
+    return float(subprocess.check_output([
+        "ffprobe", "-v", "error", "-show_entries", "format=duration",
+        "-of", "default=noprint_wrappers=1:nokey=1", str(path),
+    ], text=True).strip())
 
 
 async def synth_tts(text, voice, out_mp3):
     import edge_tts
-    communicate = edge_tts.Communicate(text=text, voice=voice, rate="-6%")
-    await communicate.save(str(out_mp3))
+    await edge_tts.Communicate(text=text, voice=voice, rate="+2%").save(str(out_mp3))
 
 
 def make_cinematic_backdrop(out_png, width, height, accent_rgb):
-    small_w, small_h = 640, 360
-    img = Image.new("RGB", (small_w, small_h), (8, 10, 14))
-    draw = ImageDraw.Draw(img)
+    sw, sh = 640, 360
+    img = Image.new("RGB", (sw, sh), (7, 9, 13))
+    d = ImageDraw.Draw(img)
     r, g, b = accent_rgb
-    for y in range(small_h):
-        t = y / max(1, small_h - 1)
-        cr = int(10 + r * 0.22 * (1.0 - abs(t - 0.55) * 1.4))
-        cg = int(12 + g * 0.20 * (1.0 - abs(t - 0.55) * 1.4))
-        cb = int(16 + b * 0.22 * (1.0 - abs(t - 0.55) * 1.4))
-        draw.line([(0, y), (small_w, y)], fill=(max(0, min(255, cr)), max(0, min(255, cg)), max(0, min(255, cb))))
-    glow = Image.new("RGBA", (small_w, small_h), (0, 0, 0, 0))
-    ImageDraw.Draw(glow).ellipse([small_w * 0.18, small_h * 0.15, small_w * 0.82, small_h * 0.85], fill=(r, g, b, 55))
-    glow = glow.filter(ImageFilter.GaussianBlur(radius=60))
-    comp = Image.alpha_composite(img.convert("RGBA"), glow).convert("RGB").resize((width, height), Image.Resampling.LANCZOS)
-    comp.save(out_png, quality=95)
+    for y in range(sh):
+        t = y / max(1, sh - 1)
+        f = 1.0 - abs(t - 0.52) * 1.45
+        d.line([(0, y), (sw, y)], fill=(max(0, min(255, int(9 + r * 0.25 * f))), max(0, min(255, int(11 + g * 0.22 * f))), max(0, min(255, int(15 + b * 0.24 * f)))))
+    glow = Image.new("RGBA", (sw, sh), (0, 0, 0, 0))
+    ImageDraw.Draw(glow).ellipse([sw * 0.16, sh * 0.12, sw * 0.84, sh * 0.88], fill=(r, g, b, 68))
+    glow = glow.filter(ImageFilter.GaussianBlur(radius=62))
+    Image.alpha_composite(img.convert("RGBA"), glow).convert("RGB").resize((width, height), Image.Resampling.LANCZOS).save(out_png)
 
 
-def fetch_or_create_scene_visual(scene, idx, scenes_dir, width, height, film_id):
+def fetch_or_create_scene_visual(scene, idx, scenes_dir, film_id):
     custom_dir = Path("films/scenes") / film_id
     for ext in (".mp4", ".mov", ".png", ".jpg", ".jpeg", ".webp"):
         cand = custom_dir / f"{idx:02d}{ext}"
         if cand.exists():
             return cand
     out_png = scenes_dir / f"{idx:02d}.png"
-    make_cinematic_backdrop(out_png, width, height, tuple(scene.get("accent", [160, 120, 80])))
+    make_cinematic_backdrop(out_png, 1920, 1080, tuple(scene.get("accent", [190, 130, 70])))
     return out_png
 
 
-def render_segment(visual_path, audio_path, out_mp4, width, height, fps, crf, preset, motion):
-    dur = get_duration(audio_path) + 0.8
-    fade_out_st = max(0.0, dur - 0.6)
-    ext = visual_path.suffix.lower()
-    if ext in {".mp4", ".mov", ".mkv", ".webm"}:
-        vf = (
-            f"scale={width}:{height}:force_original_aspect_ratio=increase,"
-            f"crop={width}:{height},fps={fps},format=yuv420p,"
-            f"eq=brightness=0.02:contrast=1.08,"
-            f"fade=t=in:st=0:d=0.6,fade=t=out:st={fade_out_st:.2f}:d=0.6"
-        )
-        run([
-            "ffmpeg", "-y", "-stream_loop", "-1", "-i", str(visual_path),
-            "-i", str(audio_path), "-t", f"{dur:.2f}", "-vf", vf,
-            "-c:v", "libx264", "-crf", str(crf), "-preset", preset,
-            "-c:a", "aac", "-b:a", "256k", "-ar", "48000",
-            "-movflags", "+faststart", str(out_mp4),
-        ])
+def render_segment(visual_path, audio_path, out_mp4, out_w, out_h, fps, crf, preset, motion, ambient_vol):
+    dur = get_duration(audio_path) + 0.7
+    fade_out_st = max(0.0, dur - 0.5)
+    upscale = f",scale={out_w}:{out_h}:flags=lanczos" if (out_w, out_h) != (1920, 1080) else ""
+    if visual_path.suffix.lower() in {".mp4", ".mov", ".mkv", ".webm"}:
+        vf = f"scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps={fps}{upscale},format=yuv420p,eq=brightness=0.02:contrast=1.08,fade=t=in:st=0:d=0.5,fade=t=out:st={fade_out_st:.2f}:d=0.5"
+        v_in = ["-stream_loop", "-1", "-i", str(visual_path)]
     else:
         frames = max(1, int(round(dur * fps)))
-        z_expr = "if(eq(on,1),1.08,max(zoom-0.0005,1.0))" if motion == "zoom_out" else "min(zoom+0.0005,1.08)"
-        vf = (
-            f"scale={width}:{height}:force_original_aspect_ratio=increase,"
-            f"crop={width}:{height},"
-            f"zoompan=z='{z_expr}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
-            f"d={frames}:s={width}x{height}:fps={fps},"
-            f"format=yuv420p,eq=brightness=0.02:contrast=1.08,"
-            f"fade=t=in:st=0:d=0.6,fade=t=out:st={fade_out_st:.2f}:d=0.6"
-        )
-        run([
-            "ffmpeg", "-y", "-loop", "1", "-i", str(visual_path),
-            "-i", str(audio_path), "-t", f"{dur:.2f}", "-vf", vf,
-            "-c:v", "libx264", "-crf", str(crf), "-preset", preset,
-            "-c:a", "aac", "-b:a", "256k", "-ar", "48000",
-            "-movflags", "+faststart", str(out_mp4),
-        ])
+        z_expr = "if(eq(on,1),1.08,max(zoom-0.00045,1.0))" if motion == "zoom_out" else "min(zoom+0.00045,1.08)"
+        vf = f"scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,zoompan=z='{z_expr}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=1920x1080:fps={fps}{upscale},format=yuv420p,eq=brightness=0.02:contrast=1.08,fade=t=in:st=0:d=0.5,fade=t=out:st={fade_out_st:.2f}:d=0.5"
+        v_in = ["-loop", "1", "-i", str(visual_path)]
+    af = f"[1:a]aresample=48000,volume=1.0[vo];[2:a]aresample=48000,lowpass=f=240,volume={ambient_vol:.3f}[bg];[vo][bg]amix=inputs=2:duration=first:dropout_transition=1[aout]"
+    run([
+        "ffmpeg", "-y", *v_in, "-i", str(audio_path),
+        "-f", "lavfi", "-i", f"anoisesrc=color=brown:amplitude=0.5:duration={dur:.2f}",
+        "-t", f"{dur:.2f}", "-filter_complex", f"[0:v]{vf}[vout];{af}",
+        "-map", "[vout]", "-map", "[aout]",
+        "-c:v", "libx264", "-crf", str(crf), "-preset", preset,
+        "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", str(out_mp4),
+    ])
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Standalone Film/Documentary Generator")
+    parser = argparse.ArgumentParser()
     parser.add_argument("--config", default="films/configs/film_config.json")
-    parser.add_argument("--queue", default="films/data/film_queue.json")
-    parser.add_argument("--film-id", default="")
+    parser.add_argument("--episode", default="films/data/current_episode.json")
     parser.add_argument("--res", choices=["1080", "4k"], default="")
     args = parser.parse_args()
 
     cfg = json.loads(Path(args.config).read_text(encoding="utf-8"))
-    queue = json.loads(Path(args.queue).read_text(encoding="utf-8"))
-    target = next(
-        (i for i in queue if (args.film_id and i.get("id") == args.film_id) or (not args.film_id and i.get("status", "queued") == "queued")),
-        queue[0],
-    )
-
-    width, height = cfg["width"], cfg["height"]
-    if args.res == "1080":
-        width, height = 1920, 1080
-    elif args.res == "4k":
-        width, height = 3840, 2160
-
-    fps = int(cfg.get("fps", 24))
-    crf = int(cfg.get("crf", 18))
-    preset = cfg.get("preset", "medium")
-    lang = target.get("language", cfg.get("default_language", "ar"))
+    ep = json.loads(Path(args.episode).read_text(encoding="utf-8"))
+    out_w, out_h = (1920, 1080) if args.res == "1080" else ((3840, 2160) if args.res == "4k" else (cfg["width"], cfg["height"]))
+    fps, crf, preset = int(cfg.get("fps", 24)), int(cfg.get("crf", 19)), cfg.get("preset", "veryfast")
+    ambient_vol = float(cfg.get("ambient_volume", 0.08))
+    lang = ep.get("language", cfg.get("default_language", "ar"))
     voice = cfg["voice_ar"] if lang == "ar" else cfg["voice_en"]
 
-    ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-    film_id = target.get("id", "film")
+    ts = ep.get("run_tag") or datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+    film_id = ep.get("id", "episode")
     work_dir = Path("films/output") / f"_work_{film_id}_{ts}"
     work_dir.mkdir(parents=True, exist_ok=True)
     out_dir = Path("films/output")
     out_dir.mkdir(parents=True, exist_ok=True)
 
     segments = []
-    for idx, sc in enumerate(target["scenes"], start=1):
+    for idx, sc in enumerate(ep["scenes"], start=1):
         audio_mp3 = work_dir / f"narration_{idx:02d}.mp3"
         asyncio.run(synth_tts(sc["narration"], voice, audio_mp3))
-        vis_path = fetch_or_create_scene_visual(sc, idx, work_dir, width, height, film_id)
-        seg_mp4 = work_dir / f"seg_{idx:02d}.mp4"
-        render_segment(vis_path, audio_mp3, seg_mp4, width, height, fps, crf, preset, sc.get("motion", "zoom_in"))
-        segments.append(seg_mp4)
+        vis = fetch_or_create_scene_visual(sc, idx, work_dir, film_id)
+        seg = work_dir / f"seg_{idx:02d}.mp4"
+        render_segment(vis, audio_mp3, seg, out_w, out_h, fps, crf, preset, sc.get("motion", "zoom_in"), ambient_vol)
+        segments.append(seg)
 
     concat_txt = work_dir / "concat.txt"
     concat_txt.write_text("\n".join(f"file '{s.resolve()}'" for s in segments) + "\n", encoding="utf-8")
-
-    master_mp4 = out_dir / f"{film_id}_{ts}.mp4"
-    run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_txt), "-c", "copy", "-movflags", "+faststart", str(master_mp4)])
+    master = out_dir / f"{film_id}_{ts}.mp4"
+    run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_txt), "-c", "copy", "-movflags", "+faststart", str(master)])
 
     meta = {
-        "id": f"{film_id}_{ts}",
-        "film_id": film_id,
-        "title": target["title"],
-        "genre": target.get("genre", "mini_documentary"),
-        "language": lang,
-        "resolution": f"{width}x{height}",
-        "fps": fps,
-        "duration_sec": round(get_duration(master_mp4), 2),
-        "size_mb": round(master_mp4.stat().st_size / (1024 * 1024), 2),
-        "local_path": str(master_mp4),
-        "created_at": datetime.now(timezone.utc).isoformat(),
+        "id": f"{film_id}_{ts}", "film_id": film_id, "title": ep["title"],
+        "genre": ep.get("genre", "science_history_dark_comedy"), "language": lang,
+        "writer_provider": ep.get("writer_provider", "manual"),
+        "resolution": f"{out_w}x{out_h}", "fps": fps,
+        "duration_sec": round(get_duration(master), 2),
+        "size_mb": round(master.stat().st_size / (1024 * 1024), 2),
+        "local_path": str(master), "created_at": datetime.now(timezone.utc).isoformat(),
     }
     (out_dir / "latest_film_meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"FILM_READY: {master_mp4} ({meta['duration_sec']}s, {meta['size_mb']} MB, {width}x{height})")
+    print(f"FILM_READY: {master} ({meta['duration_sec']}s, {meta['size_mb']} MB, {out_w}x{out_h})")
 
 
 if __name__ == "__main__":
