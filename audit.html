@@ -428,7 +428,7 @@ Craft IPA Draft - cost $2.60, sell $7.50"></textarea>
     try {
       const res = await fetch("https://gwhwevsjfrqewvoeaquz.supabase.co/functions/v1/create-oxapay-invoice", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "text/plain;charset=UTF-8" },
         body: JSON.stringify({
           amount: 20,
           order_id: "barmx-" + Date.now(),
