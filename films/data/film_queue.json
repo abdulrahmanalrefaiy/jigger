@@ -1,0 +1,35 @@
+[
+  {
+    "id": "film_001",
+    "title": "الليلة التي غيّرت شكل القهوة في الشرق الأوسط",
+    "language": "ar",
+    "genre": "mini_documentary",
+    "status": "queued",
+    "scenes": [
+      {
+        "narration": "في أواخر القرن الخامس عشر، لم تكن القهوة مشروب الصباح السريع الذي نعرفه اليوم، بل كانت طقساً ليلياً يجمع الحكماء والمسافرين في دوائر من الصمت والحديث.",
+        "visual_prompt": "Wide cinematic 4k shot of an ancient Middle Eastern stone courtyard at dusk, warm oil lanterns glowing, steam rising from a brass coffee pot, moody film lighting, ultra detailed, 35mm lens",
+        "accent": [212, 163, 115],
+        "motion": "zoom_in"
+      },
+      {
+        "narration": "من موانئ اليمن إلى أسواق دمشق والقاهرة وإسطنبول، تحولت حبة صغيرة داكنة إلى شرارة صنعت أولى المقاهي في التاريخ، حيث بدأت الأخبار والموسيقى والأفكار بالسفر أسرع من القوافل.",
+        "visual_prompt": "Epic atmospheric 4k illustration of historic silk road trade port at golden hour, wooden ships, spice markets, mist over the sea, cinematic color grading",
+        "accent": [155, 114, 72],
+        "motion": "zoom_out"
+      },
+      {
+        "narration": "ولأنها كسرت هدوء الليل وجمعت الناس على طاولة واحدة، لم تعد مجرد مشروب... بل أصبحت أول شبكة اجتماعية عرفها الإنسان.",
+        "visual_prompt": "Dramatic close-up 4k cinematic still of dark roasted coffee pouring into a small handmade ceramic cup, warm volumetric light rays, shallow depth of field, documentary aesthetic",
+        "accent": [196, 132, 74],
+        "motion": "zoom_in"
+      },
+      {
+        "narration": "اليوم، وبعد أكثر من خمسة قرون، كل فنجان نرفعه في بداية النهار يحمل شيئاً من تلك الليالي الأولى، ومن حكايات لم تُروَ بالكامل بعد.",
+        "visual_prompt": "Minimalist cinematic 4k closing frame of a single illuminated cup on a dark slate table overlooking a modern misty city skyline at dawn, contemplative mood, film grain",
+        "accent": [110, 145, 175],
+        "motion": "zoom_out"
+      }
+    ]
+  }
+]
