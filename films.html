@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cinema Studio — مراجعة الأفلام والوثائقيات</title>
+  <meta name="description" content="غرفة مراجعة ومشاهدة حلقات قسم الأفلام والوثائقيات الطويلة 4K." />
+  <meta property="og:title" content="Cinema Studio — مراجعة الأفلام" />
+  <meta property="og:description" content="مشاهدة ومراجعة الحلقات الجديدة مباشرة من ready_films.json." />
+  <style>
+    :root { --bg:#070a0f; --card:#0f1520; --border:#1e293b; --text:#f1f5f9; --muted:#94a3b8; --accent:#f59e0b; --accent-soft:rgba(245,158,11,0.14); --ok:#22c55e; --warn:#f97316; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:radial-gradient(circle at top right,#111827 0%,var(--bg) 55%); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif; min-height:100vh; }
+    header { position:sticky; top:0; z-index:20; backdrop-filter:blur(12px); background:rgba(7,10,15,0.85); border-bottom:1px solid var(--border); padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:700; font-size:1.05rem; }
+    .brand-dot { width:10px; height:10px; border-radius:999px; background:var(--accent); box-shadow:0 0 12px var(--accent); }
+    .actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .btn { background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 13px; font-size:0.88rem; text-decoration:none; cursor:pointer; }
+    .btn:hover, .btn.active { border-color:var(--accent); background:var(--accent-soft); }
+    .btn-primary { background:var(--accent); color:#0b0f17; border-color:var(--accent); font-weight:700; }
+    main { max-width:1120px; margin:0 auto; padding:24px 16px 60px; }
+    .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:20px; }
+    .stat { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px 16px; }
+    .stat-label { color:var(--muted); font-size:0.8rem; margin-bottom:4px; }
+    .stat-value { font-size:1.35rem; font-weight:700; }
+    .toolbar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:18px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; overflow:hidden; display:flex; flex-direction:column; }
+    .player-wrap { background:#020408; aspect-ratio:16/9; display:flex; align-items:center; justify-content:center; border-bottom:1px solid var(--border); }
+    video { width:100%; height:100%; display:block; background:#000; }
+    .no-video { padding:20px; text-align:center; color:var(--muted); font-size:0.88rem; line-height:1.6; }
+    .card-body { padding:16px; display:flex; flex-direction:column; gap:10px; flex:1; }
+    .title { font-size:1.02rem; font-weight:700; line-height:1.45; margin:0; }
+    .badges { display:flex; flex-wrap:wrap; gap:6px; }
+    .badge { font-size:0.74rem; padding:4px 8px; border-radius:999px; border:1px solid var(--border); color:var(--muted); background:rgba(255,255,255,0.02); }
+    .badge.ok { color:var(--ok); border-color:rgba(34,197,94,0.35); }
+    .badge.warn { color:var(--warn); border-color:rgba(249,115,22,0.35); }
+    .badge.gold { color:var(--accent); border-color:rgba(245,158,11,0.4); }
+    .meta { font-size:0.82rem; color:var(--muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; }
+    .card-actions { margin-top:auto; display:flex; gap:8px; flex-wrap:wrap; }
+    .empty { background:var(--card); border:1px dashed var(--border); border-radius:16px; padding:40px 20px; text-align:center; color:var(--muted); line-height:1.8; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="brand-dot"></span><span>Cinema Studio — غرفة المراجعة</span></div>
+    <div class="actions">
+      <button class="btn" id="refreshBtn" type="button">تحديث مباشر</button>
+      <a class="btn" href="/admin">لوحة التحكم</a>
+      <a class="btn btn-primary" href="https://github.com/abdulrahmanalrefaiy/jigger/actions/workflows/cinema-longform.yml" target="_blank" rel="noopener">تشغيل حلقة جديدة</a>
+    </div>
+  </header>
+  <main>
+    <section class="stats">
+      <div class="stat"><div class="stat-label">إجمالي الحلقات</div><div class="stat-value" id="statCount">—</div></div>
+      <div class="stat"><div class="stat-label">حلقات قابلة للبث المباشر</div><div class="stat-value" id="statLive">—</div></div>
+      <div class="stat"><div class="stat-label">إجمالي الدقائق</div><div class="stat-value" id="statMins">—</div></div>
+      <div class="stat"><div class="stat-label">آخر تحديث</div><div class="stat-value" id="statUpdated" style="font-size:1rem;">—</div></div>
+    </section>
+    <div class="toolbar">
+      <div class="actions" id="filterBar">
+        <button class="btn active" data-filter="all" type="button">الكل</button>
+        <button class="btn" data-filter="4k" type="button">4K فقط</button>
+        <button class="btn" data-filter="live" type="button">روابط بث مباشر</button>
+      </div>
+      <div style="color:var(--muted);font-size:0.82rem;">المصدر: <code>data/ready_films.json</code></div>
+    </div>
+    <div id="content"></div>
+  </main>
+  <script>
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    const fmtDur = (sec) => { const n = Math.max(0, Math.round(Number(sec) || 0)); return `${Math.floor(n/60)}:${String(n%60).padStart(2,"0")}`; };
+    let allFilms = [], activeFilter = "all";
+    function render() {
+      const liveCount = allFilms.filter((f) => Boolean(f.video_url)).length;
+      const totalMins = (allFilms.reduce((a, f) => a + (Number(f.duration_sec) || 0), 0) / 60).toFixed(1);
+      document.getElementById("statCount").textContent = String(allFilms.length);
+      document.getElementById("statLive").textContent = String(liveCount);
+      document.getElementById("statMins").textContent = `${totalMins} د`;
+      let items = [...allFilms];
+      if (activeFilter === "4k") items = items.filter((f) => String(f.resolution || "").includes("3840"));
+      if (activeFilter === "live") items = items.filter((f) => Boolean(f.video_url));
+      const root = document.getElementById("content");
+      if (!items.length) {
+        root.innerHTML = `<div class="empty">لا توجد حلقات منشورة بعد في <code>data/ready_films.json</code>.<br>أول ما ينتهي تشغيل <strong>Cinema Long-Form Film Producer</strong> اضغط "تحديث مباشر".</div>`;
+        return;
+      }
+      root.innerHTML = `<div class="grid">${items.map((f) => {
+        const hasUrl = Boolean(f.video_url);
+        const is4k = String(f.resolution || "").includes("3840");
+        const dateStr = f.published_at ? new Date(f.published_at).toLocaleString("ar-LB") : "—";
+        const storageLabel = f.storage_provider === "cloudflare_r2" ? "Cloudflare R2" : (f.storage_provider === "supabase_storage" ? "Supabase" : "Artifact فقط");
+        const player = hasUrl
+          ? `<video controls preload="metadata" playsinline src="${esc(f.video_url)}"></video>`
+          : `<div class="no-video">الحلقة محفوظة كـ <strong>Artifact</strong> على GitHub Actions<br>(أضف مفاتيح Cloudflare R2 للعرض المباشر هنا)</div>`;
+        const openBtn = hasUrl
+          ? `<a class="btn btn-primary" href="${esc(f.video_url)}" target="_blank" rel="noopener">فتح / تحميل</a>`
+          : `<a class="btn" href="https://github.com/abdulrahmanalrefaiy/jigger/actions/workflows/cinema-longform.yml" target="_blank" rel="noopener">فتح GitHub Actions</a>`;
+        return `<article class="card"><div class="player-wrap">${player}</div><div class="card-body"><h2 class="title">${esc(f.title || f.film_id || f.id)}</h2><div class="badges"><span class="badge ${is4k ? "gold" : ""}">${esc(f.resolution || "—")}</span><span class="badge">${esc(fmtDur(f.duration_sec))}</span><span class="badge">${esc(f.size_mb ?? "—")} MB</span><span class="badge ${hasUrl ? "ok" : "warn"}">${esc(storageLabel)}</span><span class="badge">AI: ${esc(f.writer_provider || "manual")}</span></div><div class="meta"><span>${esc(f.genre || "documentary")}</span><span>${esc(dateStr)}</span></div><div class="card-actions">${openBtn}</div></div></article>`;
+      }).join("")}</div>`;
+    }
+    async function loadFilms() {
+      const btn = document.getElementById("refreshBtn");
+      btn.textContent = "جاري التحديث...";
+      try {
+        const res = await fetch(`/data/ready_films.json?t=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) { const d = await res.json(); allFilms = Array.isArray(d) ? d : []; } else { allFilms = []; }
+        document.getElementById("statUpdated").textContent = new Date().toLocaleTimeString("ar-LB", { hour: "2-digit", minute: "2-digit" });
+      } catch (_) { allFilms = []; } finally { btn.textContent = "تحديث مباشر"; render(); }
+    }
+    document.getElementById("refreshBtn").addEventListener("click", loadFilms);
+    document.getElementById("filterBar").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-filter]");
+      if (!b) return;
+      activeFilter = b.dataset.filter;
+      document.querySelectorAll("#filterBar .btn").forEach((x) => x.classList.remove("active"));
+      b.classList.add("active");
+      render();
+    });
+    loadFilms();
+  </script>
+</body>
+</html>
