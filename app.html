@@ -678,6 +678,7 @@
         <strong>1. Instant Crypto Checkout (NOWPayments)</strong>
         <p style="margin:4px 0 8px;font-size:0.82rem;color:var(--muted);">Generates an official invoice with instant Telegram confirmation.</p>
         <button class="btn sm" onclick="payNow()">Create NOWPayments Invoice</button>
+        <button class="btn sm" type="button" style="margin-left:6px;background:#0f172a;color:#f8fafc;border:1px solid #334155;" onclick="payOxa()">Pay with OxaPay</button>
         <p id="npMsg" style="font-size:0.82rem;margin:6px 0 0;color:var(--primary);font-weight:600;"></p>
       </div>
       <div class="pay-box">
@@ -1542,6 +1543,32 @@
     function copyWallet() {
       navigator.clipboard?.writeText(WALLET);
       alert("Copied USDT Polygon address!");
+    }
+
+    async function payOxa() {
+      const amount = Number(document.getElementById("payPlan").value);
+      const m = document.getElementById("npMsg");
+      m.textContent = "Creating live OxaPay invoice...";
+      try {
+        const res = await fetch(`${SUPABASE_URL}/functions/v1/create-oxapay-invoice`, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
+          body: JSON.stringify({
+            amount,
+            order_id: "barmx-" + Date.now(),
+            description: "JIGGER Pro"
+          })
+        });
+        const r = await res.json();
+        if (r.payment_url) {
+          m.innerHTML = 'Invoice created! <a href="' + r.payment_url + '" target="_blank" rel="noopener" style="text-decoration:underline;">Open OxaPay</a>';
+          window.open(r.payment_url, "_blank", "noopener");
+        } else {
+          m.textContent = r.error || "Please use NOWPayments or Direct USDT.";
+        }
+      } catch (e) {
+        m.textContent = "OxaPay gateway unreachable.";
+      }
     }
 
     async function payNow() {
