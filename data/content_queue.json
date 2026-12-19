@@ -1,8 +1,18 @@
 {
-  "updated_at": "2026-12-18 21:57 UTC",
-  "blocked_duplicates_total": 29,
-  "new_today": 3,
+  "updated_at": "2026-12-19 05:04 UTC",
+  "blocked_duplicates_total": 30,
+  "new_today": 1,
   "items": [
+    {
+      "id": "barmx_2026-12-19_1_30f1bf",
+      "hash": "30f1bfbd6320af6e",
+      "channel": "barmx",
+      "channel_label": "BarMX / JIGGER",
+      "source": "google_trends",
+      "title": "google ai",
+      "schedule_utc": "2026-12-19 08:00",
+      "status": "planned"
+    },
     {
       "id": "athar_2026-12-18_1_6c22a6",
       "hash": "6c22a64476dbc38c",
