@@ -501,3 +501,33 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+# === PERSONA_CINEMA_PATCH ===
+def load_manager_persona():
+    pf = Path("docs/MANAGER_PERSONA.md")
+    return pf.read_text(encoding="utf-8").strip() if pf.exists() else ""
+
+def load_cinema_snapshot():
+    parts = []
+    rf = Path("data/ready_films.json")
+    if rf.exists():
+        try:
+            items = json.loads(rf.read_text(encoding="utf-8"))
+            if isinstance(items, list) and items:
+                top = items[0]
+                parts.append(f"Cinema ready_films={len(items)} | latest='{top.get('title','')}' ({top.get('resolution','')}, {top.get('duration_sec',0)}s, {top.get('storage_provider','')}, ai={top.get('writer_provider','')})")
+            else:
+                parts.append("Cinema ready_films=0")
+        except Exception:
+            parts.append("Cinema ready_films=unreadable")
+    else:
+        parts.append("Cinema ready_films=not_created_yet")
+    ep = Path("films/data/current_episode.json")
+    if ep.exists():
+        try:
+            ed = json.loads(ep.read_text(encoding="utf-8"))
+            parts.append(f"Current script='{ed.get('title','')}' scenes={len(ed.get('scenes',[]))} provider={ed.get('writer_provider','')}")
+        except Exception:
+            pass
+    return "\n".join(parts)
