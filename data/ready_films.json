@@ -1,0 +1,16 @@
+[
+  {
+    "id": "film_001_20261219_013757",
+    "film_id": "film_001",
+    "title": "الليلة التي غيّرت شكل القهوة في الشرق الأوسط",
+    "genre": "mini_documentary",
+    "language": "ar",
+    "resolution": "1920x1080",
+    "fps": 24,
+    "duration_sec": 62.94,
+    "size_mb": 3.73,
+    "storage_provider": "supabase_storage",
+    "video_url": "https://gwhwevsjfrqewvoeaquz.supabase.co/storage/v1/object/public/videos/films/film_001_20261219_013757.mp4",
+    "published_at": "2026-12-19T01:38:31.893129+00:00"
+  }
+]
