@@ -1,5 +1,20 @@
 [
   {
+    "id": "ep_great_emu_war_20261219_014656",
+    "film_id": "ep_great_emu_war",
+    "title": "حين أعلنت أستراليا الحرب على الطيور... وخسرت! (ماذا لو اختفى الأكسجين من الأرض لمدة خمس ثوانٍ فقط؟)",
+    "genre": "science_history_dark_comedy",
+    "language": "ar",
+    "writer_provider": "fallback",
+    "resolution": "3840x2160",
+    "fps": 24,
+    "duration_sec": 78.94,
+    "size_mb": 7.88,
+    "storage_provider": "supabase_storage",
+    "video_url": "https://gwhwevsjfrqewvoeaquz.supabase.co/storage/v1/object/public/videos/films/ep_great_emu_war_20261219_014656.mp4",
+    "published_at": "2026-12-19T01:49:06.420273+00:00"
+  },
+  {
     "id": "film_001_20261219_013757",
     "film_id": "film_001",
     "title": "الليلة التي غيّرت شكل القهوة في الشرق الأوسط",
