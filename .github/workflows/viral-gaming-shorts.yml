@@ -58,12 +58,23 @@ jobs:
       - name: Publish MP4 to Hub & ready_videos.json
         if: success()
         env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           if [ -f "/tmp/viral_short/viral_final.mp4" ]; then
+            pip install -q boto3
+            echo "Running 4K master encode (2160:3840, CRF 17)..."
+            ffmpeg -y -i "/tmp/viral_short/viral_final.mp4" \
+              -vf "scale=2160:3840:force_original_aspect_ratio=increase:flags=lanczos,crop=2160:3840,format=yuv420p" \
+              -c:v libx264 -preset medium -crf 17 -profile:v high -level 5.1 -movflags +faststart \
+              -c:a aac -b:a 256k -ar 48000 "/tmp/viral_short/viral_final.mp4.4k.mp4" && mv "/tmp/viral_short/viral_final.mp4.4k.mp4" "/tmp/viral_short/viral_final.mp4"
             python3 scripts/publish_to_hub.py \
               --mp4 "/tmp/viral_short/viral_final.mp4" \
               --channel "gaming" \

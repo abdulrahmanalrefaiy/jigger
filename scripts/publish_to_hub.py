@@ -24,6 +24,36 @@ def check_video_qa(mp4_path):
             raise RuntimeError(f"BLACK FRAME DETECTED (mean={mean_v:.1f}, std={std_v:.1f}) — aborting publish")
     return {"size_mb": round(size_mb, 2), "frame_mean": round(mean_v, 1), "frame_std": round(std_v, 1)}
 
+def upload_cloudflare_r2(mp4_path, object_name):
+    acct = os.environ.get("R2_ACCOUNT_ID", "").strip()
+    ak = os.environ.get("R2_ACCESS_KEY_ID", "").strip()
+    sk = os.environ.get("R2_SECRET_ACCESS_KEY", "").strip()
+    bucket = os.environ.get("R2_BUCKET", "").strip()
+    pub_base = os.environ.get("R2_PUBLIC_URL", "").strip().rstrip("/")
+    if not (acct and ak and sk and bucket and pub_base):
+        return ""
+    try:
+        import boto3
+        from botocore.config import Config
+        s3 = boto3.client(
+            "s3",
+            endpoint_url=f"https://{acct}.r2.cloudflarestorage.com",
+            aws_access_key_id=ak,
+            aws_secret_access_key=sk,
+            region_name="auto",
+            config=Config(signature_version="s3v4"),
+        )
+        s3.upload_file(
+            mp4_path,
+            bucket,
+            object_name,
+            ExtraArgs={"ContentType": "video/mp4", "CacheControl": "public, max-age=31536000"},
+        )
+        return f"{pub_base}/{object_name}"
+    except Exception as e:
+        print(f"[warn] Cloudflare R2 upload failed: {e}", file=sys.stderr)
+        return ""
+
 def upload_supabase_storage(mp4_path, object_name):
     sb_url = os.environ.get("SUPABASE_URL", "").rstrip("/")
     sb_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
@@ -71,7 +101,7 @@ def main():
     qa = check_video_qa(args.mp4)
     now = datetime.datetime.now(datetime.timezone.utc)
     stamp = now.strftime("%Y%m%d_%H%M%S")
-    mp4_url = upload_supabase_storage(args.mp4, f"{args.channel}/{stamp}.mp4")
+    mp4_url = upload_cloudflare_r2(args.mp4, f"{args.channel}/{stamp}.mp4") or upload_supabase_storage(args.mp4, f"{args.channel}/{stamp}.mp4")
     tg_ok = send_telegram_video(args.mp4, f"🎬 جاهز للنشر ({args.channel})\n{args.title}\nالحجم: {qa['size_mb']} MB")
     os.makedirs("data", exist_ok=True)
     data = json.load(open(HUB_JSON, encoding="utf-8")) if os.path.exists(HUB_JSON) else {"updated_at": "", "videos": []}
