@@ -1,17 +1,17 @@
 {
   "conversion_ideas": [
-    "Add a sticky top‑bar that appears after 10 seconds of scrolling, offering an instant \"Free 2‑Drink Margin Check\" with a single email field; upon submit, auto‑populate a hidden checkout for the $29 24‑Hour Audit and display a one‑click \"Buy Now\" button on the same overlay.",
-    "Create a micro‑quiz on the homepage: \"How much waste does a 45 ml pour cost you?\" with three multiple‑choice answers; after the user selects an option, reveal their actual loss and immediately present a limited‑time \"Get the $29 24‑Hour Audit – 15 % off for the next 30 min\" CTA.",
-    "Implement a live‑counter widget showing \"Bars currently saving $X per hour with JIGGER\" that updates in real‑time; when a visitor hovers, expand to a short form for the free margin check and a pre‑filled $29 audit purchase button."
+    "Launch a 48‑hour “Zero‑Waste Challenge” landing page that offers the free 2‑drink margin check; embed a one‑click “Buy $29 24‑Hour Audit” button that auto‑fills the checkout with a promo code (FIRST5) and redirects to a thank‑you page with a calendar link for a live 15‑minute setup call – drive urgency and immediate booking.",
+    "Run a LinkedIn Sponsored Message campaign targeting bar owners (job titles: Bar Manager, Owner, Head Bartender) with a short video demo and a CTA to claim a free audit; follow up instantly with an email containing a single‑click payment link for the $29 audit and a Calendly link for onboarding – use LinkedIn’s lead gen form to capture email and pre‑qualify.",
+    "Add an on‑site “Live Waste Calculator” widget that asks visitors to input daily pours (e.g., 120 drinks) and ingredient cost; after showing the projected monthly loss, present a modal with a pre‑populated $29 checkout and a 15‑minute “Get Started” calendar slot – track conversions via UTM and retarget non‑purchasers with a reminder email."
   ],
   "reel_ideas": [
-    "Hook: \"Every 45 ml pour steals $1.44 – watch it vanish in 3 seconds!\" → split‑screen of a glass draining vs. JIGGER’s exact‑math pop‑up showing saved cents, ending with \"Stop the loss – try our free 2‑drink audit.\"",
-    "Hook: \"Your spreadsheet is leaking profit. 3 taps, zero‑drift, instant margin.\" → rapid cuts from chaotic Excel rows to JIGGER’s clean mobile UI, finishing with a flashing \"$29 24‑Hour Audit\" badge.",
-    "Hook: \"From blind pours to profit‑powered shifts in under 15 minutes.\" → time‑lapse of loading bottles, tapping a pour, receiving a low‑par alert, and a final screen: \"Free margin check → $29 audit – start now!\""
+    "Hook: \"Every 45 ml pour is stealing $1.44 from your bottom line.\" Show a glass pouring, numbers ticking up, then cut to JIGGER’s exact‑math UI flashing \"Saved $1.44\" – end with \"Stop the loss – free 2‑drink audit now!\"",
+    "Hook: \"Your spreadsheet is leaking profit.\" Rapid montage of chaotic Excel rows, floating‑point errors, then a bartender tapping JIGGER on a phone, numbers instantly stabilizing – finish with \"3 taps, zero‑drift, $29 audit to lock in margins.\"",
+    "Hook: \"From blind pours to profit‑powered shifts in 15 minutes.\" Time‑lapse of loading bottles, tapping a pour, receiving a low‑par alert, then a notification of $500 saved – close with \"Try the free margin check, then upgrade to the $29 audit.\""
   ],
-  "offer_angle": "Unlock a free 2‑drink margin check and instantly see the hidden $1‑plus loss per pour – then upgrade to a $29 24‑Hour Menu Cost Audit to eliminate it forever.",
-  "next_code_task": "Add a floating \"Free 2‑Drink Margin Check\" button that triggers a modal with an email capture form; on submit, use JavaScript to auto‑fill and display the $29 audit checkout button, reducing friction to a single click.",
+  "offer_angle": "Get a free 2‑drink margin check that instantly reveals hidden waste, then lock in profit with our $29 24‑Hour Menu Cost Audit.",
+  "next_code_task": "Add a sticky, dismissible banner at the bottom of index.html that appears after 5 seconds, showing the free 2‑drink margin check CTA and a one‑click \"Buy $29 Audit\" button that triggers the existing checkout modal with the product pre‑selected.",
   "ai_source": "groq:openai/gpt-oss-120b",
-  "updated_at": "2026-12-19T19:24:00.754531+00:00",
+  "updated_at": "2026-12-20T02:36:21.728640+00:00",
   "source_url": "https://barmx.com"
 }
