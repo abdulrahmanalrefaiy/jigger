@@ -1,10 +1,10 @@
 {
   "division": "cinema_documentary",
   "series_name": "لو كنت مكانهم — علم وتاريخ وكوميديا سوداء",
-  "width": 3840,
-  "height": 2160,
+  "width": 1920,
+  "height": 1080,
   "fps": 24,
-  "crf": 19,
+  "crf": 20,
   "preset": "veryfast",
   "voice_ar": "ar-EG-ShakirNeural",
   "voice_en": "en-US-AndrewMultilingualNeural",

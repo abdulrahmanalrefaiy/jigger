@@ -1,20 +1,26 @@
 name: Cinema Long-Form Film Producer
 
 on:
+  schedule:
+    - cron: "0 15 * * *"
   workflow_dispatch:
     inputs:
       topic:
-        description: "Episode topic (science/history/weird event in Arabic)"
+        description: "Episode topic (leave blank for auto-rotating topic)"
         required: false
-        default: "ماذا لو اختفى الأكسجين من الأرض لمدة خمس ثوانٍ فقط؟"
+        default: ""
       minutes:
-        description: "Target episode length in minutes (3 to 60)"
+        description: "Target episode length in minutes (10 to 30)"
         required: false
-        default: "12"
+        default: "15"
       res:
-        description: "Output resolution (4k or 1080)"
+        description: "Output resolution (1080 recommended)"
         required: false
-        default: "4k"
+        default: "1080"
+
+concurrency:
+  group: cinema-longform-athar
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -30,19 +36,61 @@ jobs:
           python-version: "3.11"
       - name: Install dependencies
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          pip install -q edge-tts pillow boto3
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-hosny-amiri
+          pip install -q edge-tts pillow boto3 arabic-reshaper python-bidi
+
+      - name: Pick daily episode topic
+        id: pick
+        run: |
+          if [ -n "${{ github.event.inputs.topic }}" ]; then
+            TOPIC="${{ github.event.inputs.topic }}"
+          else
+            DAY=$(date +%-j)
+            TOPICS=(
+              "ماذا لو اختفى الأكسجين من الأرض لمدة خمس ثوانٍ فقط؟"
+              "أغرب قرار تاريخي كاد أن ينهي الحضارة البشرية بالخطأ"
+              "لماذا لم نستعمر أعماق المحيط رغم أننا نصل إلى الفضاء؟"
+              "قصة أذكى خدعة علمية في التاريخ وكيف انكشفت"
+              "ماذا لو توقفت الأرض عن الدوران فجأة ليوم واحد؟"
+              "كيف غيّر خطأ طبي صغير مجرى العالم الحديث؟"
+              "أسرار مدن قديمة اختفت من على وجه الأرض بدون تفسير واضح"
+            )
+            IDX=$((DAY % ${#TOPICS[@]}))
+            TOPIC="${TOPICS[$IDX]}"
+          fi
+          echo "topic=$TOPIC" >> "$GITHUB_OUTPUT"
+          echo "Selected topic: $TOPIC"
+
       - name: Write Daheeh-style dark-comedy script
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          python3 films/scripts/episode_writer.py --topic "${{ github.event.inputs.topic }}" --minutes "${{ github.event.inputs.minutes || '12' }}" --out films/data/current_episode.json
-      - name: Render cloud 4K/1080p episode
+          python3 films/scripts/episode_writer.py             --topic "${{ steps.pick.outputs.topic }}"             --minutes "${{ github.event.inputs.minutes || '15' }}"             --out films/data/current_episode.json
+
+      - name: Render cloud Full HD 1080p episode
         run: |
-          python3 films/scripts/film_generator.py --config films/configs/film_config.json --episode films/data/current_episode.json --res "${{ github.event.inputs.res || '4k' }}"
+          python3 films/scripts/film_generator.py             --config films/configs/film_config.json             --episode films/data/current_episode.json             --res "${{ github.event.inputs.res || '1080' }}"
+
+      - name: QA Agent Check (Resolution, Audio, Script, Duration)
+        id: qa
+        run: |
+          MP4=$(ls -t films/output/*.mp4 | head -n 1)
+          echo "mp4=$MP4" >> "$GITHUB_OUTPUT"
+          python3 films/scripts/cinema_qa.py             --episode films/data/current_episode.json             --video "$MP4"
+
+      - name: Upload Approved Full HD Episode to Athar YouTube (7:00 PM Beirut)
+        if: success()
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_ATHAR_REFRESH_TOKEN: ${{ secrets.YOUTUBE_ATHAR_REFRESH_TOKEN }}
+        run: |
+          python3 films/scripts/cinema_youtube_upload.py             --episode films/data/current_episode.json             --video "${{ steps.qa.outputs.mp4 }}"             --hour-utc 17
+
       - name: Publish to Cloudflare R2 / Artifact & ready_films.json
+        if: success()
         env:
           R2_ENDPOINT_URL: ${{ secrets.R2_ENDPOINT_URL }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
@@ -53,17 +101,21 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           TELEGRAM_NOTIFY_URL: ${{ secrets.TELEGRAM_NOTIFY_URL }}
         run: |
-          python3 films/scripts/film_publisher.py --config films/configs/film_config.json --meta films/output/latest_film_meta.json
+          python3 films/scripts/film_publisher.py             --config films/configs/film_config.json             --meta films/output/latest_film_meta.json
+
       - name: Upload GitHub Actions Artifact
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: cinema-episode-${{ github.run_id }}
           path: films/output/*.mp4
           retention-days: 14
+
       - name: Commit ready_films.json & episode script
+        if: success()
         run: |
           git config user.name "cinema-bot"
           git config user.email "cinema-bot@users.noreply.github.com"
           git add data/ready_films.json films/data/current_episode.json
-          git diff --cached --quiet || git commit -m "chore(cinema): publish new long-form episode"
+          git diff --cached --quiet || git commit -m "chore(cinema): publish new Full HD episode to Athar"
           git push
