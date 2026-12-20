@@ -1,8 +1,48 @@
 {
-  "updated_at": "2026-12-20 12:07 UTC",
-  "blocked_duplicates_total": 34,
-  "new_today": 1,
+  "updated_at": "2026-12-20 17:17 UTC",
+  "blocked_duplicates_total": 38,
+  "new_today": 4,
   "items": [
+    {
+      "id": "barmx_2026-12-20_1_20db26",
+      "hash": "20db26ffc1197b4f",
+      "channel": "barmx",
+      "channel_label": "BarMX / JIGGER",
+      "source": "google_trends",
+      "title": "airline ceases operations cancels flights",
+      "schedule_utc": "2026-12-20 08:00",
+      "status": "planned"
+    },
+    {
+      "id": "barmx_2026-12-20_2_d66d18",
+      "hash": "d66d18f40c6a9ba0",
+      "channel": "barmx",
+      "channel_label": "BarMX / JIGGER",
+      "source": "google_trends",
+      "title": "ukrainian f-16 battle damage",
+      "schedule_utc": "2026-12-20 11:00",
+      "status": "planned"
+    },
+    {
+      "id": "gaming_2026-12-20_1_ca6e43",
+      "hash": "ca6e43235ee744ee",
+      "channel": "gaming",
+      "channel_label": "AI Gaming",
+      "source": "google_trends",
+      "title": "kc concepcion",
+      "schedule_utc": "2026-12-20 08:00",
+      "status": "planned"
+    },
+    {
+      "id": "gaming_2026-12-20_2_07baca",
+      "hash": "07baca802e2c57f9",
+      "channel": "gaming",
+      "channel_label": "AI Gaming",
+      "source": "google_trends",
+      "title": "airline ceases operations cancels flights",
+      "schedule_utc": "2026-12-20 11:00",
+      "status": "planned"
+    },
     {
       "id": "barmx_2026-12-20_1_ee472f",
       "hash": "ee472fc283cbfee6",
