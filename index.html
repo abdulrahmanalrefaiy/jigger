@@ -1115,5 +1115,31 @@ function kaiAsk(q){
 }
 </script>
 
+<!-- OxaPay Payment Button -->
+<div id="oxapay-box" style="margin: 16px 0; text-align: center;">
+  <button id="oxapay-pay-btn" type="button"
+    style="background:#0f172a;color:#fff;padding:12px 24px;border-radius:10px;border:none;font-size:16px;font-weight:bold;cursor:pointer;width:100%;">
+    ادفع الآن عبر OxaPay (USDT / Crypto)
+  </button>
+  <p id="oxapay-status" style="font-size:13px;color:#64748b;margin-top:8px;"></p>
+</div>
+<script>
+  document.getElementById('oxapay-pay-btn').addEventListener('click', async () => {
+    const statusEl = document.getElementById('oxapay-status');
+    const btn = document.getElementById('oxapay-pay-btn');
+    btn.disabled = true;
+    statusEl.textContent = 'جاري تجهيز رابط الدفع...';
+    try {
+      const res = await fetch('https://gwhwevsjfrqewvoeaquz.supabase.co/functions/v1/create-oxapay', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ amount: 10, currency: 'USD', order_id: 'barmx_' + Date.now() })
+      });
+      const data = await res.json();
+      if (data.payLink) window.location.href = data.payLink;
+      else { statusEl.textContent = 'تعذر إنشاء الرابط، تأكد من السيرفر.'; btn.disabled = false; }
+    } catch (e) { statusEl.textContent = 'خطأ في الاتصال.'; btn.disabled = false; }
+  });
+</script>
 </body>
 </html>
