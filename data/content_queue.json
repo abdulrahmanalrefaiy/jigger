@@ -1,8 +1,18 @@
 {
-  "updated_at": "2026-12-20 04:54 UTC",
-  "blocked_duplicates_total": 33,
-  "new_today": 0,
+  "updated_at": "2026-12-20 12:07 UTC",
+  "blocked_duplicates_total": 34,
+  "new_today": 1,
   "items": [
+    {
+      "id": "barmx_2026-12-20_1_ee472f",
+      "hash": "ee472fc283cbfee6",
+      "channel": "barmx",
+      "channel_label": "BarMX / JIGGER",
+      "source": "google_trends",
+      "title": "protect against ai voice cloning",
+      "schedule_utc": "2026-12-20 08:00",
+      "status": "planned"
+    },
     {
       "id": "barmx_2026-12-19_1_da057b",
       "hash": "da057b20c90a2742",
