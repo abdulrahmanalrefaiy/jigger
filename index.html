@@ -862,6 +862,14 @@ body {
             <li>1-on-1 setup for your bar team</li>
           </ul>
           <button class="btn soft" style="width:100%;" onclick="payWithOxaPay('full_setup', this)">Book Setup ($49)</button>
+          <div id="barmx-dual-pay" class="barmx-pay-group" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;">
+  <button id="oxapay-pay-btn" type="button" data-plan="pro_monthly" style="background:#2563EB;color:#0b1120;padding:12px 20px;border-radius:8px;font-weight:bold;cursor:pointer;border:none;flex:1 1 180px;min-width:160px;">
+    ادفع عبر OxaPay (USDT)
+  </button>
+  <a id="onramper-pay-link" href="https://buy.onramper.com/?onlyCryptos=USDT&defaultCrypto=USDT&defaultAmount=20&wallets=usdt_polygon:0x406dab82a4eBC9409Cc97851af51B4BCce49e9A5" target="_blank" rel="noopener noreferrer" style="background:#0F172A;color:#0b1120;padding:12px 20px;border-radius:8px;font-weight:bold;text-decoration:none;text-align:center;flex:1 1 180px;min-width:160px;">
+    ادفع بالبطاقة (Onramper)
+  </a>
+</div>
         </div>
       </div>
     </section>
@@ -1217,14 +1225,6 @@ function kaiAsk(q){
 <!-- OxaPay Payment Button -->
 <div id="oxapay-box" style="margin: 16px 0; text-align: center;">
   <div style="display: flex; gap: 12px; margin-top: 15px; flex-wrap: wrap;">
-    <div id="barmx-dual-pay" class="barmx-pay-group" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;">
-  <button id="oxapay-pay-btn" type="button" data-plan="pro_monthly" style="background:#2563EB;color:#0b1120;padding:12px 20px;border-radius:8px;font-weight:bold;cursor:pointer;border:none;flex:1 1 180px;min-width:160px;">
-    ادفع عبر OxaPay (USDT)
-  </button>
-  <a id="onramper-pay-link" href="https://buy.onramper.com/?onlyCryptos=USDT&defaultCrypto=USDT&defaultAmount=20&wallets=usdt_polygon:0x406dab82a4eBC9409Cc97851af51B4BCce49e9A5" target="_blank" rel="noopener noreferrer" style="background:#0F172A;color:#0b1120;padding:12px 20px;border-radius:8px;font-weight:bold;text-decoration:none;text-align:center;flex:1 1 180px;min-width:160px;">
-    ادفع بالبطاقة (Onramper)
-  </a>
-</div>
     <button id="oxapay-setup-btn" type="button" data-plan="full_setup" style="background: #0f766e; color:#0b1120; padding: 12px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; border: none; flex: 1; min-width: 160px;">
       إعداد المنشأة (Full $49)
     </button>
