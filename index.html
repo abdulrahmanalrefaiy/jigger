@@ -1131,37 +1131,78 @@ function kaiAsk(q){
 
 <!-- OxaPay Payment Button -->
 <div id="oxapay-box" style="margin: 16px 0; text-align: center;">
-  
-<div style="display: flex; gap: 12px; margin-top: 15px; flex-wrap: wrap;">
-  <button id="oxapay-pay-btn" type="button" style="background: #2563EB; color: #FFFFFF; padding: 12px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; border: none; flex: 1; min-width: 160px;">
-    ادفع عبر OxaPay (USDT)
-  </button>
-  <a href="https://buy.onramper.com/?onlyCryptos=USDT&defaultCrypto=USDT&defaultAmount=20" 
-     target="_blank" 
-     style="background: #0F172A; color: #FFFFFF; padding: 12px 20px; border-radius: 8px; font-weight: bold; text-decoration: none; text-align: center; border: none; flex: 1; min-width: 160px;">
-    ادفع بالبطاقة (Onramper)
-  </a>
-</div>
-
+  <div style="display: flex; gap: 12px; margin-top: 15px; flex-wrap: wrap;">
+    <button id="oxapay-pay-btn" type="button" data-plan="pro_monthly" style="background: #2563EB; color: #FFFFFF; padding: 12px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; border: none; flex: 1; min-width: 160px;">
+      ادفع عبر OxaPay (Pro $20)
+    </button>
+    <button id="oxapay-setup-btn" type="button" data-plan="full_setup" style="background: #0f766e; color: #FFFFFF; padding: 12px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; border: none; flex: 1; min-width: 160px;">
+      إعداد المنشأة (Full $49)
+    </button>
+    <a href="https://buy.onramper.com/?onlyCryptos=USDT&defaultCrypto=USDT&defaultAmount=20"
+       target="_blank" rel="noopener"
+       style="background: #0F172A; color: #FFFFFF; padding: 12px 20px; border-radius: 8px; font-weight: bold; text-decoration: none; text-align: center; border: none; flex: 1; min-width: 160px;">
+      ادفع بالبطاقة (Onramper)
+    </a>
+  </div>
   <p id="oxapay-status" style="font-size:13px;color:#64748b;margin-top:8px;"></p>
 </div>
-<script>
-  document.getElementById('oxapay-pay-btn').addEventListener('click', async () => {
-    const statusEl = document.getElementById('oxapay-status');
-    const btn = document.getElementById('oxapay-pay-btn');
+<script type="module">
+  import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+  const SB_URL = "https://gwhwevsjfrqewvoeaquz.supabase.co";
+  const SB_ANON = "sb_publishable_7j9qE_gBJ7QmpTEw5bIJXg_NmuLvmur";
+  const sb = createClient(SB_URL, SB_ANON);
+  const statusEl = document.getElementById("oxapay-status");
+
+  async function getBarId(userEmail) {
+    const saved = localStorage.getItem("barmx_active_bar_id");
+    if (saved) return saved;
+    if (!userEmail) return null;
+    const { data } = await sb.from("bars").select("id").eq("owner_email", userEmail).limit(1).maybeSingle();
+    if (data?.id) localStorage.setItem("barmx_active_bar_id", data.id);
+    return data?.id ?? null;
+  }
+
+  async function payWithOxaPay(plan, btn) {
     btn.disabled = true;
-    statusEl.textContent = 'جاري تجهيز رابط الدفع...';
+    statusEl.textContent = "جاري التحقق من الجلسة...";
     try {
-      const res = await fetch('https://gwhwevsjfrqewvoeaquz.supabase.co/functions/v1/create-oxapay', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ plan_id: 'starter' })
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session?.access_token) {
+        statusEl.textContent = "سجّل الدخول أولاً لربط الفاتورة بمنشأتك.";
+        return;
+      }
+      const barId = await getBarId(session.user.email);
+      if (!barId) {
+        statusEl.textContent = "لم يتم العثور على bar_id مرتبط بحسابك.";
+        return;
+      }
+      statusEl.textContent = "جاري تجهيز رابط الدفع...";
+      const res = await fetch(`${SB_URL}/functions/v1/create-oxapay-invoice`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SB_ANON,
+          "Authorization": `Bearer ${session.access_token}`
+        },
+        body: JSON.stringify({ bar_id: barId, plan })
       });
-      const data = await res.json();
-      if (data.payLink) window.location.href = data.payLink;
-      else { statusEl.textContent = 'تعذر إنشاء الرابط، تأكد من السيرفر.'; btn.disabled = false; }
-    } catch (e) { statusEl.textContent = 'خطأ في الاتصال.'; btn.disabled = false; }
+      const data = await res.json().catch(() => ({}));
+      const payUrl = data.pay_link || data.payLink;
+      if (res.ok && payUrl) {
+        window.location.href = payUrl;
+      } else {
+        statusEl.textContent = data.error || "تعذر إنشاء الرابط.";
+      }
+    } catch {
+      statusEl.textContent = "خطأ في الاتصال.";
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  document.querySelectorAll("#oxapay-box button[data-plan]").forEach((btn) => {
+    btn.addEventListener("click", () => payWithOxaPay(btn.dataset.plan, btn));
   });
 </script>
-</body>
-</html>
+
