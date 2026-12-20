@@ -1133,7 +1133,7 @@ function kaiAsk(q){
       const res = await fetch('https://gwhwevsjfrqewvoeaquz.supabase.co/functions/v1/create-oxapay', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ amount: 10, currency: 'USD', order_id: 'barmx_' + Date.now() })
+        body: JSON.stringify({ plan_id: 'starter' })
       });
       const data = await res.json();
       if (data.payLink) window.location.href = data.payLink;
