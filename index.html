@@ -1117,10 +1117,18 @@ function kaiAsk(q){
 
 <!-- OxaPay Payment Button -->
 <div id="oxapay-box" style="margin: 16px 0; text-align: center;">
-  <button id="oxapay-pay-btn" type="button"
-    style="background:#0f172a;color:#fff;padding:12px 24px;border-radius:10px;border:none;font-size:16px;font-weight:bold;cursor:pointer;width:100%;">
-    ادفع الآن عبر OxaPay (USDT / Crypto)
+  
+<div style="display: flex; gap: 12px; margin-top: 15px; flex-wrap: wrap;">
+  <button id="oxapay-pay-btn" type="button" style="background: #2563EB; color: #FFFFFF; padding: 12px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; border: none; flex: 1; min-w: 160px;">
+    ادفع عبر OxaPay (USDT)
   </button>
+  <a href="https://buy.onramper.com/?onlyCryptos=USDT&defaultCrypto=USDT&defaultAmount=20" 
+     target="_blank" 
+     style="background: #0F172A; color: #FFFFFF; padding: 12px 20px; border-radius: 8px; font-weight: bold; text-decoration: none; text-align: center; border: none; flex: 1; min-w: 160px;">
+    ادفع بالبطاقة (Onramper)
+  </a>
+</div>
+
   <p id="oxapay-status" style="font-size:13px;color:#64748b;margin-top:8px;"></p>
 </div>
 <script>
