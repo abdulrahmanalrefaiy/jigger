@@ -75,7 +75,7 @@
     .nav-links a:not(.btn):hover { color: var(--primary); }
     .btn {
       background: var(--primary);
-      color:#f8fafc;
+      color:#0b1120;
       font-weight: 700;
       padding: 11px 20px;
       border-radius: 10px;
@@ -290,7 +290,7 @@
       top: -12px;
       right: 18px;
       background: var(--primary);
-      color:#f8fafc;
+      color:#0b1120;
       font-size: 0.72rem;
       font-weight: 800;
       padding: 3px 10px;
@@ -490,7 +490,7 @@ body {
 .kai-close { background: rgba(255,255,255,0.14); border: none; color: #1e293b; border-radius: 8px; padding: 4px 9px; cursor: pointer; font-weight: 700; }
 #kai-msgs { padding: 12px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 8px; background: #0b1120; max-height: 300px; }
 .kai-m { padding: 9px 12px; border-radius: 12px; font-size: 0.84rem; line-height: 1.45; max-width: 90%; }
-.kai-m.bot { background: #1e293b; border: 1px solid #1e293b; color:#f8fafc; align-self: flex-start; }
+.kai-m.bot { background: #1e293b; border: 1px solid #1e293b; color:#0b1120; align-self: flex-start; }
 .kai-m.user { background: linear-gradient(135deg,#0f766e,#14b8a6); color: #1e293b; align-self: flex-end; }
 .kai-m a { color: #0f766e; font-weight: 700; }
 .kai-quick { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; background: #1e293b; border-top: 1px solid #1e293b; }
@@ -543,6 +543,7 @@ body {
   .barmx-pay-group { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
   .barmx-pay-group > * { flex: 1 1 180px; min-width: 160px; box-sizing: border-box; }
 </style>
+
 <style id="barmx-dark-nav-theme">
   :root {
     --bmx-bg: #070b14;
@@ -628,7 +629,7 @@ body {
 <!-- BARMX_TOP_BANNER -->
 <div id="bmxBanner" style="background:linear-gradient(90deg,#0f172a,#0f766e);color:#0b1120;padding:9px 14px;text-align:center;font-size:0.86rem;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:100;">
   <span>🔥 <strong>Free 2-Drink Margin Check</strong> — See your real pour cost &amp; profit leaks in 10 min.</span>
-  <a href="/audit" style="background:#f59e0b;color:#f8fafc;padding:4px 12px;border-radius:999px;font-weight:700;text-decoration:none;font-size:0.8rem;">Start Free Audit</a>
+  <a href="/audit" style="background:#f59e0b;color:#0b1120;padding:4px 12px;border-radius:999px;font-weight:700;text-decoration:none;font-size:0.8rem;">Start Free Audit</a>
   <button type="button" aria-label="Dismiss" onclick="document.getElementById('bmxBanner').style.display='none';localStorage.setItem('bmx_banner_off','1')" style="background:transparent;border:1px solid rgba(255,255,255,.35);color:#1e293b;border-radius:6px;padding:1px 7px;cursor:pointer;font-size:0.75rem;">✕</button>
 </div>
 <script>if(localStorage.getItem('bmx_banner_off')==='1'){var b=document.getElementById('bmxBanner');if(b)b.style.display='none';}</script>
@@ -666,7 +667,7 @@ body {
           <a class="btn" href="/audit">Free AI Menu Audit</a>
           <a class="btn" href="./jigger-v2.html">Try JIGGER v2 Free</a>
           <a class="btn soft" href="#free-setup">Request Free 15-Min Setup</a>
-          <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#f8fafc;font-weight:700;" onclick="openCheckout(29, '24-Hour Menu Cost Audit')">$29 24-Hour Menu Cost Audit</button>
+          <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#0b1120;font-weight:700;" onclick="openCheckout(29, '24-Hour Menu Cost Audit')">$29 24-Hour Menu Cost Audit</button>
           <button class="btn outline" onclick="openCheckout(20, 'JIGGER Pro Monthly')">Upgrade Pro ($20/mo)</button>
           <button class="btn outline" style="border-color:#0f766e;" onclick="openCheckout(190, 'JIGGER Pro Annual (Save 2 Months)')">Annual Pro ($190/yr)</button>
         </div>
@@ -1217,19 +1218,19 @@ function kaiAsk(q){
 <div id="oxapay-box" style="margin: 16px 0; text-align: center;">
   <div style="display: flex; gap: 12px; margin-top: 15px; flex-wrap: wrap;">
     <div id="barmx-dual-pay" class="barmx-pay-group" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;">
-  <button id="oxapay-pay-btn" type="button" data-plan="pro_monthly" style="background:#2563EB;color:#f8fafc;padding:12px 20px;border-radius:8px;font-weight:bold;cursor:pointer;border:none;flex:1 1 180px;min-width:160px;">
+  <button id="oxapay-pay-btn" type="button" data-plan="pro_monthly" style="background:#2563EB;color:#0b1120;padding:12px 20px;border-radius:8px;font-weight:bold;cursor:pointer;border:none;flex:1 1 180px;min-width:160px;">
     ادفع عبر OxaPay (USDT)
   </button>
-  <a id="onramper-pay-link" href="https://buy.onramper.com/?onlyCryptos=USDT&defaultCrypto=USDT&defaultAmount=20&wallets=usdt_polygon:0x406dab82a4eBC9409Cc97851af51B4BCce49e9A5" target="_blank" rel="noopener noreferrer" style="background:#0F172A;color:#f8fafc;padding:12px 20px;border-radius:8px;font-weight:bold;text-decoration:none;text-align:center;flex:1 1 180px;min-width:160px;">
+  <a id="onramper-pay-link" href="https://buy.onramper.com/?onlyCryptos=USDT&defaultCrypto=USDT&defaultAmount=20&wallets=usdt_polygon:0x406dab82a4eBC9409Cc97851af51B4BCce49e9A5" target="_blank" rel="noopener noreferrer" style="background:#0F172A;color:#0b1120;padding:12px 20px;border-radius:8px;font-weight:bold;text-decoration:none;text-align:center;flex:1 1 180px;min-width:160px;">
     ادفع بالبطاقة (Onramper)
   </a>
 </div>
-    <button id="oxapay-setup-btn" type="button" data-plan="full_setup" style="background: #0f766e; color:#f8fafc; padding: 12px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; border: none; flex: 1; min-width: 160px;">
+    <button id="oxapay-setup-btn" type="button" data-plan="full_setup" style="background: #0f766e; color:#0b1120; padding: 12px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; border: none; flex: 1; min-width: 160px;">
       إعداد المنشأة (Full $49)
     </button>
     <a href="https://buy.onramper.com/?onlyCryptos=USDT&defaultCrypto=USDT&defaultAmount=20&wallets=usdt_polygon:0x406dab82a4eBC9409Cc97851af51B4BCce49e9A5"
        target="_blank" rel="noopener"
-       style="background: #0F172A; color:#f8fafc; padding: 12px 20px; border-radius: 8px; font-weight: bold; text-decoration: none; text-align: center; border: none; flex: 1; min-width: 160px;">
+       style="background: #0F172A; color:#0b1120; padding: 12px 20px; border-radius: 8px; font-weight: bold; text-decoration: none; text-align: center; border: none; flex: 1; min-width: 160px;">
       ادفع بالبطاقة (Onramper)
     </a>
   </div>
