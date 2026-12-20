@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-19 12:41 UTC",
+  "updated_at": "2026-12-20 12:46 UTC",
   "window_days": 350,
   "channels": [
     {
@@ -7,9 +7,9 @@
       "channel_id": "UCvZvZ1DbkS7L9rF2RiFEc4A",
       "title": "أثر",
       "subscribers": 0,
-      "total_views": 975,
-      "video_count_350d": 41,
-      "views_350d": 975,
+      "total_views": 979,
+      "video_count_350d": 43,
+      "views_350d": 979,
       "videos": [
         {
           "id": "DE2hQzKPJ5M",
@@ -50,7 +50,7 @@
           "id": "wmZwpx1WqbM",
           "title": "الرجل الذي خاف من كل شيء... فكتب ما لم يجرؤ أحد على قوله | حكاية كافكا لنوم عميق",
           "published_at": "",
-          "views": 17,
+          "views": 18,
           "likes": 0
         },
         {
@@ -71,7 +71,7 @@
           "id": "LT4kQsXhLO0",
           "title": "الرجل الذي خاف من كل شيء... فكتب ما لم يجرؤ أحد على قوله | حكاية كافكا لنوم عميق",
           "published_at": "",
-          "views": 8,
+          "views": 9,
           "likes": 0
         },
         {
@@ -84,15 +84,15 @@
       ],
       "weak_videos": [
         {
-          "id": "gLguK1YiZOc",
-          "title": "زرينا وفجر القادسية: حكاية شجاعة قبل النوم | أثر",
+          "id": "M7Pw9kZxfGY",
+          "title": "أبو بكر الرازي وذكاء اختيار مستشفى بغداد: حكاية الهواء النقي | أثر",
           "published_at": "",
           "views": 0,
           "likes": 0
         },
         {
-          "id": "M7Pw9kZxfGY",
-          "title": "أبو بكر الرازي وذكاء اختيار مستشفى بغداد: حكاية الهواء النقي | أثر",
+          "id": "yxxgg6mWHKs",
+          "title": "حكاية عباس بن فرناس في قرطبة: تجربة الطيران الأولى فوق تلال | أثر #Shorts",
           "published_at": "",
           "views": 0,
           "likes": 0
@@ -130,9 +130,23 @@
       "title": "gigger app",
       "subscribers": 0,
       "total_views": 0,
-      "video_count_350d": 14,
+      "video_count_350d": 16,
       "views_350d": 0,
       "videos": [
+        {
+          "id": "Sjp_n7NdPSE",
+          "title": "Jigger Speed Beats Free‑Pour: Cut Ticket Time & Waste #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "CrimNObEWhA",
+          "title": "The $380/Month Gin & Tequila Well Leak Exposed #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
         {
           "id": "2HJQV7BEq8o",
           "title": "Sunday Night Excel Chaos? 2‑Minute Shift Fix #Shorts",
@@ -188,23 +202,23 @@
           "published_at": "",
           "views": 0,
           "likes": 0
-        },
-        {
-          "id": "ilx8KQvgdTw",
-          "title": "Slash Pour Waste by 30% with a QR‑Code Stock Sheet #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
-        },
-        {
-          "id": "c3oqjKToh5s",
-          "title": "Slash Pour Costs with a Real‑Time Inventory Dashboard #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
         }
       ],
       "weak_videos": [
+        {
+          "id": "Sjp_n7NdPSE",
+          "title": "Jigger Speed Beats Free‑Pour: Cut Ticket Time & Waste #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "CrimNObEWhA",
+          "title": "The $380/Month Gin & Tequila Well Leak Exposed #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
         {
           "id": "2HJQV7BEq8o",
           "title": "Sunday Night Excel Chaos? 2‑Minute Shift Fix #Shorts",
@@ -225,20 +239,6 @@
           "published_at": "",
           "views": 0,
           "likes": 0
-        },
-        {
-          "id": "HvDHjIA4m18",
-          "title": "Stop Shift Flavor Swings: Consistent Iced Coffee & Cocktails #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
-        },
-        {
-          "id": "sIsPz1DAbTI",
-          "title": "Hidden $380/Month Leak in Your Gin & Tequila Wells #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
         }
       ],
       "key": "barmx",
@@ -252,9 +252,23 @@
       "title": "ai gaming",
       "subscribers": 0,
       "total_views": 0,
-      "video_count_350d": 12,
+      "video_count_350d": 14,
       "views_350d": 0,
       "videos": [
+        {
+          "id": "4QJnN5hV0sk",
+          "title": "Fortnite Secret NPC Dialogue Unlocks Hidden Ending #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "UzHFSSTp_Uc",
+          "title": "AI Anti‑Cheat Catches Mouse Micro‑Moves – Hidden Ban #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
         {
           "id": "UFnTpUJ3u2I",
           "title": "Stardew Quantum Duplication: Clone Crops Instantly #Shorts",
@@ -310,23 +324,23 @@
           "published_at": "",
           "views": 0,
           "likes": 0
-        },
-        {
-          "id": "s5qYErG3N3U",
-          "title": "Fortnite's Secret Wall‑Walk Glitch EXPOSED! #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
-        },
-        {
-          "id": "kb-vmjwaHHc",
-          "title": "Why Game Studios Hide Secret Rooms Outside Maps #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
         }
       ],
       "weak_videos": [
+        {
+          "id": "4QJnN5hV0sk",
+          "title": "Fortnite Secret NPC Dialogue Unlocks Hidden Ending #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "UzHFSSTp_Uc",
+          "title": "AI Anti‑Cheat Catches Mouse Micro‑Moves – Hidden Ban #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
         {
           "id": "UFnTpUJ3u2I",
           "title": "Stardew Quantum Duplication: Clone Crops Instantly #Shorts",
@@ -344,20 +358,6 @@
         {
           "id": "YW29FMrNjsc",
           "title": "Why PS2 Games Feel Smoother Than New Releases #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
-        },
-        {
-          "id": "8j3-lnZB3vw",
-          "title": "Minecraft Seeds Recreate Real Landmarks? #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
-        },
-        {
-          "id": "c4EqF3_HEEQ",
-          "title": "Elden Ring’s 24‑Hour Patch: The Secret Glitch They Erased #Shorts",
           "published_at": "",
           "views": 0,
           "likes": 0
