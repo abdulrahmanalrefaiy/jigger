@@ -15,9 +15,9 @@
   <style>
     :root {
       --bg: #f4f6f9;
-      --card: #ffffff;
-      --surface: #f8fafc;
-      --border: #e2e8f0;
+      --card: #0f172a;
+      --surface: #0b1120;
+      --border: #1e293b;
       --text: #0f172a;
       --muted: #64748b;
       --primary: #0f766e;
@@ -75,7 +75,7 @@
     .nav-links a:not(.btn):hover { color: var(--primary); }
     .btn {
       background: var(--primary);
-      color: #ffffff;
+      color:#f8fafc;
       font-weight: 700;
       padding: 11px 20px;
       border-radius: 10px;
@@ -290,7 +290,7 @@
       top: -12px;
       right: 18px;
       background: var(--primary);
-      color: #ffffff;
+      color:#f8fafc;
       font-size: 0.72rem;
       font-weight: 800;
       padding: 3px 10px;
@@ -320,7 +320,7 @@
     }
     .cmp-card.jigger {
       border: 2px solid var(--primary);
-      background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 28%);
+      background: linear-gradient(180deg, #f0fdfa 0%, #0f172a 28%);
     }
     .cmp-card h3 { margin: 0 0 14px; font-size: 1.15rem; font-weight: 800; display: flex; align-items: center; justify-content: space-between; }
     .cmp-list { list-style: none; padding: 0; margin: 0; }
@@ -460,14 +460,14 @@ body {
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .card, .pricing-card, .feature-card {
-  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  background: linear-gradient(180deg, #0f172a 0%, #0b1120 100%);
   border: 1px solid rgba(15, 118, 110, 0.12);
 }
 #kai-fab {
   position: fixed; right: 18px; bottom: 18px; z-index: 9998;
   display: inline-flex; align-items: center; gap: 8px;
   background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
-  color: #fff; border: 1px solid rgba(94, 234, 212, 0.45);
+  color: #1e293b; border: 1px solid rgba(94, 234, 212, 0.45);
   border-radius: 999px; padding: 12px 18px; font-weight: 800; font-size: 0.9rem;
   cursor: pointer; box-shadow: 0 12px 28px rgba(15, 23, 42, 0.30);
 }
@@ -475,7 +475,7 @@ body {
 #kai-panel {
   position: fixed; right: 18px; bottom: 74px; z-index: 9999;
   width: min(350px, calc(100vw - 28px)); max-height: 70vh;
-  background: #ffffff; border: 1px solid #cbd5e1; border-radius: 18px;
+  background: #0f172a; border: 1px solid #cbd5e1; border-radius: 18px;
   box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
   display: none; flex-direction: column; overflow: hidden;
   font-family: "Inter", "Tajawal", sans-serif;
@@ -483,21 +483,21 @@ body {
 #kai-panel.open { display: flex; }
 .kai-head {
   background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
-  color: #f8fafc; padding: 13px 16px; display: flex; justify-content: space-between; align-items: center;
+  color: #0b1120; padding: 13px 16px; display: flex; justify-content: space-between; align-items: center;
 }
 .kai-head strong { font-size: 0.96rem; }
 .kai-head small { display: block; font-size: 0.72rem; color: #99f6e4; }
-.kai-close { background: rgba(255,255,255,0.14); border: none; color: #fff; border-radius: 8px; padding: 4px 9px; cursor: pointer; font-weight: 700; }
-#kai-msgs { padding: 12px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 8px; background: #f8fafc; max-height: 300px; }
+.kai-close { background: rgba(255,255,255,0.14); border: none; color: #1e293b; border-radius: 8px; padding: 4px 9px; cursor: pointer; font-weight: 700; }
+#kai-msgs { padding: 12px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 8px; background: #0b1120; max-height: 300px; }
 .kai-m { padding: 9px 12px; border-radius: 12px; font-size: 0.84rem; line-height: 1.45; max-width: 90%; }
-.kai-m.bot { background: #fff; border: 1px solid #e2e8f0; color: #0f172a; align-self: flex-start; }
-.kai-m.user { background: linear-gradient(135deg,#0f766e,#14b8a6); color: #fff; align-self: flex-end; }
+.kai-m.bot { background: #1e293b; border: 1px solid #1e293b; color:#f8fafc; align-self: flex-start; }
+.kai-m.user { background: linear-gradient(135deg,#0f766e,#14b8a6); color: #1e293b; align-self: flex-end; }
 .kai-m a { color: #0f766e; font-weight: 700; }
-.kai-quick { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; background: #fff; border-top: 1px solid #e2e8f0; }
+.kai-quick { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; background: #1e293b; border-top: 1px solid #1e293b; }
 .kai-quick button { background: #f0fdfa; color: #0f766e; border: 1px solid #99f6e4; border-radius: 999px; padding: 4px 10px; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
-.kai-form { display: flex; gap: 6px; padding: 10px; background: #fff; border-top: 1px solid #e2e8f0; }
+.kai-form { display: flex; gap: 6px; padding: 10px; background: #1e293b; border-top: 1px solid #1e293b; }
 .kai-form input { flex: 1; border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px 10px; font-size: 0.85rem; outline: none; }
-.kai-form button { background: linear-gradient(135deg,#0f766e,#14b8a6); color: #fff; border: none; border-radius: 10px; padding: 0 14px; font-weight: 700; cursor: pointer; }
+.kai-form button { background: linear-gradient(135deg,#0f766e,#14b8a6); color: #1e293b; border: none; border-radius: 10px; padding: 0 14px; font-weight: 700; cursor: pointer; }
 
 </style>
   <link rel="canonical" href="https://barmx.com/" />
@@ -543,13 +543,93 @@ body {
   .barmx-pay-group { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
   .barmx-pay-group > * { flex: 1 1 180px; min-width: 160px; box-sizing: border-box; }
 </style>
+<style id="barmx-dark-nav-theme">
+  :root {
+    --bmx-bg: #070b14;
+    --bmx-surface: #0f172a;
+    --bmx-card: #111827;
+    --bmx-border: rgba(148, 163, 184, 0.22);
+    --bmx-text: #f8fafc;
+    --bmx-muted: #94a3b8;
+    --bmx-accent: #2563eb;
+  }
+  html, body {
+    background: var(--bmx-bg) !important;
+    color: var(--bmx-text) !important;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  header, nav, .navbar, .nav, .top-nav, .header-nav {
+    background: rgba(11, 17, 32, 0.94) !important;
+    border-bottom: 1px solid var(--bmx-border) !important;
+    backdrop-filter: blur(10px);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px !important;
+  }
+  header a, nav a, .navbar a, .nav a {
+    color: var(--bmx-text) !important;
+    text-decoration: none;
+    white-space: nowrap;
+    font-size: 0.92rem;
+    padding: 6px 10px;
+    border-radius: 8px;
+  }
+  header a:hover, nav a:hover, .navbar a:hover, .nav a:hover {
+    background: rgba(37, 99, 235, 0.18);
+  }
+  .card, .panel, .box, .pricing-card, .modal-card {
+    background: var(--bmx-card) !important;
+    color: var(--bmx-text) !important;
+    border-color: var(--bmx-border) !important;
+  }
+  #barmx-dual-pay, .barmx-pay-group {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px !important;
+    margin-top: 14px !important;
+    width: 100%;
+  }
+  #oxapay-pay-btn, #onramper-pay-link, a[href*="onramper.com"] {
+    width: 100% !important;
+    min-width: 160px !important;
+    min-height: 46px;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 10px !important;
+    font-weight: 700 !important;
+  }
+  #oxapay-pay-btn {
+    background: #2563eb !important;
+    color: #ffffff !important;
+  }
+  #onramper-pay-link, a[href*="onramper.com"] {
+    background: #1e293b !important;
+    color: #f8fafc !important;
+    border: 1px solid rgba(148, 163, 184, 0.35) !important;
+  }
+  @media (max-width: 640px) {
+    header, nav, .navbar, .nav {
+      gap: 6px !important;
+      padding: 8px 10px !important;
+    }
+    header a, nav a, .navbar a, .nav a {
+      font-size: 0.85rem;
+      padding: 5px 8px;
+    }
+  }
+</style>
 </head>
 <body>
 <!-- BARMX_TOP_BANNER -->
-<div id="bmxBanner" style="background:linear-gradient(90deg,#0f172a,#0f766e);color:#f8fafc;padding:9px 14px;text-align:center;font-size:0.86rem;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:100;">
+<div id="bmxBanner" style="background:linear-gradient(90deg,#0f172a,#0f766e);color:#0b1120;padding:9px 14px;text-align:center;font-size:0.86rem;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:100;">
   <span>🔥 <strong>Free 2-Drink Margin Check</strong> — See your real pour cost &amp; profit leaks in 10 min.</span>
-  <a href="/audit" style="background:#f59e0b;color:#0f172a;padding:4px 12px;border-radius:999px;font-weight:700;text-decoration:none;font-size:0.8rem;">Start Free Audit</a>
-  <button type="button" aria-label="Dismiss" onclick="document.getElementById('bmxBanner').style.display='none';localStorage.setItem('bmx_banner_off','1')" style="background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:6px;padding:1px 7px;cursor:pointer;font-size:0.75rem;">✕</button>
+  <a href="/audit" style="background:#f59e0b;color:#f8fafc;padding:4px 12px;border-radius:999px;font-weight:700;text-decoration:none;font-size:0.8rem;">Start Free Audit</a>
+  <button type="button" aria-label="Dismiss" onclick="document.getElementById('bmxBanner').style.display='none';localStorage.setItem('bmx_banner_off','1')" style="background:transparent;border:1px solid rgba(255,255,255,.35);color:#1e293b;border-radius:6px;padding:1px 7px;cursor:pointer;font-size:0.75rem;">✕</button>
 </div>
 <script>if(localStorage.getItem('bmx_banner_off')==='1'){var b=document.getElementById('bmxBanner');if(b)b.style.display='none';}</script>
   <div class="wrap">
@@ -586,7 +666,7 @@ body {
           <a class="btn" href="/audit">Free AI Menu Audit</a>
           <a class="btn" href="./jigger-v2.html">Try JIGGER v2 Free</a>
           <a class="btn soft" href="#free-setup">Request Free 15-Min Setup</a>
-          <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;font-weight:700;" onclick="openCheckout(29, '24-Hour Menu Cost Audit')">$29 24-Hour Menu Cost Audit</button>
+          <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#f8fafc;font-weight:700;" onclick="openCheckout(29, '24-Hour Menu Cost Audit')">$29 24-Hour Menu Cost Audit</button>
           <button class="btn outline" onclick="openCheckout(20, 'JIGGER Pro Monthly')">Upgrade Pro ($20/mo)</button>
           <button class="btn outline" style="border-color:#0f766e;" onclick="openCheckout(190, 'JIGGER Pro Annual (Save 2 Months)')">Annual Pro ($190/yr)</button>
         </div>
@@ -850,12 +930,12 @@ body {
         <button class="btn outline sm" onclick="closeCheckout()">Close</button>
       </div>
 
-      <div style="border:1px solid var(--border);border-radius:16px;padding:22px 18px;background:var(--surface,#f8fafc);text-align:center;">
+      <div style="border:1px solid var(--border);border-radius:16px;padding:22px 18px;background:var(--surface,#0b1120);text-align:center;">
         <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
-          <span style="background:#1e3a8a;color:#fff;padding:4px 10px;border-radius:6px;font-size:0.75rem;font-weight:700;">VISA</span>
-          <span style="background:#b91c1c;color:#fff;padding:4px 10px;border-radius:6px;font-size:0.75rem;font-weight:700;">Mastercard</span>
-          <span style="background:#0f172a;color:#fff;padding:4px 10px;border-radius:6px;font-size:0.75rem;font-weight:700;">Google Pay</span>
-          <span style="background:#0f172a;color:#fff;padding:4px 10px;border-radius:6px;font-size:0.75rem;font-weight:700;">Apple Pay</span>
+          <span style="background:#1e3a8a;color:#1e293b;padding:4px 10px;border-radius:6px;font-size:0.75rem;font-weight:700;">VISA</span>
+          <span style="background:#b91c1c;color:#1e293b;padding:4px 10px;border-radius:6px;font-size:0.75rem;font-weight:700;">Mastercard</span>
+          <span style="background:#0f172a;color:#1e293b;padding:4px 10px;border-radius:6px;font-size:0.75rem;font-weight:700;">Google Pay</span>
+          <span style="background:#0f172a;color:#1e293b;padding:4px 10px;border-radius:6px;font-size:0.75rem;font-weight:700;">Apple Pay</span>
         </div>
         <div id="coPriceBadge" style="font-size:2rem;font-weight:800;color:var(--text);margin:4px 0;">$29</div>
         <p style="margin:0 0 16px;color:var(--muted);font-size:0.86rem;">
@@ -1137,19 +1217,19 @@ function kaiAsk(q){
 <div id="oxapay-box" style="margin: 16px 0; text-align: center;">
   <div style="display: flex; gap: 12px; margin-top: 15px; flex-wrap: wrap;">
     <div id="barmx-dual-pay" class="barmx-pay-group" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;">
-  <button id="oxapay-pay-btn" type="button" data-plan="pro_monthly" style="background:#2563EB;color:#FFFFFF;padding:12px 20px;border-radius:8px;font-weight:bold;cursor:pointer;border:none;flex:1 1 180px;min-width:160px;">
+  <button id="oxapay-pay-btn" type="button" data-plan="pro_monthly" style="background:#2563EB;color:#f8fafc;padding:12px 20px;border-radius:8px;font-weight:bold;cursor:pointer;border:none;flex:1 1 180px;min-width:160px;">
     ادفع عبر OxaPay (USDT)
   </button>
-  <a id="onramper-pay-link" href="https://buy.onramper.com/?onlyCryptos=USDT&defaultCrypto=USDT&defaultAmount=20&wallets=usdt_polygon:0x406dab82a4eBC9409Cc97851af51B4BCce49e9A5" target="_blank" rel="noopener noreferrer" style="background:#0F172A;color:#FFFFFF;padding:12px 20px;border-radius:8px;font-weight:bold;text-decoration:none;text-align:center;flex:1 1 180px;min-width:160px;">
+  <a id="onramper-pay-link" href="https://buy.onramper.com/?onlyCryptos=USDT&defaultCrypto=USDT&defaultAmount=20&wallets=usdt_polygon:0x406dab82a4eBC9409Cc97851af51B4BCce49e9A5" target="_blank" rel="noopener noreferrer" style="background:#0F172A;color:#f8fafc;padding:12px 20px;border-radius:8px;font-weight:bold;text-decoration:none;text-align:center;flex:1 1 180px;min-width:160px;">
     ادفع بالبطاقة (Onramper)
   </a>
 </div>
-    <button id="oxapay-setup-btn" type="button" data-plan="full_setup" style="background: #0f766e; color: #FFFFFF; padding: 12px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; border: none; flex: 1; min-width: 160px;">
+    <button id="oxapay-setup-btn" type="button" data-plan="full_setup" style="background: #0f766e; color:#f8fafc; padding: 12px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; border: none; flex: 1; min-width: 160px;">
       إعداد المنشأة (Full $49)
     </button>
-    <a href="https://buy.onramper.com/?onlyCryptos=USDT&defaultCrypto=USDT&defaultAmount=20"
+    <a href="https://buy.onramper.com/?onlyCryptos=USDT&defaultCrypto=USDT&defaultAmount=20&wallets=usdt_polygon:0x406dab82a4eBC9409Cc97851af51B4BCce49e9A5"
        target="_blank" rel="noopener"
-       style="background: #0F172A; color: #FFFFFF; padding: 12px 20px; border-radius: 8px; font-weight: bold; text-decoration: none; text-align: center; border: none; flex: 1; min-width: 160px;">
+       style="background: #0F172A; color:#f8fafc; padding: 12px 20px; border-radius: 8px; font-weight: bold; text-decoration: none; text-align: center; border: none; flex: 1; min-width: 160px;">
       ادفع بالبطاقة (Onramper)
     </a>
   </div>
