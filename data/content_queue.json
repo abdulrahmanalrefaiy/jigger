@@ -1,8 +1,18 @@
 {
-  "updated_at": "2026-12-20 17:17 UTC",
-  "blocked_duplicates_total": 38,
-  "new_today": 4,
+  "updated_at": "2026-12-20 21:33 UTC",
+  "blocked_duplicates_total": 39,
+  "new_today": 1,
   "items": [
+    {
+      "id": "barmx_2026-12-20_1_12ce4a",
+      "hash": "12ce4ae3a3023ccf",
+      "channel": "barmx",
+      "channel_label": "BarMX / JIGGER",
+      "source": "google_trends",
+      "title": "what is the line-up and details for the 2026 strictly come dancing christmas special",
+      "schedule_utc": "2026-12-20 08:00",
+      "status": "planned"
+    },
     {
       "id": "barmx_2026-12-20_1_20db26",
       "hash": "20db26ffc1197b4f",
