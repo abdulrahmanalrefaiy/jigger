@@ -3,3 +3,8 @@ __pycache__/
 *.pyc
 scripts/__pycache__/
 jigger/
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
