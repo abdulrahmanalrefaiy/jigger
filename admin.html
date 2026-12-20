@@ -269,12 +269,16 @@
     <div class="mob-tabs" id="mobTabs">
       <button class="mob-tab active" data-pane="p-dash" onclick="openPaneById('p-dash')">📊 القيادة</button>
       <button class="mob-tab" data-pane="p-chat" onclick="openPaneById('p-chat')">🤖 الشريك AI</button>
-      <button class="mob-tab notif-btn" id="mobNotifBtn" data-pane="p-notif" onclick="openPaneById('p-notif')">🔔 الإشعارات <span class="notif-dot" id="cntNotifMob">0</span></button>
+      <a class="mob-tab" href="/mudeer" style="text-decoration:none;display:inline-flex;align-items:center;">💼 المدير</a>
       <button class="mob-tab" data-pane="p-approvals" onclick="openPaneById('p-approvals')">🛡️ الاعتمادات <span class="pill-cnt" id="cntMob">0</span></button>
-      <button class="mob-tab" data-pane="p-ide" onclick="openPaneById('p-ide')">💻 البرمجة</button>
       <button class="mob-tab" data-pane="p-yt" onclick="openPaneById('p-yt')">📺 يوتيوب</button>
       <button class="mob-tab" data-pane="p-videos" onclick="openPaneById('p-videos')">🎬 الفيديوهات</button>
+      <button class="mob-tab" data-pane="p-queue" onclick="openPaneById('p-queue')">📅 الترندات</button>
+      <a class="mob-tab" href="/films" style="text-decoration:none;display:inline-flex;align-items:center;">🎞️ سينما</a>
+      <button class="mob-tab" data-pane="p-health" onclick="openPaneById('p-health')">🌐 المواقع</button>
       <button class="mob-tab" data-pane="p-runs" onclick="openPaneById('p-runs')">⚡ التشغيلات</button>
+      <button class="mob-tab notif-btn" id="mobNotifBtn" data-pane="p-notif" onclick="openPaneById('p-notif')">🔔 الإشعارات <span class="notif-dot" id="cntNotifMob">0</span></button>
+      <button class="mob-tab" data-pane="p-ide" onclick="openPaneById('p-ide')">💻 البرمجة</button>
       <button class="mob-tab" data-pane="p-settings" onclick="openPaneById('p-settings')">⚙️ الإعدادات</button>
     </div>
   </div>
@@ -286,19 +290,23 @@
         <div class="brand-txt"><strong>BarMX Command</strong><small>24/7 AI &middot; Studio &middot; Ops</small></div>
       </a>
 
-      <div class="s-lbl">الرئيسية</div>
+      <div class="s-lbl">الإدارة والذكاء</div>
       <button class="nav-btn active" data-pane="p-dash" onclick="openPane(this)"><span class="nav-ic">📊 <span class="nav-txt">لوحة القيادة</span></span><span class="kbd">Alt+1</span></button>
       <button class="nav-btn" data-pane="p-chat" onclick="openPane(this)"><span class="nav-ic">🤖 <span class="nav-txt">الشريك الذكي AI</span></span><span class="kbd">Alt+2</span></button>
+      <a class="nav-btn" href="/mudeer" style="text-decoration:none;"><span class="nav-ic">💼 <span class="nav-txt">المدير التنفيذي</span></span></a>
       <button class="nav-btn" data-pane="p-approvals" onclick="openPane(this)"><span class="nav-ic">🛡️ <span class="nav-txt">الاعتمادات</span></span><span class="pill-cnt" id="cntSide">0</span></button>
-      <button class="nav-btn" data-pane="p-ide" onclick="openPane(this)"><span class="nav-ic">💻 <span class="nav-txt">استوديو البرمجة</span></span><span class="kbd">Alt+4</span></button>
 
-      <div class="s-lbl">المراقبة والتشغيل</div>
-      <button class="nav-btn" data-pane="p-queue" onclick="openPane(this)"><span class="nav-ic">📅 <span class="nav-txt">جدول الترندات</span></span><span class="kbd">Alt+0</span></button>
+      <div class="s-lbl">يوتيوب والفيديوهات</div>
       <button class="nav-btn" data-pane="p-yt" onclick="openPane(this)"><span class="nav-ic">📺 <span class="nav-txt">قنوات يوتيوب</span></span><span class="kbd">Alt+9</span></button>
       <button class="nav-btn" data-pane="p-videos" onclick="openPane(this)"><span class="nav-ic">🎬 <span class="nav-txt">مراجعة الفيديوهات</span></span><span class="kbd">Alt+5</span></button>
+      <button class="nav-btn" data-pane="p-queue" onclick="openPane(this)"><span class="nav-ic">📅 <span class="nav-txt">جدول الترندات</span></span><span class="kbd">Alt+0</span></button>
+      <a class="nav-btn" href="/films" style="text-decoration:none;"><span class="nav-ic">🎞️ <span class="nav-txt">سينما (الأفلام)</span></span></a>
+
+      <div class="s-lbl">الموقع والتشغيل</div>
+      <button class="nav-btn" data-pane="p-health" onclick="openPane(this)"><span class="nav-ic">🌐 <span class="nav-txt">فحص المواقع</span></span><span class="kbd">Alt+8</span></button>
       <button class="nav-btn" data-pane="p-runs" onclick="openPane(this)"><span class="nav-ic">⚡ <span class="nav-txt">التشغيلات</span></span><span class="kbd">Alt+6</span></button>
       <button class="nav-btn" id="sideNotifBtn" data-pane="p-notif" onclick="openPane(this)"><span class="nav-ic">🔔 <span class="nav-txt">الإشعارات</span></span><span class="pill-cnt" id="cntNotifSide">0</span></button>
-      <button class="nav-btn" data-pane="p-health" onclick="openPane(this)"><span class="nav-ic">🌐 <span class="nav-txt">فحص المواقع</span></span><span class="kbd">Alt+8</span></button>
+      <button class="nav-btn" data-pane="p-ide" onclick="openPane(this)"><span class="nav-ic">💻 <span class="nav-txt">استوديو البرمجة</span></span><span class="kbd">Alt+4</span></button>
 
       <div class="s-lbl">النظام</div>
       <button class="nav-btn" data-pane="p-settings" onclick="openPane(this)"><span class="nav-ic">⚙️ <span class="nav-txt">الإعدادات الشاملة</span></span><span class="kbd">Alt+7</span></button>
@@ -1060,9 +1068,5 @@ async function loadDirectHubVideos(){
 }
 setTimeout(loadDirectHubVideos, 500);
 </script>
-
-<a href="/films" style="position:fixed;bottom:18px;left:18px;z-index:9999;background:#f59e0b;color:#0b0f17;font-weight:700;padding:10px 14px;border-radius:12px;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,0.4);font-family:system-ui,sans-serif;">🎬 Cinema Studio</a>
-
-<a href="/mudeer" style="position:fixed;bottom:18px;right:18px;z-index:9999;background:#22c55e;color:#052e16;font-weight:700;padding:10px 14px;border-radius:12px;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,0.4);font-family:system-ui,sans-serif;">💼 مدير</a>
 </body>
 </html>
