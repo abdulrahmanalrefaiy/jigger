@@ -1,45 +1,21 @@
 #!/usr/bin/env python3
-"""Standalone AI Episode Writer for Long-Form Scientific/Historical Dark-Comedy Documentaries."""
+"""Chapter-by-chapter AI Episode Writer for Long-Form True-Story Arabic Documentaries."""
 import argparse
 import json
 import os
 import re
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib import request
 
 SYSTEM_PROMPT = (
-    "أنت كاتب سيناريو وثائقي عربي ساخر بأسلوب قريب من الدحيح وقنوات ماذا لو. "
-    "اكتب بالعربية الفصحى السلسة الممزوجة بلمسات عامية عربية خفيفة وكوميديا سوداء ذكية ومعلومات علمية/تاريخية حقيقية ودقيقة. "
+    "أنت كاتب سيناريو وثائقي عربي ساخر بأسلوب قريب من الدحيح وقنوات القصص الحقيقية. "
+    "اكتب بالعربية الفصحى السلسة الممزوجة بلمسات عامية خفيفة وكوميديا سوداء ذكية ومعلومات حقيقية وموثقة 100%. "
     "أعد JSON فقط بدون أي نص خارجه أو markdown."
 )
 
-
-def build_user_prompt(topic, target_minutes, chapters):
-    words_per_chapter = max(140, int((target_minutes * 125) / chapters))
-    return f"""اكتب حلقة وثائقية طويلة مبنية على قصص وحقائق تاريخية أو علمية حقيقية وموثقة بعنوان/موضوع: "{topic}".
-المدة المستهدفة: تقريباً {target_minutes} دقيقة مقسمة على {chapters} فصول متماسكة (حوالي {words_per_chapter} كلمة سردية في كل فصل).
-الشروط:
-- ابدأ بخطاف صادم وطريف (Cold Open) من اللحظة الأولى.
-- امزج الحقائق العلمية/التاريخية الغريبة بسخرية سوداء هادئة ومقارنات يومية قريبة من الناس.
-- كل فصل يحتوي على عدة مشاهد (scenes) قصيرة وواضحة للتبديل البصري.
-- أعد الناتج بصيغة JSON مطابقة تماماً لهذا الشكل:
-{{
-  "id": "ep_short_slug",
-  "title": "عنوان جذاب للحلقة",
-  "genre": "science_history_dark_comedy",
-  "language": "ar",
-  "scenes": [
-    {{
-      "chapter": 1,
-      "narration": "نص السرد الصوتي المشوق...",
-      "visual_prompt": "English cinematic 4k prompt describing the scene",
-      "visual_keywords": "2-3 concrete English stock video search words matching this exact narration",
-      "accent": [210, 145, 70],
-      "motion": "zoom_in"
-    }}
-  ]
-}}"""
+UA = "Mozilla/5.0 (compatible; BarMX-Cinema/2.0)"
 
 
 def _extract_json(text):
@@ -51,100 +27,184 @@ def _extract_json(text):
         start, end = text.find("{"), text.rfind("}")
         if start != -1 and end > start:
             text = text[start:end + 1]
-    data = json.loads(text)
-    if not data.get("scenes"):
-        raise ValueError("AI response missing 'scenes'")
-    return data
+    return json.loads(text)
 
 
-def _http_json(url, payload, headers, timeout=180):
-    req = request.Request(url, data=json.dumps(payload).encode("utf-8"), headers={"Content-Type": "application/json", **headers}, method="POST")
+def _http_json(url, payload, headers, timeout=120):
+    req = request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json", "User-Agent": UA, **headers},
+        method="POST",
+    )
     with request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
 
-def try_groq(prompt):
-    key = os.getenv("GROQ_API_KEY", "").strip()
-    if not key:
-        return None
-    res = _http_json(
-        "https://api.groq.com/openai/v1/chat/completions",
-        {"model": "llama-3.3-70b-versatile", "temperature": 0.8, "max_tokens": 8000,
-         "messages": [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": prompt}]},
-        {"Authorization": f"Bearer {key}"},
-    )
-    return _extract_json(res["choices"][0]["message"]["content"])
+def call_llm(prompt, max_tokens=2200):
+    # 1) Groq
+    groq_key = os.getenv("GROQ_API_KEY", "").strip()
+    if groq_key:
+        for model in ("llama-3.3-70b-versatile", "llama-3.1-8b-instant"):
+            try:
+                res = _http_json(
+                    "https://api.groq.com/openai/v1/chat/completions",
+                    {
+                        "model": model,
+                        "temperature": 0.75,
+                        "max_tokens": max_tokens,
+                        "messages": [
+                            {"role": "system", "content": SYSTEM_PROMPT},
+                            {"role": "user", "content": prompt},
+                        ],
+                    },
+                    {"Authorization": f"Bearer {groq_key}"},
+                )
+                return _extract_json(res["choices"][0]["message"]["content"]), f"groq:{model}"
+            except Exception as e:
+                print(f"[writer] groq/{model} failed: {e}")
+
+    # 2) Gemini
+    gem_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if gem_key:
+        for model in ("gemini-2.5-flash", "gemini-2.0-flash"):
+            try:
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gem_key}"
+                res = _http_json(
+                    url,
+                    {
+                        "contents": [{"parts": [{"text": SYSTEM_PROMPT + "\n\n" + prompt}]}],
+                        "generationConfig": {"temperature": 0.75, "responseMimeType": "application/json"},
+                    },
+                    {},
+                )
+                return _extract_json(res["candidates"][0]["content"]["parts"][0]["text"]), f"gemini:{model}"
+            except Exception as e:
+                print(f"[writer] gemini/{model} failed: {e}")
+
+    # 3) OpenRouter
+    or_key = os.getenv("OPENROUTER_API_KEY", "").strip()
+    if or_key:
+        for model in ("google/gemini-2.0-flash-001", "meta-llama/llama-3.3-70b-instruct"):
+            try:
+                res = _http_json(
+                    "https://openrouter.ai/api/v1/chat/completions",
+                    {
+                        "model": model,
+                        "temperature": 0.75,
+                        "max_tokens": max_tokens,
+                        "messages": [
+                            {"role": "system", "content": SYSTEM_PROMPT},
+                            {"role": "user", "content": prompt},
+                        ],
+                    },
+                    {"Authorization": f"Bearer {or_key}"},
+                )
+                return _extract_json(res["choices"][0]["message"]["content"]), f"openrouter:{model}"
+            except Exception as e:
+                print(f"[writer] openrouter/{model} failed: {e}")
+
+    raise RuntimeError("All LLM providers failed (check GROQ_API_KEY / GEMINI_API_KEY / OPENROUTER_API_KEY)")
 
 
-def try_openrouter(prompt):
-    key = os.getenv("OPENROUTER_API_KEY", "").strip()
-    if not key:
-        return None
-    res = _http_json(
-        "https://openrouter.ai/api/v1/chat/completions",
-        {"model": "google/gemini-2.0-flash-001", "temperature": 0.8,
-         "messages": [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": prompt}]},
-        {"Authorization": f"Bearer {key}"},
-    )
-    return _extract_json(res["choices"][0]["message"]["content"])
+def make_outline(topic, chapters):
+    prompt = f"""صمم خطة حلقة وثائقية عربية مبنية على قصص وحقائق تاريخية وعلمية حقيقية وموثقة حول: "{topic}".
+قسّم الحلقة إلى {chapters} فصول متسلسلة ومشوقة (الفصل الأول خطاف صادم، والأخير خلاصة عميقة وطريفة).
+أعد JSON بهذا الشكل فقط:
+{{
+  "id": "ep_short_english_slug",
+  "title": "عنوان عربي جذاب للحلقة",
+  "chapters": [
+    {{"num": 1, "heading": "عنوان الفصل", "summary": "ملخص دقيق لما سيُروى في هذا الفصل"}}
+  ]
+}}"""
+    data, prov = call_llm(prompt, max_tokens=1800)
+    chs = data.get("chapters") or []
+    if len(chs) < 3:
+        raise ValueError(f"Outline too short: {len(chs)} chapters")
+    return data, prov
 
 
-def try_gemini(prompt):
-    key = os.getenv("GEMINI_API_KEY", "").strip()
-    if not key:
-        return None
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={key}"
-    res = _http_json(url, {"contents": [{"parts": [{"text": SYSTEM_PROMPT + "\n\n" + prompt}]}], "generationConfig": {"temperature": 0.8}}, {})
-    return _extract_json(res["candidates"][0]["content"]["parts"][0]["text"])
+def write_chapter(topic, ch_info, total_chapters, words_target):
+    prompt = f"""أنت تكتب الفصل {ch_info['num']} من أصل {total_chapters} من حلقة وثائقية حقيقية بعنوان: "{topic}".
+عنوان هذا الفصل: {ch_info.get('heading', '')}
+ملخص الفصل: {ch_info.get('summary', '')}
 
+اكتب 3 مشاهد سردية غنية ومترابطة بمجموع لا يقل عن {words_target} كلمة سردية تقريباً (أسلوب الدحيح: حقائق موثقة، تفاصيل حقيقية، تشبيهات طريفة، وسخرية سوداء هادئة).
+لكل مشهد أعطني visual_keywords (2 إلى 3 كلمات إنجليزية ملموسة تصف فيديو حقيقي من Pexels/Pixabay يطابق كلام المشهد تماماً).
 
-def fallback_episode(topic):
-    return {
-        "id": "ep_great_emu_war",
-        "title": f"حين أعلنت أستراليا الحرب على الطيور... وخسرت! ({topic or 'أغرب حرب في التاريخ'})",
-        "genre": "science_history_dark_comedy",
-        "language": "ar",
-        "scenes": [
-            {"chapter": 1, "narration": "تخيّل معي يا صديقي إنك دولة كاملة، جيش نظامي، ميزانية دفاع، ومدافع رشاشة... وتطلع في الآخر خسران حرب رسمية ضد شوية طيور ما بتعرف تطير أصلاً. أيوه، دي مش نكتة إنترنت، دي حرب الإيمو العظيمة في أستراليا سنة ألف وتسعمية واتنين وتلاتين.", "visual_prompt": "Cinematic 4k Australian outback at sunset", "accent": [210, 145, 70], "motion": "zoom_in"},
-            {"chapter": 2, "narration": "القصة بدأت بعد الحرب العالمية الأولى: الجنود القدامى أخذوا أراضي يزرعوها قمح. الجفاف ضرب، الأسعار انهارت، وفجأة وصل حوالي عشرين ألف طائر إيمو جيعانين ومقتنعين إن مزارع القمح دي بوفيه مفتوح بدون حجز مسبق.", "visual_prompt": "Vintage wheat farm ruined by drought", "accent": [175, 120, 65], "motion": "zoom_out"},
-            {"chapter": 3, "narration": "الحكومة فكرت بحل عبقري: ليه نصلح السياج لما فينا نبعت مدفعين رشاشين من طراز لويس وعشرة آلاف طلقة؟ الرائد ميريديث دخل المعركة بثقة، بس اكتشف بسرعة إن الطيور بتستخدم تكتيكات حرب عصابات أذكى من نص جنرالات أوروبا.", "visual_prompt": "1930s desert expedition truck in red dust", "accent": [185, 85, 65], "motion": "zoom_in"},
-            {"chapter": 4, "narration": "والخلاصة المضحكة المبكية؟ بعد آلاف الطلقات، الخسائر في صفوف الطيور كانت محرجة لدرجة إن البرلمان نفسه اتكسف. عشان كده في أي يوم تحس فيه إن خطتك مش شغالة، افتكر إن في جيش حديث اتغلب من طائر وزنه أربعين كيلو ومخه قد حبة الجوز.", "visual_prompt": "Twilight sky over vast desert plains", "accent": [90, 130, 165], "motion": "zoom_out"},
-        ],
-    }
+أعد JSON بهذا الشكل فقط:
+{{
+  "scenes": [
+    {{
+      "chapter": {ch_info['num']},
+      "narration": "نص السرد الصوتي الكامل والمشوق لهذا المشهد...",
+      "visual_prompt": "English cinematic documentary scene description",
+      "visual_keywords": "two three english words",
+      "accent": [210, 145, 70],
+      "motion": "zoom_in"
+    }}
+  ]
+}}"""
+    data, prov = call_llm(prompt, max_tokens=2600)
+    scenes = data.get("scenes") or []
+    if not scenes:
+        raise ValueError(f"Empty scenes for chapter {ch_info['num']}")
+    return scenes, prov
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--topic", default="أغرب حدث تاريخي حقيقي يثبت إن البشرية أحياناً بتحارب نفسها")
+    parser.add_argument("--topic", default="أغرب قرارات تاريخية حقيقية غيّرت مسار العالم بالخطأ")
     parser.add_argument("--minutes", type=int, default=15)
     parser.add_argument("--chapters", type=int, default=0)
     parser.add_argument("--out", default="films/data/current_episode.json")
     args = parser.parse_args()
 
-    target_min = max(3, min(60, args.minutes))
-    chapters = args.chapters if args.chapters > 0 else max(4, min(14, round(target_min / 4)))
-    prompt = build_user_prompt(args.topic, target_min, chapters)
+    target_min = max(5, min(45, args.minutes))
+    chapters_n = args.chapters if args.chapters > 0 else max(4, min(12, round(target_min / 3)))
+    words_per_ch = max(220, int((target_min * 120) / chapters_n))
 
-    ep, provider = None, "fallback"
-    for name, fn in (("groq", try_groq), ("openrouter", try_openrouter), ("gemini", try_gemini)):
+    print(f"[writer] Target={target_min}m | chapters={chapters_n} | ~{words_per_ch} words/chapter")
+    outline, prov = make_outline(args.topic, chapters_n)
+    all_scenes = []
+    providers = {prov}
+
+    for ch in outline["chapters"][:chapters_n]:
         try:
-            ep = fn(prompt)
-            if ep:
-                provider = name
-                break
-        except Exception as exc:
-            print(f"[writer] {name} skipped: {exc}")
-    if not ep:
-        ep = fallback_episode(args.topic)
+            scenes, c_prov = write_chapter(outline.get("title", args.topic), ch, chapters_n, words_per_ch)
+            all_scenes.extend(scenes)
+            providers.add(c_prov)
+            w_cnt = sum(len(str(s.get("narration", "")).split()) for s in scenes)
+            print(f"[writer] Chapter {ch.get('num')}/{chapters_n}: {len(scenes)} scenes, {w_cnt} words ({c_prov})")
+        except Exception as e:
+            print(f"[writer] Chapter {ch.get('num')} failed once ({e}), retrying...")
+            scenes, c_prov = write_chapter(outline.get("title", args.topic), ch, chapters_n, words_per_ch)
+            all_scenes.extend(scenes)
+            providers.add(c_prov)
+
+    total_words = sum(len(str(s.get("narration", "")).split()) for s in all_scenes)
+    if total_words < 600:
+        print(f"[writer] ERROR: generated script too short ({total_words} words)")
+        sys.exit(1)
 
     ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-    ep["id"] = re.sub(r"[^a-zA-Z0-9_-]+", "_", ep.get("id", "ep")).strip("_")[:32] or "ep"
-    ep["writer_provider"], ep["target_minutes"] = provider, target_min
-    ep["generated_at"], ep["run_tag"] = datetime.now(timezone.utc).isoformat(), ts
+    ep = {
+        "id": re.sub(r"[^a-zA-Z0-9_-]+", "_", outline.get("id", "ep")).strip("_")[:32] or "ep",
+        "title": outline.get("title", args.topic),
+        "genre": "science_history_dark_comedy",
+        "language": "ar",
+        "writer_provider": ",".join(sorted(providers)),
+        "target_minutes": target_min,
+        "total_words": total_words,
+        "scenes": all_scenes,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "run_tag": ts,
+    }
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(ep, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"EPISODE_WRITTEN: provider={provider} scenes={len(ep['scenes'])} file={out_path}")
+    print(f"EPISODE_WRITTEN: provider={ep['writer_provider']} scenes={len(all_scenes)} words={total_words} file={out_path}")
 
 
 if __name__ == "__main__":
