@@ -45,7 +45,7 @@ def call_llm(prompt, max_tokens=2200):
     # 1) Groq
     groq_key = os.getenv("GROQ_API_KEY", "").strip()
     if groq_key:
-        for model in ("llama-3.3-70b-versatile", "llama-3.1-8b-instant"):
+        for model in ("openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3-32b", "llama-3.3-70b-versatile"):
             try:
                 res = _http_json(
                     "https://api.groq.com/openai/v1/chat/completions",
@@ -67,7 +67,7 @@ def call_llm(prompt, max_tokens=2200):
     # 2) Gemini
     gem_key = os.getenv("GEMINI_API_KEY", "").strip()
     if gem_key:
-        for model in ("gemini-2.5-flash", "gemini-2.0-flash"):
+        for model in ("gemini-3-flash-preview", "gemini-2.5-flash-lite", "gemini-2.5-flash"):
             try:
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gem_key}"
                 res = _http_json(
@@ -85,7 +85,7 @@ def call_llm(prompt, max_tokens=2200):
     # 3) OpenRouter
     or_key = os.getenv("OPENROUTER_API_KEY", "").strip()
     if or_key:
-        for model in ("google/gemini-2.0-flash-001", "meta-llama/llama-3.3-70b-instruct"):
+        for model in ("meta-llama/llama-3.3-70b-instruct:free", "google/gemma-3-27b-it:free", "qwen/qwen3-235b-a22b:free", "deepseek/deepseek-r1:free"):
             try:
                 res = _http_json(
                     "https://openrouter.ai/api/v1/chat/completions",
@@ -103,6 +103,25 @@ def call_llm(prompt, max_tokens=2200):
                 return _extract_json(res["choices"][0]["message"]["content"]), f"openrouter:{model}"
             except Exception as e:
                 print(f"[writer] openrouter/{model} failed: {e}")
+
+    if groq_key:
+        try:
+            req = request.Request("https://api.groq.com/openai/v1/models", headers={"Authorization": f"Bearer {groq_key}", "User-Agent": UA})
+            with request.urlopen(req, timeout=20) as resp:
+                m_list = [m["id"] for m in json.loads(resp.read().decode("utf-8")).get("data", []) if "whisper" not in m["id"] and "guard" not in m["id"] and "tts" not in m["id"]]
+            for model in m_list[:5]:
+                try:
+                    res = _http_json(
+                        "https://api.groq.com/openai/v1/chat/completions",
+                        {"model": model, "temperature": 0.75, "max_tokens": max_tokens,
+                         "messages": [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": prompt}]},
+                        {"Authorization": f"Bearer {groq_key}"},
+                    )
+                    return _extract_json(res["choices"][0]["message"]["content"]), f"groq-auto:{model}"
+                except Exception as e:
+                    print(f"[writer] groq-auto/{model} failed: {e}")
+        except Exception as e:
+            print(f"[writer] groq /models lookup failed: {e}")
 
     raise RuntimeError("All LLM providers failed (check GROQ_API_KEY / GEMINI_API_KEY / OPENROUTER_API_KEY)")
 
