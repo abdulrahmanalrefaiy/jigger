@@ -129,21 +129,21 @@ def render_segment(visual_path, audio_path, out_mp4, out_w, out_h, fps, crf, pre
     fade_out_st = max(0.0, dur - 0.5)
     upscale = f",scale={out_w}:{out_h}:flags=lanczos" if (out_w, out_h) != (1920, 1080) else ""
     if visual_path.suffix.lower() in {".mp4", ".mov", ".mkv", ".webm"}:
-        vf = f"scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps={fps}{upscale},format=yuv420p,eq=brightness=0.02:contrast=1.08,fade=t=in:st=0:d=0.5,fade=t=out:st={fade_out_st:.2f}:d=0.5"
+        vf = f"scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,setsar=1,fps={fps}{upscale},format=yuv420p,eq=brightness=0.02:contrast=1.08,fade=t=in:st=0:d=0.45,fade=t=out:st={fade_out_st:.2f}:d=0.45"
         v_in = ["-stream_loop", "-1", "-i", str(visual_path)]
     else:
         frames = max(1, int(round(dur * fps)))
         z_expr = "if(eq(on,1),1.08,max(zoom-0.00045,1.0))" if motion == "zoom_out" else "min(zoom+0.00045,1.08)"
-        vf = f"scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,zoompan=z='{z_expr}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=1920x1080:fps={fps}{upscale},format=yuv420p,eq=brightness=0.02:contrast=1.08,fade=t=in:st=0:d=0.5,fade=t=out:st={fade_out_st:.2f}:d=0.5"
+        vf = f"scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,setsar=1,fps={fps}{upscale},format=yuv420p,eq=brightness=0.02:contrast=1.08,fade=t=in:st=0:d=0.5,fade=t=out:st={fade_out_st:.2f}:d=0.5"
         v_in = ["-loop", "1", "-i", str(visual_path)]
-    af = f"[1:a]aresample=48000,volume=1.0[vo];[2:a]aresample=48000,lowpass=f=240,volume={ambient_vol:.3f}[bg];[vo][bg]amix=inputs=2:duration=first:dropout_transition=1[aout]"
+    af = f"[1:a]aresample=48000,aformat=channel_layouts=stereo,apad=pad_dur=0.7,volume=1.0[vo];[2:a]aresample=48000,aformat=channel_layouts=stereo,lowpass=f=240,volume={ambient_vol:.3f}[bg];[vo][bg]amix=inputs=2:duration=first:normalize=0:dropout_transition=0[aout]"
     run([
         "ffmpeg", "-y", *v_in, "-i", str(audio_path),
         "-f", "lavfi", "-i", f"anoisesrc=color=brown:amplitude=0.5:duration={dur:.2f}",
         "-t", f"{dur:.2f}", "-filter_complex", f"[0:v]{vf}[vout];{af}",
         "-map", "[vout]", "-map", "[aout]",
         "-c:v", "libx264", "-crf", str(crf), "-preset", preset,
-        "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", str(out_mp4),
+        "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart", str(out_mp4),
     ])
 
 
