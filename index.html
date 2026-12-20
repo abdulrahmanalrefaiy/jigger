@@ -525,6 +525,20 @@ body {
   }
   </script>
   <link rel="stylesheet" href="./barmx-theme.css" />
+
+<style id="barmx-responsive-fix">
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { max-width: 100%; overflow-x: hidden; }
+  #oxapay-pay-btn, a[href*="onramper.com"] {
+    width: 100%;
+    min-width: 160px !important;
+    flex: 1 1 200px !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+</style>
+
 </head>
 <body>
 <!-- BARMX_TOP_BANNER -->
