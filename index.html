@@ -1047,9 +1047,9 @@ body {
 
     async function launchNowPayments() {
       const msg = document.getElementById("coNpMsg");
-      msg.textContent = "Creating live NOWPayments invoice...";
+      msg.textContent = "Creating OxaPay invoice...";
       try {
-        const res = await fetch(`${SUPABASE_URL}/functions/v1/create-invoice`, {
+        const res = await fetch(`${SUPABASE_URL}/functions/v1/create-oxapay-invoice`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
