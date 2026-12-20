@@ -41,12 +41,84 @@ def make_cinematic_backdrop(out_png, width, height, accent_rgb):
     Image.alpha_composite(img.convert("RGBA"), glow).convert("RGB").resize((width, height), Image.Resampling.LANCZOS).save(out_png)
 
 
+
+def _fetch_pexels_video(query, out_mp4):
+    import os
+    from urllib import parse, request
+    key = os.getenv("PEXELS_API_KEY", "").strip()
+    if not key or not query:
+        return None
+    url = f"https://api.pexels.com/videos/search?query={parse.quote(query)}&orientation=landscape&per_page=5"
+    req = request.Request(url, headers={"Authorization": key, "User-Agent": "Mozilla/5.0"})
+    try:
+        with request.urlopen(req, timeout=25) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        for v in data.get("videos", []):
+            files = sorted(
+                [f for f in v.get("video_files", []) if f.get("file_type") == "video/mp4" and (f.get("width") or 0) >= 1280],
+                key=lambda x: abs((x.get("width") or 0) - 1920),
+            )
+            if files:
+                dl = files[0]["link"]
+                with request.urlopen(request.Request(dl, headers={"User-Agent": "Mozilla/5.0"}), timeout=90) as vr:
+                    out_mp4.write_bytes(vr.read())
+                if out_mp4.stat().st_size > 200_000:
+                    print(f"[broll] Pexels clip OK ({query}) -> {out_mp4.name}")
+                    return out_mp4
+    except Exception as e:
+        print(f"[broll] Pexels fail ({query}): {e}")
+    return None
+
+
+def _fetch_pixabay_video(query, out_mp4):
+    import os
+    from urllib import parse, request
+    key = os.getenv("PIXABAY_API_KEY", "").strip()
+    if not key or not query:
+        return None
+    url = f"https://pixabay.com/api/videos/?key={parse.quote(key)}&q={parse.quote(query)}&per_page=5&safesearch=true"
+    req = request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    try:
+        with request.urlopen(req, timeout=25) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        for hit in data.get("hits", []):
+            vids = hit.get("videos", {})
+            for qname in ("large", "medium"):
+                cand = vids.get(qname, {})
+                dl = cand.get("url")
+                if dl:
+                    with request.urlopen(request.Request(dl, headers={"User-Agent": "Mozilla/5.0"}), timeout=90) as vr:
+                        out_mp4.write_bytes(vr.read())
+                    if out_mp4.stat().st_size > 200_000:
+                        print(f"[broll] Pixabay clip OK ({query}) -> {out_mp4.name}")
+                        return out_mp4
+    except Exception as e:
+        print(f"[broll] Pixabay fail ({query}): {e}")
+    return None
+
+
 def fetch_or_create_scene_visual(scene, idx, scenes_dir, film_id):
     custom_dir = Path("films/scenes") / film_id
     for ext in (".mp4", ".mov", ".png", ".jpg", ".jpeg", ".webp"):
         cand = custom_dir / f"{idx:02d}{ext}"
         if cand.exists():
             return cand
+
+    # Build clean short English keywords from visual_keywords or visual_prompt
+    raw_q = str(scene.get("visual_keywords") or scene.get("visual_prompt") or "history science documentary").strip()
+    words = [w for w in raw_q.replace(",", " ").split() if w.isalpha() and len(w) > 2][:4]
+    query = " ".join(words) or "cinematic documentary"
+
+    out_mp4 = scenes_dir / f"{idx:02d}.mp4"
+    got = _fetch_pexels_video(query, out_mp4) or _fetch_pixabay_video(query, out_mp4)
+    if got:
+        return got
+
+    # Broader fallback query before gradient backdrop
+    got = _fetch_pexels_video("night city documentary", out_mp4) or _fetch_pixabay_video("nature dark", out_mp4)
+    if got:
+        return got
+
     out_png = scenes_dir / f"{idx:02d}.png"
     make_cinematic_backdrop(out_png, 1920, 1080, tuple(scene.get("accent", [190, 130, 70])))
     return out_png

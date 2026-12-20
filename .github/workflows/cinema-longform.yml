@@ -70,6 +70,10 @@ jobs:
           python3 films/scripts/episode_writer.py             --topic "${{ steps.pick.outputs.topic }}"             --minutes "${{ github.event.inputs.minutes || '15' }}"             --out films/data/current_episode.json
 
       - name: Render cloud Full HD 1080p episode
+        env:
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          FREESOUND_API_KEY: ${{ secrets.FREESOUND_API_KEY }}
         run: |
           python3 films/scripts/film_generator.py             --config films/configs/film_config.json             --episode films/data/current_episode.json             --res "${{ github.event.inputs.res || '1080' }}"
 

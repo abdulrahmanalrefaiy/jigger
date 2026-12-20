@@ -17,7 +17,7 @@ SYSTEM_PROMPT = (
 
 def build_user_prompt(topic, target_minutes, chapters):
     words_per_chapter = max(140, int((target_minutes * 125) / chapters))
-    return f"""اكتب حلقة وثائقية طويلة بعنوان/موضوع: "{topic}".
+    return f"""اكتب حلقة وثائقية طويلة مبنية على قصص وحقائق تاريخية أو علمية حقيقية وموثقة بعنوان/موضوع: "{topic}".
 المدة المستهدفة: تقريباً {target_minutes} دقيقة مقسمة على {chapters} فصول متماسكة (حوالي {words_per_chapter} كلمة سردية في كل فصل).
 الشروط:
 - ابدأ بخطاف صادم وطريف (Cold Open) من اللحظة الأولى.
@@ -34,6 +34,7 @@ def build_user_prompt(topic, target_minutes, chapters):
       "chapter": 1,
       "narration": "نص السرد الصوتي المشوق...",
       "visual_prompt": "English cinematic 4k prompt describing the scene",
+      "visual_keywords": "2-3 concrete English stock video search words matching this exact narration",
       "accent": [210, 145, 70],
       "motion": "zoom_in"
     }}
