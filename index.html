@@ -862,7 +862,74 @@ body {
             <li>1-on-1 setup for your bar team</li>
           </ul>
           <button class="btn soft" style="width:100%;" onclick="payWithOxaPay('full_setup', this)">Book Setup ($49)</button>
-          <div id="barmx-dual-pay" class="barmx-pay-group" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;">
+          <section id="barmx-checkout-wizard" style="margin:18px 0;padding:16px;border-radius:14px;background:#0f172a;border:1px solid rgba(148,163,184,0.28);color:#f8fafc;">
+  <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:12px;">
+    <strong style="font-size:1rem;">مسار الاشتراك والتفعيل (3 خطوات)</strong>
+    <span id="bmx-step-indicator" style="font-size:0.85rem;color:#94a3b8;">1. البيانات ← 2. الدفع ← 3. الحساب</span>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px;">
+    <input id="bmx-buyer-email" type="email" placeholder="إيميل العمل (مطلوب لربط الحساب)" style="padding:10px 12px;border-radius:8px;border:1px solid #334155;background:#070b14;color:#f8fafc;">
+    <input id="bmx-bar-name" type="text" placeholder="اسم البار / المقهى (لإنشاء bar_id)" style="padding:10px 12px;border-radius:8px;border:1px solid #334155;background:#070b14;color:#f8fafc;">
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+    <button type="button" id="bmx-tab-oxapay" onclick="bmxSwitchPayMode('oxapay')" style="flex:1;min-width:140px;padding:10px;border-radius:8px;border:none;background:#2563eb;color:#fff;font-weight:700;cursor:pointer;">المرحلة 2أ: OxaPay (USDT)</button>
+    <button type="button" id="bmx-tab-card" onclick="bmxSwitchPayMode('card')" style="flex:1;min-width:140px;padding:10px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#f8fafc;font-weight:700;cursor:pointer;">المرحلة 2ب: بطاقة (Onramper)</button>
+  </div>
+  <div id="bmx-post-pay-box" style="display:none;padding:12px;border-radius:10px;background:#070b14;border:1px solid #2563eb;margin-top:10px;">
+    <div style="font-weight:700;margin-bottom:6px;">تمت العودة من الدفع — المرحلة 3: تفعيل الحساب وربط bar_id</div>
+    <p id="bmx-post-pay-msg" style="margin:0 0 10px;font-size:0.9rem;color:#cbd5e1;">أدخل إيميل الدفع لإرسال رابط الدخول الفوري وتفعيل اشتراكك.</p>
+    <button type="button" id="bmx-send-magic-btn" onclick="bmxActivateAfterPay()" style="padding:10px 16px;border-radius:8px;border:none;background:#16a34a;color:#fff;font-weight:700;cursor:pointer;">إرسال رابط الدخول وتفعيل الحساب</button>
+  </div>
+</section>
+<script id="barmx-wizard-script">
+  function bmxSwitchPayMode(mode) {
+    const dual = document.getElementById("barmx-dual-pay");
+    const oxaBtn = document.getElementById("oxapay-pay-btn");
+    const cardLink = document.getElementById("onramper-pay-link");
+    const tabOxa = document.getElementById("bmx-tab-oxapay");
+    const tabCard = document.getElementById("bmx-tab-card");
+    const email = (document.getElementById("bmx-buyer-email")?.value || "").trim();
+    const barName = (document.getElementById("bmx-bar-name")?.value || "").trim();
+    if (email) localStorage.setItem("bmx_pending_email", email);
+    if (barName) localStorage.setItem("bmx_pending_bar_name", barName);
+    if (dual) dual.style.display = "grid";
+    if (oxaBtn) oxaBtn.style.display = mode === "oxapay" ? "inline-flex" : "none";
+    if (cardLink) cardLink.style.display = mode === "card" ? "inline-flex" : "none";
+    if (tabOxa) tabOxa.style.outline = mode === "oxapay" ? "2px solid #93c5fd" : "none";
+    if (tabCard) tabCard.style.outline = mode === "card" ? "2px solid #93c5fd" : "none";
+  }
+  async function bmxActivateAfterPay() {
+    const email = (document.getElementById("bmx-buyer-email")?.value || localStorage.getItem("bmx_pending_email") || "").trim();
+    const msg = document.getElementById("bmx-post-pay-msg");
+    if (!email) {
+      if (msg) msg.textContent = "اكتب الإيميل الذي استخدمته في الدفع أولاً.";
+      return;
+    }
+    if (typeof sb !== "undefined" && sb?.auth?.signInWithOtp) {
+      const { error } = await sb.auth.signInWithOtp({
+        email,
+        options: { emailRedirectTo: "https://barmx.com/?payment=verified" }
+      });
+      if (msg) msg.textContent = error ? ("تعذر الإرسال: " + error.message) : ("تم إرسال رابط الدخول إلى " + email + " — افتحه لإتمام ربط bar_id.");
+    } else if (msg) {
+      msg.textContent = "احفظ الإيميل (" + email + ") وتابع من صفحة تسجيل الدخول لتفعيل حسابك.";
+    }
+  }
+  (function initBmxWizard() {
+    const params = new URLSearchParams(window.location.search);
+    const savedEmail = localStorage.getItem("bmx_pending_email");
+    const savedBar = localStorage.getItem("bmx_pending_bar_name");
+    const emailEl = document.getElementById("bmx-buyer-email");
+    const barEl = document.getElementById("bmx-bar-name");
+    if (emailEl && savedEmail) emailEl.value = savedEmail;
+    if (barEl && savedBar) barEl.value = savedBar;
+    if (params.get("payment") === "success") {
+      const box = document.getElementById("bmx-post-pay-box");
+      if (box) box.style.display = "block";
+    }
+  })();
+</script>
+<div id="barmx-dual-pay" class="barmx-pay-group" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;">
   <button id="oxapay-pay-btn" type="button" data-plan="pro_monthly" style="background:#2563EB;color:#FFFFFF;padding:12px 20px;border-radius:8px;font-weight:bold;cursor:pointer;border:none;flex:1 1 180px;min-width:160px;">
     ادفع عبر OxaPay (USDT)
   </button>
