@@ -205,8 +205,7 @@ def main():
     }
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(json.dumps(ep, ensure_ascii=False, indent=2) + "
-", encoding="utf-8")
+    out_path.write_text(json.dumps(ep, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"EPISODE_WRITTEN: provider={ep['writer_provider']} scenes={len(all_scenes)} words={total_words}")
 
 
