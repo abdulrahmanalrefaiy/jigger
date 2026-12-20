@@ -22,8 +22,33 @@ def get_duration(path):
 
 
 async def synth_tts(text, voice, out_mp3):
+    import re
     import edge_tts
-    await edge_tts.Communicate(text=text, voice=voice, rate="+2%").save(str(out_mp3))
+
+    clean = re.sub(r"[*_`#~<>\[\]{}|]+", " ", str(text or ""))
+    clean = re.sub(r"\s+", " ", clean).strip()
+    if not clean:
+        raise ValueError("Empty narration text for TTS")
+
+    voices = []
+    for v in (voice, "ar-SA-HamedNeural", "ar-LB-RamiNeural", "ar-SY-LaithNeural", "ar-EG-SalmaNeural"):
+        if v and v not in voices:
+            voices.append(v)
+
+    last_err = None
+    for v in voices:
+        for attempt in range(1, 4):
+            try:
+                await edge_tts.Communicate(text=clean, voice=v, rate="+2%").save(str(out_mp3))
+                if Path(out_mp3).exists() and Path(out_mp3).stat().st_size > 1000:
+                    return
+                raise RuntimeError("Empty audio file saved")
+            except Exception as e:
+                last_err = e
+                print(f"[tts] {v} attempt {attempt} failed: {e}")
+                await asyncio.sleep(1.5 * attempt)
+
+    raise RuntimeError(f"All TTS voices failed: {last_err}")
 
 
 def make_cinematic_backdrop(out_png, width, height, accent_rgb):
