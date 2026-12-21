@@ -1,17 +1,17 @@
 {
   "conversion_ideas": [
-    "Launch a 48‑hour “Live Demo Day” webinar for bar managers in major US cities; attendees get a real‑time walkthrough of the sandbox, and the first 5 registrants who schedule a post‑webinar 15‑minute setup receive the $29 24‑Hour Menu Cost Audit for free, creating an immediate paid‑to‑free conversion pipeline.",
-    "Deploy a targeted Google Search ad campaign using high‑intent keywords like “cocktail cost calculator” and “bar waste software”; the ad copy promises a “Free 2‑Drink Margin Check in 10 min” with a CTA that lands on a lightweight landing page featuring an embedded calculator that auto‑generates a personalized audit link, then upsell the $29 audit via an exit‑intent popup offering a 20% discount if purchased within the next hour.",
-    "Create a “Bar Manager Referral Challenge” on a private Slack community for hospitality professionals: existing beta users earn a $25 credit toward their next month’s Pro subscription for every new bar that completes the free audit and upgrades to the $29 audit, with a leaderboard and weekly prize to drive viral sign‑ups."
+    "Implement a 'Live Cost Leak' exit-intent modal that triggers after 45 seconds of interaction; it calculates the user's potential monthly savings based on the interactive calculator inputs and offers a 50% discount on the $29 audit if they complete checkout within the next 10 minutes, creating urgency.",
+    "Launch a 'Founding 5' exclusive WhatsApp group for the first 5 bars to book the $49 Full Bar Setup; provide them with direct access to the founder for 30 days of priority support and a free 3-month Pro subscription, leveraging the 'Limited Onboarding Offer' to secure immediate cash flow and testimonials.",
+    "Deploy a 'Proof of Precision' email sequence to all free demo users who have performed at least 3 pours in the sandbox; send a personalized PDF report showing their simulated 'zero-drift' accuracy vs. standard floating-point errors, ending with a direct link to upgrade to Pro for $20/month to unlock cloud sync."
   ],
   "reel_ideas": [
-    "Hook: \"Every 45 ml pour steals $1.44 from your bottom line. Watch JIGGER catch that loss in 3 taps!\" – fast cut of a glass being poured, then the app flashing a $1.44 recovery animation, ending with a CTA to claim the free 2‑drink audit.",
-    "Hook: \"Your spreadsheet is a leaky bucket. One tap, zero‑drift, instant profit.\" – chaotic Excel rows explode into droplets that are sucked into the JIGGER mobile UI, showing exact‑math pour cost and a $30‑day savings meter, with upbeat music.",
-    "Hook: \"From blind pours to profit‑powered shifts in under 15 minutes. Load bottles, tap a pour, get a low‑par alert, and watch $570 saved month appear.\" – time‑lapse of loading inventory, a single tap, an alert ping, and a rising dollar counter, closing with “Free 2‑drink audit, start now!”"
+    "Hook: 'Stop guessing your pour cost.' Visual: A bartender pours a drink, then the screen splits—left side shows a blurry spreadsheet with red error cells, right side shows JIGGER’s clean integer-scaled deduction of 45ml. Text overlay: 'Zero drift. Real profit.' CTA: 'Check your 2 top sellers free.'",
+    "Hook: 'Your bar is losing $950/mo to overpours.' Visual: Fast-paced montage of a bottle level dropping in JIGGER, triggering a red 'Low Par' alert, followed by a one-tap WhatsApp export. Text overlay: 'Catch leaks before Friday rush.' CTA: 'Free 10-min audit link in bio.'",
+    "Hook: 'Why your spreadsheet fails at 2 AM.' Visual: A tired manager struggling with a desktop laptop in a dark bar, contrasted with a smooth thumb-tap on a mobile PWA interface showing instant margin updates. Text overlay: 'Built for shifts, not spreadsheets.' CTA: 'Try the live demo now.'"
   ],
-  "offer_angle": "Get a free 2‑drink margin check now and see exactly how JIGGER can turn each pour into profit—then upgrade to the $29 24‑Hour Menu Cost Audit for a full waste‑proof audit.",
-  "next_code_task": "Add a sticky, bottom‑right CTA button on index.html that reads “Free 2‑Drink Margin Check” and triggers a slide‑in lead capture form; implement it with a small JavaScript toggle and CSS animation to increase above‑the‑fold conversions today.",
-  "ai_source": "groq:openai/gpt-oss-120b",
-  "updated_at": "2026-12-21T02:52:48.914557+00:00",
+  "offer_angle": "Expose the hidden margin leaks in your top two best-sellers with a free 10-minute audit, then upgrade to the $29 24-Hour Menu Cost Audit to see exactly how much you’re losing across your entire bar.",
+  "next_code_task": "Update the 'Bar Waste Loss Calculator' in index.html to persist the user's slider inputs (Drinks Sold, Avg Cost, Waste %) to localStorage and display a dynamic 'Your Current Monthly Loss' badge in the sticky header, ensuring that the personalized loss amount remains visible as the user scrolls down to the pricing table to reduce decision friction.",
+  "ai_source": "groq:qwen/qwen3.8-27b",
+  "updated_at": "2026-12-21T04:47:55.397006+00:00",
   "source_url": "https://barmx.com"
 }
