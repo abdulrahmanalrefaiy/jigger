@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BarMX Workspace &amp; Account — Free Tools &amp; Pro Access</title>
+  <meta name="description" content="Access free BarMX hospitality tools as a guest or sign in with Google to manage your JIGGER Pro workspace." />
+  <style>
+    :root{--bg:#0b1120;--card:#111827;--line:#1f2937;--txt:#e5e7eb;--muted:#9ca3af;--acc:#f59e0b;--ok:#10b981;--info:#38bdf8}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.6}
+    .wrap{max-width:900px;margin:0 auto;padding:24px 16px 48px}
+    header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+    header a{color:var(--txt);text-decoration:none;font-weight:800}
+    nav a{color:var(--muted);margin-left:14px;font-size:.9rem;font-weight:500}
+    h1{font-size:1.75rem;margin:22px 0 6px}
+    .sub{color:var(--muted);margin:0 0 20px}
+    .auth-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+    .badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.72rem;font-weight:700;margin-bottom:8px}
+    .free{background:#1e293b;color:#93c5fd}
+    .pro{background:#064e3b;color:#a7f3d0}
+    ul{padding-left:18px;margin:8px 0 14px;color:#d1d5db;font-size:.92rem}
+    ul a{color:#fde68a;text-decoration:none}
+    .btn{display:inline-block;padding:10px 16px;border-radius:10px;background:var(--acc);color:#111;font-weight:700;text-decoration:none;font-size:.9rem;border:none;cursor:pointer}
+    .btn.alt{background:var(--info);color:#04111d}
+    .btn.ghost{background:#1e293b;color:var(--txt);border:1px solid #334155}
+    footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
+    footer a{color:var(--muted);text-decoration:none;margin-right:12px}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="/">BarMX &middot; Account</a>
+    <nav>
+      <a href="/projects">Projects</a>
+      <a href="/calculators">Calculators</a>
+      <a href="/recipes">Recipes</a>
+      <a href="/app">JIGGER App</a>
+    </nav>
+  </header>
+
+  <h1>Your BarMX Workspace</h1>
+  <p class="sub">Use every free tool immediately as a guest — sign in with Google only if you want synced Pro access.</p>
+
+  <section class="auth-box">
+    <div>
+      <strong id="authTitle">Guest Mode Active</strong><br />
+      <small id="authSub" style="color:var(--muted)">Optional login: Google sign-in unlocks account sync and JIGGER Pro status.</small>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn alt" onclick="signInWithGoogle()">Continue with Google</button>
+      <a class="btn ghost" href="/calculators">Continue as Guest</a>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <span class="badge free">FREE TIER &middot; AD-SUPPORTED</span>
+      <h2 style="margin:0 0 6px;font-size:1.15rem">Public Tools &amp; Guides</h2>
+      <p style="margin:0;color:var(--muted);font-size:.86rem">Always free and open without login. Supported by clearly labeled public ads and partner links.</p>
+      <ul>
+        <li><a href="/calculators">Pour Cost &amp; Waste Calculator</a></li>
+        <li><a href="/recipes">Standardized Cocktail &amp; Mocktail Recipes</a></li>
+        <li><a href="/projects/menumargin">MenuMargin — Profit Matrix</a></li>
+        <li><a href="/projects">All BarMX Micro-Tools</a></li>
+        <li><a href="/audit">Free Bar Profit Audit</a></li>
+      </ul>
+    </section>
+
+    <section class="card" style="border-color:#065f46">
+      <span class="badge pro">PAID TIER &middot; 100% AD-FREE</span>
+      <h2 style="margin:0 0 6px;font-size:1.15rem">JIGGER Pro &amp; Bar Setup</h2>
+      <p style="margin:0;color:var(--muted);font-size:.86rem">Clean, distraction-free workspace with zero ads, automated tracking, and priority support.</p>
+      <ul>
+        <li><strong>JIGGER Pro:</strong> $20/month — Full inventory &amp; ad-free app</li>
+        <li><strong>Full Bar Setup:</strong> $49 one-time — Custom specs &amp; onboarding</li>
+        <li><strong>Payments:</strong> NOWPayments &amp; OxaPay crypto checkout</li>
+      </ul>
+      <a class="btn" href="/app">Open Ad-Free JIGGER App</a>
+    </section>
+  </div>
+
+  <footer>
+    <a href="/">Home</a>
+    <a href="/about">About</a>
+    <a href="/privacy">Privacy</a>
+    <a href="/terms">Terms</a>
+    <a href="mailto:support@barmx.com">Support</a>
+  </footer>
+</div>
+<script>
+function signInWithGoogle(){
+  const supaUrl = "https://gwhwevsjfrqewvoeaquz.supabase.co";
+  const redirect = encodeURIComponent(window.location.origin + "/account");
+  window.location.href = supaUrl + "/auth/v1/authorize?provider=google&redirect_to=" + redirect;
+}
+</script>
+</body>
+</html>
