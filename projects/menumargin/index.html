@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MenuMargin — Free Menu Engineering &amp; Profit Matrix | BarMX</title>
+  <meta name="description" content="Classify any restaurant or bar menu item as a Star, Plowhorse, Puzzle, or Dog. Free menu engineering calculator with instant pricing recommendations." />
+  <meta name="google-adsense-account" content="ca-pub-4388907449201592">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4388907449201592" crossorigin="anonymous"></script>
+  <style>
+    :root{--bg:#0b1120;--card:#111827;--line:#1f2937;--txt:#e5e7eb;--muted:#9ca3af;--acc:#f59e0b;--ok:#10b981}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.6}
+    .wrap{max-width:940px;margin:0 auto;padding:20px 16px 48px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line)}
+    .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--txt);font-weight:800;font-size:1.15rem}
+    nav a{color:var(--muted);text-decoration:none;margin-left:14px;font-size:.9rem}
+    nav a:hover{color:var(--acc)}
+    h1{font-size:1.85rem;margin:22px 0 8px}
+    h2{font-size:1.2rem;margin:24px 0 10px;color:#fde68a}
+    .sub{color:var(--muted);margin:0 0 16px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:14px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+    label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:4px}
+    input{width:100%;padding:10px;border-radius:10px;border:1px solid #374151;background:#030712;color:var(--txt);font-size:.98rem}
+    .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:16px}
+    .kpi{background:#030712;border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}
+    .kpi small{display:block;color:var(--muted);font-size:.75rem}
+    .kpi strong{font-size:1.25rem;color:var(--ok)}
+    .verdict{margin-top:14px;padding:14px;border-radius:12px;background:#172033;border:1px solid #334155}
+    .sponsor{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#172033;border:1px solid #334155;border-radius:12px;padding:14px 16px;margin:20px 0}
+    .btn{display:inline-block;padding:9px 15px;border-radius:10px;background:var(--acc);color:#111;font-weight:700;text-decoration:none;font-size:.88rem}
+    .btn.alt{background:#0ea5e9;color:#04111d}
+    table{width:100%;border-collapse:collapse;font-size:.9rem;margin:10px 0}
+    th,td{border:1px solid var(--line);padding:10px;text-align:left}
+    th{background:#172033;color:#fde68a}
+    footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+    footer a{color:var(--muted);text-decoration:none;margin-right:12px}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="/projects/menumargin">
+      <img src="/projects/menumargin/logo.svg" alt="MenuMargin Logo" width="34" height="34" />
+      <span>MenuMargin</span>
+    </a>
+    <nav>
+      <a href="/projects">All Tools</a>
+      <a href="/calculators">Pour Cost</a>
+      <a href="/recipes">Recipes</a>
+      <a href="/app">JIGGER App</a>
+    </nav>
+  </header>
+
+  <h1>Free Menu Engineering &amp; Profit Matrix</h1>
+  <p class="sub">Enter any dish, cocktail, or coffee item to instantly classify it as a <strong>Star</strong>, <strong>Plowhorse</strong>, <strong>Puzzle</strong>, or <strong>Dog</strong> and see exact monthly profit.</p>
+
+  <!-- ADSENSE_SLOT_TOP -->
+  <section class="card">
+    <div class="grid">
+      <div><label for="mName">Item Name</label><input id="mName" type="text" value="Espresso Martini" oninput="calcMenu()" /></div>
+      <div><label for="mCost">Ingredient Cost ($)</label><input id="mCost" type="number" step="0.25" value="2.60" oninput="calcMenu()" /></div>
+      <div><label for="mPrice">Menu Price ($)</label><input id="mPrice" type="number" step="0.5" value="13.00" oninput="calcMenu()" /></div>
+      <div><label for="mSold">Units Sold / Month</label><input id="mSold" type="number" value="180" oninput="calcMenu()" /></div>
+      <div><label for="mAvgSold">Menu Average Units / Month</label><input id="mAvgSold" type="number" value="120" oninput="calcMenu()" /></div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><small>Gross Margin %</small><strong id="mmMargin">80.0%</strong></div>
+      <div class="kpi"><small>Profit per Unit</small><strong id="mmUnit">$10.40</strong></div>
+      <div class="kpi"><small>Monthly Profit</small><strong id="mmMonth">$1,872</strong></div>
+    </div>
+    <div class="verdict">
+      <strong id="mmTitle" style="color:#fde68a">Espresso Martini — STAR (Keep &amp; Highlight)</strong>
+      <p id="mmTip" style="margin:6px 0 0;color:#d1d5db;font-size:.92rem">High profit and high demand. Keep consistent and feature in a box on your menu.</p>
+    </div>
+  </section>
+
+  <!-- ADSENSE_SLOT_MID -->
+  <div class="sponsor">
+    <div>
+      <strong>Want Automated Inventory &amp; Zero Ads?</strong><br />
+      <span>Track exact pours, waste, and stock inside JIGGER Pro ($20/mo).</span>
+    </div>
+    <a class="btn" href="https://barmx.com/app">Try JIGGER Pro</a>
+  </div>
+
+  <h2>How the 4 Menu Engineering Quadrants Work</h2>
+  <table>
+    <thead><tr><th>Quadrant</th><th>Profit Margin</th><th>Popularity</th><th>Recommended Action</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Star</strong></td><td>High (70%+)</td><td>High</td><td>Highlight visually and protect consistency</td></tr>
+      <tr><td><strong>Plowhorse</strong></td><td>Lower (&lt;70%)</td><td>High</td><td>Test a small price increase or tighten portion cost</td></tr>
+      <tr><td><strong>Puzzle</strong></td><td>High (70%+)</td><td>Low</td><td>Train staff to upsell and rewrite description</td></tr>
+      <tr><td><strong>Dog</strong></td><td>Lower (&lt;70%)</td><td>Low</td><td>Remove, replace, or bundle strategically</td></tr>
+    </tbody>
+  </table>
+
+  <div class="sponsor">
+    <div>
+      <strong>AI Phone Ordering for Restaurants</strong><br />
+      <span>RingFoods answers calls and takes orders automatically (partner link).</span>
+    </div>
+    <a class="btn alt" href="https://www.ringfoods.com?ref=ABEDREFAIY63627524" target="_blank" rel="noopener sponsored">Try RingFoods</a>
+  </div>
+
+  <footer>
+    <div>&copy; MenuMargin &mdash; A BarMX Free Hospitality Tool</div>
+    <div>
+      <a href="/">Home</a>
+      <a href="/projects">Projects</a>
+      <a href="/calculators">Calculators</a>
+      <a href="/about">About</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="mailto:hello@barmx.com">Contact</a>
+    </div>
+  </footer>
+</div>
+<script>
+function calcMenu(){
+  const name = (document.getElementById("mName").value || "Signature Item").trim();
+  const cost = Number(document.getElementById("mCost").value) || 0;
+  const price = Number(document.getElementById("mPrice").value) || 0;
+  const sold = Number(document.getElementById("mSold").value) || 0;
+  const avgSold = Number(document.getElementById("mAvgSold").value) || 100;
+  const profit = price - cost;
+  const marginPct = price > 0 ? (profit / price) * 100 : 0;
+  const monthlyProfit = profit * sold;
+  const highMargin = marginPct >= 70;
+  const highPop = sold >= avgSold;
+  let cls = "DOG (Review / Remove)";
+  let tip = "Low popularity and lower margin. Re-price, re-position, or replace.";
+  if (highMargin && highPop) {
+    cls = "STAR (Keep & Highlight)";
+    tip = "High profit and high demand. Keep consistent and feature in a box on your menu.";
+  } else if (!highMargin && highPop) {
+    cls = "PLOWHORSE (Raise Price Slightly)";
+    tip = "Guests love it. Test a small price bump or trim garnish/pour cost.";
+  } else if (highMargin && !highPop) {
+    cls = "PUZZLE (Promote More)";
+    tip = "Great profit per plate/drink. Train staff to recommend it and improve the description.";
+  }
+  document.getElementById("mmTitle").textContent = name + " — " + cls;
+  document.getElementById("mmMargin").textContent = marginPct.toFixed(1) + "%";
+  document.getElementById("mmUnit").textContent = "$" + profit.toFixed(2);
+  document.getElementById("mmMonth").textContent = "$" + monthlyProfit.toFixed(0);
+  document.getElementById("mmTip").textContent = tip;
+}
+calcMenu();
+</script>
+</body>
+</html>

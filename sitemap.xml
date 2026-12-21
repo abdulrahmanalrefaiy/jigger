@@ -8,4 +8,6 @@
   <url><loc>https://barmx.com/about</loc><priority>0.6</priority></url>
   <url><loc>https://barmx.com/privacy</loc><priority>0.5</priority></url>
   <url><loc>https://barmx.com/terms</loc><priority>0.5</priority></url>
+  <url><loc>https://barmx.com/projects</loc><priority>0.9</priority></url>
+  <url><loc>https://barmx.com/projects/menumargin</loc><priority>0.9</priority></url>
 </urlset>

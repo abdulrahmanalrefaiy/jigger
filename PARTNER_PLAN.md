@@ -130,3 +130,12 @@
 3. **PourQuiz (Bartender Trainer):** اختبارات سريعة لمواصفات الكوكتيلات والـ Mocktails والـ Upselling لتدريب الموظفين الجدد (ترويج متبادل مع `/recipes`).
 4. **InvoiceSnap (AI Bar Invoice Reader — ميزة Pro لـ JIGGER):** تصوير فواتير الموردين لاستخراج الكميات والأسعار وتحديث الجرد تلقائياً (هدفها رفع JIGGER إلى باقة `$49–$79/mo`).
 5. **CreatorKit (YouTube & Cinema Hub):** قالب أتمتة مبسّط لإنشاء مقاطع قصيرة وطويلة وملخصات SEO يُباع كـ Digital Kit على متجر Zero Capital (`$49–$99`).
+
+## 13. بروتوكول مصنع المشاريع المستقلة (Project Factory)
+عندما يطلب المالك إنشاء خدمة أو أداة مجانية أو مشروع SaaS جديد باسم `<slug>`:
+أنشئ مجلداً مستقلاً داخل `projects/<slug>/` يحتوي على 4 ملفات أساسية:
+1. `logo.svg` — شعار SVG نظيف وبسيط بألوان البراند.
+2. `brand.json` — الاسم، الوصف، الألوان، شعار `logo.svg`، `adsense_client` (`ca-pub-4388907449201592`)، ومصادر الربح.
+3. `README.md` — توثيق الأداة وطريقة فصلها لدومين مستقل مستقبلاً.
+4. `index.html` — صفحة تفاعلية سريعة + دليل SEO + قالب AdSense (القسم 11) + بنر RingFoods/JIGGER Pro + روابط `about/privacy/terms`.
+ثم أضف المشروع إلى `projects/index.html` و`sitemap.xml`، ومرّر كل إنشاء عبر بطاقة اعتماد المالك الآمنة.

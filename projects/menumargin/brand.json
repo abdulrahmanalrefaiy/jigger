@@ -1,0 +1,12 @@
+{
+  "name": "MenuMargin",
+  "slug": "menumargin",
+  "parent_brand": "BarMX",
+  "tagline": "Free Menu Engineering & Profit Matrix for Restaurants, Cafes & Bars",
+  "colors": { "bg": "#0b1120", "primary": "#f59e0b", "accent": "#10b981", "info": "#38bdf8" },
+  "logo": "/projects/menumargin/logo.svg",
+  "adsense_client": "ca-pub-4388907449201592",
+  "monetization": ["google_adsense_public", "ringfoods_affiliate", "jigger_pro_upsell"],
+  "status": "live",
+  "future_domain": "menumargin.barmx.com"
+}
