@@ -1597,7 +1597,28 @@ window.fmtBeirutTime = function(ts) {
     ].forEach(([label, promptText]) => {
       const b = document.createElement("button");
       b.type = "button"; b.className = "btn sm secondary"; b.textContent = label;
-      b.onclick = function(){ inp.value = promptText; window.sendChat(); };
+      b.onclick = async function(){
+        const map = {
+          "🌐 فحص حقيقي للمواقع": ["check_sites", {}],
+          "💰 فحص الدخل": ["get_revenue", {}],
+          "📺 أرقام يوتيوب": ["get_data", {name:"yt_stats"}],
+          "⚡ فحص التشغيلات": ["list_workflows", {}],
+          "💹 أسعار الكريبتو": ["crypto_prices", {coins:"bitcoin,ethereum,solana"}],
+          "🔥 ترندات + SaaS": ["tech_trends", {}],
+          "📝 خطة المشروع": ["get_data", {name:"plan"}]
+        };
+        if (map[label] && window.PARTNER_TOOLS && window.PARTNER_TOOLS[map[label][0]]) {
+          const hist = getChat();
+          const res = await window.PARTNER_TOOLS[map[label][0]](map[label][1]);
+          const realOut = res.ok ? res.output : ("ERROR: " + res.error);
+          hist.push({role:"user", content: label});
+          hist.push({role:"assistant", content: "✅ بيانات حقيقية مباشرة من المصدر (" + map[label][0] + "):
+" + realOut});
+          saveChat(hist);
+          return;
+        }
+        inp.value = promptText; window.sendChat();
+      };
       bar.appendChild(b);
     });
     inp.parentNode.insertBefore(bar, inp);
