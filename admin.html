@@ -1164,5 +1164,280 @@ window.fmtBeirutTime = function(ts) {
   }, 700);
 })();
 </script>
+<!-- PARTNER_TOOLS_V1 -->
+<script>
+(function(){
+  const REPO_NAME = (typeof REPO !== "undefined" && REPO) ? REPO : "abdulrahmanalrefaiy/jigger";
+  const SECRET_RE = /(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|gsk_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{30,})/;
+  const READ_TOOLS = new Set(["list_files", "read_file", "list_workflows", "get_data", "check_sites"]);
+
+  function ghHeaders(extra){
+    const pat = (localStorage.getItem("barmx_gh_pat") || "").trim();
+    const h = Object.assign({"Accept": "application/vnd.github+json"}, extra || {});
+    if (pat) h["Authorization"] = "Bearer " + pat;
+    return h;
+  }
+  function b64EncodeUtf8(str){
+    const bytes = new TextEncoder().encode(str);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function b64DecodeUtf8(b64){
+    const bin = atob(String(b64 || "").replace(/\s/g, ""));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function trimText(t, maxLen){
+    const s = String(t || "");
+    return s.length > maxLen ? s.slice(0, maxLen) + "\n...(truncated)" : s;
+  }
+
+  window.PARTNER_TOOLS = {
+    async list_files(args){
+      const fp = String((args && args.path) || "").replace(/^\/+|\/+$/g, "");
+      const url = "https://api.github.com/repos/" + REPO_NAME + "/contents/" + encodeURIComponent(fp).replace(/%2F/g, "/");
+      const r = await fetch(url, {headers: ghHeaders()});
+      if (!r.ok) return {ok: false, error: "GitHub HTTP " + r.status};
+      const arr = await r.json();
+      if (!Array.isArray(arr)) return {ok: true, output: fp + " is a file (" + (arr.size || 0) + " bytes)"};
+      return {ok: true, output: arr.slice(0, 60).map(x => (x.type === "dir" ? "[dir] " : "[file] ") + x.path).join("\n")};
+    },
+    async read_file(args){
+      const fp = String((args && args.path) || "").replace(/^\/+/, "");
+      if (!fp) return {ok: false, error: "Missing path"};
+      const maxLen = Math.min(Number((args && args.max_chars) || 1400), 2000);
+      let r = await fetch("https://raw.githubusercontent.com/" + REPO_NAME + "/main/" + fp + "?t=" + Date.now());
+      if (r.ok) return {ok: true, output: trimText(await r.text(), maxLen)};
+      r = await fetch("https://api.github.com/repos/" + REPO_NAME + "/contents/" + encodeURIComponent(fp).replace(/%2F/g, "/"), {headers: ghHeaders()});
+      if (!r.ok) return {ok: false, error: "File read HTTP " + r.status};
+      const d = await r.json();
+      return {ok: true, output: trimText(b64DecodeUtf8(d.content || ""), maxLen)};
+    },
+    async get_data(args){
+      const map = {
+        yt_stats: "data/yt_stats.json",
+        ready_films: "data/ready_films.json",
+        ready_videos: "data/ready_videos.json",
+        content_queue: "data/content_queue.json",
+        plan: "PARTNER_PLAN.md",
+        channels: "config/youtube_channels.json"
+      };
+      const key = String((args && args.name) || "plan").trim();
+      return window.PARTNER_TOOLS.read_file({path: map[key] || key, max_chars: 1400});
+    },
+    async list_workflows(){
+      const r = await fetch("https://api.github.com/repos/" + REPO_NAME + "/actions/runs?per_page=15", {headers: ghHeaders()});
+      if (!r.ok) return {ok: false, error: "Workflows HTTP " + r.status};
+      const d = await r.json();
+      return {ok: true, output: (d.workflow_runs || []).map(x => `${x.name} [${x.status}/${x.conclusion || "-"}] id=${x.id}`).join("\n") || "No runs found"};
+    },
+    async check_sites(){
+      const list = (typeof SITES !== "undefined" && Array.isArray(SITES)) ? SITES.map(s => s.u) : ["https://barmx.com", "https://barmx.com/app", "https://barmx.com/audit", "https://barmx.com/films"];
+      const res = await Promise.all(list.slice(0, 8).map(async u => {
+        const t0 = performance.now();
+        try { await fetch(u, {mode: "no-cors", cache: "no-store"}); return u + " -> reachable (" + Math.round(performance.now() - t0) + "ms)"; }
+        catch (e) { return u + " -> error: " + e.message; }
+      }));
+      return {ok: true, output: res.join("\n")};
+    },
+    async run_workflow(args){
+      const pat = (localStorage.getItem("barmx_gh_pat") || "").trim();
+      if (!pat) return {ok: false, error: "Add GitHub PAT in Settings first"};
+      const wf = String((args && args.workflow) || "").trim();
+      if (!wf) return {ok: false, error: "Missing workflow filename"};
+      const body = {ref: (args && args.ref) || "main"};
+      if (args && args.inputs && typeof args.inputs === "object") body.inputs = args.inputs;
+      const r = await fetch("https://api.github.com/repos/" + REPO_NAME + "/actions/workflows/" + encodeURIComponent(wf) + "/dispatches", {
+        method: "POST", headers: ghHeaders({"Content-Type": "application/json"}), body: JSON.stringify(body)
+      });
+      if (r.status === 204 || r.ok) return {ok: true, output: "Dispatched workflow: " + wf};
+      return {ok: false, error: "Dispatch HTTP " + r.status + ": " + (await r.text()).slice(0, 180)};
+    },
+    async write_file(args){
+      const pat = (localStorage.getItem("barmx_gh_pat") || "").trim();
+      if (!pat) return {ok: false, error: "Add GitHub PAT in Settings first"};
+      const fp = String((args && args.path) || "").replace(/^\/+/, "");
+      const content = String((args && args.content) || "");
+      const msg = String((args && args.message) || ("chore(partner): update " + fp));
+      if (!fp || !content) return {ok: false, error: "Missing path or content"};
+      if (SECRET_RE.test(content)) return {ok: false, error: "Blocked: potential secret detected in content"};
+      const apiUrl = "https://api.github.com/repos/" + REPO_NAME + "/contents/" + encodeURIComponent(fp).replace(/%2F/g, "/");
+      let sha;
+      const cur = await fetch(apiUrl, {headers: ghHeaders()});
+      if (cur.ok) { const cj = await cur.json(); sha = cj.sha; }
+      const payload = {message: msg, content: b64EncodeUtf8(content), branch: "main"};
+      if (sha) payload.sha = sha;
+      const r = await fetch(apiUrl, {method: "PUT", headers: ghHeaders({"Content-Type": "application/json"}), body: JSON.stringify(payload)});
+      if (!r.ok) return {ok: false, error: "Write HTTP " + r.status + ": " + (await r.text()).slice(0, 180)};
+      const d = await r.json();
+      if (fp === "PARTNER_PLAN.md") window.PARTNER_PLAN_TEXT = content;
+      return {ok: true, output: "Updated " + fp + " (commit " + ((d.commit && d.commit.sha) || "").slice(0, 7) + ")"};
+    },
+    async append_plan(args){
+      const addition = String((args && args.text) || "").trim();
+      if (!addition) return {ok: false, error: "Missing text"};
+      const cur = await window.PARTNER_TOOLS.read_file({path: "PARTNER_PLAN.md", max_chars: 20000});
+      const existing = cur.ok ? cur.output.replace(/\n\.\.\.\(truncated\)$/, "") : "# PARTNER_PLAN\n";
+      const stamp = new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC";
+      return window.PARTNER_TOOLS.write_file({
+        path: "PARTNER_PLAN.md",
+        content: existing.trimEnd() + "\n\n## تحديث (" + stamp + ")\n" + addition + "\n",
+        message: "docs(plan): append partner update"
+      });
+    }
+  };
+
+  window.execPendingToolCard = async function(btn){
+    const raw = btn.getAttribute("data-tool-json");
+    if (!raw) return;
+    let obj;
+    try { obj = JSON.parse(decodeURIComponent(raw)); } catch { return; }
+    const fn = window.PARTNER_TOOLS[obj.tool];
+    if (!fn) return;
+    btn.disabled = true;
+    btn.textContent = "جاري التنفيذ...";
+    const res = await fn(obj);
+    const outBox = btn.parentElement.querySelector(".tool-card-out");
+    if (outBox) outBox.textContent = res.ok ? ("✅ " + res.output) : ("⚠️ " + res.error);
+    btn.textContent = res.ok ? "✅ تم التنفيذ" : "⚠️ فشل";
+    if (typeof toast === "function") toast(res.ok ? "✅ تم تنفيذ الأداة" : ("⚠️ " + res.error));
+  };
+
+  const origBuild = window.buildSystemPrompt;
+  window.buildSystemPrompt = function(){
+    const base = (typeof origBuild === "function") ? origBuild() : "";
+    const hasPat = !!(localStorage.getItem("barmx_gh_pat") || "").trim();
+    return base + "\n" + [
+      "",
+      "=== أدوات المشروع المباشرة (GitHub + Live Data) ===",
+      "GitHub PAT: " + (hasPat ? "connected" : "missing (read-only public tools work)"),
+      "عندما تحتاج فحص ملف حقيقي أو أرقام أو تشغيل ووركفلو أو تحديث PARTNER_PLAN.md، أخرج بلوك واحد فقط بهذا الشكل:",
+      "```barmx-tool",
+      '{"tool":"read_file","path":"data/yt_stats.json"}',
+      "```",
+      "الأدوات: list_files {path}, read_file {path}, get_data {name: yt_stats|ready_films|ready_videos|content_queue|plan|channels}, list_workflows {}, check_sites {}, append_plan {text}, write_file {path,content,message}, run_workflow {workflow,inputs}.",
+      "قاعدة: لا تخمّن محتوى ملف أو رقم قبل استدعاء الأداة وقراءة النتيجة."
+    ].join("\n");
+  };
+
+  function parseToolBlock(text){
+    const re = /```barmx-tool\s*([\s\S]*?)```/i;
+    const m = re.exec(text || "");
+    if (!m) return null;
+    try {
+      const obj = JSON.parse(m[1].trim());
+      if (obj && obj.tool && window.PARTNER_TOOLS[obj.tool]) return {obj: obj, clean: text.replace(re, "").trim()};
+    } catch {}
+    return null;
+  }
+
+  function renderToolWriteCard(obj){
+    const encoded = encodeURIComponent(JSON.stringify(obj));
+    const preview = trimText(JSON.stringify(obj, null, 2), 320);
+    return '<div style="margin-top:8px;padding:10px;border:1px solid #334155;border-radius:10px;background:#0b1220;direction:ltr;text-align:left">' +
+      '<div style="font-size:.76rem;color:#38bdf8;margin-bottom:4px">🛠 Tool Request: ' + esc(obj.tool) + '</div>' +
+      '<pre style="margin:0 0 8px 0;white-space:pre-wrap;font-size:.72rem;color:#cbd5e1">' + esc(preview) + '</pre>' +
+      '<button type="button" class="btn sm" data-tool-json="' + encoded + '" onclick="execPendingToolCard(this)">✅ اعتماد وتنفيذ الأداة</button>' +
+      '<div class="tool-card-out" style="margin-top:6px;font-size:.75rem;color:#a7f3d0;white-space:pre-wrap"></div></div>';
+  }
+
+  const origRenderChat = window.renderChat;
+  window.renderChat = function(){
+    if (typeof origRenderChat === "function") origRenderChat();
+    const box = document.getElementById("chatMsgs");
+    if (!box) return;
+    const hist = (typeof getChat === "function") ? getChat() : [];
+    const nodes = box.querySelectorAll(".msg");
+    hist.forEach((m, idx) => {
+      if (m && m.toolCard && nodes[idx]) {
+        const wrap = document.createElement("div");
+        wrap.innerHTML = renderToolWriteCard(m.toolCard);
+        nodes[idx].appendChild(wrap);
+      }
+    });
+  };
+
+  window.sendChat = async function(){
+    const inp = document.getElementById("chatInput");
+    const pvSel = document.getElementById("chatPv");
+    const txt = (inp && inp.value || "").trim();
+    const p = (typeof getP === "function" ? getP() : []).find(x => x.id === (pvSel && pvSel.value));
+    if (!txt) return;
+    if (!p) { if (typeof toast === "function") toast("أضف بروفايدر أولاً من الإعدادات"); if (typeof openPaneById === "function") openPaneById("p-settings"); return; }
+    const hist = getChat();
+    hist.push({role: "user", content: txt});
+    inp.value = "";
+    saveChat(hist);
+
+    const callModel = async function(messages){
+      const r = await fetch(p.url, {
+        method: "POST",
+        headers: Object.assign({"Content-Type": "application/json"}, p.key ? {Authorization: "Bearer " + p.key} : {}),
+        body: JSON.stringify({model: p.model, messages: messages, temperature: 0.3})
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error((d && d.error && d.error.message) ? d.error.message : ("HTTP " + r.status));
+      return (d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || JSON.stringify(d);
+    };
+
+    try {
+      let loopMsgs = [{role: "system", content: window.buildSystemPrompt()}].concat(
+        hist.slice(-4).map(m => ({role: m.role, content: String(m.content || "").slice(0, 600)}))
+      );
+      for (let step = 0; step < 3; step++) {
+        const raw = await callModel(loopMsgs);
+        const toolReq = parseToolBlock(raw);
+        if (!toolReq) {
+          const parsed = (typeof parseActionsFromReply === "function") ? parseActionsFromReply(raw) : {clean: raw, actionIds: []};
+          hist.push({role: "assistant", content: parsed.clean || "تم.", actionIds: parsed.actionIds});
+          saveChat(hist);
+          return;
+        }
+        const toolName = toolReq.obj.tool;
+        if (READ_TOOLS.has(toolName) && step < 2) {
+          const res = await window.PARTNER_TOOLS[toolName](toolReq.obj);
+          const summary = res.ok ? trimText(res.output, 900) : ("ERROR: " + res.error);
+          loopMsgs.push({role: "assistant", content: (toolReq.clean ? toolReq.clean + "\n" : "") + "```barmx-tool\n" + JSON.stringify(toolReq.obj) + "\n```"});
+          loopMsgs.push({role: "user", content: "[TOOL RESULT: " + toolName + "]\n" + summary + "\nأجب المستخدم الآن بناءً على هذه البيانات الحقيقية فقط وبإيجاز."});
+          continue;
+        }
+        hist.push({
+          role: "assistant",
+          content: toolReq.clean || ("جهّزت لك طلب أداة: " + toolName + " — اضغط اعتماد وتنفيذ إذا موافق."),
+          toolCard: toolReq.obj
+        });
+        saveChat(hist);
+        return;
+      }
+    } catch (e) {
+      hist.push({role: "assistant", content: "ERROR: " + e.message});
+      saveChat(hist);
+    }
+  };
+
+  setTimeout(function(){
+    const inp = document.getElementById("chatInput");
+    if (!inp || document.getElementById("partnerQuickToolsBar")) return;
+    const bar = document.createElement("div");
+    bar.id = "partnerQuickToolsBar";
+    bar.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;";
+    [
+      ["📂 ملفات الريبو", "استخدم أداة list_files على الجذر واعطني ملخص الملفات الفعلية"],
+      ["📺 أرقام يوتيوب", "استخدم أداة get_data بالاسم yt_stats واعرض لي المشاهدات الحالية"],
+      ["🎬 الأفلام الجاهزة", "استخدم أداة get_data بالاسم ready_films ولخّص حالة آخر فيلم"],
+      ["⚡ التشغيلات", "استخدم أداة list_workflows وحدد إذا في تشغيل فاشل يحتاج إصلاح"],
+      ["📝 خطة المشروع", "استخدم أداة get_data بالاسم plan وراجع أولوياتنا الحالية"]
+    ].forEach(([label, promptText]) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "btn sm secondary"; b.textContent = label;
+      b.onclick = function(){ inp.value = promptText; window.sendChat(); };
+      bar.appendChild(b);
+    });
+    inp.parentNode.insertBefore(bar, inp);
+  }, 800);
+})();
+</script>
 </body>
 </html>
