@@ -1624,5 +1624,129 @@ window.fmtBeirutTime = function(ts) {
     inp.parentNode.insertBefore(bar, inp);
   }, 800);
 })();
+</script><!-- CHAT_POLISH_V1 -->
+<style>
+  #partnerQuickToolsBar{
+    display:grid !important;
+    grid-template-columns:repeat(auto-fit,minmax(135px,1fr)) !important;
+    gap:7px !important;
+    margin:10px 0 !important;
+    padding:8px;
+    border:1px solid #1e293b;
+    border-radius:12px;
+    background:#0b1220;
+  }
+  #partnerQuickToolsBar button{
+    width:100%;
+    justify-content:center;
+    text-align:center;
+    padding:8px 10px !important;
+    font-size:.78rem !important;
+    border-radius:9px !important;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .barmx-codebox{
+    position:relative;
+    margin:8px 0;
+    padding:28px 10px 10px 10px;
+    border:1px solid #334155;
+    border-radius:10px;
+    background:#020617;
+    color:#e2e8f0;
+    direction:ltr;
+    text-align:left;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:.76rem;
+    white-space:pre-wrap;
+    overflow-x:auto;
+  }
+  .barmx-copy-btn{
+    position:absolute;
+    top:5px;
+    right:6px;
+    padding:3px 9px;
+    border:1px solid #475569;
+    border-radius:6px;
+    background:#1e293b;
+    color:#f8fafc;
+    font-size:.7rem;
+    cursor:pointer;
+  }
+</style>
+<script>
+(function(){
+  window.copyBarmxCode = function(btn){
+    const pre = btn.parentElement.querySelector("code");
+    const txt = pre ? pre.textContent : "";
+    if (!txt) return;
+    navigator.clipboard?.writeText(txt).then(function(){
+      btn.textContent = "✅ تم النسخ";
+      setTimeout(function(){ btn.textContent = "📋 نسخ"; }, 1400);
+    }).catch(function(){
+      if (typeof toast === "function") toast("تعذّر النسخ التلقائي");
+    });
+  };
+  function formatMsgCodeBoxes(){
+    const box = document.getElementById("chatMsgs");
+    if (!box) return;
+    box.querySelectorAll(".msg").forEach(function(node){
+      if (node.dataset.codeFmt === "1") return;
+      const html = node.innerHTML;
+      if (html.indexOf("```") === -1) return;
+      const updated = html.replace(/```(?:[a-zA-Z0-9_-]+)?\s*([\s\S]*?)```/g, function(_, code){
+        return '<div class="barmx-codebox"><button type="button" class="barmx-copy-btn" onclick="copyBarmxCode(this)">📋 نسخ</button><code>' + code.trim() + '</code></div>';
+      });
+      if (updated !== html) {
+        node.innerHTML = updated;
+        node.dataset.codeFmt = "1";
+      }
+    });
+  }
+  const prevRender = window.renderChat;
+  window.renderChat = function(){
+    if (typeof prevRender === "function") prevRender();
+    formatMsgCodeBoxes();
+  };
+  function upgradeQuickBarDirect(){
+    const bar = document.getElementById("partnerQuickToolsBar");
+    if (!bar || bar.dataset.direct === "1") return;
+    bar.dataset.direct = "1";
+    const directMap = {
+      "🌐 فحص حقيقي للمواقع": ["check_sites", {}],
+      "💰 فحص الدخل": ["get_revenue", {}],
+      "📺 أرقام يوتيوب": ["get_data", {name: "yt_stats"}],
+      "⚡ فحص التشغيلات": ["list_workflows", {}],
+      "💹 أسعار الكريبتو": ["crypto_prices", {coins: "bitcoin,ethereum,solana"}],
+      "🔥 ترندات + SaaS": ["tech_trends", {}],
+      "📝 خطة المشروع": ["get_data", {name: "plan"}]
+    };
+    bar.querySelectorAll("button").forEach(function(btn){
+      const label = btn.textContent.trim();
+      if (!directMap[label]) return;
+      btn.onclick = async function(){
+        const pair = directMap[label];
+        if (!window.PARTNER_TOOLS || !window.PARTNER_TOOLS[pair[0]]) return;
+        const oldTxt = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "⏳ جاري...";
+        try {
+          const res = await window.PARTNER_TOOLS[pair[0]](pair[1]);
+          const out = res.ok ? res.output : ("ERROR: " + res.error);
+          const hist = getChat();
+          hist.push({role: "user", content: label});
+          hist.push({role: "assistant", content: "بيانات مباشرة من المصدر (" + pair[0] + "):\n```json\n" + out + "\n```"});
+          saveChat(hist);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = oldTxt;
+        }
+      };
+    });
+  }
+  setTimeout(function(){ formatMsgCodeBoxes(); upgradeQuickBarDirect(); }, 1000);
+  setTimeout(function(){ upgradeQuickBarDirect(); }, 1800);
+})();
 </script></body>
 </html>
