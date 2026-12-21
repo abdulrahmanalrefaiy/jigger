@@ -1164,12 +1164,16 @@ window.fmtBeirutTime = function(ts) {
   }, 700);
 })();
 </script>
-<!-- PARTNER_TOOLS_V1 -->
+<!-- PARTNER_TOOLS_V2 -->
 <script>
 (function(){
   const REPO_NAME = (typeof REPO !== "undefined" && REPO) ? REPO : "abdulrahmanalrefaiy/jigger";
   const SECRET_RE = /(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|gsk_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{30,})/;
-  const READ_TOOLS = new Set(["list_files", "read_file", "list_workflows", "get_data", "check_sites"]);
+  const READ_TOOLS = new Set([
+    "list_files", "read_file", "search_in_file", "list_workflows",
+    "get_data", "check_sites", "crypto_prices", "tech_trends",
+    "github_search", "fetch_url"
+  ]);
 
   function ghHeaders(extra){
     const pat = (localStorage.getItem("barmx_gh_pat") || "").trim();
@@ -1193,6 +1197,16 @@ window.fmtBeirutTime = function(ts) {
     const s = String(t || "");
     return s.length > maxLen ? s.slice(0, maxLen) + "\n...(truncated)" : s;
   }
+  async function fetchFullRepoFile(fp){
+    const clean = String(fp || "").replace(/^\/+/, "");
+    const rawR = await fetch("https://raw.githubusercontent.com/" + REPO_NAME + "/main/" + clean + "?t=" + Date.now());
+    if (rawR.ok) return {ok: true, text: await rawR.text()};
+    const apiUrl = "https://api.github.com/repos/" + REPO_NAME + "/contents/" + encodeURIComponent(clean).replace(/%2F/g, "/");
+    const r = await fetch(apiUrl, {headers: ghHeaders()});
+    if (!r.ok) return {ok: false, error: "File read HTTP " + r.status};
+    const d = await r.json();
+    return {ok: true, text: b64DecodeUtf8(d.content || "")};
+  }
 
   window.PARTNER_TOOLS = {
     async list_files(args){
@@ -1207,13 +1221,36 @@ window.fmtBeirutTime = function(ts) {
     async read_file(args){
       const fp = String((args && args.path) || "").replace(/^\/+/, "");
       if (!fp) return {ok: false, error: "Missing path"};
-      const maxLen = Math.min(Number((args && args.max_chars) || 1400), 2000);
-      let r = await fetch("https://raw.githubusercontent.com/" + REPO_NAME + "/main/" + fp + "?t=" + Date.now());
-      if (r.ok) return {ok: true, output: trimText(await r.text(), maxLen)};
-      r = await fetch("https://api.github.com/repos/" + REPO_NAME + "/contents/" + encodeURIComponent(fp).replace(/%2F/g, "/"), {headers: ghHeaders()});
-      if (!r.ok) return {ok: false, error: "File read HTTP " + r.status};
-      const d = await r.json();
-      return {ok: true, output: trimText(b64DecodeUtf8(d.content || ""), maxLen)};
+      const got = await fetchFullRepoFile(fp);
+      if (!got.ok) return got;
+      const lines = got.text.split("\n");
+      const sLine = Number(args && args.start_line) || 0;
+      const eLine = Number(args && args.end_line) || 0;
+      const maxLen = Math.min(Number((args && args.max_chars) || 1400), 2200);
+      if (sLine > 0 || eLine > 0) {
+        const a = Math.max(1, sLine || 1);
+        const b = Math.min(lines.length, eLine || (a + 60));
+        const slice = lines.slice(a - 1, b).map((l, i) => (a + i) + ": " + l).join("\n");
+        return {ok: true, output: `[${fp} lines ${a}-${b} of ${lines.length}]\n` + trimText(slice, maxLen)};
+      }
+      return {ok: true, output: `[${fp} total_lines=${lines.length}]\n` + trimText(got.text, maxLen)};
+    },
+    async search_in_file(args){
+      const fp = String((args && args.path) || "").replace(/^\/+/, "");
+      const q = String((args && args.query) || "").trim();
+      if (!fp || !q) return {ok: false, error: "Missing path or query"};
+      const got = await fetchFullRepoFile(fp);
+      if (!got.ok) return got;
+      const ql = q.toLowerCase();
+      const lines = got.text.split("\n");
+      const hits = [];
+      for (let i = 0; i < lines.length; i++) {
+        if (lines[i].toLowerCase().includes(ql)) {
+          hits.push((i + 1) + ": " + lines[i].trim().slice(0, 140));
+          if (hits.length >= 18) break;
+        }
+      }
+      return {ok: true, output: hits.length ? hits.join("\n") : ("No matches for: " + q)};
     },
     async get_data(args){
       const map = {
@@ -1241,6 +1278,42 @@ window.fmtBeirutTime = function(ts) {
         catch (e) { return u + " -> error: " + e.message; }
       }));
       return {ok: true, output: res.join("\n")};
+    },
+    async crypto_prices(args){
+      const coins = String((args && args.coins) || "bitcoin,ethereum,solana,tether").replace(/\s+/g, "");
+      const r = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=" + encodeURIComponent(coins) + "&vs_currencies=usd&include_24hr_change=true");
+      if (!r.ok) return {ok: false, error: "CoinGecko HTTP " + r.status};
+      const d = await r.json();
+      const lines = Object.keys(d).map(k => {
+        const ch = (d[k].usd_24h_change !== undefined) ? d[k].usd_24h_change.toFixed(2) + "%" : "-";
+        return `${k}: $${d[k].usd} (24h: ${ch})`;
+      });
+      return {ok: true, output: lines.join("\n") || "No price data"};
+    },
+    async tech_trends(){
+      const r = await fetch("https://hacker-news.firebaseio.com/v0/topstories.json");
+      if (!r.ok) return {ok: false, error: "HN HTTP " + r.status};
+      const ids = (await r.json()).slice(0, 8);
+      const items = await Promise.all(ids.map(id => fetch(`https://hacker-news.firebaseio.com/v0/item/${id}.json`).then(x => x.json()).catch(() => null)));
+      return {ok: true, output: items.filter(Boolean).map(it => `- ${it.title} (${it.score || 0} pts)`).join("\n")};
+    },
+    async github_search(args){
+      const q = String((args && args.query) || "").trim();
+      if (!q) return {ok: false, error: "Missing query"};
+      const r = await fetch("https://api.github.com/search/repositories?q=" + encodeURIComponent(q) + "&sort=stars&per_page=6", {headers: {"Accept": "application/vnd.github+json"}});
+      if (!r.ok) return {ok: false, error: "GitHub Search HTTP " + r.status};
+      const d = await r.json();
+      const lines = (d.items || []).map(it => `- ${it.full_name} (★${it.stargazers_count}): ${String(it.description || "").slice(0, 90)}`);
+      return {ok: true, output: lines.join("\n") || "No repos found"};
+    },
+    async fetch_url(args){
+      const u = String((args && args.url) || "").trim();
+      if (!/^https:\/\//i.test(u)) return {ok: false, error: "HTTPS URLs only"};
+      try {
+        const r = await fetch(u);
+        if (!r.ok) return {ok: false, error: "Fetch HTTP " + r.status};
+        return {ok: true, output: trimText(await r.text(), 1000)};
+      } catch (e) { return {ok: false, error: "Fetch blocked/CORS: " + e.message}; }
     },
     async run_workflow(args){
       const pat = (localStorage.getItem("barmx_gh_pat") || "").trim();
@@ -1275,11 +1348,24 @@ window.fmtBeirutTime = function(ts) {
       if (fp === "PARTNER_PLAN.md") window.PARTNER_PLAN_TEXT = content;
       return {ok: true, output: "Updated " + fp + " (commit " + ((d.commit && d.commit.sha) || "").slice(0, 7) + ")"};
     },
+    async replace_in_file(args){
+      const fp = String((args && args.path) || "").replace(/^\/+/, "");
+      const oldT = String((args && args.old_text) || "");
+      const newT = String((args && args.new_text) || "");
+      const msg = String((args && args.message) || ("fix(partner): surgical edit in " + fp));
+      if (!fp || !oldT) return {ok: false, error: "Missing path or old_text"};
+      if (SECRET_RE.test(newT)) return {ok: false, error: "Blocked: potential secret detected in new_text"};
+      const got = await fetchFullRepoFile(fp);
+      if (!got.ok) return got;
+      const parts = got.text.split(oldT);
+      if (parts.length !== 2) return {ok: false, error: "Safe-edit aborted: old_text matched " + (parts.length - 1) + " times (must be exactly 1)"};
+      return window.PARTNER_TOOLS.write_file({path: fp, content: parts[0] + newT + parts[1], message: msg});
+    },
     async append_plan(args){
       const addition = String((args && args.text) || "").trim();
       if (!addition) return {ok: false, error: "Missing text"};
-      const cur = await window.PARTNER_TOOLS.read_file({path: "PARTNER_PLAN.md", max_chars: 20000});
-      const existing = cur.ok ? cur.output.replace(/\n\.\.\.\(truncated\)$/, "") : "# PARTNER_PLAN\n";
+      const got = await fetchFullRepoFile("PARTNER_PLAN.md");
+      const existing = got.ok ? got.text : "# PARTNER_PLAN\n";
       const stamp = new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC";
       return window.PARTNER_TOOLS.write_file({
         path: "PARTNER_PLAN.md",
@@ -1311,14 +1397,16 @@ window.fmtBeirutTime = function(ts) {
     const hasPat = !!(localStorage.getItem("barmx_gh_pat") || "").trim();
     return base + "\n" + [
       "",
-      "=== أدوات المشروع المباشرة (GitHub + Live Data) ===",
-      "GitHub PAT: " + (hasPat ? "connected" : "missing (read-only public tools work)"),
-      "عندما تحتاج فحص ملف حقيقي أو أرقام أو تشغيل ووركفلو أو تحديث PARTNER_PLAN.md، أخرج بلوك واحد فقط بهذا الشكل:",
+      "=== دورك الكامل (Multi-Domain Executive AI) ===",
+      "أنت خبير برمجة وSaaS ومالي وضيافة وكريبتو وجيمينج وسياسات منصات، ولاؤك الكامل لنجاح مشاريع المالك بأقل تكلفة وأعلى عائد حقيقي.",
+      "قاعدة التعديل الآمن: قبل أي تعديل على ملف، افحصه بـ search_in_file أو read_file (مع start_line/end_line للملفات الكبيرة)، وفضّل replace_in_file على write_file الكامل، ولا تخترع أرقام أو تعديلات عشوائية.",
+      "GitHub PAT: " + (hasPat ? "connected" : "missing (read & market tools work)"),
+      "لاستدعاء أداة أخرج بلوك واحد فقط:",
       "```barmx-tool",
-      '{"tool":"read_file","path":"data/yt_stats.json"}',
+      '{"tool":"search_in_file","path":"admin.html","query":"ytStats"}',
       "```",
-      "الأدوات: list_files {path}, read_file {path}, get_data {name: yt_stats|ready_films|ready_videos|content_queue|plan|channels}, list_workflows {}, check_sites {}, append_plan {text}, write_file {path,content,message}, run_workflow {workflow,inputs}.",
-      "قاعدة: لا تخمّن محتوى ملف أو رقم قبل استدعاء الأداة وقراءة النتيجة."
+      "أدوات القراءة التلقائية: list_files {path}, read_file {path,start_line,end_line}, search_in_file {path,query}, get_data {name: yt_stats|ready_films|ready_videos|content_queue|plan|channels}, list_workflows {}, check_sites {}, crypto_prices {coins}, tech_trends {}, github_search {query}, fetch_url {url}.",
+      "أدوات التنفيذ (تطلب اعتماد المستخدم): append_plan {text}, replace_in_file {path,old_text,new_text,message}, write_file {path,content,message}, run_workflow {workflow,inputs}."
     ].join("\n");
   };
 
@@ -1335,9 +1423,9 @@ window.fmtBeirutTime = function(ts) {
 
   function renderToolWriteCard(obj){
     const encoded = encodeURIComponent(JSON.stringify(obj));
-    const preview = trimText(JSON.stringify(obj, null, 2), 320);
+    const preview = trimText(JSON.stringify(obj, null, 2), 420);
     return '<div style="margin-top:8px;padding:10px;border:1px solid #334155;border-radius:10px;background:#0b1220;direction:ltr;text-align:left">' +
-      '<div style="font-size:.76rem;color:#38bdf8;margin-bottom:4px">🛠 Tool Request: ' + esc(obj.tool) + '</div>' +
+      '<div style="font-size:.76rem;color:#38bdf8;margin-bottom:4px">🛠 Tool Request (Safe Gate): ' + esc(obj.tool) + '</div>' +
       '<pre style="margin:0 0 8px 0;white-space:pre-wrap;font-size:.72rem;color:#cbd5e1">' + esc(preview) + '</pre>' +
       '<button type="button" class="btn sm" data-tool-json="' + encoded + '" onclick="execPendingToolCard(this)">✅ اعتماد وتنفيذ الأداة</button>' +
       '<div class="tool-card-out" style="margin-top:6px;font-size:.75rem;color:#a7f3d0;white-space:pre-wrap"></div></div>';
@@ -1386,7 +1474,7 @@ window.fmtBeirutTime = function(ts) {
       let loopMsgs = [{role: "system", content: window.buildSystemPrompt()}].concat(
         hist.slice(-4).map(m => ({role: m.role, content: String(m.content || "").slice(0, 600)}))
       );
-      for (let step = 0; step < 3; step++) {
+      for (let step = 0; step < 4; step++) {
         const raw = await callModel(loopMsgs);
         const toolReq = parseToolBlock(raw);
         if (!toolReq) {
@@ -1396,16 +1484,16 @@ window.fmtBeirutTime = function(ts) {
           return;
         }
         const toolName = toolReq.obj.tool;
-        if (READ_TOOLS.has(toolName) && step < 2) {
+        if (READ_TOOLS.has(toolName) && step < 3) {
           const res = await window.PARTNER_TOOLS[toolName](toolReq.obj);
           const summary = res.ok ? trimText(res.output, 900) : ("ERROR: " + res.error);
           loopMsgs.push({role: "assistant", content: (toolReq.clean ? toolReq.clean + "\n" : "") + "```barmx-tool\n" + JSON.stringify(toolReq.obj) + "\n```"});
-          loopMsgs.push({role: "user", content: "[TOOL RESULT: " + toolName + "]\n" + summary + "\nأجب المستخدم الآن بناءً على هذه البيانات الحقيقية فقط وبإيجاز."});
+          loopMsgs.push({role: "user", content: "[TOOL RESULT: " + toolName + "]\n" + summary + "\nاستكمل بأداة أخرى إذا لزم أو أجب المستخدم بإيجاز وبأرقام حقيقية فقط."});
           continue;
         }
         hist.push({
           role: "assistant",
-          content: toolReq.clean || ("جهّزت لك طلب أداة: " + toolName + " — اضغط اعتماد وتنفيذ إذا موافق."),
+          content: toolReq.clean || ("جهّزت لك طلب تعديل/تنفيذ آمن: " + toolName + " — راجعه واضغط اعتماد وتنفيذ إذا موافق."),
           toolCard: toolReq.obj
         });
         saveChat(hist);
@@ -1419,16 +1507,20 @@ window.fmtBeirutTime = function(ts) {
 
   setTimeout(function(){
     const inp = document.getElementById("chatInput");
-    if (!inp || document.getElementById("partnerQuickToolsBar")) return;
+    if (!inp) return;
+    const oldBar = document.getElementById("partnerQuickToolsBar");
+    if (oldBar) oldBar.remove();
     const bar = document.createElement("div");
     bar.id = "partnerQuickToolsBar";
     bar.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;";
     [
-      ["📂 ملفات الريبو", "استخدم أداة list_files على الجذر واعطني ملخص الملفات الفعلية"],
-      ["📺 أرقام يوتيوب", "استخدم أداة get_data بالاسم yt_stats واعرض لي المشاهدات الحالية"],
-      ["🎬 الأفلام الجاهزة", "استخدم أداة get_data بالاسم ready_films ولخّص حالة آخر فيلم"],
-      ["⚡ التشغيلات", "استخدم أداة list_workflows وحدد إذا في تشغيل فاشل يحتاج إصلاح"],
-      ["📝 خطة المشروع", "استخدم أداة get_data بالاسم plan وراجع أولوياتنا الحالية"]
+      ["📂 ملفات الريبو", "استخدم list_files على الجذر واعطني ملخص الملفات الفعلية"],
+      ["📺 أرقام يوتيوب", "استخدم get_data بالاسم yt_stats واعرض المشاهدات الحالية"],
+      ["🎬 الأفلام الجاهزة", "استخدم get_data بالاسم ready_films ولخّص آخر فيلم"],
+      ["⚡ التشغيلات", "استخدم list_workflows وحدد أي تشغيل فاشل يحتاج إصلاح"],
+      ["📝 خطة المشروع", "استخدم get_data بالاسم plan وراجع أولوياتنا الحالية"],
+      ["💹 أسعار الكريبتو", "استخدم crypto_prices لـ bitcoin,ethereum,solana واعطني الأسعار الحية"],
+      ["🔥 ترندات التقنية", "استخدم tech_trends واقترح فكرة SaaS نقدر نبنيها باسم BarMX"]
     ].forEach(([label, promptText]) => {
       const b = document.createElement("button");
       b.type = "button"; b.className = "btn sm secondary"; b.textContent = label;
