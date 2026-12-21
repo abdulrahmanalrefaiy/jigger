@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-20 12:46 UTC",
+  "updated_at": "2026-12-21 16:00 UTC",
   "window_days": 350,
   "channels": [
     {
@@ -7,9 +7,9 @@
       "channel_id": "UCvZvZ1DbkS7L9rF2RiFEc4A",
       "title": "أثر",
       "subscribers": 0,
-      "total_views": 979,
-      "video_count_350d": 43,
-      "views_350d": 979,
+      "total_views": 991,
+      "video_count_350d": 45,
+      "views_350d": 991,
       "videos": [
         {
           "id": "DE2hQzKPJ5M",
@@ -22,7 +22,7 @@
           "id": "7wLl2BJuSms",
           "title": "أثر \" عشتار ــ نزول الحب إلى العالم السفلي \" قصص قبل النوم",
           "published_at": "",
-          "views": 286,
+          "views": 287,
           "likes": 0
         },
         {
@@ -50,7 +50,7 @@
           "id": "wmZwpx1WqbM",
           "title": "الرجل الذي خاف من كل شيء... فكتب ما لم يجرؤ أحد على قوله | حكاية كافكا لنوم عميق",
           "published_at": "",
-          "views": 18,
+          "views": 19,
           "likes": 0
         },
         {
@@ -61,15 +61,15 @@
           "likes": 0
         },
         {
-          "id": "sPT67LzbaxM",
-          "title": "قصة سارة الفاطمية في معركة القادسية | أثر",
+          "id": "LT4kQsXhLO0",
+          "title": "الرجل الذي خاف من كل شيء... فكتب ما لم يجرؤ أحد على قوله | حكاية كافكا لنوم عميق",
           "published_at": "",
-          "views": 9,
+          "views": 11,
           "likes": 0
         },
         {
-          "id": "LT4kQsXhLO0",
-          "title": "الرجل الذي خاف من كل شيء... فكتب ما لم يجرؤ أحد على قوله | حكاية كافكا لنوم عميق",
+          "id": "sPT67LzbaxM",
+          "title": "قصة سارة الفاطمية في معركة القادسية | أثر",
           "published_at": "",
           "views": 9,
           "likes": 0
@@ -84,8 +84,22 @@
       ],
       "weak_videos": [
         {
+          "id": "gLguK1YiZOc",
+          "title": "زرينا وفجر القادسية: حكاية شجاعة قبل النوم | أثر",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
           "id": "M7Pw9kZxfGY",
           "title": "أبو بكر الرازي وذكاء اختيار مستشفى بغداد: حكاية الهواء النقي | أثر",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "DFi-2u-Q1yA",
+          "title": "أنمي تاريخي عن الفاتح علي بن أبي طالب وشق طريقه عبر صحراء | أثر #Shorts",
           "published_at": "",
           "views": 0,
           "likes": 0
@@ -103,20 +117,6 @@
           "published_at": "",
           "views": 0,
           "likes": 0
-        },
-        {
-          "id": "CjGvcCzhVvQ",
-          "title": "سفن الخشب فوق الجبال: لحظة غيرت تاريخ القسطنطينية | أثر #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
-        },
-        {
-          "id": "r-LdhLAygeo",
-          "title": "زينب بن علي وتدبيرها للمعسكر في معركة الجمل | أثر #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
         }
       ],
       "key": "athar",
@@ -130,9 +130,16 @@
       "title": "gigger app",
       "subscribers": 0,
       "total_views": 0,
-      "video_count_350d": 16,
+      "video_count_350d": 17,
       "views_350d": 0,
       "videos": [
+        {
+          "id": "KB0Ce7mcw1E",
+          "title": "5‑Sec Keg Tap Calibration Saves $120 Weekly #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
         {
           "id": "Sjp_n7NdPSE",
           "title": "Jigger Speed Beats Free‑Pour: Cut Ticket Time & Waste #Shorts",
@@ -195,16 +202,16 @@
           "published_at": "",
           "views": 0,
           "likes": 0
-        },
-        {
-          "id": "yvibxVDy57U",
-          "title": "60‑Sec Pre‑Shift Check Saves Friday Night 86s #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
         }
       ],
       "weak_videos": [
+        {
+          "id": "KB0Ce7mcw1E",
+          "title": "5‑Sec Keg Tap Calibration Saves $120 Weekly #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
         {
           "id": "Sjp_n7NdPSE",
           "title": "Jigger Speed Beats Free‑Pour: Cut Ticket Time & Waste #Shorts",
@@ -232,13 +239,6 @@
           "published_at": "",
           "views": 0,
           "likes": 0
-        },
-        {
-          "id": "kw8mo1q9GTA",
-          "title": "3 Must‑Check Numbers Before 2 AM Lockup #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
         }
       ],
       "key": "barmx",
@@ -252,9 +252,23 @@
       "title": "ai gaming",
       "subscribers": 0,
       "total_views": 0,
-      "video_count_350d": 14,
+      "video_count_350d": 16,
       "views_350d": 0,
       "videos": [
+        {
+          "id": "83Kxb-2gWpQ",
+          "title": "Hidden Zelda Boss Only Appears When It Rains #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "IGWLIexANrI",
+          "title": "Apex Legends Secret NPC Grants Mythic Skin? #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
         {
           "id": "4QJnN5hV0sk",
           "title": "Fortnite Secret NPC Dialogue Unlocks Hidden Ending #Shorts",
@@ -310,23 +324,23 @@
           "published_at": "",
           "views": 0,
           "likes": 0
-        },
-        {
-          "id": "SYVMUwQNpJs",
-          "title": "Audio Crashes = Speedrun Cheats? #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
-        },
-        {
-          "id": "bIjyKwmbCls",
-          "title": "One Line Code Turned NPC Into Godlike Boss #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
         }
       ],
       "weak_videos": [
+        {
+          "id": "83Kxb-2gWpQ",
+          "title": "Hidden Zelda Boss Only Appears When It Rains #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "IGWLIexANrI",
+          "title": "Apex Legends Secret NPC Grants Mythic Skin? #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
         {
           "id": "4QJnN5hV0sk",
           "title": "Fortnite Secret NPC Dialogue Unlocks Hidden Ending #Shorts",
@@ -344,20 +358,6 @@
         {
           "id": "UFnTpUJ3u2I",
           "title": "Stardew Quantum Duplication: Clone Crops Instantly #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
-        },
-        {
-          "id": "Sy2ipekv9L0",
-          "title": "Solo Indie Dev Beats Billion‑Dollar Studios on Steam! #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
-        },
-        {
-          "id": "YW29FMrNjsc",
-          "title": "Why PS2 Games Feel Smoother Than New Releases #Shorts",
           "published_at": "",
           "views": 0,
           "likes": 0
