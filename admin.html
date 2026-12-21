@@ -1074,5 +1074,15 @@ async function loadDirectHubVideos(){
 }
 setTimeout(loadDirectHubVideos, 500);
 </script>
+<!-- PARTNER_PLAN_LOADER -->
+<script>
+window.PARTNER_PLAN_TEXT = "";
+(async () => {
+  try {
+    const r = await fetch("./PARTNER_PLAN.md?t=" + Date.now());
+    if (r.ok) window.PARTNER_PLAN_TEXT = await r.text();
+  } catch {}
+})();
+</script>
 </body>
 </html>
