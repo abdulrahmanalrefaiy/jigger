@@ -1,17 +1,17 @@
 {
   "conversion_ideas": [
-    "Implement a 'Live Cost Leak' exit-intent modal that triggers after 45 seconds of interaction; it calculates the user's potential monthly savings based on the interactive calculator inputs and offers a 50% discount on the $29 audit if they complete checkout within the next 10 minutes, creating urgency.",
-    "Launch a 'Founding 5' exclusive WhatsApp group for the first 5 bars to book the $49 Full Bar Setup; provide them with direct access to the founder for 30 days of priority support and a free 3-month Pro subscription, leveraging the 'Limited Onboarding Offer' to secure immediate cash flow and testimonials.",
-    "Deploy a 'Proof of Precision' email sequence to all free demo users who have performed at least 3 pours in the sandbox; send a personalized PDF report showing their simulated 'zero-drift' accuracy vs. standard floating-point errors, ending with a direct link to upgrade to Pro for $20/month to unlock cloud sync."
+    "Run a 48‑hour “Zero‑Drift Challenge” where bar owners upload their top‑2 recipes, receive an instant AI‑generated waste report, and are offered a $5 coupon for the first month of Pro if they upgrade before the deadline.",
+    "Create a live‑timer widget on the homepage that shows real‑time estimated profit loss for the visitor’s average daily pours; when the timer hits a $500 loss threshold, pop a “Lock‑in your savings now” banner linking directly to the $29 24‑Hour Menu Cost Audit checkout.",
+    "Partner with a local bar supply distributor to bundle a free JIGGER QR‑code sticker on their invoices; scanning the code opens a pre‑filled “Get your 2‑drink audit” form and routes the user to a one‑click checkout for the $29 audit, with the distributor receiving a referral fee."
   ],
   "reel_ideas": [
-    "Hook: 'Stop guessing your pour cost.' Visual: A bartender pours a drink, then the screen splits—left side shows a blurry spreadsheet with red error cells, right side shows JIGGER’s clean integer-scaled deduction of 45ml. Text overlay: 'Zero drift. Real profit.' CTA: 'Check your 2 top sellers free.'",
-    "Hook: 'Your bar is losing $950/mo to overpours.' Visual: Fast-paced montage of a bottle level dropping in JIGGER, triggering a red 'Low Par' alert, followed by a one-tap WhatsApp export. Text overlay: 'Catch leaks before Friday rush.' CTA: 'Free 10-min audit link in bio.'",
-    "Hook: 'Why your spreadsheet fails at 2 AM.' Visual: A tired manager struggling with a desktop laptop in a dark bar, contrasted with a smooth thumb-tap on a mobile PWA interface showing instant margin updates. Text overlay: 'Built for shifts, not spreadsheets.' CTA: 'Try the live demo now.'"
+    "Hook: \"Every 45ml pour could be stealing $1.44 from you.\" Visual: Quick split‑screen of a bottle level dropping vs. a flashing $1.44 loss counter, then JIGGER auto‑deducting the exact cost. CTA: \"Watch your profit rise – try the live demo now.\"",
+    "Hook: \"Spreadsheets crash at 2 am – your bar shouldn’t.\" Visual: Dark bar, manager squinting at a spreadsheet, then a bright mobile screen with JIGGER’s instant margin % update. CTA: \"Shift‑speed precision in 15 seconds – start free.\"",
+    "Hook: \"What if you could see waste before the weekend rush?\" Visual: Countdown to Friday, JIGGER alerts a low‑par bottle, one‑tap WhatsApp export, and a smiling bartender serving a full glass. CTA: \"Get the free 2‑drink audit and stop the leak.\""
   ],
-  "offer_angle": "Expose the hidden margin leaks in your top two best-sellers with a free 10-minute audit, then upgrade to the $29 24-Hour Menu Cost Audit to see exactly how much you’re losing across your entire bar.",
-  "next_code_task": "Update the 'Bar Waste Loss Calculator' in index.html to persist the user's slider inputs (Drinks Sold, Avg Cost, Waste %) to localStorage and display a dynamic 'Your Current Monthly Loss' badge in the sticky header, ensuring that the personalized loss amount remains visible as the user scrolls down to the pricing table to reduce decision friction.",
-  "ai_source": "groq:qwen/qwen3.8-27b",
-  "updated_at": "2026-12-21T04:47:55.397006+00:00",
+  "offer_angle": "Get a free 2‑drink margin check now and instantly unlock a $29 24‑Hour Menu Cost Audit to reveal hidden profit leaks.",
+  "next_code_task": "Add a sticky, dismissible banner at the top of index.html that reads \"Free 2‑Drink Margin Check – Click to start\" and links directly to the audit sign‑up form, using minimal JavaScript to remember dismissal in localStorage.",
+  "ai_source": "groq:openai/gpt-oss-120b",
+  "updated_at": "2026-12-21T17:20:48.216163+00:00",
   "source_url": "https://barmx.com"
 }
