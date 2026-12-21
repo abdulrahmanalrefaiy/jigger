@@ -1090,5 +1090,81 @@ window.fmtBeirutTime = function(ts) {
   } catch { return String(ts || ""); }
 };
 </script>
+<!-- YT_TOTALS_V1 -->
+<script>
+(function(){
+  var DEFAULTS = {
+    athar: "UCvZvZ1DbkS7L9rF2RiFEc4A",
+    barmx: "UCnRFomCfGaUZC37W98h6ouw",
+    gaming: "UCZcRKiIJDu33JlY2_sBYWDA"
+  };
+  function fillDefaults(){
+    var a = document.getElementById("ytChAthar");
+    var b = document.getElementById("ytChBarmx");
+    var g = document.getElementById("ytChGaming");
+    if(a && !a.value) a.value = DEFAULTS.athar;
+    if(b && !b.value) b.value = DEFAULTS.barmx;
+    if(g && !g.value) g.value = DEFAULTS.gaming;
+  }
+  window.showYtTotalsAndRevenue = async function(){
+    var box = document.getElementById("ytTotalsBox");
+    if(!box) return;
+    var rpmEl = document.getElementById("ytRpmInput");
+    var rpm = Number((rpmEl && rpmEl.value) ? rpmEl.value : 1.5);
+    box.innerHTML = "جاري قراءة أرقام القنوات...";
+    try {
+      var ts = new Date().getTime();
+      var res = await fetch("./data/yt_stats.json?t=" + ts);
+      if(!res.ok) throw new Error("تعذر قراءة data/yt_stats.json");
+      var data = await res.json();
+      var channels = data.channels || [];
+      var sumViews = 0;
+      var sumVids = 0;
+      var htmlRows = "";
+      for(var i = 0; i < channels.length; i++){
+        var item = channels[i];
+        var vw = Number(item.views_350d || item["total_views"] || 0);
+        var vc = Number(item["video_count_350d"] || (item.videos || []).length || 0);
+        sumViews += vw;
+        sumVids += vc;
+        var estCh = ((vw / 1000) * rpm).toFixed(2);
+        var label = item.title || item.key || "channel";
+        htmlRows += '<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid rgba(148,163,184,0.18)">';
+        htmlRows += '<span><strong>' + label + '</strong> (' + vc + ' فيديو)</span>';
+        htmlRows += '<span>' + vw.toLocaleString() + ' مشاهدة · ~$' + estCh + '</span></div>';
+      }
+      var totalEst = ((sumViews / 1000) * rpm).toFixed(2);
+      var days = data.window_days || 350;
+      var upd = data.updated_at || "غير متوفر";
+      box.innerHTML =
+        '<div style="margin-bottom:8px;color:#38bdf8;font-weight:700">' +
+        'الإجمالي (آخر ' + days + ' يوم): ' + sumViews.toLocaleString() + ' مشاهدة · ' +
+        sumVids + ' فيديو · تقدير AdSense: ~$' + totalEst + ' (RPM $' + rpm + ')</div>' +
+        htmlRows +
+        '<small style="display:block;margin-top:6px;color:#94a3b8">' +
+        'آخر تحديث: ' + upd + ' — الأرباح تقديرية فقط بعد تفعيل AdSense.</small>';
+    } catch(err) {
+      box.textContent = "خطأ: " + err.message;
+    }
+  };
+  setTimeout(function(){
+    fillDefaults();
+    var grid = document.getElementById("ytStatsGrid");
+    if(grid && !document.getElementById("ytTotalsPanel")){
+      var el = document.createElement("div");
+      el.setAttribute("id", "ytTotalsPanel");
+      el.style.cssText = "margin-top:14px;padding:14px;border:1px solid #334155;border-radius:12px;background:#0f172a;";
+      el.innerHTML =
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">' +
+        '<button type="button" class="btn sm" onclick="showYtTotalsAndRevenue()">📊 عرض إجمالي المشاهدات والأرباح المقدرة</button>' +
+        '<label style="font-size:0.82rem;color:#94a3b8">RPM ($/1000 مشاهدة): ' +
+        '<input id="ytRpmInput" type="number" step="0.25" value="1.5" style="width:72px;margin-right:4px" /></label></div>' +
+        '<div id="ytTotalsBox" style="font-size:0.86rem"></div>';
+      grid.parentNode.insertBefore(el, grid.nextSibling);
+      window.showYtTotalsAndRevenue();
+    }
+  }, 700);
+})();
+</script>
 </body>
 </html>
