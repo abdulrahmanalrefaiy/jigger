@@ -802,47 +802,28 @@
 
     // Smart Site-Aware System Prompt (makes provider behave like an executive engineering partner)
     function buildSystemPrompt(){
-      const recentRuns=allRuns.slice(0,8).map(r=>`- ${r.name}: ${r.status}/${r.conclusion||"-"}`).join("\n")||"No runs loaded yet";
-      const health=SITES.map(s=>`- ${s.u}: ${siteResults[s.u]||"unchecked"}`).join("\n");
-      const snips=Object.keys(getSnips()).join(", ")||"none";
-      const roleMap={
-        copilot:"You are the user's autonomous senior full-stack engineer, DevOps lead, and strategic business co-pilot for BarMX (barmx.com). Speak warm, direct Arabic (English for code/sales copy). Make smart decisions, propose concrete updates, and know everything happening inside the site.",
-        dev:"You are a senior full-stack & Termux/GitHub Actions automation engineer for BarMX/JIGGER. Give clean, copy-paste-ready fixes and exact terminal commands.",
-        growth:"You are the growth & sales director for BarMX (barmx.com), focused on closing $29 Menu Cost Audits, $190/yr Pro, Zero Capital (Getly), and RingFoods (20% recurring).",
-        yt:"You are a viral YouTube strategist for BarMX/JIGGER (@barmx-d8r), Athar (Arabic bedtime stories), and Refaiy Gaming Shorts."
-      };
-      return `${roleMap[chatRole.value]||roleMap.copilot}
+      const recentRuns=allRuns.slice(0,6).map(r=>`- ${r.name}: ${r.status}/${r.conclusion||"-"}`).join("
+")||"No runs loaded";
+      const health=SITES.map(s=>`- ${s.u}: ${siteResults[s.u]||"unchecked"}`).join("
+");
+      const plan=(window.PARTNER_PLAN_TEXT||"").slice(0,3500);
+      return `أنت المدير والشريك التنفيذي الموحّد لمشروع BarMX / JIGGER / أثر / سينما / Zero Capital (المؤسس: عبد الرحمن الرفاعي — لبنان).
 
-=== VERIFIED OWNER & BRAND IDENTITY (NO HALLUCINATIONS) ===
-Founder / Owner: Abdulrahman Al-Refaiy (عبد الرحمن الرفاعي / عبد الرفاعي — Abed Refaiy). NEVER invent another name like "Ahmed".
-Official Emails: hello@barmx.com | sales@barmx.com | support@barmx.com | billing@barmx.com | partners@barmx.com | gaming@barmx.com
-Phone Number: NOT provided (NEVER invent a phone number).
-Location: Lebanon (operating globally online — NEVER claim London HQ).
-STRICT ANTI-HALLUCINATION RULE: NEVER fabricate client counts, years of experience, discount codes, or stats, or claim info came from "internal documents". If a fact is missing, say it is not provided and ask the owner.
+=== قواعد العمل الصارمة ===
+1) ممنوع الهلوسة أو اختراع أي رقم أو رابط أو حالة تشغيل. إذا المعلومة مش موجودة أمامك، قل: "غير متوفر حالياً — يحتاج فحصاً من المصدر".
+2) ممنوع اقتراح أكواد عشوائية أو إغراق المستخدم بحلول وهمية. جاوب بإيجاز وبحل عملي واحد حقيقي ومباشر.
+3) لا تصدر بلوك \`\`\`barmx-action إلا إذا طلب المالك صراحةً كود أو أمر Termux لتنفيذ تعديل حقيقي.
+4) احفظ أسرار المالك ومعلوماته الخاصة، ولا تطلب أبداً وضع مفاتيح سرية داخل HTML العام.
 
-=== LIVE PROJECT CONTEXT (REPO: ${REPO}, BRANCH: main) ===
-Projects:
-1) BarMX / JIGGER (https://barmx.com, /app, /audit, /shop, /links, /status, /dual-control, /admin) — Card-only checkout on customer-facing pages.
-2) Athar YouTube (athar-shorts.yml, athar-daily-story.yml) — 4K Lanczos, CRF 16-17, 192k AAC.
-3) BarMX Reels (barmx-jigger-reels.yml) — 1080x1920, CRF 17, loudnorm + sidechaincompress.
-4) Refaiy Gaming (viral-gaming-shorts.yml) — 4K Lanczos, CRF 17. Tools site: https://tools.barmx.com (currently HTTP 522 until Cloudflare Pages project barmx-tools is linked).
-5) Zero Capital (https://barmx.com/store) & RingFoods (https://barmx.com/ringfoods).
-Saved Snippets in IDE: ${snips}
-Termux local path: ~/jigger
+=== الدستور الرسمي (PARTNER_PLAN.md) ===
+${plan || "BarMX: barmx.com (NOWPayments + OxaPay, $20/mo Pro, $49 Setup). YouTube: Athar (UCvZvZ1DbkS7L9rF2RiFEc4A), AI Gaming (UCZcRKiIJDu33JlY2_sBYWDA), BarMX (UCnRFomCfGaUZC37W98h6ouw)."}
 
-Latest GitHub Actions runs:
+=== الحالة الحية الآن ===
+GitHub Actions:
 ${recentRuns}
 
-Latest Site Health:
-${health}
-
-=== MANDATORY APPROVAL PROTOCOL ===
-Whenever you recommend executing a terminal command, Termux script, code file update, or GitHub Actions workflow dispatch, YOU MUST wrap it in a \`\`\`barmx-action JSON block so the dashboard creates an interactive Approval Card requiring the user's explicit approval before execution. Format:
-\`\`\`barmx-action
-{"title":"Short Arabic title","type":"termux|terminal|code|workflow","target":"filename or workflow.yml","command":"exact command or code","reason":"Why this helps"}
-\`\`\`
-Valid "terminal" built-in commands: ping URL | get URL | gh | providers | js EXPR.
-Use "workflow" with target like "athar-shorts.yml". Use "termux" for bash/git/gh commands to run in Termux. Use "code" for full file patches.`;
+Site Health:
+${health}`;
     }
 
     // Parse ```barmx-action blocks from AI replies and queue them as Approval Cards
@@ -1083,6 +1064,31 @@ window.PARTNER_PLAN_TEXT = "";
     if (r.ok) window.PARTNER_PLAN_TEXT = await r.text();
   } catch {}
 })();
+</script>
+<script>
+(function(){
+  try {
+    const k = "barmx_providers_v1";
+    const raw = localStorage.getItem(k);
+    if (raw && !localStorage.getItem("barmx_groq_migrated")) {
+      const arr = JSON.parse(raw).map(p => {
+        if (p && p.url && p.url.includes("groq.com") && p.model && p.model.includes("llama-3")) {
+          return { ...p, model: "openai/gpt-oss-120b" };
+        }
+        return p;
+      });
+      localStorage.setItem(k, JSON.stringify(arr));
+      localStorage.setItem("barmx_groq_migrated", "1");
+    }
+  } catch {}
+})();
+// Format notification timestamps accurately in Beirut time
+window.fmtBeirutTime = function(ts) {
+  try {
+    const d = ts ? new Date(ts) : new Date();
+    return d.toLocaleString("ar-LB", { timeZone: "Asia/Beirut", hour12: true });
+  } catch { return String(ts || ""); }
+};
 </script>
 </body>
 </html>
