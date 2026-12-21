@@ -1,17 +1,17 @@
 {
   "conversion_ideas": [
-    "Create a micro‑site landing page that embeds the live \"Bar Waste Loss Calculator\" widget; run a 48‑hour paid LinkedIn ad campaign targeting bar managers in the US and UK, directing them to the page where they instantly see their estimated monthly loss and can claim a free 2‑drink margin check plus a $10 credit toward the $29 24‑Hour Audit if they schedule a demo within 24 hours.",
-    "Offer a \"First 3 Bars Free Setup\" program: reach out via email and WhatsApp to the top 50 bars in each major city (using publicly available contact lists), promising a completely free 15‑minute data import and menu load, plus the free 2‑drink margin audit. Require only a brief questionnaire and a short video call; once the bar sees the live savings dashboard, close the $29 audit upsell.",
-    "Partner with a popular beverage distributor to place a QR code on every delivery receipt and on the back of their product sleeves. The QR links to a one‑page form that auto‑populates the bar name (via receipt barcode) and promises a free 2‑drink margin check. Include a countdown timer (72 hours) and a \"Buy Audit Now for $19 (first‑time)\" button to drive urgency."
+    "Launch a 48‑hour “Live Demo Day” webinar for bar managers in major US cities; attendees get a real‑time walkthrough of the sandbox, and the first 5 registrants who schedule a post‑webinar 15‑minute setup receive the $29 24‑Hour Menu Cost Audit for free, creating an immediate paid‑to‑free conversion pipeline.",
+    "Deploy a targeted Google Search ad campaign using high‑intent keywords like “cocktail cost calculator” and “bar waste software”; the ad copy promises a “Free 2‑Drink Margin Check in 10 min” with a CTA that lands on a lightweight landing page featuring an embedded calculator that auto‑generates a personalized audit link, then upsell the $29 audit via an exit‑intent popup offering a 20% discount if purchased within the next hour.",
+    "Create a “Bar Manager Referral Challenge” on a private Slack community for hospitality professionals: existing beta users earn a $25 credit toward their next month’s Pro subscription for every new bar that completes the free audit and upgrades to the $29 audit, with a leaderboard and weekly prize to drive viral sign‑ups."
   ],
   "reel_ideas": [
-    "Hook: \"45 ml of whiskey = $1.44 lost every pour. Watch it vanish… then watch JIGGER add it back to your profit in 3 seconds!\" – quick split‑screen of a glass draining vs. the app showing exact‑math credit.",
-    "Hook: \"Your spreadsheet is leaking profit. 3 taps, zero‑drift, instant margin. See the chaos disappear in 25 seconds!\" – chaotic Excel rows morph into a clean mobile PWA dashboard with a flashing $29 audit badge.",
-    "Hook: \"From blind pours to profit‑powered shifts in under 15 minutes. Load bottles, tap a pour, get a low‑par alert, and watch $570 saved month appear. Free 2‑drink audit, start now!\" – time‑lapse of loading inventory, a single tap pour, alert pop‑up, and a dollar‑saving counter."
+    "Hook: \"Every 45 ml pour steals $1.44 from your bottom line. Watch JIGGER catch that loss in 3 taps!\" – fast cut of a glass being poured, then the app flashing a $1.44 recovery animation, ending with a CTA to claim the free 2‑drink audit.",
+    "Hook: \"Your spreadsheet is a leaky bucket. One tap, zero‑drift, instant profit.\" – chaotic Excel rows explode into droplets that are sucked into the JIGGER mobile UI, showing exact‑math pour cost and a $30‑day savings meter, with upbeat music.",
+    "Hook: \"From blind pours to profit‑powered shifts in under 15 minutes. Load bottles, tap a pour, get a low‑par alert, and watch $570 saved month appear.\" – time‑lapse of loading inventory, a single tap, an alert ping, and a rising dollar counter, closing with “Free 2‑drink audit, start now!”"
   ],
-  "offer_angle": "Get a free 2‑drink margin check now and instantly see how a $29 24‑Hour Menu Cost Audit can turn hidden waste into real profit.",
-  "next_code_task": "Add a sticky, dismissible banner at the top of index.html that reads \"Free 2‑Drink Margin Check – Click to Get Your Instant Audit\" with a CTA button linking to the audit request form, and track clicks via a simple Google Analytics event.",
+  "offer_angle": "Get a free 2‑drink margin check now and see exactly how JIGGER can turn each pour into profit—then upgrade to the $29 24‑Hour Menu Cost Audit for a full waste‑proof audit.",
+  "next_code_task": "Add a sticky, bottom‑right CTA button on index.html that reads “Free 2‑Drink Margin Check” and triggers a slide‑in lead capture form; implement it with a small JavaScript toggle and CSS animation to increase above‑the‑fold conversions today.",
   "ai_source": "groq:openai/gpt-oss-120b",
-  "updated_at": "2026-12-20T19:40:49.178545+00:00",
+  "updated_at": "2026-12-21T02:52:48.914557+00:00",
   "source_url": "https://barmx.com"
 }
