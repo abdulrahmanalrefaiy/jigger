@@ -12,7 +12,7 @@ on:
       minutes:
         description: "Target episode length in minutes (10 to 30)"
         required: false
-        default: "15"
+        default: "60"
       res:
         description: "Output resolution (1080 recommended)"
         required: false
@@ -28,7 +28,7 @@ permissions:
 jobs:
   produce-film:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -67,7 +67,7 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          python3 films/scripts/episode_writer.py             --topic "${{ steps.pick.outputs.topic }}"             --minutes "${{ github.event.inputs.minutes || '15' }}"             --out films/data/current_episode.json
+          python3 films/scripts/episode_writer.py             --topic "${{ steps.pick.outputs.topic }}"             --minutes "${{ github.event.inputs.minutes || '60' }}"             --out films/data/current_episode.json
 
       - name: Render cloud Full HD 1080p episode
         env:

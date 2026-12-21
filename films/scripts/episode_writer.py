@@ -2,6 +2,7 @@
 """V3 Episode Writer: Hook+Intro, real stories, light comedy, Arabic proofread, literal shot_query & pop-up callouts."""
 import argparse
 import json
+import time
 import os
 import re
 import sys
@@ -30,7 +31,8 @@ def _extract_json(text):
         start, end = text.find("{"), text.rfind("}")
         if start != -1 and end > start:
             text = text[start:end + 1]
-    return json.loads(text)
+    text = re.sub(r",\s*([}\]])", r"\1", text)
+    return json.loads(text, strict=False)
 
 
 def _http_json(url, payload, headers, timeout=120):
@@ -47,11 +49,11 @@ def _http_json(url, payload, headers, timeout=120):
 def call_llm(prompt, max_tokens=2400):
     groq_key = os.getenv("GROQ_API_KEY", "").strip()
     if groq_key:
-        for model in ("openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3-32b"):
+        for model in ("openai/gpt-oss-120b", "openai/gpt-oss-20b"):
             try:
                 res = _http_json(
                     "https://api.groq.com/openai/v1/chat/completions",
-                    {"model": model, "temperature": 0.7, "max_tokens": max_tokens,
+                    {"model": model, "temperature": 0.6, "max_tokens": max_tokens, "response_format": {"type": "json_object"},
                      "messages": [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": prompt}]},
                     {"Authorization": f"Bearer {groq_key}"},
                 )
@@ -80,7 +82,7 @@ def call_llm(prompt, max_tokens=2400):
             try:
                 res = _http_json(
                     "https://openrouter.ai/api/v1/chat/completions",
-                    {"model": model, "temperature": 0.7, "max_tokens": max_tokens,
+                    {"model": model, "temperature": 0.6, "max_tokens": max_tokens, "response_format": {"type": "json_object"},
                      "messages": [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": prompt}]},
                     {"Authorization": f"Bearer {or_key}"},
                 )
@@ -120,7 +122,7 @@ def make_outline(topic, chapters):
     {{"num": 1, "heading": "عنوان الفصل", "summary": "ملخص واضح للفصل"}}
   ]
 }}"""
-    data, prov = call_llm(prompt, max_tokens=1600)
+    data, prov = call_llm(prompt, max_tokens=3000)
     if len(data.get("chapters") or []) < 2:
         raise ValueError("Outline too short")
     return data, prov
@@ -167,8 +169,8 @@ def main():
     args = ap.parse_args()
 
     topic = pick_trending_topic(args.topic)
-    target_min = max(4, min(45, args.minutes))
-    chapters_n = args.chapters if args.chapters > 0 else max(3, min(12, round(target_min / 3)))
+    target_min = max(4, min(65, args.minutes))
+    chapters_n = args.chapters if args.chapters > 0 else max(3, min(20, round(target_min / 4)))
     words_per_ch = max(180, int((target_min * 130) / chapters_n))
 
     print(f"[writer] Topic={topic} | Target={target_min}m | chapters={chapters_n} | ~{words_per_ch} w/ch")
@@ -184,6 +186,7 @@ def main():
             scenes, c_prov = write_chapter(outline.get("title", topic), ch, chapters_n, words_per_ch)
         all_scenes.extend(scenes)
         providers.add(c_prov)
+        time.sleep(2)
 
     total_words = sum(len(str(s.get("narration", "")).split()) for s in all_scenes)
     if total_words < 350:
