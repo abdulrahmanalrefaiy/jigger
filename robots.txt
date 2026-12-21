@@ -1,3 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /admin.html
+Disallow: /mudeer
+Disallow: /mudeer.html
+
 Sitemap: https://barmx.com/sitemap.xml
