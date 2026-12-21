@@ -5,20 +5,45 @@ const PLANS: Record<string, { amount: number; currency: string }> = {
   full_setup: { amount: 49, currency: "USD" },
 };
 
+const ALLOWED_ORIGINS = new Set([
+  "https://barmx.com",
+  "https://www.barmx.com",
+  "https://app.barmx.com",
+  "https://barmx.pages.dev",
+]);
+
+function corsHeaders(req: Request): Record<string, string> {
+  const origin = req.headers.get("Origin") ?? "";
+  const allowOrigin = ALLOWED_ORIGINS.has(origin) ? origin : "https://barmx.com";
+  return {
+    "Access-Control-Allow-Origin": allowOrigin,
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Authorization, Content-Type, apikey, x-client-info",
+    "Vary": "Origin",
+  };
+}
+
+function jsonResp(req: Request, status: number, body: Record<string, unknown>) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json", ...corsHeaders(req) },
+  });
+}
+
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: corsHeaders(req) });
+  }
   if (req.method !== "POST") {
-    return new Response("Method Not Allowed", { status: 405 });
+    return new Response("Method Not Allowed", { status: 405, headers: corsHeaders(req) });
   }
 
   const authHeader = req.headers.get("Authorization") ?? "";
   if (!authHeader.startsWith("Bearer ")) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), {
-      status: 401,
-      headers: { "Content-Type": "application/json" },
-    });
+    return jsonResp(req, 401, { error: "Unauthorized" });
   }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
@@ -27,10 +52,7 @@ Deno.serve(async (req) => {
   const oxapayKey = Deno.env.get("OXAPAY_MERCHANT_KEY") ?? "";
 
   if (!supabaseUrl || !anonKey || !serviceKey || !oxapayKey) {
-    return new Response(JSON.stringify({ error: "Server configuration incomplete" }), {
-      status: 500,
-      headers: { "Content-Type": "application/json" },
-    });
+    return jsonResp(req, 500, { error: "Server configuration incomplete" });
   }
 
   const userClient = createClient(supabaseUrl, anonKey, {
@@ -38,10 +60,7 @@ Deno.serve(async (req) => {
   });
   const { data: { user }, error: authErr } = await userClient.auth.getUser();
   if (authErr || !user) {
-    return new Response(JSON.stringify({ error: "Invalid session" }), {
-      status: 401,
-      headers: { "Content-Type": "application/json" },
-    });
+    return jsonResp(req, 401, { error: "Invalid session" });
   }
 
   const body = await req.json().catch(() => null);
@@ -50,10 +69,7 @@ Deno.serve(async (req) => {
   const plan = PLANS[planKey];
 
   if (!UUID_RE.test(barId) || !plan) {
-    return new Response(JSON.stringify({ error: "Invalid bar_id or plan" }), {
-      status: 400,
-      headers: { "Content-Type": "application/json" },
-    });
+    return jsonResp(req, 400, { error: "Invalid bar_id or plan" });
   }
 
   const admin = createClient(supabaseUrl, serviceKey);
@@ -69,10 +85,7 @@ Deno.serve(async (req) => {
     (bar.owner_email &&
       bar.owner_email.toLowerCase() !== (user.email ?? "").toLowerCase())
   ) {
-    return new Response(JSON.stringify({ error: "Forbidden bar_id" }), {
-      status: 403,
-      headers: { "Content-Type": "application/json" },
-    });
+    return jsonResp(req, 403, { error: "Forbidden bar_id" });
   }
 
   const orderId = `bar_${barId}_${crypto.randomUUID().slice(0, 8)}`;
@@ -94,10 +107,7 @@ Deno.serve(async (req) => {
 
   const oxData = await oxRes.json().catch(() => ({}));
   if (!oxRes.ok || !oxData?.trackId) {
-    return new Response(JSON.stringify({ error: "Failed to create invoice" }), {
-      status: 502,
-      headers: { "Content-Type": "application/json" },
-    });
+    return jsonResp(req, 502, { error: "Failed to create invoice" });
   }
 
   await admin.from("payment_events").upsert(
@@ -115,13 +125,10 @@ Deno.serve(async (req) => {
     { onConflict: "provider,payment_id", ignoreDuplicates: true },
   );
 
-  return new Response(
-    JSON.stringify({
-      ok: true,
-      order_id: orderId,
-      track_id: oxData.trackId,
-      pay_link: oxData.payLink ?? null,
-    }),
-    { status: 200, headers: { "Content-Type": "application/json" } },
-  );
+  return jsonResp(req, 200, {
+    ok: true,
+    order_id: orderId,
+    track_id: oxData.trackId,
+    pay_link: oxData.payLink ?? null,
+  });
 });
