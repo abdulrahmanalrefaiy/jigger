@@ -1293,7 +1293,7 @@ window.fmtBeirutTime = function(ts) {
       return {ok: true, output: lines.join("\n") || "No jobs found"};
     },
     async check_sites(){
-      const sameOrigin = ["/", "/app", "/audit", "/films", "/shop", "/status", "/links"];
+      const sameOrigin = ["/", "/app", "/audit", "/calculators", "/films", "/shop", "/status", "/links"];
       const res = await Promise.all(sameOrigin.map(async path => {
         const t0 = performance.now();
         try {

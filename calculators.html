@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bar Pour Cost &amp; Waste Calculator — Free Guide | BarMX JIGGER</title>
+  <meta name="description" content="Free bartender pour cost calculator, cocktail pricing tool, and over-pour waste loss estimator with industry benchmarks from BarMX." />
+  <!-- ADSENSE_HEAD_PLACEHOLDER: Paste your Google AdSense script tag here once approved -->
+  <style>
+    :root{--bg:#0b1120;--card:#111827;--line:#1f2937;--txt:#e5e7eb;--muted:#9ca3af;--acc:#f59e0b;--ok:#10b981}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.6}
+    .wrap{max-width:960px;margin:0 auto;padding:20px 16px 48px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line)}
+    header a{color:var(--txt);text-decoration:none;font-weight:700}
+    nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem}
+    nav a{color:var(--muted);font-weight:500}
+    nav a:hover{color:var(--acc)}
+    h1{font-size:1.85rem;margin:22px 0 8px;line-height:1.25}
+    h2{font-size:1.25rem;margin:26px 0 10px;color:#fde68a}
+    .sub{color:var(--muted);margin:0 0 18px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-top:16px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+    label{display:block;font-size:.86rem;color:var(--muted);margin:10px 0 4px}
+    input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #374151;background:#030712;color:var(--txt);font-size:1rem}
+    .res{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+    .kpi{background:#030712;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+    .kpi small{display:block;color:var(--muted);font-size:.75rem}
+    .kpi strong{font-size:1.25rem;color:var(--ok)}
+    .sponsor{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#172033;border:1px solid #334155;border-radius:12px;padding:14px 16px;margin:20px 0}
+    .sponsor strong{color:#fde68a}
+    .btn{display:inline-block;padding:10px 16px;border-radius:10px;background:var(--acc);color:#111;font-weight:700;text-decoration:none;font-size:.9rem}
+    .btn.alt{background:#0ea5e9;color:#04111d}
+    table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.92rem}
+    th,td{border:1px solid var(--line);padding:10px;text-align:left}
+    th{background:#172033;color:#fde68a}
+    .adslot{margin:16px 0;min-height:12px}
+    footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+    footer a{color:var(--muted);text-decoration:none;margin-right:12px}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="/">BarMX &middot; JIGGER</a>
+    <nav>
+      <a href="/app">App</a>
+      <a href="/audit">Free Audit</a>
+      <a href="/films">Films</a>
+      <a href="/shop">Shop</a>
+    </nav>
+  </header>
+
+  <h1>Free Bar Pour Cost &amp; Waste Calculator</h1>
+  <p class="sub">Calculate exact drink cost, gross profit margin, suggested menu price, and yearly loss from over-pouring — built by bartenders for profitable bars and lounges.</p>
+
+  <!-- ADSENSE_SLOT_TOP -->
+  <div class="adslot"></div>
+
+  <div class="sponsor">
+    <div>
+      <strong>Upgrade to JIGGER Pro ($20/mo)</strong><br />
+      <span>Automate bar inventory, recipes, and daily waste tracking — 100% ad-free.</span>
+    </div>
+    <a class="btn" href="https://barmx.com/app">Start JIGGER Pro</a>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2 style="margin-top:0">1. Pour Cost &amp; Drink Pricing</h2>
+      <label for="bc">Bottle Cost ($)</label>
+      <input id="bc" type="number" step="0.5" value="24" oninput="calcPour()" />
+      <label for="bs">Bottle Size (ml)</label>
+      <input id="bs" type="number" value="750" oninput="calcPour()" />
+      <label for="ps">Pour Size per Drink (ml)</label>
+      <input id="ps" type="number" value="45" oninput="calcPour()" />
+      <label for="sp">Current Menu Selling Price ($)</label>
+      <input id="sp" type="number" step="0.5" value="12" oninput="calcPour()" />
+      <label for="tpc">Target Pour Cost (%)</label>
+      <input id="tpc" type="number" value="20" oninput="calcPour()" />
+      <div class="res">
+        <div class="kpi"><small>Cost per Drink</small><strong id="rCost">$1.44</strong></div>
+        <div class="kpi"><small>Pour Cost %</small><strong id="rPct">12.0%</strong></div>
+        <div class="kpi"><small>Gross Profit</small><strong id="rProfit">$10.56</strong></div>
+        <div class="kpi"><small>Suggested Price</small><strong id="rSuggest">$7.20</strong></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin-top:0">2. Over-Pour Waste Loss</h2>
+      <label for="wOver">Average Over-Pour per Drink (ml)</label>
+      <input id="wOver" type="number" value="10" oninput="calcWaste()" />
+      <label for="wDrinks">Drinks Poured per Night</label>
+      <input id="wDrinks" type="number" value="120" oninput="calcWaste()" />
+      <label for="wCostMl">Average Spirit Cost per ml ($)</label>
+      <input id="wCostMl" type="number" step="0.01" value="0.04" oninput="calcWaste()" />
+      <div class="res" style="grid-template-columns:repeat(3,1fr)">
+        <div class="kpi"><small>Daily Loss</small><strong id="wDaily" style="color:#f87171">$48.00</strong></div>
+        <div class="kpi"><small>Monthly Loss</small><strong id="wMonthly" style="color:#f87171">$1,440</strong></div>
+        <div class="kpi"><small>Yearly Loss</small><strong id="wYearly" style="color:#f87171">$17,520</strong></div>
+      </div>
+      <p style="font-size:.86rem;color:var(--muted);margin-top:14px">Even a 10 ml over-pour on 120 drinks per night silently drains over $1,400 every month.</p>
+    </section>
+  </div>
+
+  <!-- ADSENSE_SLOT_MID -->
+  <div class="adslot"></div>
+
+  <div class="sponsor">
+    <div>
+      <strong>Never Miss a Restaurant Phone Order</strong><br />
+      <span>Try RingFoods AI Voice Agent for restaurants &amp; bars (partner recommendation).</span>
+    </div>
+    <a class="btn alt" href="https://www.ringfoods.com?ref=ABEDREFAIY63627524" target="_blank" rel="noopener sponsored">Try RingFoods</a>
+  </div>
+
+  <h2>How Pour Cost Works (Formula)</h2>
+  <p><strong>Pour Cost % = (Liquid Cost per Drink &divide; Menu Selling Price) &times; 100.</strong> Divide your wholesale bottle price by total milliliters to get cost per ml, then multiply by the exact jigger pour used in your recipe. Lower pour cost leaves more room to cover rent, ice, garnishes, and staff payroll.</p>
+
+  <h2>Industry Pour Cost Benchmarks</h2>
+  <table>
+    <thead><tr><th>Category</th><th>Typical Pour Cost %</th><th>Gross Margin %</th></tr></thead>
+    <tbody>
+      <tr><td>Well Spirits</td><td>15% &ndash; 18%</td><td>82% &ndash; 85%</td></tr>
+      <tr><td>Craft Cocktails</td><td>18% &ndash; 22%</td><td>78% &ndash; 82%</td></tr>
+      <tr><td>Draft Beer</td><td>20% &ndash; 25%</td><td>75% &ndash; 80%</td></tr>
+      <tr><td>House Wine by the Glass</td><td>24% &ndash; 30%</td><td>70% &ndash; 76%</td></tr>
+    </tbody>
+  </table>
+
+  <h2>5 Fast Ways to Reduce Bar Waste</h2>
+  <ul>
+    <li>Require measured jiggers on every shift instead of free-pouring high-margin spirits.</li>
+    <li>Log spills, comps, and broken bottles nightly rather than guessing at month-end.</li>
+    <li>Standardize cocktail spec sheets so every bartender serves identical balance and cost.</li>
+    <li>Run a weekly top-10 bottle variance check comparing POS sales against physical stock.</li>
+    <li>Re-price slow-moving pours that sit above 25% liquid cost.</li>
+  </ul>
+
+  <h2>FAQ</h2>
+  <p><strong>What is a good pour cost percentage for a bar?</strong> Most profitable bars target 18% to 22% blended beverage cost across liquor, beer, and wine.</p>
+  <p><strong>Why is my actual pour cost higher than my recipe cost?</strong> The gap usually comes from over-pouring, unrecorded comps, spillage, or missing inventory counts.</p>
+
+  <footer>
+    <div>&copy; BarMX / JIGGER &mdash; Hospitality Tools &amp; Automation</div>
+    <div>
+      <a href="/">Home</a>
+      <a href="/app">JIGGER App</a>
+      <a href="/audit">Audit</a>
+      <a href="/films">Films</a>
+      <a href="https://www.getly.store/store/zero-capital-mxcr84x9" target="_blank" rel="noopener">Zero Capital Store</a>
+      <a href="mailto:hello@barmx.com">Contact</a>
+    </div>
+  </footer>
+</div>
+<script>
+function calcPour(){
+  const bc = Number(document.getElementById("bc").value) || 0;
+  const bs = Number(document.getElementById("bs").value) || 750;
+  const ps = Number(document.getElementById("ps").value) || 45;
+  const sp = Number(document.getElementById("sp").value) || 0;
+  const tpc = Math.max(1, Number(document.getElementById("tpc").value) || 20);
+  const costPerDrink = bs > 0 ? (bc / bs) * ps : 0;
+  const pourPct = sp > 0 ? (costPerDrink / sp) * 100 : 0;
+  const profit = sp - costPerDrink;
+  const suggested = costPerDrink / (tpc / 100);
+  document.getElementById("rCost").textContent = "$" + costPerDrink.toFixed(2);
+  document.getElementById("rPct").textContent = pourPct.toFixed(1) + "%";
+  document.getElementById("rProfit").textContent = "$" + profit.toFixed(2);
+  document.getElementById("rSuggest").textContent = "$" + suggested.toFixed(2);
+}
+function calcWaste(){
+  const over = Number(document.getElementById("wOver").value) || 0;
+  const drinks = Number(document.getElementById("wDrinks").value) || 0;
+  const costMl = Number(document.getElementById("wCostMl").value) || 0.04;
+  const daily = over * drinks * costMl;
+  document.getElementById("wDaily").textContent = "$" + daily.toFixed(2);
+  document.getElementById("wMonthly").textContent = "$" + (daily * 30).toFixed(0);
+  document.getElementById("wYearly").textContent = "$" + (daily * 365).toFixed(0);
+}
+calcPour();
+calcWaste();
+</script>
+</body>
+</html>
