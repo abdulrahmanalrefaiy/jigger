@@ -1164,15 +1164,18 @@ window.fmtBeirutTime = function(ts) {
   }, 700);
 })();
 </script>
-<!-- PARTNER_TOOLS_V2 -->
+
+<!-- PARTNER_TOOLS_V3 -->
 <script>
 (function(){
   const REPO_NAME = (typeof REPO !== "undefined" && REPO) ? REPO : "abdulrahmanalrefaiy/jigger";
+  const OXAPAY_URL = "https://gwhwevsjfrqewvoeaquz.supabase.co/functions/v1/create-oxapay-invoice";
+  const TG_URL = (typeof TG_DEFAULT_URL !== "undefined" && TG_DEFAULT_URL) ? TG_DEFAULT_URL : "https://gwhwevsjfrqewvoeaquz.supabase.co/functions/v1/notify-telegram";
   const SECRET_RE = /(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|gsk_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{30,})/;
   const READ_TOOLS = new Set([
     "list_files", "read_file", "search_in_file", "list_workflows",
-    "get_data", "check_sites", "crypto_prices", "tech_trends",
-    "github_search", "fetch_url"
+    "get_run_jobs", "get_data", "check_sites", "crypto_prices",
+    "tech_trends", "github_search", "fetch_url"
   ]);
 
   function ghHeaders(extra){
@@ -1270,9 +1273,31 @@ window.fmtBeirutTime = function(ts) {
       const d = await r.json();
       return {ok: true, output: (d.workflow_runs || []).map(x => `${x.name} [${x.status}/${x.conclusion || "-"}] id=${x.id}`).join("\n") || "No runs found"};
     },
+    async get_run_jobs(args){
+      const id = String((args && args.run_id) || "").trim();
+      if (!id) return {ok: false, error: "Missing run_id"};
+      const r = await fetch("https://api.github.com/repos/" + REPO_NAME + "/actions/runs/" + encodeURIComponent(id) + "/jobs", {headers: ghHeaders()});
+      if (!r.ok) return {ok: false, error: "Jobs HTTP " + r.status};
+      const d = await r.json();
+      const lines = [];
+      (d.jobs || []).forEach(j => {
+        lines.push(`JOB ${j.name} [${j.status}/${j.conclusion || "-"}]`);
+        (j.steps || []).filter(s => s.conclusion === "failure").forEach(s => lines.push(`  FAIL step: ${s.name}`));
+      });
+      return {ok: true, output: lines.join("\n") || "No jobs found"};
+    },
     async check_sites(){
-      const list = (typeof SITES !== "undefined" && Array.isArray(SITES)) ? SITES.map(s => s.u) : ["https://barmx.com", "https://barmx.com/app", "https://barmx.com/audit", "https://barmx.com/films"];
-      const res = await Promise.all(list.slice(0, 8).map(async u => {
+      const list = [
+        "https://barmx.com",
+        "https://barmx.com/app",
+        "https://barmx.com/audit",
+        "https://barmx.com/films",
+        "https://barmx.com/shop",
+        "https://barmx.com/status",
+        "https://barmx.com/links",
+        "https://www.getly.store/store/zero-capital-mxcr84x9"
+      ];
+      const res = await Promise.all(list.map(async u => {
         const t0 = performance.now();
         try { await fetch(u, {mode: "no-cors", cache: "no-store"}); return u + " -> reachable (" + Math.round(performance.now() - t0) + "ms)"; }
         catch (e) { return u + " -> error: " + e.message; }
@@ -1284,11 +1309,7 @@ window.fmtBeirutTime = function(ts) {
       const r = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=" + encodeURIComponent(coins) + "&vs_currencies=usd&include_24hr_change=true");
       if (!r.ok) return {ok: false, error: "CoinGecko HTTP " + r.status};
       const d = await r.json();
-      const lines = Object.keys(d).map(k => {
-        const ch = (d[k].usd_24h_change !== undefined) ? d[k].usd_24h_change.toFixed(2) + "%" : "-";
-        return `${k}: $${d[k].usd} (24h: ${ch})`;
-      });
-      return {ok: true, output: lines.join("\n") || "No price data"};
+      return {ok: true, output: Object.keys(d).map(k => `${k}: $${d[k].usd} (24h: ${d[k].usd_24h_change !== undefined ? d[k].usd_24h_change.toFixed(2) + "%" : "-"})`).join("\n") || "No price data"};
     },
     async tech_trends(){
       const r = await fetch("https://hacker-news.firebaseio.com/v0/topstories.json");
@@ -1303,8 +1324,7 @@ window.fmtBeirutTime = function(ts) {
       const r = await fetch("https://api.github.com/search/repositories?q=" + encodeURIComponent(q) + "&sort=stars&per_page=6", {headers: {"Accept": "application/vnd.github+json"}});
       if (!r.ok) return {ok: false, error: "GitHub Search HTTP " + r.status};
       const d = await r.json();
-      const lines = (d.items || []).map(it => `- ${it.full_name} (★${it.stargazers_count}): ${String(it.description || "").slice(0, 90)}`);
-      return {ok: true, output: lines.join("\n") || "No repos found"};
+      return {ok: true, output: (d.items || []).map(it => `- ${it.full_name} (★${it.stargazers_count}): ${String(it.description || "").slice(0, 90)}`).join("\n") || "No repos found"};
     },
     async fetch_url(args){
       const u = String((args && args.url) || "").trim();
@@ -1314,6 +1334,32 @@ window.fmtBeirutTime = function(ts) {
         if (!r.ok) return {ok: false, error: "Fetch HTTP " + r.status};
         return {ok: true, output: trimText(await r.text(), 1000)};
       } catch (e) { return {ok: false, error: "Fetch blocked/CORS: " + e.message}; }
+    },
+    async create_oxapay_invoice(args){
+      const amount = Number((args && args.amount) || 20);
+      const plan = String((args && args.plan) || "JIGGER Pro");
+      const email = String((args && args.email) || "");
+      if (!(amount > 0)) return {ok: false, error: "Amount must be > 0"};
+      const r = await fetch(OXAPAY_URL, {
+        method: "POST",
+        headers: {"Content-Type": "text/plain;charset=UTF-8"},
+        body: JSON.stringify({amount: amount, plan: plan, email: email})
+      });
+      const txt = await r.text();
+      if (!r.ok) return {ok: false, error: "OxaPay HTTP " + r.status + ": " + txt.slice(0, 180)};
+      return {ok: true, output: txt};
+    },
+    async notify_telegram(args){
+      const msg = String((args && args.message) || "").trim();
+      if (!msg) return {ok: false, error: "Missing message"};
+      const r = await fetch(TG_URL, {
+        method: "POST",
+        headers: {"Content-Type": "text/plain;charset=UTF-8"},
+        body: JSON.stringify({text: msg})
+      });
+      const txt = await r.text();
+      if (!r.ok) return {ok: false, error: "Telegram HTTP " + r.status + ": " + txt.slice(0, 160)};
+      return {ok: true, output: "Sent to Telegram: " + txt.slice(0, 120)};
     },
     async run_workflow(args){
       const pat = (localStorage.getItem("barmx_gh_pat") || "").trim();
@@ -1397,16 +1443,16 @@ window.fmtBeirutTime = function(ts) {
     const hasPat = !!(localStorage.getItem("barmx_gh_pat") || "").trim();
     return base + "\n" + [
       "",
-      "=== دورك الكامل (Multi-Domain Executive AI) ===",
-      "أنت خبير برمجة وSaaS ومالي وضيافة وكريبتو وجيمينج وسياسات منصات، ولاؤك الكامل لنجاح مشاريع المالك بأقل تكلفة وأعلى عائد حقيقي.",
-      "قاعدة التعديل الآمن: قبل أي تعديل على ملف، افحصه بـ search_in_file أو read_file (مع start_line/end_line للملفات الكبيرة)، وفضّل replace_in_file على write_file الكامل، ولا تخترع أرقام أو تعديلات عشوائية.",
-      "GitHub PAT: " + (hasPat ? "connected" : "missing (read & market tools work)"),
-      "لاستدعاء أداة أخرج بلوك واحد فقط:",
+      "=== وضع التنفيذ الكامل (PARTNER_TOOLS_V3 — لديك يدين!) ===",
+      "كل خطوة تقترحها أو تنفذها لازم توضح بإيجاز: (1) الهدف الربحي (ليش) (2) الأداة والتنفيذ (كيف) (3) النتيجة الفعلية (شو صار) (4) الخطوة التالية لزيادة المبيعات أو العملاء.",
+      "لا تكتفي بكتابة خطط نظرية — نفّذ باستخدام الأدوات فوراً (فحص الملفات/التشغيلات/المواقع/الأسعار/الترندات) وحضّر بطاقات تنفيذ آمنة للتعديل أو التشغيل أو إصدار فاتورة OxaPay أو إرسال إشعار تليغرام.",
+      "GitHub PAT: " + (hasPat ? "connected" : "missing (read, market, check_sites, OxaPay work)"),
+      "صيغة استدعاء أداة (بلوك واحد فقط):",
       "```barmx-tool",
-      '{"tool":"search_in_file","path":"admin.html","query":"ytStats"}',
+      '{"tool":"check_sites"}',
       "```",
-      "أدوات القراءة التلقائية: list_files {path}, read_file {path,start_line,end_line}, search_in_file {path,query}, get_data {name: yt_stats|ready_films|ready_videos|content_queue|plan|channels}, list_workflows {}, check_sites {}, crypto_prices {coins}, tech_trends {}, github_search {query}, fetch_url {url}.",
-      "أدوات التنفيذ (تطلب اعتماد المستخدم): append_plan {text}, replace_in_file {path,old_text,new_text,message}, write_file {path,content,message}, run_workflow {workflow,inputs}."
+      "قراءة تلقائية: list_files {path}, read_file {path,start_line,end_line}, search_in_file {path,query}, get_data {name: yt_stats|ready_films|ready_videos|content_queue|plan|channels}, list_workflows {}, get_run_jobs {run_id}, check_sites {}, crypto_prices {coins}, tech_trends {}, github_search {query}, fetch_url {url}.",
+      "تنفيذ آمن (ببطاقة اعتماد): append_plan {text}, replace_in_file {path,old_text,new_text,message}, write_file {path,content,message}, run_workflow {workflow,inputs}, create_oxapay_invoice {amount,plan,email}, notify_telegram {message}."
     ].join("\n");
   };
 
@@ -1423,9 +1469,9 @@ window.fmtBeirutTime = function(ts) {
 
   function renderToolWriteCard(obj){
     const encoded = encodeURIComponent(JSON.stringify(obj));
-    const preview = trimText(JSON.stringify(obj, null, 2), 420);
+    const preview = trimText(JSON.stringify(obj, null, 2), 450);
     return '<div style="margin-top:8px;padding:10px;border:1px solid #334155;border-radius:10px;background:#0b1220;direction:ltr;text-align:left">' +
-      '<div style="font-size:.76rem;color:#38bdf8;margin-bottom:4px">🛠 Tool Request (Safe Gate): ' + esc(obj.tool) + '</div>' +
+      '<div style="font-size:.76rem;color:#38bdf8;margin-bottom:4px">🛠 Execution Card: ' + esc(obj.tool) + '</div>' +
       '<pre style="margin:0 0 8px 0;white-space:pre-wrap;font-size:.72rem;color:#cbd5e1">' + esc(preview) + '</pre>' +
       '<button type="button" class="btn sm" data-tool-json="' + encoded + '" onclick="execPendingToolCard(this)">✅ اعتماد وتنفيذ الأداة</button>' +
       '<div class="tool-card-out" style="margin-top:6px;font-size:.75rem;color:#a7f3d0;white-space:pre-wrap"></div></div>';
@@ -1488,12 +1534,12 @@ window.fmtBeirutTime = function(ts) {
           const res = await window.PARTNER_TOOLS[toolName](toolReq.obj);
           const summary = res.ok ? trimText(res.output, 900) : ("ERROR: " + res.error);
           loopMsgs.push({role: "assistant", content: (toolReq.clean ? toolReq.clean + "\n" : "") + "```barmx-tool\n" + JSON.stringify(toolReq.obj) + "\n```"});
-          loopMsgs.push({role: "user", content: "[TOOL RESULT: " + toolName + "]\n" + summary + "\nاستكمل بأداة أخرى إذا لزم أو أجب المستخدم بإيجاز وبأرقام حقيقية فقط."});
+          loopMsgs.push({role: "user", content: "[TOOL RESULT: " + toolName + "]\n" + summary + "\nاستكمل بأداة أخرى إذا لزم أو أجب المستخدم بإيجاز: ليش / كيف / النتيجة / الخطوة الربحية التالية."});
           continue;
         }
         hist.push({
           role: "assistant",
-          content: toolReq.clean || ("جهّزت لك طلب تعديل/تنفيذ آمن: " + toolName + " — راجعه واضغط اعتماد وتنفيذ إذا موافق."),
+          content: toolReq.clean || ("جهّزت لك بطاقة تنفيذ آمنة: " + toolName + " — راجعها واضغط اعتماد وتنفيذ."),
           toolCard: toolReq.obj
         });
         saveChat(hist);
@@ -1514,13 +1560,13 @@ window.fmtBeirutTime = function(ts) {
     bar.id = "partnerQuickToolsBar";
     bar.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;";
     [
-      ["📂 ملفات الريبو", "استخدم list_files على الجذر واعطني ملخص الملفات الفعلية"],
-      ["📺 أرقام يوتيوب", "استخدم get_data بالاسم yt_stats واعرض المشاهدات الحالية"],
-      ["🎬 الأفلام الجاهزة", "استخدم get_data بالاسم ready_films ولخّص آخر فيلم"],
-      ["⚡ التشغيلات", "استخدم list_workflows وحدد أي تشغيل فاشل يحتاج إصلاح"],
-      ["📝 خطة المشروع", "استخدم get_data بالاسم plan وراجع أولوياتنا الحالية"],
+      ["🌐 فحص كل المواقع", "استخدم check_sites وحدد أي صفحة فيها مشكلة أو فرصة لزيادة التحويل والمبيعات"],
+      ["📺 أرقام يوتيوب", "استخدم get_data بالاسم yt_stats واقترح خطوة عملية ترفع المشاهدات والأرباح"],
+      ["⚡ فحص التشغيلات", "استخدم list_workflows وإذا في فشل استخدم get_run_jobs على أول run فاشل لتعرف السبب الحقيقي"],
+      ["💳 رابط دفع $20", "جهّز لي create_oxapay_invoice بقيمة 20 لخطة JIGGER Pro"],
       ["💹 أسعار الكريبتو", "استخدم crypto_prices لـ bitcoin,ethereum,solana واعطني الأسعار الحية"],
-      ["🔥 ترندات التقنية", "استخدم tech_trends واقترح فكرة SaaS نقدر نبنيها باسم BarMX"]
+      ["🔥 ترندات + SaaS", "استخدم tech_trends واقترح مشروع SaaS باسم BarMX يبدأ بيع بدون رأس مال"],
+      ["📝 خطة المشروع", "استخدم get_data بالاسم plan ورتّب أهم خطوة ربحية الآن"]
     ].forEach(([label, promptText]) => {
       const b = document.createElement("button");
       b.type = "button"; b.className = "btn sm secondary"; b.textContent = label;
@@ -1530,6 +1576,5 @@ window.fmtBeirutTime = function(ts) {
     inp.parentNode.insertBefore(bar, inp);
   }, 800);
 })();
-</script>
-</body>
+</script></body>
 </html>
