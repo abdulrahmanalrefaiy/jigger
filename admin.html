@@ -802,10 +802,8 @@
 
     // Smart Site-Aware System Prompt (makes provider behave like an executive engineering partner)
     function buildSystemPrompt(){
-      const recentRuns=allRuns.slice(0,6).map(r=>`- ${r.name}: ${r.status}/${r.conclusion||"-"}`).join("
-")||"No runs loaded";
-      const health=SITES.map(s=>`- ${s.u}: ${siteResults[s.u]||"unchecked"}`).join("
-");
+      const recentRuns=allRuns.slice(0,6).map(r=>`- ${r.name}: ${r.status}/${r.conclusion||"-"}`).join("\n")||"No runs loaded";
+      const health=SITES.map(s=>`- ${s.u}: ${siteResults[s.u]||"unchecked"}`).join("\n");
       const plan=(window.PARTNER_PLAN_TEXT||"").slice(0,3500);
       return `أنت المدير والشريك التنفيذي الموحّد لمشروع BarMX / JIGGER / أثر / سينما / Zero Capital (المؤسس: عبد الرحمن الرفاعي — لبنان).
 
