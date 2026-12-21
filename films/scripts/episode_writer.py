@@ -50,16 +50,31 @@ def call_llm(prompt, max_tokens=2400):
     groq_key = os.getenv("GROQ_API_KEY", "").strip()
     if groq_key:
         for model in ("openai/gpt-oss-120b", "openai/gpt-oss-20b"):
-            try:
-                res = _http_json(
-                    "https://api.groq.com/openai/v1/chat/completions",
-                    {"model": model, "temperature": 0.6, "max_tokens": max_tokens, "response_format": {"type": "json_object"},
-                     "messages": [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": prompt}]},
-                    {"Authorization": f"Bearer {groq_key}"},
-                )
-                return _extract_json(res["choices"][0]["message"]["content"]), f"groq:{model}"
-            except Exception as e:
-                print(f"[writer] groq/{model} failed: {e}")
+            for attempt in range(4):
+                try:
+                    payload = {
+                        "model": model,
+                        "temperature": 0.6,
+                        "max_tokens": max_tokens,
+                        "messages": [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": prompt}],
+                    }
+                    if model == "openai/gpt-oss-120b":
+                        payload["response_format"] = {"type": "json_object"}
+                    res = _http_json(
+                        "https://api.groq.com/openai/v1/chat/completions",
+                        payload,
+                        {"Authorization": f"Bearer {groq_key}"},
+                    )
+                    return _extract_json(res["choices"][0]["message"]["content"]), f"groq:{model}"
+                except Exception as e:
+                    msg = str(e)
+                    print(f"[writer] groq/{model} try {attempt + 1}/4 failed: {msg}")
+                    if "429" in msg and attempt < 3:
+                        wait_s = 20 * (attempt + 1)
+                        print(f"[writer] rate-limited, sleeping {wait_s}s...")
+                        time.sleep(wait_s)
+                        continue
+                    break
 
     gem_key = os.getenv("GEMINI_API_KEY", "").strip()
     if gem_key:
@@ -186,7 +201,7 @@ def main():
             scenes, c_prov = write_chapter(outline.get("title", topic), ch, chapters_n, words_per_ch)
         all_scenes.extend(scenes)
         providers.add(c_prov)
-        time.sleep(2)
+        time.sleep(15)
 
     total_words = sum(len(str(s.get("narration", "")).split()) for s in all_scenes)
     if total_words < 350:
