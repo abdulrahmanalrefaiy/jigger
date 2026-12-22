@@ -1,0 +1,32 @@
+{
+  "brand": "BarMX / JIGGER",
+  "site_url": "https://barmx.com",
+  "pages_dev_url": "https://barmx.pages.dev",
+  "updated": "2026-12-22",
+  "adsense": {
+    "publisher_id": "ca-pub-4388907449201592",
+    "allowed_paths": ["/calculators", "/recipes", "/projects", "/projects/menumargin"],
+    "ad_free_paths": ["/account", "/app", "/admin", "/mudeer"]
+  },
+  "payment_gateway": {
+    "provider": "OxaPay",
+    "edge_function": "create-oxapay-invoice",
+    "secret_name": "OXAPAY_MERCHANT_KEY"
+  },
+  "plans": [
+    {"id": "free", "name": "Free Trial & Tools", "price_usd_mo": 0, "adsense": true, "limits": "Public calculators + trial"},
+    {"id": "pro-monthly", "name": "JIGGER Pro", "price_usd_mo": 20, "adsense": false, "limits": "Full inventory, recipes & supplier orders"},
+    {"id": "pro-annual", "name": "Annual Pro", "price_usd_yr": 190, "adsense": false, "limits": "Saves $110/yr + free Menu Cost Audit"},
+    {"id": "menu-audit", "name": "24-Hour Menu Cost Audit", "price_usd_one_time": 29, "adsense": false, "limits": "Pour cost & margin breakdown per drink"}
+  ],
+  "products": [
+    {"id": "jigger-app", "name": "JIGGER Bar Inventory & Costing", "path": "/app", "type": "saas", "tier": "freemium", "price_usd_mo": 20, "adsense_enabled": false, "show_on_homepage": true, "status": "active"},
+    {"id": "menu-audit", "name": "24-Hour Menu Cost Audit", "path": "/audit", "type": "service", "tier": "paid", "price_usd_one_time": 29, "adsense_enabled": false, "show_on_homepage": true, "status": "active"},
+    {"id": "calculators", "name": "Bar Cost & Pour Calculators", "path": "/calculators", "type": "free_tool", "tier": "free", "price_usd_mo": 0, "adsense_enabled": true, "show_on_homepage": true, "status": "active"},
+    {"id": "recipes", "name": "Standardized Beverage Recipes", "path": "/recipes", "type": "free_tool", "tier": "free", "price_usd_mo": 0, "adsense_enabled": true, "show_on_homepage": true, "status": "active"},
+    {"id": "menumargin", "name": "MenuMargin Profit Tool", "path": "/projects/menumargin", "type": "free_tool", "tier": "free", "price_usd_mo": 0, "adsense_enabled": true, "show_on_homepage": true, "status": "active"}
+  ],
+  "partner_stores": [
+    {"name": "Zero Capital (Getly Store)", "url": "https://www.getly.store/store/zero-capital-mxcr84x9?sref=zero-capital-mxcr84x9", "promos": ["ZEROCAP20", "LINKEDIN20"]}
+  ]
+}
