@@ -692,17 +692,17 @@ footer a:hover { opacity: 0.85; text-decoration: underline; }
 .hero-grid {
   background:
     linear-gradient(105deg, rgba(5, 11, 18, 0.78) 0%, rgba(7, 22, 34, 0.56) 55%, rgba(7, 22, 34, 0.34) 100%),
-    url('/media/audit.jpg') center/cover no-repeat !important;
+    url('/media/audit.jpg?v=7') center/cover no-repeat !important;
 }
 .demo-card {
   background:
     linear-gradient(95deg, rgba(8, 20, 31, 0.80) 0%, rgba(8, 20, 31, 0.60) 65%, rgba(8, 20, 31, 0.42) 100%),
-    url('/media/calculators.jpg') center/cover no-repeat !important;
+    url('/media/calculators.jpg?v=7') center/cover no-repeat !important;
 }
 #free-setup .lead-card {
   background:
     linear-gradient(95deg, rgba(8, 20, 31, 0.82) 0%, rgba(8, 20, 31, 0.62) 60%, rgba(8, 20, 31, 0.40) 100%),
-    url('/media/shop.jpg') center/cover no-repeat !important;
+    url('/media/shop.jpg?v=7') center/cover no-repeat !important;
 }
 #bmx-gallery .gal-grid {
   display: grid;
