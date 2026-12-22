@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21 16:00 UTC",
+  "updated_at": "2026-12-22 14:30 UTC",
   "window_days": 350,
   "channels": [
     {
@@ -7,9 +7,9 @@
       "channel_id": "UCvZvZ1DbkS7L9rF2RiFEc4A",
       "title": "أثر",
       "subscribers": 0,
-      "total_views": 991,
-      "video_count_350d": 45,
-      "views_350d": 991,
+      "total_views": 984,
+      "video_count_350d": 41,
+      "views_350d": 984,
       "videos": [
         {
           "id": "DE2hQzKPJ5M",
@@ -50,7 +50,7 @@
           "id": "wmZwpx1WqbM",
           "title": "الرجل الذي خاف من كل شيء... فكتب ما لم يجرؤ أحد على قوله | حكاية كافكا لنوم عميق",
           "published_at": "",
-          "views": 19,
+          "views": 20,
           "likes": 0
         },
         {
@@ -78,7 +78,7 @@
           "id": "f-C67QLYzXs",
           "title": "أجنحة من شمع: لماذا يسقط الحالمون حين يقتربون من الشمس؟ | قصة إيكاروس قبل النوم",
           "published_at": "",
-          "views": 8,
+          "views": 9,
           "likes": 0
         }
       ],
@@ -86,13 +86,6 @@
         {
           "id": "gLguK1YiZOc",
           "title": "زرينا وفجر القادسية: حكاية شجاعة قبل النوم | أثر",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
-        },
-        {
-          "id": "M7Pw9kZxfGY",
-          "title": "أبو بكر الرازي وذكاء اختيار مستشفى بغداد: حكاية الهواء النقي | أثر",
           "published_at": "",
           "views": 0,
           "likes": 0
@@ -114,6 +107,13 @@
         {
           "id": "QSM2Deahob0",
           "title": "خليل بن عاص يفتح القاهرة: أسطورة الأنمي العربي | أثر #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "CjGvcCzhVvQ",
+          "title": "سفن الخشب فوق الجبال: لحظة غيرت تاريخ القسطنطينية | أثر #Shorts",
           "published_at": "",
           "views": 0,
           "likes": 0
@@ -252,9 +252,16 @@
       "title": "ai gaming",
       "subscribers": 0,
       "total_views": 0,
-      "video_count_350d": 16,
+      "video_count_350d": 17,
       "views_350d": 0,
       "videos": [
+        {
+          "id": "I9yWaAXecZo",
+          "title": "Among Us Mirror World Glitch Reveals Secret Map #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
         {
           "id": "83Kxb-2gWpQ",
           "title": "Hidden Zelda Boss Only Appears When It Rains #Shorts",
@@ -317,16 +324,16 @@
           "published_at": "",
           "views": 0,
           "likes": 0
-        },
-        {
-          "id": "dwCvJZyRQK0",
-          "title": "Hidden AI NPC Rewrites Game Physics Live! #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
         }
       ],
       "weak_videos": [
+        {
+          "id": "I9yWaAXecZo",
+          "title": "Among Us Mirror World Glitch Reveals Secret Map #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
         {
           "id": "83Kxb-2gWpQ",
           "title": "Hidden Zelda Boss Only Appears When It Rains #Shorts",
@@ -351,13 +358,6 @@
         {
           "id": "UzHFSSTp_Uc",
           "title": "AI Anti‑Cheat Catches Mouse Micro‑Moves – Hidden Ban #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
-        },
-        {
-          "id": "UFnTpUJ3u2I",
-          "title": "Stardew Quantum Duplication: Clone Crops Instantly #Shorts",
           "published_at": "",
           "views": 0,
           "likes": 0
