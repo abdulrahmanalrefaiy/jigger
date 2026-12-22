@@ -653,3 +653,37 @@ footer a:hover { opacity: 0.85; text-decoration: underline; }
   body::before, .hero-grid, #kai-panel { animation: none !important; }
   * { transition-duration: 0.01ms !important; }
 }
+
+/* v5: Atmospheric Bar & Espresso Photography Layer */
+.hero-grid {
+  background:
+    linear-gradient(105deg, rgba(5, 11, 18, 0.94) 0%, rgba(7, 22, 34, 0.80) 52%, rgba(7, 22, 34, 0.58) 100%),
+    url('/media/bar-hero.jpg') center/cover no-repeat !important;
+}
+.demo-card {
+  background:
+    linear-gradient(90deg, rgba(8, 20, 31, 0.94) 0%, rgba(8, 20, 31, 0.86) 65%, rgba(8, 20, 31, 0.72) 100%),
+    url('/media/jigger-pour.jpg') right center/cover no-repeat !important;
+}
+#free-setup .lead-card {
+  background:
+    linear-gradient(90deg, rgba(8, 20, 31, 0.95) 0%, rgba(8, 20, 31, 0.88) 58%, rgba(8, 20, 31, 0.72) 100%),
+    url('/media/espresso-bar.jpg') center/cover no-repeat !important;
+}
+
+/* v5: Atmospheric Bar & Espresso Photography Layer */
+.hero-grid {
+  background:
+    linear-gradient(105deg, rgba(5, 11, 18, 0.94) 0%, rgba(7, 22, 34, 0.80) 52%, rgba(7, 22, 34, 0.58) 100%),
+    url('/media/bar-hero.jpg') center/cover no-repeat !important;
+}
+.demo-card {
+  background:
+    linear-gradient(90deg, rgba(8, 20, 31, 0.94) 0%, rgba(8, 20, 31, 0.86) 65%, rgba(8, 20, 31, 0.72) 100%),
+    url('/media/jigger-pour.jpg') right center/cover no-repeat !important;
+}
+#free-setup .lead-card {
+  background:
+    linear-gradient(90deg, rgba(8, 20, 31, 0.95) 0%, rgba(8, 20, 31, 0.88) 58%, rgba(8, 20, 31, 0.72) 100%),
+    url('/media/espresso-bar.jpg') center/cover no-repeat !important;
+}
