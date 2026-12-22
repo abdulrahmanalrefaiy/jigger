@@ -91,12 +91,32 @@
     <a href="mailto:support@barmx.com">Support</a>
   </footer>
 </div>
-<script>
-function signInWithGoogle(){
-  const supaUrl = "https://gwhwevsjfrqewvoeaquz.supabase.co";
-  const redirect = encodeURIComponent(window.location.origin + "/account");
-  window.location.href = supaUrl + "/auth/v1/authorize?provider=google&redirect_to=" + redirect;
-}
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+const SB_URL = "https://gwhwevsjfrqewvoeaquz.supabase.co";
+const SB_ANON = "sb_publishable_7j9qE_gBJ7QmpTEw5bIJXg_NmuLvmur";
+const sb = createClient(SB_URL, SB_ANON);
+
+// If returning from OAuth or already signed in, go straight to workspace (/app)
+(async () => {
+  const h = window.location.hash || "";
+  const q = window.location.search || "";
+  if (h.includes("access_token=") || q.includes("code=")) {
+    window.location.replace("/app" + q + h);
+    return;
+  }
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (session?.access_token) {
+      window.location.replace("/app");
+    }
+  } catch (e) {}
+})();
+
+window.signInWithGoogle = function () {
+  const redirect = encodeURIComponent(window.location.origin + "/app");
+  window.location.href = SB_URL + "/auth/v1/authorize?provider=google&redirect_to=" + redirect;
+};
 </script>
 </body>
 </html>
