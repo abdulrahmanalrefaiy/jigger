@@ -11,3 +11,5 @@ button,.btn{font:inherit;font-weight:500;cursor:pointer;border:1px solid var(--l
 .btn-main{background:var(--amber);border-color:var(--amber);color:var(--on-amber)}
 :focus-visible{outline:3px solid var(--mint);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/*dark2*/:root{--bg:#050807;--surface:#0d1412;--line:#1e2e2a;--ink:#eef3ee;--muted:#8fa59d}

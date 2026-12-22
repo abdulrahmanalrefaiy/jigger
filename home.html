@@ -38,13 +38,33 @@ footer{text-align:center;padding:2rem;border-top:1px solid var(--line)}
 </head>
 <body>
 <header>
-  <span class="logo">BarMX</span>
+  <span class="logo"><img src="/logo.jpg" alt="" onerror="this.remove()" style="height:36px;border-radius:8px;vertical-align:middle"> BarMX</span>
   <button id="login" class="btn-main">دخول Google</button>
   <button id="me" hidden aria-expanded="false"><img id="pic" alt="" referrerpolicy="no-referrer"><span id="name"></span> ⚙</button>
   <button id="burger" class="icon" aria-label="القائمة" aria-expanded="false">☰</button>
 </header>
 <nav id="menu" hidden></nav>
 <main>
+<!--bmx-gate-->
+<style>
+.band{position:relative;min-height:62vh;border-radius:24px;overflow:hidden;display:flex;align-items:flex-end;margin-top:1rem;background:radial-gradient(circle at 25% 20%,#4a2c0c,transparent 55%),radial-gradient(circle at 80% 70%,#0e3a30,transparent 55%),#080d0c}
+.band>svg{position:absolute;inset:8% 10% auto;width:80%;height:60%;opacity:.45}
+.band>video,.band>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+.band div{position:relative;padding:1.5rem;width:100%;background:linear-gradient(transparent,#050807)}
+.band h2{font-size:clamp(1.8rem,6vw,3.2rem)}
+.gate{display:grid;grid-template-columns:repeat(2,1fr);gap:.8rem}
+.door{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:1.2rem;text-decoration:none;color:var(--ink)}
+.door:hover{border-color:var(--amber)}
+.door svg{width:72px;height:72px}
+.door span{color:var(--muted);font-size:.85rem}
+.door.big{grid-column:1/-1}
+</style>
+<div class="band"><svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="#f2a93b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 105V55l8-12V18h10v25l8 12v50zM50 105V40h6V22h12v18h6v65zM84 70h28l-12 16v17h10H88h10V86z"/></svg>
+<img src="/media/bar.jpg" alt="" onerror="this.remove()">
+<video src="/media/hero.mp4" autoplay muted loop playsinline onerror="this.remove()"></video>
+<div><h2>أهلاً فيك ورا البار</h2><p class="muted">مكان واحد لصاحب المحل والبارتندر: شغلك، وصفاتك، وأرقامك.</p></div></div>
+<section><h2>من وين بدك تفوت؟</h2><div class="gate"><a class="door big" href="/app.html"><svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="#f2a93b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 105V55l8-12V18h10v25l8 12v50zM50 105V40h6V22h12v18h6v65zM84 70h28l-12 16v17h10H88h10V86z"/></svg><h3>التطبيق</h3><span>جرد ووصفات ومتابعة الشِفت</span></a><a class="door " href="/calculators.html"><svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="#8fd6b1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M30 15h60v90H30zM42 28h36v18H42zM44 62h4M60 62h4M76 62h4M44 80h4M60 80h4M76 80h4"/></svg><h3>حاسبة الكلفة</h3><span>Pour Cost والهدر</span></a><a class="door " href="/recipes.html"><svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="#e5776a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 25h80L60 68zM60 68v35M40 103h40M78 25l14-14"/></svg><h3>الوصفات</h3><span>كوكتيلات وموكتيلات</span></a><a class="door " href="/audit.html"><svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="#8fd6b1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M52 20a32 32 0 1 0 .1 0M75 76l28 28M38 58l10-12 9 8 12-18"/></svg><h3>تدقيق المنيو</h3><span>وين عم يروح الربح</span></a><a class="door " href="/shop.html"><svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="#f2a93b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M25 42h70l-6 63H31zM44 42V32a16 16 0 0 1 32 0v10"/></svg><h3>المتجر</h3><span>أدوات رقمية للضيافة</span></a></div></section>
+<!--/bmx-gate-->
 <section class="two">
   <div>
     <h1>كل كاس بتصبّه، إلو كلفة. اعرفها.</h1>
@@ -119,8 +139,8 @@ async function login(){
   const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});
   if(error)$('msg').textContent='فشل الدخول: '+error.message;
 }
-$('login').onclick=login;
-document.querySelectorAll('.js-login').forEach(b=>b.onclick=()=>user?location.href='/app.html':login());
+$('login').onclick=()=>location.href='/login.html';
+document.querySelectorAll('.js-login').forEach(b=>b.onclick=()=>user?location.href='/app.html':location.href='/login.html');
 
 function render(session){
   user=session?.user||null;

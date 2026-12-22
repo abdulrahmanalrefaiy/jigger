@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دخول | BarMX</title><link rel="stylesheet" href="theme.css">
+<style>
+body{min-height:100vh;display:grid;place-items:center;padding:1rem;background:radial-gradient(circle at 50% 0,#3a240b,var(--bg) 60%)}
+main{width:100%;max-width:380px;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:180px 180px 24px 24px;padding:3rem 1.5rem 1.5rem}
+main img{width:88px;height:88px;border-radius:50%}
+button{width:100%;background:#fff;color:#1f1f1f;margin:.8rem 0}
+label{display:block;font-size:.85rem}label input{width:auto}
+</style></head><body><main>
+<img src="/logo.jpg" alt="BarMX" onerror="this.remove()">
+<h1>تفضّل، البار إلك</h1>
+<p>ادخل بحساب Google وجرّب مجاناً.</p>
+<button id="go">المتابعة بحساب Google</button>
+<label><input type="checkbox" id="news"> بوافق توصلني عروض BarMX على إيميلي (اختياري)</label>
+<p id="msg" role="status"></p>
+<p><a href="/home.html">رجوع</a> | <a href="/privacy.html">الخصوصية</a></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const sb=window.supabase&&window.supabase.createClient('https://gwhwevsjfrqewvoeaquz.supabase.co','sb_publishable_7j9qE_gBJ7QmpTEw5bIJXg_NmuLvmur');
+const msg=document.getElementById('msg');
+if(sb)sb.auth.getSession().then(({data})=>{if(data.session)location.replace('/home.html')});
+document.getElementById('go').onclick=async()=>{
+  if(!sb){msg.textContent='ما حمّل تسجيل الدخول. حدّث الصفحة.';return}
+  localStorage.setItem('bmx_news',document.getElementById('news').checked?'yes':'no');
+  const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/home.html',queryParams:{prompt:'select_account'}}});
+  if(error)msg.textContent='فشل الدخول: '+error.message;
+};
+</script></body></html>
