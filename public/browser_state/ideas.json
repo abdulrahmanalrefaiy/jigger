@@ -1,17 +1,17 @@
 {
   "conversion_ideas": [
-    "Launch a 48‑hour “Zero‑Drift Sprint” where visitors can upload a CSV of their top 5 recipes, receive an instant AI‑generated waste report, and are offered a $5 discount on the first month of JIGGER Pro if they upgrade within the sprint window.",
-    "Host a live 30‑minute “Bar Shift Mastery” webinar for bar managers, walk through the live demo, answer real‑time questions, and give attendees an exclusive “Join now for $0 setup + $10 off the first month” coupon code that expires 24 hours after the session.",
-    "Run a hyper‑targeted LinkedIn InMail campaign to bar owners in the city, offering a free 2‑drink margin audit plus a complimentary 15‑minute onboarding call, and follow up with a limited‑time “Pay $29 now, get the first month free” offer."
+    "Partner with a local bar association to run a \"Zero Waste Challenge\" where members receive a 7‑day free JIGGER trial and a $10 discount on the $29 24‑Hour Menu Cost Audit if they sign up during the challenge week.",
+    "Add an exit‑intent pop‑up that offers a 15‑minute live walkthrough with a bar manager and a limited‑time \"first pour free\" credit, then present a one‑click \"Buy Audit for $29\" button to convert the interested visitor.",
+    "Create QR‑code stickers for bar counters that link to a one‑page instant audit form; after submitting, the prospect gets a personalized waste report and a pre‑filled \"Purchase $29 Audit\" button to close the sale immediately."
   ],
   "reel_ideas": [
-    "Hook: “Every 45 ml pour could be stealing $1.44 from you.” Visual: Bottle level drops in sync with a flashing loss counter, then JIGGER auto‑deducts the exact cost. CTA: “Watch your profit rise – try the live demo now.”",
-    "Hook: “Spreadsheets crash at 2 am – your bar shouldn’t.” Visual: Dark bar, manager squinting at a spreadsheet, then a bright mobile screen with JIGGER instantly showing pour‑cost % and margin. CTA: “Shift‑speed precision in 15 seconds – start free.”",
-    "Hook: “What if you could see waste before the weekend rush?” Visual: Countdown to Friday, JIGGER alerts a low‑par bottle, one‑tap WhatsApp export, bartender serves a full glass. CTA: “Get the free 2‑drink audit and stop the leak.”"
+    "Watch a $2 cocktail become $0.56 profit in seconds—JIGGER's integer‑scaled math cuts the hidden $1.44 per 45 ml pour!",
+    "Spill the truth: 12% of your sales disappear in waste. See the numbers drop live as JIGGER flags a low‑par bottle and saves you $950 a month.",
+    "From spreadsheet nightmare to mobile mastery—tap a pour, watch the cost vanish, and get instant margin alerts in 5 seconds."
   ],
-  "offer_angle": "Get a free 2‑drink margin check now and instantly see why a $29 24‑Hour Menu Cost Audit pays for itself.",
-  "next_code_task": "Add a sticky top‑banner on the homepage that displays a real‑time estimated profit loss (e.g., \"Your bar could be losing $X today\") with a prominent \"Start Free 2‑Drink Audit\" button linking to the checkout flow.",
+  "offer_angle": "Get a free 2‑drink margin check now and instantly unlock a $29 24‑Hour Menu Cost Audit to stop hidden waste.",
+  "next_code_task": "Add a sticky top banner on index.html with a clear CTA button: \"Free 2‑Drink Margin Check – Start Now\" that expands into a short form overlay, improving conversion without disrupting the current page layout.",
   "ai_source": "groq:openai/gpt-oss-120b",
-  "updated_at": "2026-12-22T04:37:01.890266+00:00",
+  "updated_at": "2026-12-22T15:23:07.417631+00:00",
   "source_url": "https://barmx.com"
 }
