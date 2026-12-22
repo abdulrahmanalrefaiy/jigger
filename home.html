@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BarMX | اعرف كلفة كل كاس</title>
+<meta name="description" content="جرد البار وحساب Pour Cost وطلبات الموردين على واتساب، من موبايلك.">
+<link rel="stylesheet" href="theme.css">
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.6rem;padding:.6rem 4vw}
+.logo{font-weight:700;font-size:1.3rem;margin-inline-end:auto}
+.icon{padding:.45rem .8rem}
+#me{display:flex;align-items:center;gap:.4rem}
+#me img{width:28px;height:28px;border-radius:50%}
+[hidden]{display:none!important}
+#menu{position:fixed;top:64px;left:4vw;z-index:6;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.6rem;min-width:220px;display:grid;gap:.3rem}
+#menu a,#menu button{color:var(--ink);text-align:start;text-decoration:none;padding:.5rem .8rem;background:none;border:0}
+main{max-width:1080px;margin:auto;padding:0 5vw}
+section{padding:3.5rem 0;scroll-margin-top:70px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:2.5rem;align-items:center}
+h1{font-size:clamp(2rem,6vw,3.6rem)}
+.muted{color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.2rem}
+.calc{background:var(--surface);border:1px solid var(--line);border-radius:120px 120px 24px 24px;padding:2.5rem 1.5rem 1.5rem;text-align:center}
+.calc label{display:block;text-align:start;font-size:.85rem;margin-top:.5rem}
+.glass{width:110px;height:140px;margin:0 auto;border:4px solid var(--ink);border-top:0;border-radius:4px 4px 30px 30px;position:relative;overflow:hidden}
+#liq{position:absolute;bottom:0;left:0;right:0;background:var(--amber);transition:height .3s}
+#pc{font-size:2.6rem;font-weight:700}
+.row{display:flex;gap:1.2rem;align-items:center;border-top:1px solid var(--line);padding:1.5rem 0}
+.row svg{flex:none;width:64px;height:64px;fill:none;stroke:var(--mint);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}
+.price{border:1px solid var(--line);border-radius:16px;padding:1.3rem}
+.price b{font-size:2rem;display:block;color:var(--amber)}
+.ok{display:flex;gap:.5rem;font-size:.85rem;margin-top:.8rem}
+.ok input{width:auto}
+footer{text-align:center;padding:2rem;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header>
+  <span class="logo">BarMX</span>
+  <button id="login" class="btn-main">دخول Google</button>
+  <button id="me" hidden aria-expanded="false"><img id="pic" alt="" referrerpolicy="no-referrer"><span id="name"></span> ⚙</button>
+  <button id="burger" class="icon" aria-label="القائمة" aria-expanded="false">☰</button>
+</header>
+<nav id="menu" hidden></nav>
+<main>
+<section class="two">
+  <div>
+    <h1>كل كاس بتصبّه، إلو كلفة. اعرفها.</h1>
+    <p class="muted">BarMX بيساعد البارات والمقاهي تجرد المخزون، تحسب كلفة المشروب، وتجهّز طلب المورد على واتساب من الموبايل.</p>
+    <div class="actions">
+      <button class="btn btn-main js-login">جرّب مجاناً بحساب Google</button>
+      <a class="btn" href="#how">شوف شو منعمل</a>
+    </div>
+    <label class="ok"><input type="checkbox" id="news"> بوافق توصلني عروض ونصائح BarMX على إيميلي (اختياري)</label>
+    <p id="msg" role="status"></p>
+  </div>
+  <div class="calc">
+    <div class="glass"><div id="liq"></div></div>
+    <div id="pc"></div><div class="muted">Pour Cost للكاس (جرّب بأرقامك)</div>
+    <label>سعر القنينة $<input id="bp" type="number" inputmode="decimal" value="20" min="0"></label>
+    <label>حجم القنينة ml<input id="bs" type="number" inputmode="numeric" value="700" min="1"></label>
+    <label>الصبّة ml<input id="ml" type="number" inputmode="numeric" value="50" min="0"></label>
+    <label>سعر بيع الكاس $<input id="sp" type="number" inputmode="decimal" value="7" min="0"></label>
+  </div>
+</section>
+<section id="how">
+  <h2>شو منعمل</h2>
+  <div class="row"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 6h10v12l6 9v31H14V27l6-9zM14 36h22M44 34h14l-2 24H46z"/></svg><div><h3>جرد المخزون</h3><span class="muted">سجّل القناني والمواد وشوف شو ناقص.</span></div></div>
+  <div class="row"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 10h48L32 36zM32 36v20M20 56h24M17 20h30"/></svg><div><h3>وصفات وكلفة</h3><span class="muted">مقادير موحّدة وكلفة واضحة لكل مشروب.</span></div></div>
+  <div class="row"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 56l4-13a24 24 0 1 1 10 10zM22 26h20M22 36h13"/></svg><div><h3>طلبات المورد</h3><span class="muted">لائحة جاهزة تبعتها على واتساب.</span></div></div>
+</section>
+<section id="plans">
+  <h2>ابدأ مجاناً، وادفع لما تحتاج أكتر</h2>
+  <div class="prices">
+    <div class="price">تجربة<b>مجانية</b>دخول بـ Google<br><button class="btn-main js-login">ابدأ التجربة</button></div>
+    <div class="price">Menu Cost Audit<b>$29</b>تدقيق كلفة المنيو<br><a class="btn" href="/#pay-dual-barmx">اطلب</a></div>
+    <div class="price">Pro<b>$20</b>بالشهر، أو $190 بالسنة<br><a class="btn" href="/#pay-dual-barmx">اشترك</a></div>
+    <div class="price">Full Setup<b>$49</b>تجهيز كامل<br><a class="btn" href="/#pay-dual-barmx">اطلب</a></div>
+  </div>
+</section>
+</main>
+<footer class="muted">BarMX. عند الدخول منحفظ اسمك وإيميلك لإدارة حسابك.</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const URL_='https://gwhwevsjfrqewvoeaquz.supabase.co';
+const KEY='sb_publishable_7j9qE_gBJ7QmpTEw5bIJXg_NmuLvmur';
+const LEADS=''; // ضع رابط Apps Script هنا
+const $=id=>document.getElementById(id);
+
+function calc(){
+  const [bp,bs,ml,sp]=['bp','bs','ml','sp'].map(i=>+$(i).value);
+  const p=bs>0&&sp>0?bp/bs*ml/sp*100:0;
+  $('pc').textContent=p.toFixed(1)+'%';
+  $('liq').style.height=Math.min(100,bs>0?ml/120*100:0)+'%';
+}
+['bp','bs','ml','sp'].forEach(i=>$(i).oninput=calc);calc();
+
+const links=[['شو منعمل','#how'],['الأسعار','#plans'],['التطبيق','/app.html'],['الأدوات','/tools.html']];
+let user=null,sb=null;
+function toggle(kind,btn){
+  const m=$('menu'),open=m.hidden||m.dataset.kind!==kind;
+  m.innerHTML='';m.dataset.kind=kind;m.hidden=!open;
+  $('burger').setAttribute('aria-expanded',open&&kind==='nav');
+  $('me').setAttribute('aria-expanded',open&&kind==='acc');
+  const add=(tag,text,fn)=>{const e=document.createElement(tag);e.textContent=text;e.onclick=fn;m.append(e);return e};
+  if(kind==='nav')links.forEach(([t,h])=>add('a',t,()=>m.hidden=true).href=h);
+  else{add('small',user.email);add('button','تبديل الحساب',async()=>{await sb.auth.signOut();login()});
+    add('button','تسجيل خروج',async()=>{await sb.auth.signOut();m.hidden=true})}
+}
+$('burger').onclick=()=>toggle('nav');
+$('me').onclick=()=>toggle('acc');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('menu').hidden=true});
+
+async function login(){
+  if(!sb){$('msg').textContent='ما قدرنا نحمّل تسجيل الدخول. حدّث الصفحة.';return}
+  localStorage.setItem('bmx_news',$('news').checked?'yes':'no');
+  const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});
+  if(error)$('msg').textContent='فشل الدخول: '+error.message;
+}
+$('login').onclick=login;
+document.querySelectorAll('.js-login').forEach(b=>b.onclick=()=>user?location.href='/app.html':login());
+
+function render(session){
+  user=session?.user||null;
+  $('login').hidden=!!user;$('me').hidden=!user;
+  if(!user){$('menu').hidden=true;return}
+  const d=user.user_metadata||{};
+  $('name').textContent=(d.full_name||user.email).split(' ')[0];
+  $('pic').src=d.avatar_url||'';$('pic').hidden=!d.avatar_url;
+  const flag='bmx_lead_'+user.id;
+  if(LEADS&&!localStorage.getItem(flag)){
+    fetch(LEADS,{method:'POST',mode:'no-cors',body:JSON.stringify({token:session.access_token,news:localStorage.getItem('bmx_news')||'no'})})
+      .then(()=>localStorage.setItem(flag,'1')).catch(()=>{});
+  }
+}
+if(window.supabase){sb=window.supabase.createClient(URL_,KEY);sb.auth.onAuthStateChange((_,s)=>render(s));}
+</script>
+</body>
+</html>
