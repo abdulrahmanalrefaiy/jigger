@@ -38,7 +38,7 @@
   </script>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4388907449201592" crossorigin="anonymous"></script>
   <meta name="google-adsense-account" content="ca-pub-4388907449201592">
-  <link rel="stylesheet" href="/barmx-theme.css?v=9" />
+  <link rel="stylesheet" href="/barmx-theme.css?v=10" />
 </head>
 <body>
 <!-- BARMX_TOP_BANNER -->
@@ -419,7 +419,29 @@
     </section>
 
     <!-- FREE 15-MIN BAR SETUP LEAD CAPTURE -->
-    <section id="free-setup">
+    
+<section id="bmx-pay-hub" style="max-width:1120px;margin:26px auto;padding:24px;border-radius:18px;background:rgba(14,29,43,0.92);border:1px solid rgba(14,116,144,0.34);box-shadow:0 14px 36px rgba(0,0,0,0.42);">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;">
+    <div>
+      <h2 style="margin:0;font-size:1.3rem;color:#e8f1f5;">Quick Checkout &amp; Activation</h2>
+      <p style="margin:4px 0 0;font-size:0.88rem;color:#8fa8b5;">Pay instantly via OxaPay (USDT) or Visa / Mastercard / Apple Pay (Onramper).</p>
+    </div>
+    <span class="badge warn">Instant Delivery</span>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+    <button type="button" class="btn" onclick="payWithOxaPay('pro_monthly', this)">Pro Monthly — $20</button>
+    <button type="button" class="btn" onclick="payWithOxaPay('full_setup', this)">Full Bar Setup — $49</button>
+    <button type="button" class="btn gold" onclick="payWithOxaPay('annual_pro', this)">Annual Pro — $190 (Save $50)</button>
+    <button type="button" class="btn gold" onclick="payWithOxaPay('menu_audit', this)">24h Menu Audit — $29</button>
+  </div>
+  <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+    <a class="btn outline sm" href="https://buy.onramper.com/?onlyCryptos=USDT&defaultCrypto=USDT&defaultAmount=20&wallets=usdt_polygon:0x406dab82a4eBC9409Cc97851af51B4BCce49e9A5" target="_blank" rel="noopener">Pay by Card / Apple Pay (Onramper)</a>
+    <a class="btn soft sm" href="/shop">Open Full Shop</a>
+    <a class="btn soft sm" href="/account">Activate Account</a>
+  </div>
+</section>
+
+<section id="free-setup">
       <div class="lead-card">
         <div>
           <div class="pill">Limited Onboarding Offer &middot; First 5 Bars Free</div>
@@ -768,3 +790,96 @@ function kaiAsk(q){
 
 
 
+
+<!-- BARMX_OXAPAY_UNIFIED -->
+<script>
+async function payWithOxaPay(planKey, btn) {
+  const prices = { pro_monthly: 20, full_setup: 49, annual_pro: 190, menu_audit: 29 };
+  const labels = {
+    pro_monthly: "JIGGER Pro Monthly",
+    full_setup: "Full Bar Setup",
+    annual_pro: "JIGGER Pro Annual (Save $50)",
+    menu_audit: "24-Hour Menu Cost Audit"
+  };
+  const amount = prices[planKey] || 20;
+  const label = labels[planKey] || "JIGGER Pro Monthly";
+  const isAr = localStorage.getItem("bmx_lang") === "ar";
+  const old = btn ? btn.textContent : "";
+  if (btn) { btn.disabled = true; btn.textContent = isAr ? "جاري إنشاء الفاتورة..." : "Creating invoice..."; }
+  try {
+    const res = await fetch(SUPABASE_URL + "/functions/v1/create-oxapay-invoice", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY },
+      body: JSON.stringify({ plan: planKey, amount, price_amount: amount, price_currency: "usd", planName: label, order_description: label, return_url: "https://barmx.com/?payment=success" })
+    });
+    const data = await res.json().catch(() => ({}));
+    const url = data.invoice_url || data.pay_link || data.payLink || data.payment_url || data.url;
+    if (!res.ok || !url) throw new Error(data.error || data.message || ("HTTP " + res.status));
+    window.open(url, "_blank", "noopener");
+  } catch (e) {
+    alert((isAr ? "تعذّر بدء الدفع عبر OxaPay: " : "Could not start OxaPay checkout: ") + e.message + " (billing@barmx.com)");
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = old; }
+  }
+}
+</script>
+<!-- BARMX_I18N_AR_EN -->
+<button id="bmx-lang-btn" type="button" onclick="bmxToggleLang()" style="position:fixed;left:18px;bottom:18px;z-index:9998;background:linear-gradient(135deg,#074461,#0e7490);color:#f8fafc;border:1px solid rgba(217,154,38,0.6);border-radius:999px;padding:10px 16px;font-weight:800;font-size:0.84rem;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,0.4);">AR | عربي</button>
+<script>
+(function(){
+  const DICT = [
+    ["Quick Checkout & Activation", "الدفع السريع والتفعيل"],
+    ["Pay instantly via OxaPay (USDT) or Visa / Mastercard / Apple Pay (Onramper).", "ادفع فوراً عبر OxaPay (USDT) أو بالبطاقة وApple Pay عبر Onramper."],
+    ["Instant Delivery", "تفعيل فوري"],
+    ["Pro Monthly — $20", "اشتراك Pro شهري — $20"],
+    ["Full Bar Setup — $49", "إعداد البار الكامل — $49"],
+    ["Annual Pro — $190 (Save $50)", "اشتراك Pro سنوي — $190 (توفير $50)"],
+    ["24h Menu Audit — $29", "تدقيق المنيو خلال 24 ساعة — $29"],
+    ["Pay by Card / Apple Pay (Onramper)", "الدفع بالبطاقة / Apple Pay (Onramper)"],
+    ["Open Full Shop", "فتح المتجر الكامل"],
+    ["Activate Account", "تفعيل الحساب"],
+    ["Inside the BarMX Workflow", "داخل نظام BarMX"],
+    ["Live Demo", "تجربة مباشرة"],
+    ["Features", "الميزات"],
+    ["Pricing", "الأسعار"],
+    ["Calculators", "الحاسبات"],
+    ["Recipes", "الوصفات"],
+    ["Shop", "المتجر"],
+    ["Log in", "دخول"],
+    ["Start Free", "ابدأ مجاناً"],
+    ["Subscribe Now ($20)", "اشترك الآن ($20)"],
+    ["Book Setup ($49)", "احجز الإعداد ($49)"],
+    ["Launch Free", "افتح مجاناً"]
+  ];
+  function applyLang(lang) {
+    localStorage.setItem("bmx_lang", lang);
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    const btn = document.getElementById("bmx-lang-btn");
+    if (btn) btn.textContent = lang === "ar" ? "EN | English" : "AR | عربي";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      const p = node.parentElement;
+      if (!p || p.id === "bmx-lang-btn" || ["SCRIPT","STYLE","CODE","TEXTAREA","INPUT"].includes(p.tagName)) continue;
+      if (node.__bmxOrig === undefined) node.__bmxOrig = node.nodeValue;
+      let txt = node.__bmxOrig;
+      if (lang === "ar") {
+        for (const [en, ar] of DICT) {
+          if (txt.includes(en)) txt = txt.split(en).join(ar);
+        }
+      }
+      node.nodeValue = txt;
+    }
+  }
+  window.bmxToggleLang = function(){
+    applyLang((localStorage.getItem("bmx_lang") || "en") === "en" ? "ar" : "en");
+  };
+  document.addEventListener("DOMContentLoaded", function(){
+    if (localStorage.getItem("bmx_lang") === "ar") applyLang("ar");
+  });
+})();
+</script>
+
+</body>
+</html>
