@@ -31,3 +31,15 @@ body main{animation:rise .5s ease-out}
 @keyframes pop{from{opacity:0;transform:translateY(-10px) scale(.95)}}
 @keyframes rise{from{opacity:0;translate:0 14px}}
 @media(prefers-reduced-motion:reduce){body main,body #menu{animation:none!important}}
+
+/*photos*/
+body .band>svg{display:none}
+body .gate{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:.9rem;padding:.6rem 0 1.6rem}
+body .door,body .door.big{flex:0 0 min(72%,260px);min-height:320px;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:flex-end}
+body a.door[href="/calculators.html"]{background:linear-gradient(transparent 35%,rgba(0,0,0,.92)),url(/media/calculators.jpg) center/cover}
+body a.door[href="/calculators.html"] svg{display:none}
+body a.door[href="/audit.html"]{background:linear-gradient(transparent 35%,rgba(0,0,0,.92)),url(/media/audit.jpg) center/cover}
+body a.door[href="/audit.html"] svg{display:none}
+body a.door[href="/shop.html"]{background:linear-gradient(transparent 35%,rgba(0,0,0,.92)),url(/media/shop.jpg) center/cover}
+body a.door[href="/shop.html"] svg{display:none}
+/*hero*/body .band>img{opacity:.75}body .band>svg{display:none}
