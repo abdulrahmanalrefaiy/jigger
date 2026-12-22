@@ -109,7 +109,7 @@ def save_supabase(proposals, run_id):
         return False
 
 def send_telegram(text, run_id="", proposals=None):
-    url = os.environ.get("TELEGRAM_WEBHOOK_URL", TG_DEFAULT)
+    url = (os.environ.get("TELEGRAM_WEBHOOK_URL") or TG_DEFAULT)
     body = {"message": text, "text": text}
     if proposals:
         rows = []

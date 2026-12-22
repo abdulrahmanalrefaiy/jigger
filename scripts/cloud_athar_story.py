@@ -919,10 +919,13 @@ def upload_athar(mp4: Path, title: str, desc: str, timestamps):
         "refresh_token": os.environ["YOUTUBE_ATHAR_REFRESH_TOKEN"],
         "grant_type": "refresh_token",
     })
-    at = json.loads(subprocess.run(
-        ["curl", "-sS", "-X", "POST", "https://oauth2.googleapis.com/token", "-H", "Content-Type: application/x-www-form-urlencoded", "-d", data],
-        capture_output=True, text=True, check=True,
-    ).stdout)["access_token"]
+    _tok = json.loads(subprocess.run(["curl", "-sS", "-X", "POST", "https://oauth2.googleapis.com/token", "-H", "Content-Type: application/x-www-form-urlencoded", "-d", data], capture_output=True, text=True, check=True).stdout)
+
+    if "access_token" not in _tok:
+
+        raise RuntimeError(f"YouTube OAuth failed: {_tok}")
+
+    at = _tok["access_token"]
     full_desc = desc + "\n\n" + SIGNATURE_OUTRO + "\n\nفصول الحلقة:\n" + "\n".join(timestamps)
     meta = {
         "snippet": {
