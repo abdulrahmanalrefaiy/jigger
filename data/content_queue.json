@@ -1,8 +1,18 @@
 {
-  "updated_at": "2026-12-22 00:30 UTC",
-  "blocked_duplicates_total": 42,
-  "new_today": 3,
+  "updated_at": "2026-12-22 13:56 UTC",
+  "blocked_duplicates_total": 43,
+  "new_today": 1,
   "items": [
+    {
+      "id": "gaming_2026-12-22_1_612e0b",
+      "hash": "612e0b266adbc530",
+      "channel": "gaming",
+      "channel_label": "AI Gaming",
+      "source": "google_trends",
+      "title": "nvidia one year stock projection",
+      "schedule_utc": "2026-12-22 08:00",
+      "status": "planned"
+    },
     {
       "id": "barmx_2026-12-22_1_82d24e",
       "hash": "82d24e7381b151c6",
