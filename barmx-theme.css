@@ -755,3 +755,39 @@ footer a:hover { opacity: 0.85; text-decoration: underline; }
 }
 #bmx-gallery .gal-body h3 { margin: 0 0 6px; font-size: 1.05rem; color: #e8f1f5; }
 #bmx-gallery .gal-body p { margin: 0; font-size: 0.88rem; color: #8fa8b5; }
+
+/* v8: Subpage Visual Banners & Expanded 6-Card Gallery */
+.bmx-page-hero {
+  position: relative;
+  margin: 18px auto 24px;
+  max-width: 1120px;
+  padding: 36px 26px;
+  border-radius: 20px;
+  border: 1px solid rgba(14, 116, 144, 0.35);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+  overflow: hidden;
+  background-position: center;
+  background-size: cover;
+  color: #e8f1f5;
+}
+.bmx-page-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, rgba(5,11,18,0.88) 0%, rgba(7,22,34,0.68) 60%, rgba(7,22,34,0.45) 100%);
+}
+.bmx-page-hero > * { position: relative; z-index: 1; }
+.bmx-page-hero .bmx-ph-tag {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #d99a26;
+  background: rgba(217, 154, 38, 0.16);
+  border: 1px solid rgba(217, 154, 38, 0.4);
+  padding: 3px 11px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+.bmx-page-hero h1 { margin: 0 0 6px; font-size: clamp(1.5rem, 3vw, 2.1rem); color: #f8fafc; }
+.bmx-page-hero p { margin: 0; color: #b8ccd6; max-width: 640px; font-size: 0.96rem; }
+#compare .cmp-grid { margin-top: 8px; }
