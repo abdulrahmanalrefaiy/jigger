@@ -711,6 +711,7 @@
             <h3>🗄️ Supabase Command Center</h3>
             <p id="supaState" style="color:var(--muted);font-size:.85rem">اضغط فحص الاتصال للتأكد من جلسة الدخول.</p>
             <button class="btn sm" type="button" onclick="testSupa()">🩺 فحص command-center</button>
+            <button class="btn sm" type="button" onclick="loadRegisteredUsers()">👥 المسجلون والإيميلات</button>
           </div>
         </div>
 
@@ -820,6 +821,38 @@
     // Auth & Supabase
     async function refreshAuth(){if(!sb)return;const{data}=await sb.auth.getSession();if(data.session){authBtn.textContent="خروج ("+(data.session.user.email||"").split("@")[0]+")";supaState.innerHTML=`<span class="badge ok">متصل</span> ${esc(data.session.user.email)}`}else{authBtn.textContent="دخول Google";supaState.textContent="غير مسجل دخول."}}
     async function toggleAuth(){if(!sb)return;const{data}=await sb.auth.getSession();if(data.session){await sb.auth.signOut();refreshAuth()}else await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href}})}
+    async function loadRegisteredUsers(){
+      if(!sb) return toast("Supabase غير جاهز");
+      const {data} = await sb.auth.getSession();
+      if(!data.session) return toast("سجّل دخول Google أولاً");
+      let box = document.getElementById("barmxUsersBox");
+      if(!box){
+        box = document.createElement("div");
+        box.id = "barmxUsersBox";
+        box.style.cssText = "margin-top:12px;padding:12px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;font-size:13px;overflow-x:auto";
+        supaState.parentNode.appendChild(box);
+      }
+      box.textContent = "جاري جلب المسجلين...";
+      try {
+        const r = await fetch(CMD_URL, {
+          method: "POST",
+          headers: {"Content-Type":"application/json", apikey: SUPA_KEY, Authorization: "Bearer " + data.session.access_token},
+          body: JSON.stringify({action: "list_users"})
+        });
+        const j = await r.json();
+        if(!r.ok) { box.textContent = "خطأ (" + r.status + "): " + (j.error || ""); return; }
+        const list = j.users || [];
+        const fmt = d => d ? String(d).slice(0,10) : "—";
+        box.innerHTML = `<div style="margin-bottom:8px;font-weight:700">👥 عدد المسجلين: ${list.length}</div>` +
+          (list.length
+            ? `<table style="width:100%;border-collapse:collapse;text-align:right"><thead><tr style="border-bottom:1px solid #334155"><th>الإيميل</th><th>الطريقة</th><th>التسجيل</th><th>آخر دخول</th></tr></thead><tbody>` +
+              list.map(u => `<tr style="border-bottom:1px solid #1e293b"><td>${esc(u.email)}</td><td>${esc(u.provider)}</td><td>${esc(fmt(u.created_at))}</td><td>${esc(fmt(u.last_sign_in_at))}</td></tr>`).join("") +
+              `</tbody></table>`
+            : "لا يوجد مستخدمون بعد.");
+      } catch(e) {
+        box.textContent = "ERR: " + e.message;
+      }
+    }
     async function testSupa(){if(!sb)return;const{data}=await sb.auth.getSession();if(!data.session)return toast("سجّل دخول Google أولاً");try{const r=await fetch(CMD_URL,{method:"POST",headers:{"Content-Type":"application/json",apikey:SUPA_KEY,Authorization:"Bearer "+data.session.access_token},body:JSON.stringify({action:"status"})});const j=await r.json();supaState.innerHTML=r.ok?`<span class="badge ok">OK</span> ${esc(j.provider_used||"command-center")}`:`<span class="badge bad">${r.status}</span> ${esc(j.error||"")}`}catch(e){supaState.textContent="ERR: "+e.message}}
 
     // GitHub Workflows & Charts

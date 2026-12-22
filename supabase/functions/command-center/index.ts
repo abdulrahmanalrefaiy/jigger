@@ -515,6 +515,26 @@ async function handleAction(request: Request, body: JsonRecord): Promise<JsonRec
     return { ok: true, reply: generated.text, provider_used: generated.provider, session_id: body.session_id || crypto.randomUUID() };
   }
 
+  if (action === "list_users") {
+    const supaUrl = requiredEnv("SUPABASE_URL").replace(/\/$/, "");
+    const srvKey = requiredEnv("SUPABASE_SERVICE_ROLE_KEY");
+    const r = await fetch(`${supaUrl}/auth/v1/admin/users?page=1&per_page=100`, {
+      headers: { apikey: srvKey, Authorization: `Bearer ${srvKey}` },
+    });
+    if (!r.ok) {
+      throw new Error(`Failed to load users: HTTP ${r.status}`);
+    }
+    const data = await r.json();
+    const rawUsers = Array.isArray(data?.users) ? data.users : [];
+    const users = rawUsers.map((u: Record<string, unknown>) => ({
+      email: String(u.email || ""),
+      provider: String(((u.app_metadata as Record<string, unknown>)?.provider) || "email"),
+      created_at: String(u.created_at || ""),
+      last_sign_in_at: String(u.last_sign_in_at || ""),
+    }));
+    return { count: users.length, users };
+  }
+
   throw new Error(`Unknown action: ${action || "(missing)"}`);
 }
 
