@@ -8,3 +8,4 @@ jigger/
 .env.*.local
 *.pem
 *.key
+task_bundle.json
