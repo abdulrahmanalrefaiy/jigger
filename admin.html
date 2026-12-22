@@ -1805,5 +1805,27 @@ window.fmtBeirutTime = function(ts) {
   }).catch(()=>{});
 })();
 </script>
+<!-- KAI_AUTO_REFRESH_LIVE -->
+<script>
+(function(){
+  function runLiveRefresh(){
+    try { if (typeof refreshAll === 'function') refreshAll(); } catch(_e) {}
+    try {
+      fetch('/data/catalog.json', { cache: 'no-store' })
+        .then(r => r.json())
+        .then(cat => {
+          const el = document.getElementById('kaiLiveCatalogStrip');
+          if (!el || !cat.plans) return;
+          const line = cat.plans.map(p => p.price_usd_yr ? `$${p.price_usd_yr}/yr` : (p.price_usd_one_time ? `$${p.price_usd_one_time}` : `$${p.price_usd_mo}/mo`)).join(' | ');
+          el.textContent = `كاي · catalog.json حي (${cat.products.length} منتجات): ${line}`;
+        }).catch(()=>{});
+    } catch(_e) {}
+  }
+  window.addEventListener('DOMContentLoaded', () => setTimeout(runLiveRefresh, 600));
+  if (document.readyState !== 'loading') setTimeout(runLiveRefresh, 600);
+  setInterval(() => { if (!document.hidden) runLiveRefresh(); }, 30000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) runLiveRefresh(); });
+})();
+</script>
 </body>
 </html>
