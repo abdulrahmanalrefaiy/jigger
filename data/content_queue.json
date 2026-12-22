@@ -1,8 +1,38 @@
 {
-  "updated_at": "2026-12-21 15:06 UTC",
-  "blocked_duplicates_total": 39,
-  "new_today": 0,
+  "updated_at": "2026-12-22 00:30 UTC",
+  "blocked_duplicates_total": 42,
+  "new_today": 3,
   "items": [
+    {
+      "id": "barmx_2026-12-22_1_82d24e",
+      "hash": "82d24e7381b151c6",
+      "channel": "barmx",
+      "channel_label": "BarMX / JIGGER",
+      "source": "google_trends",
+      "title": "caitlin clark",
+      "schedule_utc": "2026-12-22 08:00",
+      "status": "planned"
+    },
+    {
+      "id": "barmx_2026-12-22_2_214af7",
+      "hash": "214af7e7010a7a04",
+      "channel": "barmx",
+      "channel_label": "BarMX / JIGGER",
+      "source": "google_trends",
+      "title": "daniel craig",
+      "schedule_utc": "2026-12-22 11:00",
+      "status": "planned"
+    },
+    {
+      "id": "gaming_2026-12-22_1_82ae69",
+      "hash": "82ae6994159bc123",
+      "channel": "gaming",
+      "channel_label": "AI Gaming",
+      "source": "google_trends",
+      "title": "caitlin clark",
+      "schedule_utc": "2026-12-22 08:00",
+      "status": "planned"
+    },
     {
       "id": "barmx_2026-12-20_1_12ce4a",
       "hash": "12ce4ae3a3023ccf",
