@@ -34,14 +34,14 @@ jobs:
 
       - name: Deploy invoice function
         run: >
-          supabase functions deploy
+          supabase functions deploy --yes
           --no-verify-jwt
           create-oxapay-invoice
           --project-ref "$PROJECT_REF"
 
       - name: Deploy payment webhook
         run: >
-          supabase functions deploy
+          supabase functions deploy --yes
           --no-verify-jwt
           payment-webhook
           --project-ref "$PROJECT_REF"
