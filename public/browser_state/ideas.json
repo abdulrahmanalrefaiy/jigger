@@ -1,17 +1,17 @@
 {
   "conversion_ideas": [
-    "Deploy a “Zero‑Risk 7‑Day Trial” banner with an embedded 30‑second onboarding video that auto‑creates a demo bar using sample SKUs; after three days, trigger an email showing the user’s waste savings and a one‑click $29 24‑Hour Menu Cost Audit purchase.",
-    "Add a “Live Chat with a Bar Expert” pop‑up that invites visitors to upload their menu CSV for a 5‑minute walkthrough; once the expert demonstrates their custom waste report, present a pre‑filled $29 audit checkout button.",
-    "Launch a “Referral Bonus for Early Adopters” where the first 10 sign‑ups earn a $10 credit toward the audit for each friend who completes the free AI margin check, encouraging viral sign‑ups and immediate revenue."
+    "Run a hyper‑targeted LinkedIn InMail campaign to 50 local bar/restaurant owners offering a limited‑time $29 24‑Hour Menu Cost Audit coupon that’s only valid if they schedule a live demo within 48 hours – track clicks with a UTM and follow up with a personalized video recap of their waste savings.",
+    "Deploy an exit‑intent modal that appears when a visitor moves the cursor toward the browser tab close button, offering the free 2‑drink margin check and a $5 discount on the $29 audit if they book a 15‑minute setup call on the spot; auto‑populate the booking form with the visitor’s email to reduce friction.",
+    "Partner with a popular bar‑supply distributor to include a QR code and short URL on their order confirmation emails that leads to a pre‑filled JIGGER audit page; the email promises “See how much you’re over‑pouring on your next order – free 2‑drink check, then just $29 to lock in savings.”"
   ],
   "reel_ideas": [
-    "Every 45 ml pour steals $1.44—watch JIGGER erase that loss in real time with a split‑screen before/after demo.",
-    "From blind stock to instant alerts: see a low‑par bottle flash on a bartender’s phone during a rush and the savings pile up on screen.",
-    "Spreadsheet chaos vs. one‑tap pour: 2 seconds to know your margin, 30 seconds to update a sheet—choose precision and watch profit rise."
+    "Hook: “Every 45 ml pour is stealing $1.44 from your bottom line. Watch JIGGER turn that loss into profit in 30 seconds.” – quick split‑screen before/after of pour cost dropping from 30% to 18% with animated cash flow.",
+    "Hook: “Your spreadsheet can’t keep up with a rush. See how a bartender taps a 45 ml button and instantly knows the exact margin on every cocktail.” – fast‑paced bar scene, then a phone showing JIGGER’s live pour cost %.",
+    "Hook: “Blind stock = angry guests. One tap alerts you to low‑par bottles before the rush hits – and saves you $1,000 a month.” – dramatize a “low‑stock” warning flashing on a phone, then reveal the monthly savings calculator."
   ],
-  "offer_angle": "Get a free 2‑drink margin check now and instantly see how a $29 24‑Hour Menu Cost Audit can turn hidden waste into profit.",
-  "next_code_task": "Add a sticky “Start Free Audit” button that locks to the bottom of the viewport on mobile, smooth‑scrolls to the audit form anchor, and logs click events via Google Tag Manager for conversion tracking.",
+  "offer_angle": "Get a free 2‑drink margin check in 10 minutes and instantly see how a $29 24‑Hour Menu Cost Audit can eliminate waste and boost your profit.",
+  "next_code_task": "Add a sticky top banner to index.html with a bold CTA button that scrolls smoothly to the free audit section; include a small JavaScript snippet to set a cookie so the banner hides after the user clicks or after 24 hours, improving conversion without disrupting the user experience.",
   "ai_source": "groq:openai/gpt-oss-120b",
-  "updated_at": "2026-12-23T03:49:36.840558+00:00",
+  "updated_at": "2026-12-23T15:18:49.826984+00:00",
   "source_url": "https://barmx.com"
 }
