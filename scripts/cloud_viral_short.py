@@ -718,6 +718,13 @@ def upload_youtube(video_path, title, description):
     req = urllib.request.Request("https://oauth2.googleapis.com/token", data=tok_data, method="POST")
     with urllib.request.urlopen(req, timeout=20) as r:
         access_token = json.loads(r.read().decode())["access_token"]
+    _ch_req = urllib.request.Request("https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true", headers={"Authorization": f"Bearer {access_token}"})
+    with urllib.request.urlopen(_ch_req, timeout=20) as _cr:
+        _ch_items = json.loads(_cr.read().decode()).get("items", [])
+    _ch_id = _ch_items[0]["id"] if _ch_items else "NONE"
+    _ch_title = _ch_items[0]["snippet"].get("title", "?") if _ch_items else "NONE"
+    if _ch_id != "UCZcRKiIJDu33JlY2_sBYWDA":
+        raise RuntimeError(f"WRONG CHANNEL: expected UCZcRKiIJDu33JlY2_sBYWDA, got {_ch_title} ({_ch_id})")
 
     meta = json.dumps({
         "snippet": {
