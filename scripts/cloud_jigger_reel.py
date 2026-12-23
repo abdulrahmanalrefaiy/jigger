@@ -635,6 +635,12 @@ def upload_youtube(mp4: Path, title: str, description: str):
         raise RuntimeError(f"YouTube OAuth failed: {_tok}")
 
     at = _tok["access_token"]
+    _ch_raw = subprocess.run(["curl", "-sS", "-H", f"Authorization: Bearer {at}", "https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true"], capture_output=True, text=True, check=True).stdout
+    _ch_items = json.loads(_ch_raw).get("items", [])
+    _ch_id = _ch_items[0]["id"] if _ch_items else "NONE"
+    _ch_title = _ch_items[0]["snippet"].get("title", "?") if _ch_items else "NONE"
+    if _ch_id != "UCnRFomCfGaUZC37W98h6ouw":
+        raise RuntimeError(f"WRONG CHANNEL: expected UCnRFomCfGaUZC37W98h6ouw, got {_ch_title} ({_ch_id})")
     meta = {
         "snippet": {
             "title": title[:98],
