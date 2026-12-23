@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23 08:52 UTC",
+  "updated_at": "2026-12-23 14:14 UTC",
   "window_days": 350,
   "channels": [
     {
@@ -7,9 +7,9 @@
       "channel_id": "UCvZvZ1DbkS7L9rF2RiFEc4A",
       "title": "أثر",
       "subscribers": 0,
-      "total_views": 984,
-      "video_count_350d": 41,
-      "views_350d": 984,
+      "total_views": 985,
+      "video_count_350d": 43,
+      "views_350d": 985,
       "videos": [
         {
           "id": "DE2hQzKPJ5M",
@@ -91,6 +91,13 @@
           "likes": 0
         },
         {
+          "id": "GtcUnWJXboQ",
+          "title": "قصة أنمي تاريخي عن معركة القادسية تُروى من منظور شابة عربية | أثر #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
           "id": "DFi-2u-Q1yA",
           "title": "أنمي تاريخي عن الفاتح علي بن أبي طالب وشق طريقه عبر صحراء | أثر #Shorts",
           "published_at": "",
@@ -107,13 +114,6 @@
         {
           "id": "QSM2Deahob0",
           "title": "خليل بن عاص يفتح القاهرة: أسطورة الأنمي العربي | أثر #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
-        },
-        {
-          "id": "CjGvcCzhVvQ",
-          "title": "سفن الخشب فوق الجبال: لحظة غيرت تاريخ القسطنطينية | أثر #Shorts",
           "published_at": "",
           "views": 0,
           "likes": 0
