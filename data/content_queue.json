@@ -1,8 +1,28 @@
 {
-  "updated_at": "2026-12-23 05:56 UTC",
-  "blocked_duplicates_total": 44,
-  "new_today": 0,
+  "updated_at": "2026-12-23 13:42 UTC",
+  "blocked_duplicates_total": 46,
+  "new_today": 2,
   "items": [
+    {
+      "id": "barmx_2026-12-23_1_e4898f",
+      "hash": "e4898f39fe629bd3",
+      "channel": "barmx",
+      "channel_label": "BarMX / JIGGER",
+      "source": "google_trends",
+      "title": "joey barton",
+      "schedule_utc": "2026-12-23 08:00",
+      "status": "planned"
+    },
+    {
+      "id": "gaming_2026-12-23_1_34c589",
+      "hash": "34c589ccc1278c82",
+      "channel": "gaming",
+      "channel_label": "AI Gaming",
+      "source": "google_trends",
+      "title": "pce report",
+      "schedule_utc": "2026-12-23 08:00",
+      "status": "planned"
+    },
     {
       "id": "gaming_2026-12-22_1_1b1286",
       "hash": "1b12866ecf6e8606",
