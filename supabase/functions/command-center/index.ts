@@ -196,10 +196,10 @@ async function generateText(systemPrompt: string, userPrompt: string): Promise<{
       }, {
         model: Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-120b",
         temperature: 0.4,
-        max_tokens: 900,
+        max_tokens: 600,
         messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: userPrompt.slice(0, 12000) },
+          { role: "system", content: systemPrompt.slice(0, 1500) },
+          { role: "user", content: userPrompt.slice(0, 3500) },
         ],
       });
       const choices = result.choices as JsonRecord[] | undefined;
@@ -222,10 +222,10 @@ async function generateText(systemPrompt: string, userPrompt: string): Promise<{
       }, {
         model: Deno.env.get("OPENROUTER_MODEL") || "meta-llama/llama-3.3-70b-instruct:free",
         temperature: 0.4,
-        max_tokens: 900,
+        max_tokens: 600,
         messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: userPrompt.slice(0, 12000) },
+          { role: "system", content: systemPrompt.slice(0, 1500) },
+          { role: "user", content: userPrompt.slice(0, 3500) },
         ],
       });
       const choices = result.choices as JsonRecord[] | undefined;
