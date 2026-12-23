@@ -259,8 +259,7 @@ function parseDecisionSuggestions(text: string): JsonRecord[] {
     if (!title || !description) throw new Error("AI decisions require a title and description");
     return {
       title: title.slice(0, 180),
-      description: description.slice(0, 4000),
-      rationale: String(decision.rationale || "").slice(0, 3000),
+      rationale: `${description}\n\n${String(decision.rationale || "")}`.trim().slice(0, 3000),
       priority: ["low", "normal", "high"].includes(String(decision.priority))
         ? String(decision.priority)
         : "normal",
