@@ -1,17 +1,17 @@
 {
   "conversion_ideas": [
-    "Run a hyper‑targeted LinkedIn InMail campaign to 50 local bar/restaurant owners offering a limited‑time $29 24‑Hour Menu Cost Audit coupon that’s only valid if they schedule a live demo within 48 hours – track clicks with a UTM and follow up with a personalized video recap of their waste savings.",
-    "Deploy an exit‑intent modal that appears when a visitor moves the cursor toward the browser tab close button, offering the free 2‑drink margin check and a $5 discount on the $29 audit if they book a 15‑minute setup call on the spot; auto‑populate the booking form with the visitor’s email to reduce friction.",
-    "Partner with a popular bar‑supply distributor to include a QR code and short URL on their order confirmation emails that leads to a pre‑filled JIGGER audit page; the email promises “See how much you’re over‑pouring on your next order – free 2‑drink check, then just $29 to lock in savings.”"
+    "Launch a 48‑hour Instagram Story ad series targeting bar‑owner accounts (interest: mixology, hospitality, small business) that offers an instant \"Free 2‑Drink Margin Check\" via a one‑click link to a pre‑filled audit form; follow up with an automated DM containing their results and a $29 24‑Hour Menu Cost Audit promo that expires at midnight.",
+    "Create a Google Search campaign for high‑intent keywords like \"cocktail cost calculator\" and \"restaurant waste reduction\" that lands on a dedicated landing page with a live‑demo embed; embed a countdown timer (12 hrs) and a single‑field email capture that instantly emails the 2‑drink margin report and a $29 audit coupon.",
+    "Add an on‑site chatbot (e.g., Intercom) that triggers after 30 seconds of inactivity, asking \"Want to know how much each pour is costing you?\"; if the visitor answers yes, the bot collects their email, runs the free margin audit in‑page, and immediately offers a \"Book a 15‑min setup call now and lock in the $29 audit\" button."
   ],
   "reel_ideas": [
-    "Hook: “Every 45 ml pour is stealing $1.44 from your bottom line. Watch JIGGER turn that loss into profit in 30 seconds.” – quick split‑screen before/after of pour cost dropping from 30% to 18% with animated cash flow.",
-    "Hook: “Your spreadsheet can’t keep up with a rush. See how a bartender taps a 45 ml button and instantly knows the exact margin on every cocktail.” – fast‑paced bar scene, then a phone showing JIGGER’s live pour cost %.",
-    "Hook: “Blind stock = angry guests. One tap alerts you to low‑par bottles before the rush hits – and saves you $1,000 a month.” – dramatize a “low‑stock” warning flashing on a phone, then reveal the monthly savings calculator."
+    "Hook: \"That 45 ml pour just stole $1.44. Watch JIGGER zap it away in 3 taps.\" – quick cut from a bartender over‑pouring to the app auto‑deducting exact ml and flashing a $1.44 saved badge.",
+    "Hook: \"Your bar’s profit is hidden in the bottle’s last 10 ml. See it disappear in real time.\" – split‑screen of a bottle level dropping with precise ml numbers and a live margin % soaring.",
+    "Hook: \"Spreadsheets crash at happy hour. One tap, zero drift, instant margin.\" – fast‑paced bar rush, bartender taps the JIGGER pour button, screen shows exact cost % and a green ‘par‑level OK’ alert."
   ],
-  "offer_angle": "Get a free 2‑drink margin check in 10 minutes and instantly see how a $29 24‑Hour Menu Cost Audit can eliminate waste and boost your profit.",
-  "next_code_task": "Add a sticky top banner to index.html with a bold CTA button that scrolls smoothly to the free audit section; include a small JavaScript snippet to set a cookie so the banner hides after the user clicks or after 24 hours, improving conversion without disrupting the user experience.",
+  "offer_angle": "Get a free 2‑drink margin check now and unlock a $29 24‑Hour Menu Cost Audit that guarantees measurable waste savings.",
+  "next_code_task": "Add a sticky, mobile‑friendly banner at the bottom of index.html that reads \"Free 2‑Drink Margin Check – Start Now\" with a CTA button linking to the audit form; include a small JavaScript snippet to track clicks via a custom UTM parameter.",
   "ai_source": "groq:openai/gpt-oss-120b",
-  "updated_at": "2026-12-23T15:18:49.826984+00:00",
+  "updated_at": "2026-12-23T20:57:52.244051+00:00",
   "source_url": "https://barmx.com"
 }
