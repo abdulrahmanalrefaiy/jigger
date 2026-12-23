@@ -1,8 +1,18 @@
 {
-  "updated_at": "2026-12-23 13:42 UTC",
-  "blocked_duplicates_total": 46,
-  "new_today": 2,
+  "updated_at": "2026-12-23 22:53 UTC",
+  "blocked_duplicates_total": 47,
+  "new_today": 1,
   "items": [
+    {
+      "id": "athar_2026-12-23_1_68ed06",
+      "hash": "68ed06e7a8dbf1ec",
+      "channel": "athar",
+      "channel_label": "أثر (Athar)",
+      "source": "google_trends",
+      "title": "جواز سفر مزور",
+      "schedule_utc": "2026-12-23 08:00",
+      "status": "planned"
+    },
     {
       "id": "barmx_2026-12-23_1_e4898f",
       "hash": "e4898f39fe629bd3",
