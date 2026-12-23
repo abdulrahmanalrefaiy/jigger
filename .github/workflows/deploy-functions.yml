@@ -45,3 +45,5 @@ jobs:
           --no-verify-jwt
           payment-webhook
           --project-ref "$PROJECT_REF"
+          supabase functions deploy --no-verify-jwt telegram-callback --project-ref "$PROJECT_REF" --yes
+          supabase functions deploy --no-verify-jwt ai-advisor --project-ref "$PROJECT_REF" --yes
