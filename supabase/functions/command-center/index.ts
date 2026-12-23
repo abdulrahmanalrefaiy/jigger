@@ -194,7 +194,7 @@ async function generateText(systemPrompt: string, userPrompt: string): Promise<{
       const result = await postJson("https://api.groq.com/openai/v1/chat/completions", {
         Authorization: `Bearer ${groqKey}`,
       }, {
-        model: Deno.env.get("GROQ_MODEL") || "llama-3.3-70b-versatile",
+        model: Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-120b",
         temperature: 0.4,
         max_tokens: 1800,
         messages: [
