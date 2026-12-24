@@ -817,7 +817,7 @@ def notify_and_log(title, topic, yt_url, lines=None, description=""):
                 "research_notes": f"{topic[:90]} | {yt_url}",
                 "metrics": {
                     "url": yt_url, "format": "viral_gaming_v3",
-                    "title": title, "description": description,
+                    "title": title, "description": __import__("seo_packaging_agent", fromlist=["ensure_hashtags"]).ensure_hashtags(description, "gaming", is_short=True),
                 },
                 "cost_usd": 0,
                 "revenue_usd": 0,

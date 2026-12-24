@@ -1016,7 +1016,7 @@ def log_athar_story(title: str, description: str, topic: str, yt_url: str, qa_st
             "research_notes": f"{topic[:100]} | {yt_url} | {qa_str}",
             "metrics": {
                 "url": yt_url, "qa": qa_str, "format": "historical_anime_long",
-                "title": title, "description": description,
+                "title": title, "description": __import__("seo_packaging_agent", fromlist=["ensure_hashtags"]).ensure_hashtags(description, "athar", is_short=False),
             },
             "cost_usd": 0,
             "revenue_usd": 0,

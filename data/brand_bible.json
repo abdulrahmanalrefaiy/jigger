@@ -1,0 +1,67 @@
+{
+  "athar": {
+    "language": "ar",
+    "narrator_voice": "ar-LB-RamiNeural",
+    "female_voice": "ar-LB-LaylaNeural",
+    "tone": "دافئ، إنساني، فصيح معاصر وبسيط، عميق بدون حشو",
+    "banned_phrases": [
+      "دعونا نغوص",
+      "في خضم",
+      "في نهاية المطاف",
+      "تجدر الإشارة",
+      "رحلة عبر الزمن"
+    ],
+    "palette": "warm golden lantern light vs deep indigo night sky",
+    "hashtags": [
+      "#أثر",
+      "#قصص_قبل_النوم",
+      "#تاريخ",
+      "#فلسفة",
+      "#حكايات",
+      "#ثقافة"
+    ]
+  },
+  "barmx": {
+    "language": "en",
+    "narrator_voice": "kokoro:am_michael",
+    "fallback_voice": "en-US-AndrewNeural",
+    "tone": "sharp, practical B2B hospitality advisor, profit-focused, zero fluff",
+    "banned_phrases": [
+      "let's dive in",
+      "game-changer",
+      "without further ado",
+      "in today's video"
+    ],
+    "palette": "dark slate bar aesthetic, emerald green accent, crisp amber lighting",
+    "hashtags": [
+      "#BarManagement",
+      "#Hospitality",
+      "#Bartending",
+      "#BarProfit",
+      "#JIGGER",
+      "#BarMX"
+    ]
+  },
+  "gaming": {
+    "language": "en",
+    "speaker_a": "kokoro:am_adam",
+    "speaker_b": "kokoro:af_heart",
+    "fallback_voice": "en-US-AndrewNeural",
+    "tone": "curious, energetic, insider game mechanics and AI design breakdowns",
+    "banned_phrases": [
+      "let's dive in",
+      "without further ado",
+      "in today's video",
+      "smash that like"
+    ],
+    "palette": "dark neon cyberpunk gaming contrast, crisp cyan and violet rim light",
+    "hashtags": [
+      "#Gaming",
+      "#GameDesign",
+      "#GameAI",
+      "#GamingFacts",
+      "#IndieDev",
+      "#RefaiyGaming"
+    ]
+  }
+}

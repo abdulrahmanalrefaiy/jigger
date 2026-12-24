@@ -164,7 +164,7 @@ def upload_to_gaming_youtube(mp4: Path, title: str, description: str) -> str:
     with urllib.request.urlopen(urllib.request.Request("https://oauth2.googleapis.com/token", data=tok_data, method="POST"), timeout=25) as r:
         at = json.loads(r.read().decode("utf-8"))["access_token"]
     meta = json.dumps({
-        "snippet": {"title": title[:95], "description": description[:4800], "categoryId": "20", "defaultLanguage": "en"},
+        "snippet": {"title": title[:95], "description": __import__("seo_packaging_agent", fromlist=["ensure_hashtags"]).ensure_hashtags(description[:4800], "gaming", is_short=False), "categoryId": "20", "defaultLanguage": "en"},
         "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False},
     }).encode("utf-8")
     init = urllib.request.Request(

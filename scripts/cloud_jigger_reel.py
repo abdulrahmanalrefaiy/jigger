@@ -693,7 +693,7 @@ def upload_youtube(mp4: Path, title: str, description: str):
     meta = {
         "snippet": {
             "title": title[:98],
-            "description": description[:4900],
+            "description": __import__("seo_packaging_agent", fromlist=["ensure_hashtags"]).ensure_hashtags(description[:4900], "barmx", is_short=True),
             "tags": ["barmanagement", "bartender", "barowner", "pourcost", "barinventory", "hospitality", "restaurantowner", "cocktailbar", "menucosting", "drinkcosting", "barmx", "shorts"],
             "categoryId": "28",
         },

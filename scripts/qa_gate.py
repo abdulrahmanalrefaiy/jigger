@@ -102,3 +102,19 @@ def enforce_qa_gate(mp4_path, title: str, channel: str, min_dur: float = 15.0, m
         raise RuntimeError(msg)
     print(f"[QA GATE OK] {channel} | {Path(mp4).name} | {os.path.getsize(mp4)//1024} KB")
     return True
+
+def check_brand_bible(text: str, channel: str) -> list:
+    """Return list of banned phrases from data/brand_bible.json found in text."""
+    import json as _json
+    from pathlib import Path as _Path
+    bp = _Path('data/brand_bible.json')
+    if not bp.exists() or not text:
+        return []
+    try:
+        data = _json.loads(bp.read_text(encoding='utf-8'))
+        banned = data.get(channel, {}).get('banned_phrases', [])
+    except Exception:
+        return []
+    low = text.lower()
+    return [p for p in banned if p.lower() in low]
+
