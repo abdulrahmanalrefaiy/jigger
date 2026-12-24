@@ -1,6 +1,19 @@
 {
-  "updated_at": "2026-12-24 21:02 UTC",
+  "updated_at": "2026-12-24 23:34 UTC",
   "videos": [
+    {
+      "id": "athar_20261224_233409",
+      "channel": "athar",
+      "title": "Athar Bedtime Story 2026-12-24",
+      "mp4_url": "",
+      "telegram_sent": false,
+      "qa": {
+        "size_mb": 1607.74,
+        "frame_mean": 19.3,
+        "frame_std": 56.4
+      },
+      "created_at": "2026-12-24 23:34 UTC"
+    },
     {
       "id": "barmx_20261224_210233",
       "channel": "barmx",
