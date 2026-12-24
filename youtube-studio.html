@@ -42,7 +42,7 @@
 <div class="wrap">
   <header>
     <div>
-      <h1>🎛️ لوحة تحكم استوديو YouTube</h1>
+      <div style="display:flex;align-items:center;gap:12px"><img src="./logo.svg" onerror="this.onerror=null;this.src='https://barmx.pages.dev/logo.svg';" alt="BarMX Logo" style="width:44px;height:44px;border-radius:12px;border:1px solid #23304c;flex-shrink:0;display:block" /><h1>لوحة تحكم استوديو YouTube</h1></div>
       <div class="sub">إدارة القنوات الثلاث والإضافات وجودة الإنتاج من مكان واحد — بدون تكلفة إضافية</div>
     </div>
     <div class="row" style="margin:0">
@@ -50,6 +50,20 @@
       <a class="btn sec" href="https://github.com/abdulrahmanalrefaiy/jigger/actions" target="_blank" rel="noopener">GitHub Actions</a>
     </div>
   </header>
+
+  <div id="ytViewsSection" class="card" style="margin-bottom:14px">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">
+      <h2 style="margin:0">📊 مشاهدات القنوات والأرباح التقديرية (AdSense)</h2>
+      <span id="ytUpdated" class="pill" style="color:#4be0ff">جاري جلب المشاهدات...</span>
+    </div>
+    <div class="row" style="margin:0 0 12px;align-items:center">
+      <span class="lbl" style="color:#95a4c6">إجمالي المشاهدات: <strong id="ytTotalViews" style="color:#edf2ff;font-size:1.15rem">—</strong></span>
+      <span class="lbl" style="color:#95a4c6;margin-right:auto">متوسط RPM: <strong id="rpmVal" style="color:#35d07f">$2.50</strong></span>
+      <input id="rpmSlider" type="range" min="0.5" max="10" step="0.25" value="2.5" style="width:160px;accent-color:#35d07f" />
+    </div>
+    <div id="ytViewsGrid" class="grid"></div>
+  </div>
+
 
   <div class="card" style="margin-bottom:14px">
     <h2>🧩 إضافات الاستوديو (تشغيل / إيقاف)</h2>
@@ -205,5 +219,77 @@ function downloadJson() {
 
 init();
 </script>
+<script>
+/* YT_STATS_PATCH */
+(function(){
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+  const num = n => Number(n || 0).toLocaleString("en-US");
+  const NAMES = {
+    "UCvZvZ1DbkS7L9rF2RiFEc4A": { label: "أثر (Athar)", handle: "@abdulrahmanrefaiy" },
+    "UCnRFomCfGaUZC37W98h6ouw": { label: "BarMX / JIGGER", handle: "@barmx-d8r" },
+    "UCZcRKiIJDu33JlY2_sBYWDA": { label: "Refaiy Gaming", handle: "@refaiygaming2027" }
+  };
+  let statsData = null;
+
+  function renderYtViews(){
+    const grid = document.getElementById("ytViewsGrid");
+    const totalEl = document.getElementById("ytTotalViews");
+    const updEl = document.getElementById("ytUpdated");
+    const rpm = Number((document.getElementById("rpmSlider") || {}).value || 2.5);
+    const rpmVal = document.getElementById("rpmVal");
+    if (rpmVal) rpmVal.textContent = "$" + rpm.toFixed(2);
+    if (!grid || !statsData) return;
+
+    const list = Array.isArray(statsData.channels) ? statsData.channels : Object.values(statsData.channels || {});
+    const total = list.reduce((s, c) => s + Number(c.total_views || 0), 0);
+    if (totalEl) totalEl.textContent = num(total);
+    if (updEl) updEl.textContent = "آخر تحديث: " + (statsData.updated_at || "—");
+
+    grid.innerHTML = list.map(c => {
+      const m = NAMES[c.channel_id] || { label: c.title || c.channel_id, handle: "" };
+      const views = Number(c.total_views || 0);
+      const subs = Number(c.subscribers || 0);
+      const vids = Array.isArray(c.videos) ? c.videos : [];
+      const est = ((views / 1000) * rpm).toFixed(2);
+      const topV = [...vids].sort((a,b) => Number(b.views||0) - Number(a.views||0))[0];
+      const latestV = vids[0];
+      const vLine = (tag, v) => v ? `<div style="margin-top:6px;font-size:.82rem"><span style="color:#95a4c6">${tag}:</span> <a href="https://youtu.be/${encodeURIComponent(v.id)}" target="_blank" rel="noopener" style="color:#4be0ff;text-decoration:none">${esc((v.title||"").slice(0,48))}</a> <span style="color:#35d07f">(${num(v.views)} مشاهدة)</span></div>` : "";
+      return `<div style="background:#0a0f1a;border:1px solid #23304c;border-radius:12px;padding:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <strong style="font-size:1rem">${esc(m.label)}</strong>
+          <span style="color:#95a4c6;font-size:.78rem" dir="ltr">${esc(m.handle)}</span>
+        </div>
+        <div style="display:flex;gap:14px;margin-top:10px;flex-wrap:wrap">
+          <div><div style="font-size:1.3rem;font-weight:800;color:#4be0ff">${num(views)}</div><div style="font-size:.75rem;color:#95a4c6">مشاهدة</div></div>
+          <div><div style="font-size:1.3rem;font-weight:800;color:#edf2ff">${num(subs)}</div><div style="font-size:.75rem;color:#95a4c6">مشترك</div></div>
+          <div><div style="font-size:1.3rem;font-weight:800;color:#35d07f">$${est}</div><div style="font-size:.75rem;color:#95a4c6">تقدير AdSense</div></div>
+        </div>
+        ${vLine("الأعلى مشاهدة", topV)}
+        ${vLine("آخر فيديو", latestV)}
+      </div>`;
+    }).join("");
+  }
+
+  async function loadYtStats(){
+    const urls = ["./data/yt_stats.json?v=" + Date.now(), "https://barmx.pages.dev/data/yt_stats.json?v=" + Date.now()];
+    for (const u of urls){
+      try {
+        const r = await fetch(u, { cache: "no-store" });
+        if (!r.ok) continue;
+        statsData = await r.json();
+        renderYtViews();
+        return;
+      } catch(e){}
+    }
+    const updEl = document.getElementById("ytUpdated");
+    if (updEl) updEl.textContent = "تعذر تحميل yt_stats.json";
+  }
+
+  const slider = document.getElementById("rpmSlider");
+  if (slider) slider.addEventListener("input", renderYtViews);
+  loadYtStats();
+})();
+</script>
+
 </body>
 </html>
