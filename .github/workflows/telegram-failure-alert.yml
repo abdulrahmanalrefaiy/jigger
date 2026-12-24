@@ -1,0 +1,44 @@
+name: Telegram Failure Alert
+
+on:
+  workflow_run:
+    types: [completed]
+
+jobs:
+  notify:
+    if: >-
+      github.event.workflow_run.name != 'Telegram Failure Alert' &&
+      github.event.workflow_run.conclusion != 'success' &&
+      github.event.workflow_run.conclusion != 'skipped'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send Telegram alert
+        env:
+          WF_NAME: ${{ github.event.workflow_run.name }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - << 'PYEOF'
+          import json, os, urllib.request
+
+          url = "https://gwhwevsjfrqewvoeaquz.supabase.co/functions/v1/notify-telegram"
+          msg = (
+              f"⚠️ توقف/فشل Workflow على GitHub!\n"
+              f"• الريبو: {os.environ['REPO']}\n"
+              f"• المهمة: {os.environ['WF_NAME']}\n"
+              f"• الحالة: {os.environ['CONCLUSION']}\n"
+              f"• الفرع: {os.environ['BRANCH']}\n"
+              f"• الرابط: {os.environ['RUN_URL']}"
+          )
+          payload = json.dumps({"message": msg, "text": msg}).encode("utf-8")
+          req = urllib.request.Request(
+              url,
+              data=payload,
+              headers={"Content-Type": "application/json"},
+              method="POST",
+          )
+          with urllib.request.urlopen(req, timeout=20) as resp:
+              print("Telegram alert status:", resp.status)
+          PYEOF
