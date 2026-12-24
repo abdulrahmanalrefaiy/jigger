@@ -498,7 +498,8 @@ def make_caption_overlay(text, speaker, idx):
 
 
 async def _edge_save(text, voice, rate, out_mp3):
-    comm = edge_tts.Communicate(text, voice, rate=rate)
+    from thumb_and_audio_utils import sanitize_tts_text
+    comm = edge_tts.Communicate(sanitize_tts_text(text, is_arabic=False), voice, rate=rate)
     await comm.save(out_mp3)
 
 
@@ -769,6 +770,18 @@ def upload_youtube(video_path, title, description):
     )
     with urllib.request.urlopen(up_req, timeout=180) as r:
         res = json.loads(r.read().decode())
+    _vid = res.get("id", "")
+    if _vid:
+        try:
+            from thumb_and_audio_utils import build_hq_thumbnail, upload_youtube_thumbnail
+            _fr = str(video_path) + "_thumb_bg.jpg"
+            _th = str(video_path) + "_thumb.jpg"
+            subprocess.run(["ffmpeg", "-y", "-ss", "2", "-i", str(video_path), "-frames:v", "1", "-q:v", "2", _fr], capture_output=True)
+            build_hq_thumbnail(_fr, title[:70], _th, is_arabic=False, accent="#d99a26", badge="GAMING")
+            _ok = upload_youtube_thumbnail(access_token, _vid, _th)
+            print(f"THUMB_UPLOADED({_vid}): {_ok}")
+        except Exception as _te:
+            print(f"THUMB_WARN: {_te}")
     return f"https://youtube.com/shorts/{res['id']}"
 
 
