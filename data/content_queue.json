@@ -1,8 +1,18 @@
 {
-  "updated_at": "2026-12-24 05:58 UTC",
-  "blocked_duplicates_total": 51,
-  "new_today": 4,
+  "updated_at": "2026-12-24 13:47 UTC",
+  "blocked_duplicates_total": 52,
+  "new_today": 1,
   "items": [
+    {
+      "id": "barmx_2026-12-24_1_d4eb1a",
+      "hash": "d4eb1ac69ebecb76",
+      "channel": "barmx",
+      "channel_label": "BarMX / JIGGER",
+      "source": "google_trends",
+      "title": "ryanair oslo gardermoen flight cuts",
+      "schedule_utc": "2026-12-24 08:00",
+      "status": "planned"
+    },
     {
       "id": "barmx_2026-12-24_1_14ceb9",
       "hash": "14ceb92308794cfd",
