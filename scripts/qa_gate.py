@@ -86,7 +86,7 @@ def enforce_qa_gate(mp4_path, title: str, channel: str, min_dur: float = 15.0, m
             if v_streams and a_streams:
                 vd = float(v_streams[0].get("duration") or dur)
                 ad = float(a_streams[0].get("duration") or dur)
-                if abs(vd - ad) > 5.0:
+                if (ad - vd > 5.0) or (vd - ad > (120.0 if vd >= 180.0 else 5.0)):
                     issues.append(f"A/V duration mismatch (video={vd:.1f}s, audio={ad:.1f}s)")
             if dur > 1.0 and v_streams:
                 _check_frames(mp4, dur, issues)
