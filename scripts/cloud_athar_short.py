@@ -16,7 +16,7 @@ except Exception:
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps, ImageStat, features
 from media_metadata import DuplicateMetadataError, finalize_metadata, history_entry, prompt_guidance
 
-W, H, FPS = 1080, 1920, 24
+W, H, FPS = 1080, 1920, 30
 AI_W, AI_H = 576, 1024
 ai_images_ok = 0
 fallback_count = 0
@@ -409,21 +409,27 @@ def try_huggingface_flux_fallback(prompt: str, out_png: Path) -> bool:
     else:
         print("HF_TOKEN is unset; trying Pollinations AI fallback")
 
-    for attempt in range(2):
+    _dedup = globals().setdefault("_USED_IMG_HASHES", set())
+    import hashlib as _hl
+    for attempt in range(3):
         try:
             seed = random.randint(1000, 999999)
-            q = urllib.parse.quote(prompt[:400])
-            url = f"https://image.pollinations.ai/prompt/{q}?width=768&height=1344&nologo=true&seed={seed}"
+            q = urllib.parse.quote(prompt[:420])
+            url = f"https://image.pollinations.ai/prompt/{q}?width=1024&height=1792&nologo=true&seed={seed}"
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
             with urllib.request.urlopen(req, timeout=90) as response:
                 image_bytes = response.read()
+            h = _hl.sha256(image_bytes).hexdigest()
+            if h in _dedup:
+                raise RuntimeError("duplicate image hash detected")
             image = Image.open(io.BytesIO(image_bytes))
             image.verify()
             image = Image.open(io.BytesIO(image_bytes)).convert("RGB").resize((W, H), Image.Resampling.LANCZOS)
-            if max(ImageStat.Stat(image).stddev) <= 8.0:
+            if max(ImageStat.Stat(image).stddev) <= 10.0:
                 raise RuntimeError("generated image is nearly blank")
+            _dedup.add(h)
             image.save(out_png, format="PNG")
-            print("Using Pollinations AI image fallback")
+            print(f"Using unique HD Pollinations AI image (seed={seed})")
             return True
         except Exception as error:
             print(f"Pollinations AI attempt {attempt + 1}/2 failed: {type(error).__name__}: {error}")
@@ -884,11 +890,11 @@ def main():
             f"[bg]format=yuv420p[bgf];[bgf]format=gbrp[bgfr];[5:v]format=gbrp[p5r];[bgfr][p5r]blend=all_mode=screen:all_opacity=0.45:shortest=1,format=yuv420p[bg_fx];[bg_fx][1:v]overlay=0:0:shortest=1[vid0];color=c=0xf59e0b:s={W}x8:r={FPS}:d={seg_dur:.2f}[bar];[vid0][bar]overlay=x='-w+(w*t/{max(0.5, seg_dur):.2f})':y=H-14:shortest=1[vid]"
         )
         af = (
-            "[2:a]aformat=sample_rates=44100:channel_layouts=stereo,asplit=2[voice0][key];"
-            "[voice0]apad=pad_dur=0.12,highpass=f=75,equalizer=f=190:t=q:w=1.2:g=2.2,equalizer=f=2800:t=q:w=1.5:g=1.4,equalizer=f=4500:t=q:w=1.8:g=-2.4,lowpass=f=11500,acompressor=threshold=-20dB:ratio=2.5:attack=15:release=200:makeup=2.3,aecho=0.8:0.65:38:0.07,volume=1.06[v];"
-            "[3:a]aformat=sample_rates=44100:channel_layouts=stereo,lowpass=f=2400,volume=0.18[m0];"
+            "[2:a]aformat=sample_rates=48000:channel_layouts=stereo,asplit=2[voice0][key];"
+            "[voice0]apad=pad_dur=0.12,aresample=48000,highpass=f=60,equalizer=f=180:t=o:w=1.5:g=1.5,equalizer=f=3500:t=o:w=1.5:g=1.2,acompressor=threshold=-18dB:ratio=2.0:attack=20:release=250:makeup=1.4,volume=1.05[v];"
+            "[3:a]aformat=sample_rates=48000:channel_layouts=stereo,lowpass=f=6500,volume=0.18[m0];"
             "[m0][key]sidechaincompress=threshold=0.03:ratio=3.5:attack=35:release=600:makeup=1.0[m];"
-            "[4:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.35[sfx];"
+            "[4:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=0.35[sfx];"
             "[v][m][sfx]amix=inputs=3:duration=first:normalize=0[a]"
         )
         subprocess.run([
@@ -902,7 +908,7 @@ def main():
             "-filter_complex", f"{vf};{af}",
             "-map", "[vid]", "-map", "[a]", "-t", f"{seg_dur:.2f}",
             "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-tune", "grain", "-video_track_timescale", "12288",
-            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2", str(seg_mp4),
+            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", str(seg_mp4),
         ], check=True)
         seg_videos.append(seg_mp4)
 

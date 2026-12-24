@@ -11,7 +11,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps, ImageStat, features
 from media_metadata import DuplicateMetadataError, finalize_metadata, history_entry, prompt_guidance
 
-W, H, FPS = 1920, 1080, 24
+W, H, FPS = 1920, 1080, 30
 AI_W, AI_H = 1024, 576
 ai_images_ok = 0
 fallback_count = 0
@@ -815,14 +815,14 @@ async def build_chapters_media(chapters):
         vf = (
             f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},setsar=1,eq=brightness=0.06:contrast=1.10,{fade_in}fade=t=out:st={max(0.4, seg_dur - 0.35):.2f}:d=0.35"
             if use_px else
-            f"scale=3840:2160:flags=lanczos,zoompan={zp}:d={frames}:s={W}x{H}:fps={FPS},setsar=1,unsharp=3:3:0.25,{fade_in}fade=t=out:st={max(0.4, seg_dur - 0.35):.2f}:d=0.35"
+            f"scale=3840:2160:flags=lanczos,zoompan={zp}:d={frames}:s={W}x{H}:fps={FPS},setsar=1,unsharp=5:5:0.45:5:5:0.0,{fade_in}fade=t=out:st={max(0.4, seg_dur - 0.35):.2f}:d=0.35"
         )
         af = (
-            "[2:a]aformat=sample_rates=44100:channel_layouts=stereo,asplit=2[voice0][key];"
-            "[voice0]apad=pad_dur=0.35,highpass=f=75,equalizer=f=185:t=q:w=1.2:g=2.2,equalizer=f=2800:t=q:w=1.5:g=1.2,equalizer=f=4400:t=q:w=1.8:g=-2.6,lowpass=f=11200,acompressor=threshold=-20dB:ratio=2.4:attack=15:release=220:makeup=2.2,aecho=0.8:0.65:42:0.08,volume=1.06[v];"
-            "[3:a]aformat=sample_rates=44100:channel_layouts=stereo,lowpass=f=2400,volume=0.18[m0];"
+            "[2:a]aformat=sample_rates=48000:channel_layouts=stereo,asplit=2[voice0][key];"
+            "[voice0]apad=pad_dur=0.35,aresample=48000,highpass=f=60,equalizer=f=180:t=o:w=1.5:g=1.5,equalizer=f=3500:t=o:w=1.5:g=1.2,acompressor=threshold=-18dB:ratio=2.0:attack=20:release=250:makeup=1.4,volume=1.05[v];"
+            "[3:a]aformat=sample_rates=48000:channel_layouts=stereo,lowpass=f=6500,volume=0.18[m0];"
             "[m0][key]sidechaincompress=threshold=0.03:ratio=3.5:attack=40:release=900:makeup=1.0[m];"
-            "[4:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.22[sfx];"
+            "[4:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=0.22[sfx];"
             "[v][m][sfx]amix=inputs=3:duration=first:normalize=0[a]"
         )
         subprocess.run([
@@ -833,7 +833,7 @@ async def build_chapters_media(chapters):
             "-filter_complex", f"[0:v]{vf},format=yuv420p[bg0];[bg0]format=gbrp[bg0r];[5:v]format=gbrp[p5r];[bg0r][p5r]blend=all_mode=screen:all_opacity=0.45:shortest=1,format=yuv420p[bg];[bg][1:v]overlay=0:0:shortest=1[vid];{af}",
             "-map", "[vid]", "-map", "[a]", "-t", f"{seg_dur:.2f}",
             "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-tune", "grain", "-video_track_timescale", "15360",
-            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2", str(seg_mp4),
+            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", str(seg_mp4),
         ], check=True)
         seg_videos.append(seg_mp4)
         cur_t += seg_dur

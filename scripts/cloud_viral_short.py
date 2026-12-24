@@ -311,21 +311,27 @@ def try_huggingface_flux_fallback(prompt, out_path):
     else:
         print("HF_TOKEN is unset; trying Pollinations AI fallback")
 
-    for attempt in range(2):
+    _dedup = globals().setdefault("_USED_IMG_HASHES", set())
+    import hashlib as _hl
+    for attempt in range(3):
         try:
             seed = random.randint(1000, 999999)
-            q = urllib.parse.quote(prompt[:400])
-            url = f"https://image.pollinations.ai/prompt/{q}?width=768&height=1344&nologo=true&seed={seed}"
+            q = urllib.parse.quote(prompt[:420])
+            url = f"https://image.pollinations.ai/prompt/{q}?width=1024&height=1792&nologo=true&seed={seed}"
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
             with urllib.request.urlopen(req, timeout=90) as response:
                 image_bytes = response.read()
+            h = _hl.sha256(image_bytes).hexdigest()
+            if h in _dedup:
+                raise RuntimeError("duplicate image hash detected")
             image = Image.open(io.BytesIO(image_bytes))
             image.verify()
             image = Image.open(io.BytesIO(image_bytes)).convert("RGB").resize((1080, 1920), Image.Resampling.LANCZOS)
-            if max(ImageStat.Stat(image).stddev) <= 8.0:
+            if max(ImageStat.Stat(image).stddev) <= 10.0:
                 raise RuntimeError("generated image is nearly blank")
+            _dedup.add(h)
             image.save(out_path, format="PNG")
-            print("Using Pollinations AI image fallback")
+            print(f"Using unique HD Pollinations AI image (seed={seed})")
             return True
         except Exception as error:
             print(f"Pollinations AI attempt {attempt + 1}/2 failed: {type(error).__name__}: {error}")
@@ -676,13 +682,13 @@ def build_video(script_data):
         _bg = f"[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,setsar=1," if use_px else f"[0:v]scale=3240:5760:flags=lanczos,zoompan=z='{zoom_expr}':d={frames}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=30,"
         fc = (
             _bg +
-            f"eq=brightness=0.0:contrast=1.12,unsharp=3:3:0.30[bg];"
+            f"eq=brightness=0.0:contrast=1.12,unsharp=5:5:0.45:5:5:0.0[bg];"
             f"[bg]format=yuv420p[bgf];[bgf]format=gbrp[bgfr];[5:v]format=gbrp[p5r];[bgfr][p5r]blend=all_mode=screen:all_opacity=0.42:shortest=1,format=yuv420p[bg_fx];[bg_fx][1:v]overlay=0:0:shortest=1[v0];color=c=0x06b6d4:s=1080x9:r=30:d={dur:.2f}[bar];[v0][bar]overlay=x='-w+(w*t/{max(0.5, dur):.2f})':y=H-14:shortest=1[v];"
-            f"[2:a]aformat=sample_rates=44100:channel_layouts=stereo,asplit=2[sp0][key];"
-            f"[sp0]highpass=f=90,equalizer=f=170:t=q:w=1.2:g=2.0,equalizer=f=3400:t=q:w=1.4:g=2.2,equalizer=f=7200:t=q:w=2.0:g=-2.2,lowpass=f=13500,acompressor=threshold=-16dB:ratio=3.5:attack=8:release=120:makeup=2.6,volume=1.08[sp];"
-            f"[3:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.18[bed0];"
+            f"[2:a]aformat=sample_rates=48000:channel_layouts=stereo,asplit=2[sp0][key];"
+            f"[sp0]aresample=48000,highpass=f=60,equalizer=f=180:t=o:w=1.5:g=1.5,equalizer=f=3500:t=o:w=1.5:g=1.2,acompressor=threshold=-18dB:ratio=2.0:attack=20:release=250:makeup=1.4,volume=1.06[sp];"
+            f"[3:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=0.18[bed0];"
             f"[bed0][key]sidechaincompress=threshold=0.03:ratio=4.0:attack=15:release=300:makeup=1.2[bed];"
-            f"[4:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.38[sfx];"
+            f"[4:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=0.38[sfx];"
             f"[sp][bed][sfx]amix=inputs=3:duration=first:normalize=0[a]"
         )
         subprocess.run(
@@ -697,7 +703,7 @@ def build_video(script_data):
                 "-filter_complex", fc,
                 "-map", "[v]", "-map", "[a]", "-t", f"{dur:.2f}",
                 "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-tune", "grain", "-pix_fmt", "yuv420p",
-                "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2", seg_mp4,
+                "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", seg_mp4,
             ],
             check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         )
