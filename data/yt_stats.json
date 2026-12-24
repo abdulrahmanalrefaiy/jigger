@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23 14:14 UTC",
+  "updated_at": "2026-12-24 14:16 UTC",
   "window_days": 350,
   "channels": [
     {
@@ -8,7 +8,7 @@
       "title": "أثر",
       "subscribers": 0,
       "total_views": 985,
-      "video_count_350d": 43,
+      "video_count_350d": 45,
       "views_350d": 985,
       "videos": [
         {
@@ -91,6 +91,20 @@
           "likes": 0
         },
         {
+          "id": "jix8Pt-6KaY",
+          "title": "أميرة سيف بن ذي يزن تُشعل نور حطين 1187 | أثر #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "bSQURIOrC58",
+          "title": "قصة أنمي تاريخي عربية عن زينب بنت علي في معركة بلاط الشام | أثر #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
           "id": "GtcUnWJXboQ",
           "title": "قصة أنمي تاريخي عن معركة القادسية تُروى من منظور شابة عربية | أثر #Shorts",
           "published_at": "",
@@ -100,20 +114,6 @@
         {
           "id": "DFi-2u-Q1yA",
           "title": "أنمي تاريخي عن الفاتح علي بن أبي طالب وشق طريقه عبر صحراء | أثر #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
-        },
-        {
-          "id": "yxxgg6mWHKs",
-          "title": "حكاية عباس بن فرناس في قرطبة: تجربة الطيران الأولى فوق تلال | أثر #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
-        },
-        {
-          "id": "QSM2Deahob0",
-          "title": "خليل بن عاص يفتح القاهرة: أسطورة الأنمي العربي | أثر #Shorts",
           "published_at": "",
           "views": 0,
           "likes": 0
@@ -130,9 +130,30 @@
       "title": "gigger app",
       "subscribers": 0,
       "total_views": 0,
-      "video_count_350d": 17,
+      "video_count_350d": 20,
       "views_350d": 0,
       "videos": [
+        {
+          "id": "4ojCtJmuclM",
+          "title": "Train New Barbacks on Bottle Specs in 10 Min – Profit Hack #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "I2npK3v2Os0",
+          "title": "Jigger vs Free‑Pour: Slash Ticket Time & Pour Costs #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "oRuEiaaKpsA",
+          "title": "Sunday Night Excel Errors? 2‑Minute Shift Fix Saves $140/Week #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
         {
           "id": "KB0Ce7mcw1E",
           "title": "5‑Sec Keg Tap Calibration Saves $120 Weekly #Shorts",
@@ -181,30 +202,30 @@
           "published_at": "",
           "views": 0,
           "likes": 0
-        },
-        {
-          "id": "sIsPz1DAbTI",
-          "title": "Hidden $380/Month Leak in Your Gin & Tequila Wells #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
-        },
-        {
-          "id": "YMmPIMaGw3w",
-          "title": "Cut Coffee Bar Waste 18% with Recipe Cards #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
-        },
-        {
-          "id": "eo4XGvgJRDY",
-          "title": "Train a New Barback on Bottle Specs in 10 Minutes #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
         }
       ],
       "weak_videos": [
+        {
+          "id": "4ojCtJmuclM",
+          "title": "Train New Barbacks on Bottle Specs in 10 Min – Profit Hack #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "I2npK3v2Os0",
+          "title": "Jigger vs Free‑Pour: Slash Ticket Time & Pour Costs #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "oRuEiaaKpsA",
+          "title": "Sunday Night Excel Errors? 2‑Minute Shift Fix Saves $140/Week #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
         {
           "id": "KB0Ce7mcw1E",
           "title": "5‑Sec Keg Tap Calibration Saves $120 Weekly #Shorts",
@@ -215,27 +236,6 @@
         {
           "id": "Sjp_n7NdPSE",
           "title": "Jigger Speed Beats Free‑Pour: Cut Ticket Time & Waste #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
-        },
-        {
-          "id": "CrimNObEWhA",
-          "title": "The $380/Month Gin & Tequila Well Leak Exposed #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
-        },
-        {
-          "id": "2HJQV7BEq8o",
-          "title": "Sunday Night Excel Chaos? 2‑Minute Shift Fix #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
-        },
-        {
-          "id": "z8I0NuWB57g",
-          "title": "One‑Minute RFID Keg Tip: Auto‑Track Pour Costs #Shorts",
           "published_at": "",
           "views": 0,
           "likes": 0
@@ -252,9 +252,30 @@
       "title": "ai gaming",
       "subscribers": 0,
       "total_views": 0,
-      "video_count_350d": 17,
+      "video_count_350d": 20,
       "views_350d": 0,
       "videos": [
+        {
+          "id": "evZ3SonNAJw",
+          "title": "Why Bad Platformers Still Feel Awesome: Hitstop, Screen Shake & Coyote Time",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "D6uH8KOTfLU",
+          "title": "Valorant Hidden NPC Gives Unlimited Spike Plant #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "ikClPnMz4w0",
+          "title": "AI Bots Pretending to Be Real Teammates in Ranked #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
         {
           "id": "I9yWaAXecZo",
           "title": "Among Us Mirror World Glitch Reveals Secret Map #Shorts",
@@ -303,30 +324,30 @@
           "published_at": "",
           "views": 0,
           "likes": 0
-        },
-        {
-          "id": "YW29FMrNjsc",
-          "title": "Why PS2 Games Feel Smoother Than New Releases #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
-        },
-        {
-          "id": "8j3-lnZB3vw",
-          "title": "Minecraft Seeds Recreate Real Landmarks? #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
-        },
-        {
-          "id": "c4EqF3_HEEQ",
-          "title": "Elden Ring’s 24‑Hour Patch: The Secret Glitch They Erased #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
         }
       ],
       "weak_videos": [
+        {
+          "id": "evZ3SonNAJw",
+          "title": "Why Bad Platformers Still Feel Awesome: Hitstop, Screen Shake & Coyote Time",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "D6uH8KOTfLU",
+          "title": "Valorant Hidden NPC Gives Unlimited Spike Plant #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "ikClPnMz4w0",
+          "title": "AI Bots Pretending to Be Real Teammates in Ranked #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
         {
           "id": "I9yWaAXecZo",
           "title": "Among Us Mirror World Glitch Reveals Secret Map #Shorts",
@@ -337,27 +358,6 @@
         {
           "id": "83Kxb-2gWpQ",
           "title": "Hidden Zelda Boss Only Appears When It Rains #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
-        },
-        {
-          "id": "IGWLIexANrI",
-          "title": "Apex Legends Secret NPC Grants Mythic Skin? #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
-        },
-        {
-          "id": "4QJnN5hV0sk",
-          "title": "Fortnite Secret NPC Dialogue Unlocks Hidden Ending #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
-        },
-        {
-          "id": "UzHFSSTp_Uc",
-          "title": "AI Anti‑Cheat Catches Mouse Micro‑Moves – Hidden Ban #Shorts",
           "published_at": "",
           "views": 0,
           "likes": 0
