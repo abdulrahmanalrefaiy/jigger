@@ -132,25 +132,25 @@ def probe_dur(path: Path) -> float:
     ).strip())
 
 def render_segment(img_png: Path, audio_mp3: Path, out_seg: Path, idx: int):
-    dur = max(2.0, probe_dur(audio_mp3) + 0.35)
-    frames = int(round(dur * FPS))
-    if idx % 2 == 0:
-        zp = "z='min(zoom+0.0005,1.08)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
-    else:
-        zp = "z='if(lte(zoom,1.0),1.08,max(1.0,zoom-0.0005))':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
-    vf = (
-        f"scale=2560:1440:flags=lanczos,zoompan={zp}:d={frames}:s={W}x{H}:fps={FPS},"
-        f"setsar=1,eq=contrast=1.06:saturation=1.08,unsharp=5:5:0.4:5:5:0.0,"
-        f"fade=t=in:st=0:d=0.35,fade=t=out:st={max(0.4, dur-0.35):.2f}:d=0.35"
-    )
-    af = "highpass=f=70,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000"
+    """Full HD 1920x1080 cinematic Ken Burns + color grade + auto-ducking ambient bed."""
+    try:
+        from audio_bed_agent import mix_voice_with_ambient_bed
+        from cinematic_render_agent import render_cinematic_scene
+        mixed = Path(str(audio_mp3) + ".mixed.wav")
+        mix_voice_with_ambient_bed(Path(audio_mp3), mixed, channel="gaming", bed_gain=0.20)
+        render_cinematic_scene(Path(img_png), mixed, Path(out_seg), channel="gaming", scene_idx=idx, portrait=False, crf=18, preset="medium")
+        return
+    except Exception as _ce:
+        print(f"[gaming_longform] cinematic fallback on seg {idx}: {_ce}")
+    dur = probe_dur(audio_mp3)
+    vf = "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,format=yuv420p"
     subprocess.run([
-        "ffmpeg", "-y", "-loop", "1", "-i", str(img_png), "-i", str(audio_mp3),
-        "-vf", vf, "-af", af, "-t", f"{dur:.2f}",
-        "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
-        "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
-        "-movflags", "+faststart", str(out_seg),
-    ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+        "-loop", "1", "-i", str(img_png), "-i", str(audio_mp3),
+        "-vf", vf, "-af", "highpass=f=70,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000",
+        "-t", f"{dur:.3f}", "-r", "30", "-c:v", "libx264", "-preset", "medium", "-crf", "18",
+        "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", str(out_seg),
+    ], check=True)
 
 def upload_to_gaming_youtube(mp4: Path, title: str, description: str) -> str:
     cid = os.environ.get("YOUTUBE_CLIENT_ID", "")
@@ -189,6 +189,12 @@ def main():
     topic = os.environ.get("GAMING_TOPIC", "").strip() or TOPICS[day_idx]
     print(f"[gaming_longform] Topic: {topic}")
     ep = write_episode(topic)
+    try:
+        from script_critic_agent import critique_script
+        _full_txt = " ".join(c.get("text", "") for c in ep.get("chapters", []))
+        print("[gaming_longform] critic:", critique_script(_full_txt, "gaming"))
+    except Exception as _sc:
+        print("[gaming_longform] critic warn:", _sc)
     segs, chapter_ts, cursor = [], [], 0.0
     for i, ch in enumerate(ep["chapters"]):
         img_p, aud_p, seg_p = WORK / f"ch_{i}.png", WORK / f"ch_{i}.mp3", WORK / f"ch_{i}.mp4"
