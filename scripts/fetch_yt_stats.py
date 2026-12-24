@@ -112,11 +112,28 @@ def main():
         data = None
         for fn in (fetch_via_api, fetch_via_ytdlp, fetch_via_rss):
             try:
-                data = fn(ch)
+                cand = fn(ch)
             except Exception as e:
+                cand = None
                 print(f"[warn] {ch['key']} {fn.__name__}: {e}", file=sys.stderr)
-            if data:
+            if not cand:
+                continue
+            if data is None or (cand.get("total_views", 0) > data.get("total_views", 0)):
+                data = cand
+            if data.get("source") == "youtube_api" or (data.get("total_views", 0) > 0 and fn is fetch_via_rss):
                 break
+        if data and data.get("source") == "yt_dlp_no_key":
+            rss = fetch_via_rss(ch)
+            if rss:
+                rmap = {v["id"]: v for v in rss.get("videos", [])}
+                for v in data.get("videos", []):
+                    if v.get("views", 0) == 0 and v["id"] in rmap:
+                        v["views"] = rmap[v["id"]].get("views", 0)
+                if rss.get("total_views", 0) > data.get("total_views", 0):
+                    data["total_views"] = rss["total_views"]
+                    data["views_350d"] = rss["views_350d"]
+                    data["videos"] = rss["videos"]
+                    data["source"] = "yt_dlp+rss_merged" 
         if not data:
             data = {"source": "unconfigured", "channel_id": ch.get("channel_id", ""), "title": ch["name"], "subscribers": 0, "total_views": 0, "video_count_350d": 0, "views_350d": 0, "videos": [], "weak_videos": []}
         data.update({"key": ch["key"], "label": ch["name"], "handle": ch.get("handle", ""), "cls": ch.get("cls", "other")})

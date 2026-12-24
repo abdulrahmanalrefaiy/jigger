@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24 14:16 UTC",
+  "updated_at": "2026-12-24 18:38 UTC",
   "window_days": 350,
   "channels": [
     {
@@ -8,7 +8,7 @@
       "title": "أثر",
       "subscribers": 0,
       "total_views": 985,
-      "video_count_350d": 45,
+      "video_count_350d": 46,
       "views_350d": 985,
       "videos": [
         {
@@ -91,6 +91,13 @@
           "likes": 0
         },
         {
+          "id": "wg893TvUebI",
+          "title": "خولة بنت الأزهر وذكاءها في معركة حطين 1187 | أثر #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
           "id": "jix8Pt-6KaY",
           "title": "أميرة سيف بن ذي يزن تُشعل نور حطين 1187 | أثر #Shorts",
           "published_at": "",
@@ -107,13 +114,6 @@
         {
           "id": "GtcUnWJXboQ",
           "title": "قصة أنمي تاريخي عن معركة القادسية تُروى من منظور شابة عربية | أثر #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
-        },
-        {
-          "id": "DFi-2u-Q1yA",
-          "title": "أنمي تاريخي عن الفاتح علي بن أبي طالب وشق طريقه عبر صحراء | أثر #Shorts",
           "published_at": "",
           "views": 0,
           "likes": 0
@@ -251,15 +251,15 @@
       "channel_id": "UCZcRKiIJDu33JlY2_sBYWDA",
       "title": "ai gaming",
       "subscribers": 0,
-      "total_views": 0,
+      "total_views": 1,
       "video_count_350d": 20,
-      "views_350d": 0,
+      "views_350d": 1,
       "videos": [
         {
           "id": "evZ3SonNAJw",
           "title": "Why Bad Platformers Still Feel Awesome: Hitstop, Screen Shake & Coyote Time",
           "published_at": "",
-          "views": 0,
+          "views": 1,
           "likes": 0
         },
         {
@@ -328,13 +328,6 @@
       ],
       "weak_videos": [
         {
-          "id": "evZ3SonNAJw",
-          "title": "Why Bad Platformers Still Feel Awesome: Hitstop, Screen Shake & Coyote Time",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
-        },
-        {
           "id": "D6uH8KOTfLU",
           "title": "Valorant Hidden NPC Gives Unlimited Spike Plant #Shorts",
           "published_at": "",
@@ -358,6 +351,13 @@
         {
           "id": "83Kxb-2gWpQ",
           "title": "Hidden Zelda Boss Only Appears When It Rains #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "IGWLIexANrI",
+          "title": "Apex Legends Secret NPC Grants Mythic Skin? #Shorts",
           "published_at": "",
           "views": 0,
           "likes": 0
