@@ -212,7 +212,7 @@ def groq_story(topic: str, published_list: list, attempt: int = 0):
     payload_base = {
         "messages": [
             {"role": "system", "content": "Return strict JSON only. Sound like a real veteran bar manager talking naturally to peers with genuine reactions and zero AI fluff. Spoken beats must contain only natural words actually said aloud, never stage directions, speaker labels, or meta narration."},
-            {"role": "user", "content": f"""Write a sharp, agency-grade 28-second English B2B commercial YouTube Short script on: "{topic}".
+            {"role": "user", "content": f"""{__import__("growth_intel").safe_growth_prompt("barmx")}Write a sharp, agency-grade 28-second English B2B commercial YouTube Short script on: "{topic}".
 Position BarMX (barmx.com) as the flagship hospitality profit platform and mention zero fabricated client counts or fake testimonials — use transparent real bar math only.
 DO NOT repeat these previously published titles: [{recent}]
 

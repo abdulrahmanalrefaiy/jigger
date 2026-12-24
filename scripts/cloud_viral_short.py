@@ -170,7 +170,8 @@ def select_fresh_topic(published_list):
 
 def generate_script(chosen, published_list, attempt=0):
     recent = " | ".join(p.split("|")[0][:55] for p in published_list[:10])
-    prompt = f"""Write a razor-sharp, high-retention 35-45 second English YouTube Short for **Refaiy Gaming (AI Gaming & Hidden Game Mechanics)** as a fast two-speaker banter:
+    _gi = __import__("growth_intel").safe_growth_prompt("gaming")
+    prompt = f"""{_gi}Write a razor-sharp, high-retention 35-45 second English YouTube Short for **Refaiy Gaming (AI Gaming & Hidden Game Mechanics)** as a fast two-speaker banter:
 - Speaker A: sharp skeptical gamer asking what everyone is thinking.
 - Speaker B: knowledgeable game-tech insider explaining the REAL mechanic clearly without jargon dumps.
 Topic: {chosen}

@@ -268,6 +268,7 @@ def build_clear_story(ep, published_list):
         "نوّع الحوار بين narrator وhero وsage وfemale، واجعل لكل فصل المتكلم واسمه العربي ونصه. "
         "لكل فصل برومبت بصري إنجليزي فريد: لقطة قريبة سينمائية للشخصية في الحوار، أو لقطة واسعة جوية للسرد، مع no text. أعد JSON فقط. "
         + prompt_guidance("athar_story")
+        + __import__("growth_intel").safe_growth_prompt("athar")
     )
     p1 = groq_chat([
         {"role": "system", "content": sys_msg},

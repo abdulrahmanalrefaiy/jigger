@@ -55,16 +55,28 @@ def get_fresh_trends(channel: str, limit: int = 3) -> list:
     return out
 
 def build_growth_context(channel: str) -> str:
-    """Returns a concise prompt block with real winning patterns + fresh trends."""
+    """Returns a concise prompt block with real winning patterns, series continuation, and fresh trends."""
     winners = get_top_winners(channel, limit=4)
     trends = get_fresh_trends(channel, limit=3)
     parts = []
     if winners:
+        top_title, top_views = winners[0]
         w_txt = "; ".join(f"{t} ({v} views)" for t, v in winners)
-        parts.append(f"REAL TOP PERFORMERS on this channel (mirror their emotional depth, hook style, and curiosity): {w_txt}")
+        parts.append(
+            f"REAL TOP PERFORMERS on this channel: {w_txt}. "
+            f"Double down on the emotional depth, pacing, hook style, and theme of the #1 winner ('{top_title}', {top_views} views) "
+            f"— if natural, frame this video as a fresh follow-up angle or next episode in that winning style/series (without repeating the script)."
+        )
     if trends:
-        parts.append("FRESH LIVE TRENDS to inspire a timely angle (never copy verbatim): " + " | ".join(trends))
+        parts.append("FRESH LIVE TRENDS to inspire a timely, accurate angle (never copy verbatim): " + " | ".join(trends))
     return "\n".join(parts)
+
+def safe_growth_prompt(channel: str) -> str:
+    try:
+        ctx = build_growth_context(channel)
+        return f"\n{ctx}\n" if ctx else ""
+    except Exception:
+        return ""
 
 if __name__ == "__main__":
     for ch in ("athar", "barmx", "gaming"):

@@ -228,6 +228,7 @@ def groq_short(topic: str, published_list: list):
         "لكل مشهد برومبت بصري خاص: لقطة أنمي تاريخية سينمائية قريبة للشخصية المتكلمة أو لقطة واسعة جوية للسرد، مع no text. "
         "ممنوع تماماً عبارات الذكاء الاصطناعي المستهلكة (دعونا نغوص، في خضم، في نهاية المطاف، تجدر الإشارة، رحلة عبر الزمن). أعد JSON فقط."
         + " " + prompt_guidance("athar_short")
+        + " " + __import__("growth_intel").safe_growth_prompt("athar")
     )
     res = {}
     beats = []
