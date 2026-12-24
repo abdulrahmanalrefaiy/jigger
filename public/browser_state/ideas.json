@@ -1,17 +1,17 @@
 {
   "conversion_ideas": [
-    "Run a targeted LinkedIn Sponsored Content carousel aimed at bar owners/managers (company size 1-20) highlighting the \"Free 2‑Drink Margin Check\" with a direct CTA to a lightweight landing page that auto‑generates the report after email entry, then follow up instantly with a $29 24‑Hour Menu Cost Audit offer that expires in 48 hours; use LinkedIn Lead Gen Forms to capture email without leaving the platform.",
-    "Deploy a retargeting pixel on the JIGGER demo page and launch a 3‑day Facebook/Instagram dynamic ad sequence: Day 1 shows a short video of a pour costing $1.44 saved, Day 2 offers the free margin audit with a single‑click pre‑filled form, Day 3 pushes a limited‑time \"Lock in $29 audit now\" button with a countdown timer; include a \"Book a 15‑min setup call\" link to schedule a live walkthrough.",
-    "Create a micro‑influencer partnership with a well‑known mixologist on TikTok who does a 30‑second \"over‑pour challenge\" using JIGGER’s live demo sandbox, then posts a swipe‑up link to a dedicated audit landing page; incentivize the influencer’s audience with a unique promo code for $5 off the $29 audit if they sign up within 24 hours."
+    "Launch a hyper‑local outreach sprint: identify 20 high‑traffic cafés/bars within a 30‑mile radius, send a personalized email that includes a live‑linked audit of one of their publicly listed drinks, and offer an instant “Lock in $29 24‑Hour Menu Cost Audit” button that expires in 48 hours to create urgency and capture the first paying sign‑up this week.",
+    "Create a \"BarShift\" micro‑partner program with a popular POS system used by independent venues (e.g., TouchBistro or Square for Restaurants). Offer a one‑click integration trial where the POS feeds the day's sales into JIGGER, and after the first shift the bar receives a detailed waste report and a limited‑time $29 audit coupon that can be redeemed directly in the POS checkout flow.",
+    "Deploy a QR‑code‑driven flash promotion at a local bar supply store or industry event: place a QR code on the countertop that launches a 30‑second “Instant Pour Cost Check” sandbox, then immediately prompts the user to enter a phone number to receive a personalized audit PDF and a $5 discount code for the $29 audit if they purchase within 24 hours."
   ],
   "reel_ideas": [
-    "Hook: \"That 45 ml pour just stole $1.44. Watch JIGGER zap it away in 3 taps.\" – Quick cut of a bartender over‑pouring, then a finger tap on the app, flashing a $1.44 saved badge and a rising profit meter.",
-    "Hook: \"Your bar’s profit hides in the bottle’s last 10 ml. See it disappear in real time.\" – Split‑screen: left shows a bottle level dropping milliliter‑by‑milliliter, right shows live pour‑cost % dropping and gross margin soaring.",
-    "Hook: \"Spreadsheets crash at happy hour. One tap, zero drift, instant margin.\" – Fast‑paced bar rush, bartender taps JIGGER’s pour button, screen instantly shows exact cost % and a green ‘par‑level OK’ alert, ending with a bold \"Zero rounding errors\" tagline."
+    "Hook: \"Every 45 ml over‑pour is $1.44 slipping out the back. Watch JIGGER catch it in real time.\" – Show a bartender over‑pouring, then a finger tap on the app, flashing a $1.44 saved badge and a rising profit meter.",
+    "Hook: \"Your margin lives in the last 5 ml of the bottle. See it disappear with zero‑drift math.\" – Split‑screen: left a bottle level drops milliliter‑by‑milliliter, right the live pour‑cost % drops and gross margin spikes, ending with a bold \"Zero rounding errors\" tagline.",
+    "Hook: \"Spreadsheets crash at happy hour. One tap, instant margin.\" – Fast‑paced bar rush, bartender taps JIGGER’s pour button, screen instantly shows exact cost % and a green ‘par‑level OK’ alert, finishing with a flashing \"Zero rounding errors\" banner."
   ],
-  "offer_angle": "Get a free 2‑drink margin check in 10 minutes—then lock in a $29 24‑Hour Menu Cost Audit to cut waste and boost profit instantly.",
-  "next_code_task": "Add a sticky, dismissible banner at the top of index.html that reads \"Free 2‑Drink Margin Check – Click to get your instant report\" with a CTA button linking to the audit form; implement it using a small JavaScript snippet to store dismissal state in localStorage so returning visitors aren't repeatedly prompted.",
+  "offer_angle": "Get a free, instant 2‑drink margin check and instantly see how a $29 24‑Hour Menu Cost Audit can lock in $500+ of hidden profit for your bar.",
+  "next_code_task": "Add a sticky bottom‑right CTA button on index.html that says \"Free 2‑Drink Margin Check\"; on click it opens a modal with a single email field and a \"Generate Report\" button that triggers the existing audit API, reducing friction and capturing leads directly from the landing page.",
   "ai_source": "groq:openai/gpt-oss-120b",
-  "updated_at": "2026-12-24T15:11:20.403502+00:00",
+  "updated_at": "2026-12-24T20:55:25.186318+00:00",
   "source_url": "https://barmx.com"
 }
