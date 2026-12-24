@@ -518,6 +518,12 @@ async def build_tts(beats):
             _used = try_studio_voice(txt, mp3, "barmx")
         except Exception: pass
         if not _used:
+            try:
+                from kokoro_tts import try_kokoro_voice
+                if try_kokoro_voice(txt, mp3, voice="am_michael", speed=1.02):
+                    _used = "kokoro:am_michael"
+            except Exception: pass
+        if not _used:
             _voices = ["en-US-AndrewNeural", "en-US-GuyNeural", "en-US-BrianNeural"]
             _last_err = None
             _ok = False

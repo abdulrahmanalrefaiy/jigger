@@ -515,6 +515,12 @@ def synth_line(text, speaker, idx):
         from studio_engine import try_studio_voice
         if try_studio_voice(text, out_mp3, "gaming"): return out_mp3
     except Exception: pass
+    try:
+        from kokoro_tts import try_kokoro_voice
+        _kv = "am_adam" if speaker == "A" else "af_heart"
+        if try_kokoro_voice(text, out_mp3, voice=_kv, speed=1.06):
+            return out_mp3
+    except Exception: pass
     voice = VOICE_A if speaker == "A" else VOICE_B
     rate = "+5%" if speaker == "A" else "+7%"
     for attempt in range(2):
