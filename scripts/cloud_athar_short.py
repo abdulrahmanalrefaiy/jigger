@@ -753,7 +753,7 @@ def log_athar_agents(title: str, description: str, topic: str, yt_url: str, qa_s
 
 
 
-def fetch_pixabay_broll(query, out_mp4, idx=0, min_w=720):
+def fetch_pixabay_broll(query, out_mp4, idx=0, min_w=1080):
     import os, json, urllib.request, urllib.parse
     from pathlib import Path
     key = os.environ.get("PIXABAY_API_KEY", "").strip()
@@ -799,7 +799,7 @@ def make_ambient_particles_mp4(out_mp4, w, h, fps=24, dur=6.0, rgb=(255, 208, 12
     total_frames = max(12, int(round(fps * dur)))
     pts = [(rng.random()*w, rng.random()*h, rng.uniform(2.5,9.0), rng.randint(1,2), rng.uniform(0,math.tau), rng.uniform(8,26), rng.uniform(0.30,0.88)) for _ in range(count)]
     sw, sh = max(320, w//3), max(180, h//3)
-    cmd = ["ffmpeg","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{sw}x{sh}","-r",str(fps),"-i","-","-vf",f"scale={w}:{h}:flags=bilinear","-c:v","libx264","-preset","ultrafast","-crf","24","-pix_fmt","yuv420p",str(out_mp4)]
+    cmd = ["ffmpeg","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{sw}x{sh}","-r",str(fps),"-i","-","-vf",f"scale={w}:{h}:flags=lanczos","-c:v","libx264","-preset","ultrafast","-crf","24","-pix_fmt","yuv420p",str(out_mp4)]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for f in range(total_frames):
         t = f / total_frames
@@ -857,7 +857,7 @@ def main():
 
         px_queries = ["lantern night", "moon clouds night", "candlelight dark", "calm ocean night"]
         px_mp4 = WORK / f"px_short_{idx}.mp4"
-        use_px = fetch_pixabay_broll(px_queries[idx % len(px_queries)], px_mp4, idx, min_w=720)
+        use_px = fetch_pixabay_broll(px_queries[idx % len(px_queries)], px_mp4, idx, min_w=1080)
         seg_mp4 = WORK / f"seg_{idx}.mp4"
         seg_dur = dur + 0.55
         frames = int(seg_dur * FPS) + 2
