@@ -453,7 +453,34 @@ def try_huggingface_flux_fallback(prompt: str, out_png: Path) -> bool:
         return True
     except Exception as error:
         print(f"Hugging Face FLUX.1-schnell image fallback failed: {type(error).__name__}: {error}")
-        return False
+        return _pollinations_scene_fallback(prompt, out_png)
+
+
+_USED_IMG_HASHES = set()
+
+def _pollinations_scene_fallback(prompt: str, out_png: Path) -> bool:
+    import hashlib
+    for attempt in range(2):
+        try:
+            seed = random.randint(100000, 9999999)
+            q = urllib.parse.quote(prompt[:420], safe="")
+            url = f"https://image.pollinations.ai/prompt/{q}?width=1280&height=720&nologo=true&seed={seed}"
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=90) as resp:
+                raw = resp.read()
+            h = hashlib.sha256(raw).hexdigest()
+            if h in _USED_IMG_HASHES:
+                continue
+            img = Image.open(io.BytesIO(raw)).convert("RGB").resize((W, H), Image.Resampling.LANCZOS)
+            if max(ImageStat.Stat(img).stddev) <= 8.0:
+                continue
+            _USED_IMG_HASHES.add(h)
+            img.save(out_png, format="PNG")
+            print(f"Using unique Pollinations.ai scene image (seed={seed})")
+            return True
+        except Exception as err:
+            print(f"Pollinations fallback attempt {attempt+1}/2 failed: {type(err).__name__}: {err}")
+    return False
 
 
 def fetch_scene_image(prompt: str, idx: int, out_png: Path):
