@@ -123,7 +123,7 @@ def main():
             if data.get("source") == "youtube_api" or (data.get("total_views", 0) > 0 and fn is fetch_via_rss):
                 break
         if data and data.get("source") == "yt_dlp_no_key":
-            rss = fetch_via_rss(ch)
+            rss = fetch_via_rss({**ch, "channel_id": data.get("channel_id") or ch.get("channel_id", "")})
             if rss:
                 rmap = {v["id"]: v for v in rss.get("videos", [])}
                 for v in data.get("videos", []):
