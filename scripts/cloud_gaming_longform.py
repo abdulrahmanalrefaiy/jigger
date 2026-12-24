@@ -1,0 +1,217 @@
+#!/usr/bin/env python3
+"""Refaiy Gaming — Long-Form YouTube Video Producer (every 2 days, 1920x1080, 30fps)."""
+import asyncio, hashlib, io, json, os, random, re, subprocess, sys, time, urllib.parse, urllib.request
+from pathlib import Path
+from PIL import Image, ImageOps, ImageStat
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+W, H, FPS = 1920, 1080, 30
+WORK = Path("/tmp/gaming_longform")
+WORK.mkdir(parents=True, exist_ok=True)
+OUT_MP4 = WORK / "gaming_longform.mp4"
+UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
+_USED_HASHES = set()
+
+TOPICS = [
+    "How Modern Game AI Secretly Lies to Make You Feel Like a Genius",
+    "The Hidden Physics Tricks That Made Classic Games Feel Unbelievable",
+    "Why Boss Fights Break Your Brain: The Psychology of Perfect Difficulty",
+    "How Procedural Worlds Avoid Feeling Empty — And Where They Fail",
+    "The Invisible Sound Design Tricks Horror Games Use to Control Your Heartbeat",
+    "Why NPCs Are Finally Starting to Remember What You Did",
+    "How Hitstop, Screen Shake, and Coyote Time Secretly Save Bad Platformers",
+    "The Real Math Behind Loot Drops, Near-Misses, and Player Addiction",
+]
+
+def _groq_json(messages, max_tokens=2200):
+    key = os.environ.get("GROQ_API_KEY", "").strip()
+    if not key:
+        raise RuntimeError("Missing GROQ_API_KEY")
+    body = json.dumps({
+        "model": os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile"),
+        "messages": messages,
+        "temperature": 0.72,
+        "max_tokens": max_tokens,
+        "response_format": {"type": "json_object"},
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        "https://api.groq.com/openai/v1/chat/completions",
+        data=body,
+        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": UA},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=90) as r:
+        txt = json.loads(r.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    m = re.search(r"\{.*\}", txt, re.S)
+    return json.loads(m.group(0) if m else txt, strict=False)
+
+def write_episode(topic: str) -> dict:
+    from growth_intel import safe_growth_prompt
+    gi = safe_growth_prompt("gaming")
+    sys_msg = (
+        "You are the lead writer and director for Refaiy Gaming (deep, entertaining English gaming essays & hidden mechanics). "
+        "Tone: sharp, human, curious, cinematic—never robotic or generic. "
+        "Avoid clichés like 'In today's video', 'Let's dive in', 'Without further ado'. Return JSON ONLY."
+    )
+    user_msg = f"""{gi}
+Write a cohesive 5-to-7 minute deep-dive YouTube video script (~750-950 spoken words) on:
+"{topic}"
+
+Return JSON with this exact schema:
+{{
+  "title": "High-CTR YouTube title under 80 chars",
+  "description": "Engaging 2-3 sentence description + 5 gaming hashtags",
+  "chapters": [
+    {{
+      "heading": "Short chapter title",
+      "speaker": "A or B",
+      "text": "110-140 spoken words with natural pacing, pauses (...), curiosity, and emotional contrast (tension, surprise, payoff).",
+      "visual_prompt": "Detailed cinematic 16:9 widescreen gaming art prompt, dramatic lighting, centered subject, consistent dark neon aesthetic, no text"
+    }}
+  ]
+}}
+Rules:
+- Exactly 6 chapters: 1) Cold-open Hook, 2) The Player Myth, 3) How the Mechanic Really Works, 4) Real-World Game Breakdown, 5) The Emotional Twist, 6) Takeaway & Debate Question.
+- Alternate speaker naturally between A (host/skeptic) and B (game-tech insider).
+- Every visual_prompt MUST describe a unique scene matching that exact chapter and end with 'no text'.
+"""
+    data = _groq_json([{"role": "system", "content": sys_msg}, {"role": "user", "content": user_msg}])
+    if not data.get("chapters") or len(data["chapters"]) < 4:
+        raise RuntimeError("Invalid episode JSON from Groq")
+    return data
+
+def fetch_scene_image(prompt: str, out_png: Path):
+    full_prompt = f"{prompt}, cinematic 16:9 widescreen gaming illustration, sharp focus, rich contrast, no text"
+    for attempt in range(4):
+        try:
+            seed = random.randint(1000, 999999)
+            q = urllib.parse.quote(full_prompt[:450])
+            url = f"https://image.pollinations.ai/prompt/{q}?width=1280&height=720&nologo=true&seed={seed}"
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=90) as r:
+                raw = r.read()
+            h = hashlib.sha256(raw).hexdigest()
+            if h in _USED_HASHES:
+                raise RuntimeError("duplicate hash")
+            im = Image.open(io.BytesIO(raw)).convert("RGB")
+            im = ImageOps.fit(im, (W, H), method=Image.Resampling.LANCZOS)
+            if max(ImageStat.Stat(im).stddev) < 10.0:
+                raise RuntimeError("blank image")
+            _USED_HASHES.add(h)
+            im.save(out_png, format="PNG")
+            print(f"[img] OK seed={seed} -> {out_png.name}")
+            return True
+        except Exception as e:
+            print(f"[img] attempt {attempt+1}/4 failed: {e}")
+            time.sleep(1.5)
+    raise RuntimeError(f"Failed to fetch unique scene image for {out_png.name}")
+
+def synth_chapter_audio(text: str, speaker: str, out_mp3: Path):
+    from emotion_director import get_kokoro_speed, get_edge_prosody
+    from kokoro_tts import try_kokoro_voice
+    kv = "am_adam" if speaker == "A" else "af_heart"
+    emo, speed = get_kokoro_speed(text, base_speed=1.03)
+    print(f"[audio] speaker={speaker} emo={emo} kokoro={kv} speed={speed}")
+    if try_kokoro_voice(text, out_mp3, voice=kv, speed=speed):
+        return
+    import edge_tts
+    from thumb_and_audio_utils import sanitize_tts_text
+    ev = "en-US-AndrewNeural" if speaker == "A" else "en-US-AvaNeural"
+    _, rate, pitch = get_edge_prosody(text, is_arabic=False, default_rate="+2%", default_pitch="+0Hz")
+    async def _run():
+        await edge_tts.Communicate(sanitize_tts_text(text, is_arabic=False), voice=ev, rate=rate, pitch=pitch).save(str(out_mp3))
+    asyncio.run(_run())
+    if not out_mp3.exists() or out_mp3.stat().st_size < 1000:
+        raise RuntimeError("TTS failed for both Kokoro and edge-tts")
+
+def probe_dur(path: Path) -> float:
+    return float(subprocess.check_output(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(path)],
+        text=True,
+    ).strip())
+
+def render_segment(img_png: Path, audio_mp3: Path, out_seg: Path, idx: int):
+    dur = max(2.0, probe_dur(audio_mp3) + 0.35)
+    frames = int(round(dur * FPS))
+    if idx % 2 == 0:
+        zp = "z='min(zoom+0.0005,1.08)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
+    else:
+        zp = "z='if(lte(zoom,1.0),1.08,max(1.0,zoom-0.0005))':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
+    vf = (
+        f"scale=2560:1440:flags=lanczos,zoompan={zp}:d={frames}:s={W}x{H}:fps={FPS},"
+        f"setsar=1,eq=contrast=1.06:saturation=1.08,unsharp=5:5:0.4:5:5:0.0,"
+        f"fade=t=in:st=0:d=0.35,fade=t=out:st={max(0.4, dur-0.35):.2f}:d=0.35"
+    )
+    af = "highpass=f=70,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000"
+    subprocess.run([
+        "ffmpeg", "-y", "-loop", "1", "-i", str(img_png), "-i", str(audio_mp3),
+        "-vf", vf, "-af", af, "-t", f"{dur:.2f}",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
+        "-movflags", "+faststart", str(out_seg),
+    ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+def upload_to_gaming_youtube(mp4: Path, title: str, description: str) -> str:
+    cid = os.environ.get("YOUTUBE_CLIENT_ID", "")
+    sec = os.environ.get("YOUTUBE_CLIENT_SECRET", "")
+    rtok = os.environ.get("YOUTUBE_VIRAL_REFRESH_TOKEN", "")
+    if not cid or not sec or not rtok:
+        raise RuntimeError("Missing YouTube OAuth secrets for Refaiy Gaming")
+    tok_data = urllib.parse.urlencode({
+        "client_id": cid, "client_secret": sec, "refresh_token": rtok, "grant_type": "refresh_token"
+    }).encode("utf-8")
+    with urllib.request.urlopen(urllib.request.Request("https://oauth2.googleapis.com/token", data=tok_data, method="POST"), timeout=25) as r:
+        at = json.loads(r.read().decode("utf-8"))["access_token"]
+    meta = json.dumps({
+        "snippet": {"title": title[:95], "description": description[:4800], "categoryId": "20", "defaultLanguage": "en"},
+        "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False},
+    }).encode("utf-8")
+    init = urllib.request.Request(
+        "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
+        data=meta,
+        headers={
+            "Authorization": f"Bearer {at}",
+            "Content-Type": "application/json; charset=UTF-8",
+            "X-Upload-Content-Type": "video/mp4",
+            "X-Upload-Content-Length": str(mp4.stat().st_size),
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(init, timeout=30) as r:
+        up_url = r.headers["Location"]
+    with urllib.request.urlopen(urllib.request.Request(up_url, data=mp4.read_bytes(), headers={"Authorization": f"Bearer {at}", "Content-Type": "video/mp4"}, method="PUT"), timeout=300) as r:
+        vid = json.loads(r.read().decode("utf-8"))["id"]
+    return f"https://youtube.com/watch?v={vid}"
+
+def main():
+    day_idx = int(time.strftime("%j")) % len(TOPICS)
+    topic = os.environ.get("GAMING_TOPIC", "").strip() or TOPICS[day_idx]
+    print(f"[gaming_longform] Topic: {topic}")
+    ep = write_episode(topic)
+    segs, chapter_ts, cursor = [], [], 0.0
+    for i, ch in enumerate(ep["chapters"]):
+        img_p, aud_p, seg_p = WORK / f"ch_{i}.png", WORK / f"ch_{i}.mp3", WORK / f"ch_{i}.mp4"
+        fetch_scene_image(ch["visual_prompt"], img_p)
+        synth_chapter_audio(ch["text"], ch.get("speaker", "A"), aud_p)
+        render_segment(img_p, aud_p, seg_p, i)
+        mm, ss = divmod(int(cursor), 60)
+        chapter_ts.append(f"{mm:02d}:{ss:02d} {ch.get('heading', f'Part {i+1}')}")
+        cursor += probe_dur(seg_p)
+        segs.append(seg_p)
+
+    ct = WORK / "concat.txt"
+    ct.write_text("\n".join(f"file '{p}'" for p in segs), encoding="utf-8")
+    subprocess.run([
+        "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(ct),
+        "-c", "copy", "-movflags", "+faststart", str(OUT_MP4),
+    ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    desc = ep.get("description", "") + "\n\nChapters:\n" + "\n".join(chapter_ts)
+    from qa_gate import enforce_qa_gate
+    enforce_qa_gate(OUT_MP4, ep["title"], "gaming_longform", min_dur=60.0, min_w=1280, min_h=720)
+    yt_url = upload_to_gaming_youtube(OUT_MP4, ep["title"], desc)
+    print(f"PUBLISHED [gaming_longform]: {yt_url}")
+
+if __name__ == "__main__":
+    main()

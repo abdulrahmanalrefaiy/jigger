@@ -1,0 +1,50 @@
+name: Refaiy Gaming — Long-Form Video (Every 2 Days)
+on:
+  schedule:
+    - cron: '0 15 */2 * *'
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Optional custom gaming essay topic"
+        required: false
+        default: ""
+
+concurrency:
+  group: gaming-longform
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  produce-gaming-longform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install FFmpeg & Python deps
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q pillow edge-tts kokoro-onnx soundfile
+      - name: Cache Kokoro TTS model
+        uses: actions/cache@v4
+        with:
+          path: .cache/kokoro
+          key: kokoro-onnx-v1.1-models
+      - name: Ensure Kokoro TTS model files
+        run: |
+          mkdir -p .cache/kokoro
+          [ -f .cache/kokoro/kokoro-v1.0.onnx ] || curl -fsSL -o .cache/kokoro/kokoro-v1.0.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/kokoro-v1.0.onnx
+          [ -f .cache/kokoro/voices-v1.0.bin ] || curl -fsSL -o .cache/kokoro/voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/voices-v1.0.bin
+      - name: Generate & Publish Gaming Long-Form Video
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_VIRAL_REFRESH_TOKEN: ${{ secrets.YOUTUBE_VIRAL_REFRESH_TOKEN }}
+          TELEGRAM_WEBHOOK_URL: ${{ secrets.TELEGRAM_WEBHOOK_URL }}
+          GAMING_TOPIC: ${{ github.event.inputs.topic }}
+        run: python3 scripts/cloud_gaming_longform.py
