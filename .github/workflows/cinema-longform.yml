@@ -1,8 +1,6 @@
 name: Cinema Long-Form Film Producer
 
 on:
-  schedule:
-    - cron: "0 15 * * *"
   workflow_dispatch:
     inputs:
       topic:
@@ -85,7 +83,7 @@ jobs:
           python3 films/scripts/cinema_qa.py             --episode films/data/current_episode.json             --video "$MP4"
 
       - name: Upload Approved Full HD Episode to Athar YouTube (7:00 PM Beirut)
-        if: success()
+        if: false
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
