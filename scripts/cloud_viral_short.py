@@ -860,6 +860,8 @@ if __name__ == "__main__":
         if sum(_st.mean) / 3.0 < 16.0 or max(_st.stddev) < 10.0:
             raise RuntimeError(f"QA FAILED: black/blank frame detected (mean={sum(_st.mean)/3:.1f}, std={max(_st.stddev):.1f})")
     print("VIDEO_DUR:", get_duration(mp4))
+    from qa_gate import enforce_qa_gate
+    enforce_qa_gate(mp4, script["title"], "viral_gaming", min_dur=15.0, min_w=720, min_h=1280)
     url = upload_youtube(mp4, script["title"], script.get("description", ""))
     print("PUBLISHED:", url)
     notify_and_log(

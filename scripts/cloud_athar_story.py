@@ -1050,6 +1050,8 @@ def main():
     timestamps, total_sec = asyncio.run(build_chapters_media(chapters))
     require_ai_images()
     qa_str = verify_media_qa(OUT_MP4, min_dur=200.0)
+    from qa_gate import enforce_qa_gate
+    enforce_qa_gate(OUT_MP4, title, 'athar_story', min_dur=60.0, min_w=1280, min_h=720)
     yt_url = upload_athar(OUT_MP4, title, desc, timestamps)
     log_athar_story(title, desc, ep["topic"], yt_url, qa_str)
     if approved_row_id:

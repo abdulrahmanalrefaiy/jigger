@@ -892,6 +892,8 @@ def main():
 
     require_ai_images()
     qa_summary = verify_media_qa(OUT_MP4)
+    from qa_gate import enforce_qa_gate
+    enforce_qa_gate(OUT_MP4, story["title"], "jigger_reel", min_dur=15.0, min_w=720, min_h=1280)
     yt_url = upload_youtube(OUT_MP4, story["title"], story["description"])
     log_production(story["title"], story["description"], topic, yt_url, qa_summary)
     if approved_row_id:

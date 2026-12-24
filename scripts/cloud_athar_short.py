@@ -926,6 +926,8 @@ def main():
 
     require_ai_images()
     qa_str = verify_media_qa(OUT_MP4, min_dur=20.0)
+    from qa_gate import enforce_qa_gate
+    enforce_qa_gate(OUT_MP4, title, 'athar_short', min_dur=15.0, min_w=720, min_h=1280)
     yt_url = upload_short(OUT_MP4, title, description)
     log_athar_agents(title, description, topic, yt_url, qa_str)
     if approved_row_id:
