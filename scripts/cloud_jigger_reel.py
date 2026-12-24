@@ -168,7 +168,7 @@ def log_production(title: str, description: str, topic: str, yt_url: str, qa_sum
 
 def robust_groq_json(messages, temperature=0.60):
     key = os.environ["GROQ_API_KEY"]
-    models = ("openai/gpt-oss-120b", "llama-3.3-70b-versatile", "llama-3.1-8b-instant")
+    models = ("openai/gpt-oss-120b",)
     last_err = None
     for attempt in range(len(models) * 2):
         model = models[attempt % len(models)]
@@ -531,6 +531,18 @@ async def build_tts(beats):
                     await asyncio.sleep(2 * (_att + 1))
                 if _ok:
                     break
+            if not _ok:
+                try:
+                    import urllib.parse, urllib.request
+                    _q = urllib.parse.urlencode({"ie": "UTF-8", "q": txt[:180], "tl": "en", "client": "tw-ob"})
+                    _greq = urllib.request.Request(f"https://translate.google.com/translate_tts?{_q}", headers={"User-Agent": "Mozilla/5.0"})
+                    with urllib.request.urlopen(_greq, timeout=20) as _gr:
+                        mp3.write_bytes(_gr.read())
+                    if mp3.exists() and mp3.stat().st_size > 1000:
+                        print("[TTS fallback] Google Translate TTS OK")
+                        _ok = True
+                except Exception as _ge:
+                    print(f"[TTS fallback] gTTS failed: {_ge}")
             if not _ok:
                 raise RuntimeError(f"edge-tts failed after retries: {_last_err}")
         dur = float(subprocess.run(

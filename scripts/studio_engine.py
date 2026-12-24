@@ -48,12 +48,22 @@ def try_gemini_tts(text: str, out_mp3: Path, channel: str = "athar_short") -> bo
         print(f"[Studio] Gemini TTS OK ({channel}/{vname})")
         return out_p.exists() and out_p.stat().st_size > 3000
     except Exception as e:
-        print(f"[Studio] Gemini TTS skipped: {e}")
+        global _GEMINI_TTS_DISABLED
+        if "429" in str(e):
+            _GEMINI_TTS_DISABLED = True
+            print("[Studio] Gemini TTS hit 429 — switching to free edge-tts for rest of run")
+        else:
+            print(f"[Studio] Gemini TTS skipped: {e}")
         return False
 
+_GEMINI_TTS_DISABLED = False
+
 def try_studio_voice(text: str, out_mp3: Path, channel: str = "athar_short") -> str | None:
-    if try_elevenlabs_tts(text, out_mp3, channel): return "elevenlabs"
-    if try_gemini_tts(text, out_mp3, channel): return "gemini_tts"
+    global _GEMINI_TTS_DISABLED
+    if os.environ.get("ENABLE_ELEVENLABS", "").strip() == "1":
+        if try_elevenlabs_tts(text, out_mp3, channel): return "elevenlabs"
+    if not _GEMINI_TTS_DISABLED:
+        if try_gemini_tts(text, out_mp3, channel): return "gemini_tts"
     return None
 
 def fetch_pexels_broll(query: str, out_mp4: Path, idx: int = 0, orientation: str = "portrait", min_w: int = 720) -> bool:
