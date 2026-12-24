@@ -211,6 +211,25 @@ def main():
     from qa_gate import enforce_qa_gate
     enforce_qa_gate(OUT_MP4, ep["title"], "gaming_longform", min_dur=60.0, min_w=1280, min_h=720)
     yt_url = upload_to_gaming_youtube(OUT_MP4, ep["title"], desc)
+    try:
+        from thumbnail_agent import build_fullhd_thumbnail
+        vid_id = yt_url.split("v=")[-1].split("&")[0]
+        thumb_jpg = WORK / "gaming_thumb.jpg"
+        build_fullhd_thumbnail(WORK / "ch_0.png", ep["title"], thumb_jpg, size=(1280, 720), accent_rgb=(80, 235, 255))
+        tok_data = urllib.parse.urlencode({
+            "client_id": os.environ["YOUTUBE_CLIENT_ID"],
+            "client_secret": os.environ["YOUTUBE_CLIENT_SECRET"],
+            "refresh_token": os.environ["YOUTUBE_VIRAL_REFRESH_TOKEN"],
+            "grant_type": "refresh_token",
+        }).encode()
+        with urllib.request.urlopen(urllib.request.Request("https://oauth2.googleapis.com/token", data=tok_data, method="POST"), timeout=30) as tr:
+            at_tok = json.loads(tr.read().decode("utf-8"))["access_token"]
+        subprocess.run([
+            "curl", "-sS", "-X", "POST", f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={vid_id}",
+            "-H", f"Authorization: Bearer {at_tok}", "-H", "Content-Type: image/jpeg", "--data-binary", f"@{thumb_jpg}",
+        ], check=False)
+    except Exception as _te:
+        print("Thumbnail warning:", _te)
     print(f"PUBLISHED [gaming_longform]: {yt_url}")
 
 if __name__ == "__main__":

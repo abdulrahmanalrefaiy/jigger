@@ -906,43 +906,17 @@ def verify_media_qa(mp4: Path, min_dur: float = 200.0):
 
 
 def create_and_upload_thumbnail(at: str, vid: str, scene_png: Path, title: str):
-    has_raqm = features.check("raqm")
-    raw_t = title.split("|")[0].strip()[:48]
-    if has_raqm:
-        shaped, dir_kw = raw_t, {"direction": "rtl"}
-    else:
-        try:
-            import arabic_reshaper
-            from bidi.algorithm import get_display
-            shaped = get_display(arabic_reshaper.reshape(raw_t))
-        except Exception:
-            shaped = raw_t
-        dir_kw = {}
+    """Build Full HD 1280x720 Arabic thumbnail via thumbnail_agent and upload to YouTube."""
     try:
-        im = __import__("PIL.ImageOps", fromlist=["ImageOps"]).fit(Image.open(scene_png).convert("RGBA"), (1280, 720), method=Image.Resampling.LANCZOS)
-        ov = Image.new("RGBA", (1280, 720), (0, 0, 0, 0))
-        d = ImageDraw.Draw(ov)
-        d.rectangle((0, 0, 1280, 720), fill=(8, 12, 24, 100))
-        d.rectangle((60, 470, 1220, 660), fill=(10, 14, 28, 190))
-        font_p = "/usr/share/fonts/truetype/hosny-amiri/Amiri-Bold.ttf"
-        if not os.path.exists(font_p):
-            font_p = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-        f_t, bb = ImageFont.truetype(font_p, 48), (0, 0, 100, 50)
-        for sz in range(52, 26, -2):
-            f_t = ImageFont.truetype(font_p, sz)
-            bb = d.textbbox((0, 0), shaped, font=f_t, **dir_kw)
-            if (bb[2] - bb[0]) <= 1080:
-                break
-        d.text((640 - (bb[2] - bb[0]) // 2, 530), shaped, font=f_t, fill=(248, 224, 160, 255), **dir_kw)
+        from thumbnail_agent import build_fullhd_thumbnail
         thumb_jpg = WORK / "thumb.jpg"
-        Image.alpha_composite(im, ov).convert("RGB").save(thumb_jpg, quality=94)
+        build_fullhd_thumbnail(scene_png, title, thumb_jpg, size=(1280, 720), accent_rgb=(248, 224, 160))
         subprocess.run([
             "curl", "-sS", "-X", "POST", f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={vid}",
             "-H", f"Authorization: Bearer {at}", "-H", "Content-Type: image/jpeg", "--data-binary", f"@{thumb_jpg}",
         ], check=False)
     except Exception as e:
         print("Thumbnail warning:", e)
-
 
 def upload_athar(mp4: Path, title: str, desc: str, timestamps):
     data = urllib.parse.urlencode({
