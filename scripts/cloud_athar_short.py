@@ -901,7 +901,7 @@ def main():
             "-stream_loop", "-1", "-i", str(particles_mp4),
             "-filter_complex", f"{vf};{af}",
             "-map", "[vid]", "-map", "[a]", "-t", f"{seg_dur:.2f}",
-            "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-video_track_timescale", "12288",
+            "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-tune", "grain", "-video_track_timescale", "12288",
             "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2", str(seg_mp4),
         ], check=True)
         seg_videos.append(seg_mp4)

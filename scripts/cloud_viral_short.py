@@ -696,7 +696,7 @@ def build_video(script_data):
                 "-stream_loop", "-1", "-i", particles_mp4,
                 "-filter_complex", fc,
                 "-map", "[v]", "-map", "[a]", "-t", f"{dur:.2f}",
-                "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p",
+                "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-tune", "grain", "-pix_fmt", "yuv420p",
                 "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2", seg_mp4,
             ],
             check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,

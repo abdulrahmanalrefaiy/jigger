@@ -154,3 +154,14 @@ def is_duplicate_title(new_title: str, ledger_path: str = "data/published_ledger
     except Exception:
         pass
     return False
+
+CINEMATIC_VF_LANDSCAPE = (
+    "scale=1920:1080:force_original_aspect_ratio=increase:flags=lanczos,"
+    "crop=1920:1080,"
+    "eq=contrast=1.08:saturation=1.06:gamma=0.96,"
+    "colorbalance=rs=-0.02:gs=0.0:bs=0.03:rh=0.03:gh=0.01:bh=-0.02,"
+    "unsharp=5:5:0.45:5:5:0.0,"
+    "noise=c0s=5:c0f=t+u,"
+    "vignette=PI/5,"
+    "format=yuv420p"
+)
