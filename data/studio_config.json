@@ -1,0 +1,44 @@
+{
+  "version": "1.0",
+  "global_addons": {
+    "fullhd_thumbnail": true,
+    "seo_hashtags": true,
+    "script_critic": true,
+    "cinematic_ken_burns": true,
+    "ambient_audio_bed": true,
+    "cinema_subtitles": false,
+    "emotion_director": true,
+    "growth_intel": true,
+    "telegram_failure_alert": true
+  },
+  "channels": {
+    "athar": {
+      "name": "أثر (Athar)",
+      "enabled": true,
+      "voice": "ar-LB-RamiNeural",
+      "topic_focus": "قصص تاريخية وفلسفية وإنسانية قبل النوم بعاطفة وعمق",
+      "tone": "دافئ، إنساني، فصيح بسيط بدون حشو",
+      "ambient_gain": 0.18,
+      "hashtags": ["#أثر", "#قصص_قبل_النوم", "#تاريخ", "#فلسفة", "#حكايات", "#ثقافة"]
+    },
+    "barmx": {
+      "name": "BarMX / JIGGER",
+      "enabled": true,
+      "voice": "kokoro:am_michael",
+      "topic_focus": "Practical bar profit, pour cost control, inventory speed, cocktail ops",
+      "tone": "sharp B2B hospitality advisor, profit-focused, zero fluff",
+      "ambient_gain": 0.16,
+      "hashtags": ["#BarManagement", "#Hospitality", "#Bartending", "#BarProfit", "#JIGGER", "#BarMX"]
+    },
+    "gaming": {
+      "name": "Refaiy Gaming",
+      "enabled": true,
+      "voice": "kokoro:am_adam",
+      "topic_focus": "Game AI secrets, hidden mechanics, indie dev psychology, gaming lore",
+      "tone": "curious, energetic, insider game design breakdowns",
+      "ambient_gain": 0.20,
+      "hashtags": ["#Gaming", "#GameDesign", "#GameAI", "#GamingFacts", "#IndieDev", "#RefaiyGaming"]
+    }
+  },
+  "custom_addons": []
+}

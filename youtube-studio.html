@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>BarMX YouTube Studio Control</title>
+  <style>
+    :root { --bg:#0b101b; --card:#121a2b; --line:#23304c; --txt:#edf2ff; --muted:#95a4c6; --acc:#4be0ff; --ok:#35d07f; --warn:#f7b955; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--txt); padding:18px; }
+    .wrap { max-width:1040px; margin:0 auto; }
+    header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; }
+    h1 { margin:0; font-size:1.35rem; }
+    .sub { color:var(--muted); font-size:.9rem; margin-top:4px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:14px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; }
+    .card h2 { margin:0 0 12px; font-size:1.05rem; color:var(--acc); }
+    .toggle { display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid #1b263d; gap:10px; }
+    .toggle:last-child { border-bottom:0; }
+    .lbl { font-size:.92rem; }
+    .hint { color:var(--muted); font-size:.76rem; display:block; }
+    input[type=checkbox] { width:20px; height:20px; accent-color:var(--ok); cursor:pointer; }
+    label.field { display:block; font-size:.82rem; color:var(--muted); margin:10px 0 4px; }
+    input[type=text], input[type=number], textarea, select {
+      width:100%; background:#0a0f1a; color:var(--txt); border:1px solid var(--line);
+      border-radius:9px; padding:9px 10px; font-size:.88rem;
+    }
+    textarea { min-height:60px; resize:vertical; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+    button, .btn {
+      background:var(--acc); color:#05101a; border:0; border-radius:10px; padding:10px 14px;
+      font-weight:700; cursor:pointer; text-decoration:none; font-size:.88rem;
+    }
+    button.sec, .btn.sec { background:#1d2942; color:var(--txt); border:1px solid var(--line); }
+    button.del { background:#3b1c24; color:#ff9aa9; padding:5px 9px; font-size:.78rem; }
+    .pill { display:inline-block; background:#17243d; border:1px solid var(--line); color:var(--ok); border-radius:999px; padding:4px 10px; font-size:.78rem; }
+    pre { background:#080c15; border:1px solid var(--line); border-radius:10px; padding:12px; overflow:auto; font-size:.78rem; direction:ltr; text-align:left; max-height:240px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>🎛️ لوحة تحكم استوديو YouTube</h1>
+      <div class="sub">إدارة القنوات الثلاث والإضافات وجودة الإنتاج من مكان واحد — بدون تكلفة إضافية</div>
+    </div>
+    <div class="row" style="margin:0">
+      <span id="statusPill" class="pill">جاري التحميل...</span>
+      <a class="btn sec" href="https://github.com/abdulrahmanalrefaiy/jigger/actions" target="_blank" rel="noopener">GitHub Actions</a>
+    </div>
+  </header>
+
+  <div class="card" style="margin-bottom:14px">
+    <h2>🧩 إضافات الاستوديو (تشغيل / إيقاف)</h2>
+    <div id="addonsGrid" class="grid"></div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <h2>➕ إضافات مخصّصة للفيديوهات</h2>
+    <div class="row" style="margin-top:0">
+      <input id="newAddonName" type="text" placeholder="مثال: شاشة ختامية للاشتراك / فصل موسيقى هادئ / مقدمة قصيرة" style="flex:1;min-width:220px" />
+      <button onclick="addCustomAddon()">إضافة</button>
+    </div>
+    <div id="customAddonsList" style="margin-top:10px"></div>
+  </div>
+
+  <div id="channelsGrid" class="grid" style="margin-bottom:14px"></div>
+
+  <div class="card">
+    <h2>💾 حفظ وتطبيق التعديلات على GitHub</h2>
+    <div class="row">
+      <button onclick="copyTermuxCmd()">نسخ أمر Termux للحفظ والرفع</button>
+      <button class="sec" onclick="downloadJson()">تحميل studio_config.json</button>
+      <button class="sec" onclick="copyJson()">نسخ JSON فقط</button>
+    </div>
+    <pre id="preview"></pre>
+    <div id="toast" class="sub" style="margin-top:8px"></div>
+  </div>
+</div>
+
+<script>
+const ADDON_META = {
+  fullhd_thumbnail: ["ثامبنيل Full HD 1280x720", "منع الانقلاب + خط عريض + تدرّج غامق"],
+  seo_hashtags: ["SEO وهاشتاغات تلقائية", "اختيار أقوى عنوان وضمان #Shorts والهاشتاغات"],
+  script_critic: ["ناقد السكربت قبل الرندر", "يفحص الـ Hook والإيقاع والعاطفة والعبارات الممنوعة"],
+  cinematic_ken_burns: ["حركة سينمائية Ken Burns", "زووم وبان ناعم Full HD + Color Grading لكل قناة"],
+  ambient_audio_bed: ["خلفية صوتية Auto-Ducking", "توطّي الخلفية تلقائياً وقت الكلام (صفر حقوق نشر)"],
+  cinema_subtitles: ["ترجمة سينمائية .ass", "حرق ترجمة بخط عريض وظل ناعم على الفيديو"],
+  emotion_director: ["موجّه العاطفة والنبرة", "تغيير الإحساس والإيقاع حسب كل مشهد"],
+  growth_intel: ["ذكاء النمو والسلاسل", "يركّز على أنجح أنواع الفيديوهات من الإحصاءات"],
+  telegram_failure_alert: ["تنبيهات أعطال تليغرام", "إشعار فوري لو وقف أو فشل أي Workflow"]
+};
+
+const VOICES = [
+  "ar-LB-RamiNeural", "ar-LB-LaylaNeural",
+  "kokoro:am_michael", "kokoro:am_adam", "kokoro:af_heart",
+  "en-US-AndrewNeural"
+];
+
+let cfg = null;
+
+function toast(msg) {
+  document.getElementById("toast").textContent = msg;
+  setTimeout(() => { if (document.getElementById("toast").textContent === msg) document.getElementById("toast").textContent = ""; }, 4000);
+}
+
+async function init() {
+  try {
+    const r = await fetch("./data/studio_config.json?_=" + Date.now());
+    cfg = await r.json();
+    document.getElementById("statusPill").textContent = "متصل بـ studio_config.json";
+  } catch (e) {
+    document.getElementById("statusPill").textContent = "وضع محلي افتراضي";
+    cfg = { version:"1.0", global_addons:{}, channels:{}, custom_addons:[] };
+  }
+  render();
+}
+
+function render() {
+  const ag = document.getElementById("addonsGrid");
+  ag.innerHTML = "";
+  Object.keys(ADDON_META).forEach(k => {
+    const [title, hint] = ADDON_META[k];
+    const row = document.createElement("div");
+    row.className = "toggle";
+    row.innerHTML = `<div><span class="lbl">${title}</span><span class="hint">${hint}</span></div>
+      <input type="checkbox" ${cfg.global_addons[k] ? "checked" : ""} onchange="cfg.global_addons['${k}']=this.checked;updatePreview()">`;
+    ag.appendChild(row);
+  });
+
+  const cal = document.getElementById("customAddonsList");
+  cal.innerHTML = "";
+  (cfg.custom_addons || []).forEach((item, idx) => {
+    const d = document.createElement("div");
+    d.className = "toggle";
+    d.innerHTML = `<span class="lbl">${item.name}</span>
+      <div style="display:flex;align-items:center;gap:10px">
+        <input type="checkbox" ${item.enabled ? "checked" : ""} onchange="cfg.custom_addons[${idx}].enabled=this.checked;updatePreview()">
+        <button class="del" onclick="cfg.custom_addons.splice(${idx},1);render()">حذف</button>
+      </div>`;
+    cal.appendChild(d);
+  });
+
+  const cg = document.getElementById("channelsGrid");
+  cg.innerHTML = "";
+  Object.entries(cfg.channels || {}).forEach(([id, ch]) => {
+    const c = document.createElement("div");
+    c.className = "card";
+    const opts = VOICES.map(v => `<option value="${v}" ${ch.voice===v?"selected":""}>${v}</option>`).join("");
+    c.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2 style="margin:0">${ch.name || id}</h2>
+        <input type="checkbox" ${ch.enabled?"checked":""} onchange="cfg.channels['${id}'].enabled=this.checked;updatePreview()">
+      </div>
+      <label class="field">الصوت</label>
+      <select onchange="cfg.channels['${id}'].voice=this.value;updatePreview()">${opts}</select>
+      <label class="field">تركيز المواضيع</label>
+      <textarea onchange="cfg.channels['${id}'].topic_focus=this.value;updatePreview()">${ch.topic_focus || ""}</textarea>
+      <label class="field">النبرة والأسلوب</label>
+      <input type="text" value="${(ch.tone||"").replace(/"/g,'&quot;')}" onchange="cfg.channels['${id}'].tone=this.value;updatePreview()">
+      <label class="field">مستوى الخلفية الصوتية (0.05 – 0.40)</label>
+      <input type="number" step="0.02" min="0" max="0.5" value="${ch.ambient_gain ?? 0.18}" onchange="cfg.channels['${id}'].ambient_gain=parseFloat(this.value)||0.18;updatePreview()">
+      <label class="field">الهاشتاغات (مفصولة بمسافة)</label>
+      <input type="text" value="${(ch.hashtags||[]).join(' ')}" onchange="cfg.channels['${id}'].hashtags=this.value.trim().split(/\\s+/).filter(Boolean);updatePreview()">
+    `;
+    cg.appendChild(c);
+  });
+  updatePreview();
+}
+
+function addCustomAddon() {
+  const inp = document.getElementById("newAddonName");
+  const name = inp.value.trim();
+  if (!name) return;
+  cfg.custom_addons = cfg.custom_addons || [];
+  cfg.custom_addons.push({ name, enabled: true });
+  inp.value = "";
+  render();
+}
+
+function updatePreview() {
+  document.getElementById("preview").textContent = JSON.stringify(cfg, null, 2);
+}
+
+function copyJson() {
+  navigator.clipboard.writeText(JSON.stringify(cfg, null, 2));
+  toast("✅ تم نسخ studio_config.json");
+}
+
+function copyTermuxCmd() {
+  const jsonText = JSON.stringify(cfg, null, 2);
+  const cmd = `cd ~/jigger && cat > data/studio_config.json << 'EOF'\n${jsonText}\nEOF\ngit add data/studio_config.json && git commit -m "chore: update youtube studio config" && git pull --rebase origin main && git push origin main`;
+  navigator.clipboard.writeText(cmd);
+  toast("✅ تم نسخ أمر Termux — الصقه وشغّله!");
+}
+
+function downloadJson() {
+  const blob = new Blob([JSON.stringify(cfg, null, 2)], { type:"application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "studio_config.json";
+  a.click();
+}
+
+init();
+</script>
+</body>
+</html>
