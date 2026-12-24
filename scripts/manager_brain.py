@@ -107,7 +107,7 @@ def ask_ai(system_prompt, history):
     groq_key = os.getenv("GROQ_API_KEY", "").strip()
     if groq_key:
         try:
-            r = http_json("https://api.groq.com/openai/v1/chat/completions", {"model": "llama-3.3-70b-versatile", "temperature": 0.65, "max_tokens": 1200, "messages": messages}, {"Authorization": f"Bearer {groq_key}"})
+            r = http_json("https://api.groq.com/openai/v1/chat/completions", {"model": "openai/gpt-oss-120b", "temperature": 0.65, "max_tokens": 1200, "messages": messages}, {"Authorization": f"Bearer {groq_key}"})
             return r["choices"][0]["message"]["content"].strip(), "groq"
         except Exception as e:
             print(f"[groq skip] {e}")

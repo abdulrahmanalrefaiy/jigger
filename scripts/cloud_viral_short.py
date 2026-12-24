@@ -205,7 +205,7 @@ Return ONLY valid JSON:
 }}"""
 
     last_err = None
-    for model in ("openai/gpt-oss-120b", "llama-3.3-70b-versatile", "llama-3.1-8b-instant"):
+    for model in ("openai/gpt-oss-120b", "openai/gpt-oss-120b", "openai/gpt-oss-20b"):
         try:
             res = http_json(
                 "https://api.groq.com/openai/v1/chat/completions",

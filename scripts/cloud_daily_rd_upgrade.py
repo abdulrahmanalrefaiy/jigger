@@ -41,7 +41,7 @@ def gh_api(path, method="GET", body=None):
 
 def groq_json(prompt):
     key = os.environ["GROQ_API_KEY"]
-    for model in ("openai/gpt-oss-120b", "llama-3.1-8b-instant"):
+    for model in ("openai/gpt-oss-120b", "openai/gpt-oss-20b"):
         payload = {
             "model": model,
             "messages": [{"role": "user", "content": prompt}],

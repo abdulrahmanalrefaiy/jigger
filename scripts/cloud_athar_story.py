@@ -212,7 +212,7 @@ def select_fresh_episode(published_list: list):
 
 def robust_groq_json(messages, temperature=0.72):
     key = os.environ["GROQ_API_KEY"]
-    models = ("openai/gpt-oss-120b", "llama-3.3-70b-versatile")
+    models = ("openai/gpt-oss-120b", "openai/gpt-oss-120b")
     last_err = None
     for attempt in range(len(models) * 2):
         model = models[attempt % len(models)]

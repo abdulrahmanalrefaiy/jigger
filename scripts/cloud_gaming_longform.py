@@ -29,7 +29,7 @@ def _groq_json(messages, max_tokens=2200):
     if not key:
         raise RuntimeError("Missing GROQ_API_KEY")
     body = json.dumps({
-        "model": os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile"),
+        "model": os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b"),
         "messages": messages,
         "temperature": 0.72,
         "max_tokens": max_tokens,

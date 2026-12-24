@@ -80,7 +80,7 @@ def groq_json(prompt: str, fallback: dict) -> tuple[dict, str]:
     except Exception as e:
         print(f"[growth_collector] Groq /models failed: {type(e).__name__}: {e}")
     if not models:
-        models = ["openai/gpt-oss-120b", "llama-3.3-70b-versatile", "llama-3.1-8b-instant"]
+        models = ["openai/gpt-oss-120b", "openai/gpt-oss-120b", "openai/gpt-oss-20b"]
     for model in models:
         try:
             payload = json.dumps({

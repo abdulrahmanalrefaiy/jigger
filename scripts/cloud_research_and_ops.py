@@ -111,7 +111,7 @@ def check_site_health():
 
 def robust_groq_json(messages, temperature=0.72):
     key = os.environ["GROQ_API_KEY"]
-    models = ("openai/gpt-oss-120b", "llama-3.3-70b-versatile", "llama-3.1-8b-instant")
+    models = ("openai/gpt-oss-120b", "openai/gpt-oss-120b", "openai/gpt-oss-20b")
     last_err = None
     for attempt in range(len(models) * 2):
         model = models[attempt % len(models)]

@@ -226,7 +226,7 @@ def call_ai(messages: list[dict]) -> tuple[str, str]:
             data = _post_json(
                 "https://api.groq.com/openai/v1/chat/completions",
                 {"Authorization": f"Bearer {groq_key}"},
-                {"model": os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"), "messages": messages, "temperature": 0.4},
+                {"model": os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"), "messages": messages, "temperature": 0.4},
             )
             return data["choices"][0]["message"]["content"], "groq"
         except Exception as e:

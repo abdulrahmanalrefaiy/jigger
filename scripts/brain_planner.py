@@ -35,7 +35,7 @@ def ask_brain(user_goal: str):
         '"needs_approval": true/false, "decision_title": "...", "decision_rationale": "..."}'
     )
     payload = {
-        "model": "llama-3.3-70b-versatile",
+        "model": "openai/gpt-oss-120b",
         "messages": [
             {"role": "system", "content": sys_prompt},
             {"role": "user", "content": f"الهدف: {user_goal}\n\nنتائج بحث الإنترنت:\n{research}"}
