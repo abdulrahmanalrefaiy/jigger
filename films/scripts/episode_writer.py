@@ -18,6 +18,12 @@ SYSTEM_PROMPT = (
     "3) شكّل الكلمات الصعبة أو الملتبسة فقط بالتشكيل الصحيح. "
     "4) أعد JSON فقط بدون أي نص خارجه."
 )
+try:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+    from growth_intel import safe_growth_prompt
+    SYSTEM_PROMPT += safe_growth_prompt("athar")
+except Exception:
+    pass
 
 UA = "Mozilla/5.0 (compatible; BarMX-Cinema/3.0)"
 

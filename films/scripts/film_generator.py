@@ -35,7 +35,7 @@ async def synth_tts(text, voice, out_mp3):
         raise ValueError("Empty narration text for TTS")
 
     voices = []
-    for v in (voice, "ar-SA-HamedNeural", "ar-LB-RamiNeural", "ar-SY-LaithNeural", "ar-EG-SalmaNeural"):
+    for v in (voice or "ar-LB-RamiNeural", "ar-LB-RamiNeural"):
         if v and v not in voices:
             voices.append(v)
 
@@ -43,7 +43,12 @@ async def synth_tts(text, voice, out_mp3):
     for v in voices:
         for attempt in range(1, 4):
             try:
-                await edge_tts.Communicate(text=clean, voice=v, rate="+12%").save(str(out_mp3))
+                import sys
+                sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+                from emotion_director import get_edge_prosody
+                _emo, _er, _ep = get_edge_prosody(clean, is_arabic=True, default_rate="+0%", default_pitch="-1Hz")
+                print(f"[cinema-emo] {_emo} rate={_er} pitch={_ep}")
+                await edge_tts.Communicate(text=clean, voice=v, rate=_er, pitch=_ep).save(str(out_mp3))
                 if Path(out_mp3).exists() and Path(out_mp3).stat().st_size > 1000:
                     return
                 raise RuntimeError("Empty audio file")

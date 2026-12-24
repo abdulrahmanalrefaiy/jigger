@@ -29,14 +29,14 @@ def next_publish_at_utc(hour_utc=17, minute_utc=0):
     return target.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def upload_video(mp4_path: Path, access_token: str, title: str, description: str, publish_at: str):
+def upload_video(mp4_path: Path, access_token: str, title: str, description: str, publish_at: str, category_id: str = "27", default_lang: str = "ar"):
     file_size = mp4_path.stat().st_size
     metadata = {
         "snippet": {
             "title": title[:95],
             "description": description[:4800],
-            "categoryId": "27",
-            "defaultLanguage": "ar",
+            "categoryId": category_id,
+            "defaultLanguage": default_lang,
         },
         "status": {
             "privacyStatus": "private",
@@ -78,25 +78,36 @@ def main():
     ap.add_argument("--episode", required=True)
     ap.add_argument("--video", required=True)
     ap.add_argument("--hour-utc", type=int, default=17)
+    ap.add_argument("--channel", choices=["athar", "barmx", "gaming"], default="athar")
     args = ap.parse_args()
 
+    ch_cfg = {
+        "athar": ("YOUTUBE_ATHAR_REFRESH_TOKEN", "27", "ar", "أثر"),
+        "barmx": ("YOUTUBE_REFRESH_TOKEN", "28", "en", "BarMX"),
+        "gaming": ("YOUTUBE_VIRAL_REFRESH_TOKEN", "20", "en", "Refaiy Gaming"),
+    }
+    tok_env, cat_id, lang, ch_label = ch_cfg[args.channel]
     cid = os.getenv("YOUTUBE_CLIENT_ID", "").strip()
     csec = os.getenv("YOUTUBE_CLIENT_SECRET", "").strip()
-    rtok = os.getenv("YOUTUBE_ATHAR_REFRESH_TOKEN", "").strip()
+    rtok = os.getenv(tok_env, "").strip()
     if not (cid and csec and rtok):
-        print("[yt] Missing YouTube Athar secrets - skipping upload.")
+        print(f"[yt] Missing YouTube secrets for {args.channel} ({tok_env}) - skipping upload.")
         sys.exit(1)
 
     ep = json.loads(Path(args.episode).read_text(encoding="utf-8"))
-    title = ep.get("title", "حلقة جديدة | أثر")
-    if "أثر" not in title:
+    title = ep.get("title", f"New Episode | {ch_label}")
+    if args.channel == "athar" and "أثر" not in title:
         title = f"{title} | أثر"
-    desc = f"{title}\n\nوثائقي طويل بجودة Full HD 1080p من قناة أثر — علم وتاريخ وقصص غريبة بأسلوب مشوّق.\n\n#أثر #وثائقي #قصص #علم"
+    desc = ep.get("description") or f"{title}\n\nFull HD 1080p episode from {ch_label}."
     publish_at = next_publish_at_utc(args.hour_utc, 0)
 
-    print(f"[yt] Uploading {args.video} to Athar, scheduled for {publish_at} (7:00 PM Beirut winter)")
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+    from qa_gate import enforce_qa_gate
+    enforce_qa_gate(args.video, title, f"cinema_{args.channel}", min_dur=60.0, min_w=1280, min_h=720)
+
+    print(f"[yt] Uploading {args.video} to {args.channel}, scheduled for {publish_at}")
     token = get_access_token(cid, csec, rtok)
-    res = upload_video(Path(args.video), token, title, desc, publish_at)
+    res = upload_video(Path(args.video), token, title, desc, publish_at, category_id=cat_id, default_lang=lang)
     vid = res.get("id")
     print(f"[yt] Uploaded OK! https://youtu.be/{vid} (publishAt={publish_at})")
 
