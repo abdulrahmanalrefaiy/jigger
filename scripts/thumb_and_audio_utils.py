@@ -13,7 +13,16 @@ def sanitize_tts_text(text: str, is_arabic: bool = True) -> str:
     t = re.sub(r'\s{2,}', ' ', t).strip()
     return t
 
+def _has_raqm() -> bool:
+    try:
+        from PIL import features
+        return bool(features.check("raqm"))
+    except Exception:
+        return False
+
 def _shape_ar(text: str) -> str:
+    if _has_raqm():
+        return text
     try:
         import arabic_reshaper
         from bidi.algorithm import get_display
@@ -134,9 +143,12 @@ CINEMATIC_ENC_ARGS = [
 ]
 
 CINEMATIC_AF = (
-    "highpass=f=80,lowpass=f=13500,"
-    "acompressor=threshold=-20dB:ratio=3:attack=8:release=120,"
-    "loudnorm=I=-15:TP=-1.2:LRA=9"
+    "aresample=48000,"
+    "highpass=f=60,"
+    "equalizer=f=180:width_type=o:width=1.5:g=1.5,"
+    "equalizer=f=3500:width_type=o:width=1.5:g=1.2,"
+    "acompressor=threshold=-18dB:ratio=2:attack=20:release=250,"
+    "loudnorm=I=-16:TP=-1.5:LRA=11"
 )
 
 def is_duplicate_title(new_title: str, ledger_path: str = "data/published_ledger.json", threshold: float = 0.68) -> bool:
