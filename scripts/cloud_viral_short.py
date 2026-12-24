@@ -54,6 +54,18 @@ def require_ai_images():
 
 
 TOPICS = [
+    "Why GTA 6 NPC AI will react to your outfit, car, and crime history",
+    "The hidden Fortnite map setting pros toggle for instant FPS and visibility",
+    "Why Valorant players are switching to this bizarre crosshair setting in 2026",
+    "The Minecraft bedrock glitch players used to build an unbreakable vault",
+    "How CS2 sub-tick servers secretly decide who wins a 50-50 gunfight",
+    "The Roblox game secretly making more daily traffic than major AAA releases",
+    "Why Call of Duty Warzone audio footsteps disappear in certain buildings",
+    "The Elden Ring boss attack frame designed to trick your dodge timing",
+    "How Apex Legends movement tech breaks hitboxes at high ping",
+    "Why EA FC scripted-feeling momentum shifts happen in the final 10 minutes",
+    "The Cyberpunk 2077 hidden quest trigger most players walk right past",
+    "Why GTA 6 weather physics could change every high-speed police chase",
     "Why GTA 6 AI NPCs might actually remember every crime you commit",
     "The secret Minecraft physics trick that breaks the game engine",
     "Why modern AAA games feel emptier than 2012 games",
@@ -537,7 +549,7 @@ def audio_crossfade_graph(segment_count):
 
 
 
-def fetch_pixabay_broll(query, out_mp4, idx=0, min_w=720):
+def fetch_pixabay_broll(query, out_mp4, idx=0, min_w=1080):
     import os, json, urllib.request, urllib.parse
     from pathlib import Path
     key = os.environ.get("PIXABAY_API_KEY", "").strip()
@@ -583,7 +595,7 @@ def make_ambient_particles_mp4(out_mp4, w, h, fps=24, dur=6.0, rgb=(255, 208, 12
     total_frames = max(12, int(round(fps * dur)))
     pts = [(rng.random()*w, rng.random()*h, rng.uniform(2.5,9.0), rng.randint(1,2), rng.uniform(0,math.tau), rng.uniform(8,26), rng.uniform(0.30,0.88)) for _ in range(count)]
     sw, sh = max(320, w//3), max(180, h//3)
-    cmd = ["ffmpeg","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{sw}x{sh}","-r",str(fps),"-i","-","-vf",f"scale={w}:{h}:flags=bilinear","-c:v","libx264","-preset","ultrafast","-crf","24","-pix_fmt","yuv420p",str(out_mp4)]
+    cmd = ["ffmpeg","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{sw}x{sh}","-r",str(fps),"-i","-","-vf",f"scale={w}:{h}:flags=lanczos","-c:v","libx264","-preset","ultrafast","-crf","24","-pix_fmt","yuv420p",str(out_mp4)]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for f in range(total_frames):
         t = f / total_frames
@@ -607,7 +619,7 @@ def make_ambient_particles_mp4(out_mp4, w, h, fps=24, dur=6.0, rgb=(255, 208, 12
     total_frames = max(12, int(round(fps * dur)))
     pts = [(rng.random()*w, rng.random()*h, rng.uniform(2.5,9.0), rng.randint(1,2), rng.uniform(0,math.tau), rng.uniform(8,26), rng.uniform(0.30,0.88)) for _ in range(count)]
     sw, sh = max(320, w//3), max(180, h//3)
-    cmd = ["ffmpeg","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{sw}x{sh}","-r",str(fps),"-i","-","-vf",f"scale={w}:{h}:flags=bilinear","-c:v","libx264","-preset","ultrafast","-crf","24","-pix_fmt","yuv420p",str(out_mp4)]
+    cmd = ["ffmpeg","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{sw}x{sh}","-r",str(fps),"-i","-","-vf",f"scale={w}:{h}:flags=lanczos","-c:v","libx264","-preset","ultrafast","-crf","24","-pix_fmt","yuv420p",str(out_mp4)]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for f in range(total_frames):
         t = f / total_frames
@@ -655,7 +667,7 @@ def build_video(script_data):
         bg_png = bgs[(i // 2) % len(bgs)]
         px_queries = ["neon gaming setup", "cyberpunk city night", "gaming keyboard neon", "arcade neon"]
         px_mp4 = os.path.join(WORK_DIR, f"px_game_{i}.mp4")
-        use_px = fetch_pixabay_broll(px_queries[i % len(px_queries)], px_mp4, i, min_w=720)
+        use_px = fetch_pixabay_broll(px_queries[i % len(px_queries)], px_mp4, i, min_w=1080)
         seg_mp4 = os.path.join(WORK_DIR, f"seg_{i}.mp4")
 
         frames = int(dur * 30) + 2
