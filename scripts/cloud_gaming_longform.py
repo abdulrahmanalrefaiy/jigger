@@ -185,6 +185,13 @@ def upload_to_gaming_youtube(mp4: Path, title: str, description: str) -> str:
     return f"https://youtube.com/watch?v={vid}"
 
 def main():
+    try:
+        from studio_config import is_channel_enabled
+        if not is_channel_enabled('gaming', True):
+            print('[gaming_longform] disabled in data/studio_config.json')
+            return
+    except Exception:
+        pass
     day_idx = int(time.strftime("%j")) % len(TOPICS)
     topic = os.environ.get("GAMING_TOPIC", "").strip() or TOPICS[day_idx]
     print(f"[gaming_longform] Topic: {topic}")

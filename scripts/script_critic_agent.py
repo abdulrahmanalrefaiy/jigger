@@ -18,6 +18,12 @@ def _load_banned(channel: str) -> list:
     return []
 
 def critique_script(text: str, channel: str = "athar") -> dict:
+    try:
+        from studio_config import is_addon_enabled
+        if not is_addon_enabled('script_critic', True):
+            return {'score': 100, 'passed': True, 'issues': ['disabled_by_config'], 'stats': {}}
+    except Exception:
+        pass
     raw = (text or "").strip()
     if len(raw) < 40:
         return {"score": 0, "passed": False, "issues": ["script_too_short"], "stats": {"chars": len(raw)}}

@@ -28,6 +28,13 @@ def mix_voice_with_ambient_bed(
     channel: str = "athar",
     bed_gain: float = 0.22,
 ) -> Path:
+    try:
+        from studio_config import is_addon_enabled, get_ambient_gain
+        if not is_addon_enabled('ambient_audio_bed', True):
+            return Path(voice_path)
+        bed_gain = get_ambient_gain(channel, bed_gain)
+    except Exception:
+        pass
     dur = _probe_dur(voice_path)
     bed_src = _bed_filter(channel)
     fade_out = max(0.0, dur - 1.2)

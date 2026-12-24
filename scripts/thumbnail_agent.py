@@ -48,6 +48,13 @@ def _wrap_headline(text: str, max_words: int = 5) -> list:
     return [" ".join(words[:mid]), " ".join(words[mid:])]
 
 def build_fullhd_thumbnail(src_image_path, headline: str, out_jpg, size=(1280, 720), accent_rgb=(245, 180, 65)) -> Path:
+    try:
+        from studio_config import is_addon_enabled
+        if not is_addon_enabled('fullhd_thumbnail', True):
+            print('[thumb_agent] skipped by studio_config.json')
+            return Path(out_jpg)
+    except Exception:
+        pass
     W, H = size
     im = Image.open(src_image_path)
     # 1) Never upside-down or sideways: apply EXIF orientation safely

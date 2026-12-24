@@ -16,6 +16,13 @@ _HOOK_WORDS_EN = ("why", "how", "secret", "hidden", "truth", "never", "real", "b
 
 def _load_tags(channel: str) -> list:
     try:
+        from studio_config import get_hashtags
+        sc_tags = get_hashtags(channel)
+        if sc_tags:
+            return sc_tags
+    except Exception:
+        pass
+    try:
         if BRAND_BIBLE.exists():
             data = json.loads(BRAND_BIBLE.read_text(encoding="utf-8"))
             tags = data.get(channel, {}).get("hashtags")
@@ -51,6 +58,12 @@ def pick_best_title(candidates: list, is_short: bool = False) -> str:
     return max(clean, key=lambda c: score_title(c, is_short=is_short))
 
 def ensure_hashtags(description: str, channel: str, is_short: bool = False, min_tags: int = 5) -> str:
+    try:
+        from studio_config import is_addon_enabled
+        if not is_addon_enabled('seo_hashtags', True):
+            return (description or '').strip()[:4800]
+    except Exception:
+        pass
     desc = (description or "").strip()
     existing = set(re.findall(r"#\w+", desc))
     tags = _load_tags(channel)
