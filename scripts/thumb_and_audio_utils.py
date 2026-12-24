@@ -115,3 +115,42 @@ def upload_youtube_thumbnail(access_token: str, video_id: str, thumb_path: str) 
     )
     with urllib.request.urlopen(req, timeout=30) as resp:
         return 200 <= resp.status < 300
+
+# === 10-Point Cinematic Realism Upgrade ===
+CINEMATIC_VF = (
+    "scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,"
+    "crop=1080:1920,"
+    "eq=contrast=1.08:saturation=1.06:gamma=0.96,"
+    "colorbalance=rs=-0.02:gs=0.0:bs=0.03:rh=0.03:gh=0.01:bh=-0.02,"
+    "unsharp=5:5:0.45:5:5:0.0,"
+    "noise=c0s=5:c0f=t+u,"
+    "vignette=PI/5,"
+    "format=yuv420p"
+)
+
+CINEMATIC_ENC_ARGS = [
+    "-c:v", "libx264", "-preset", "medium", "-crf", "18",
+    "-tune", "grain", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+]
+
+CINEMATIC_AF = (
+    "highpass=f=80,lowpass=f=13500,"
+    "acompressor=threshold=-20dB:ratio=3:attack=8:release=120,"
+    "loudnorm=I=-15:TP=-1.2:LRA=9"
+)
+
+def is_duplicate_title(new_title: str, ledger_path: str = "data/published_ledger.json", threshold: float = 0.68) -> bool:
+    import json, difflib
+    try:
+        p = __import__("pathlib").Path(ledger_path)
+        if not p.exists():
+            return False
+        items = json.loads(p.read_text(encoding="utf-8"))
+        nt = re.sub(r'\W+', ' ', new_title.lower()).strip()
+        for it in items:
+            ot = re.sub(r'\W+', ' ', str(it.get("title", "")).lower()).strip()
+            if ot and (nt == ot or difflib.SequenceMatcher(None, nt, ot).ratio() >= threshold):
+                return True
+    except Exception:
+        pass
+    return False
