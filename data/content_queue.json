@@ -1,8 +1,38 @@
 {
-  "updated_at": "2026-12-24 13:47 UTC",
-  "blocked_duplicates_total": 52,
-  "new_today": 1,
+  "updated_at": "2026-12-24 22:50 UTC",
+  "blocked_duplicates_total": 55,
+  "new_today": 3,
   "items": [
+    {
+      "id": "barmx_2026-12-24_1_fece1c",
+      "hash": "fece1c00e257162c",
+      "channel": "barmx",
+      "channel_label": "BarMX / JIGGER",
+      "source": "google_trends",
+      "title": "seattle airport ice detention ruling",
+      "schedule_utc": "2026-12-24 08:00",
+      "status": "planned"
+    },
+    {
+      "id": "gaming_2026-12-24_1_9a340f",
+      "hash": "9a340f0f66a896b9",
+      "channel": "gaming",
+      "channel_label": "AI Gaming",
+      "source": "google_trends",
+      "title": "new tesla models 2027",
+      "schedule_utc": "2026-12-24 08:00",
+      "status": "planned"
+    },
+    {
+      "id": "gaming_2026-12-24_2_87e7c5",
+      "hash": "87e7c5037b68e0ac",
+      "channel": "gaming",
+      "channel_label": "AI Gaming",
+      "source": "google_trends",
+      "title": "seattle airport ice detention ruling",
+      "schedule_utc": "2026-12-24 11:00",
+      "status": "planned"
+    },
     {
       "id": "barmx_2026-12-24_1_d4eb1a",
       "hash": "d4eb1ac69ebecb76",
