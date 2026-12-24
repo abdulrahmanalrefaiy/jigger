@@ -512,8 +512,27 @@ async def build_tts(beats):
             _used = try_studio_voice(txt, mp3, "barmx")
         except Exception: pass
         if not _used:
-            comm = edge_tts.Communicate(txt, voice="en-US-AndrewNeural", rate="+0%", pitch="-1Hz")
-            await comm.save(str(mp3))
+            _voices = ["en-US-AndrewNeural", "en-US-GuyNeural", "en-US-BrianNeural"]
+            _last_err = None
+            _ok = False
+            for _v in _voices:
+                for _att in range(2):
+                    try:
+                        if mp3.exists():
+                            mp3.unlink()
+                        comm = edge_tts.Communicate(txt, voice=_v, rate="+0%", pitch="-1Hz")
+                        await comm.save(str(mp3))
+                        if mp3.exists() and mp3.stat().st_size > 1000:
+                            _ok = True
+                            break
+                    except Exception as _e:
+                        _last_err = _e
+                        print(f"[edge-tts retry] {_v} attempt {_att+1}: {_e}")
+                    await asyncio.sleep(2 * (_att + 1))
+                if _ok:
+                    break
+            if not _ok:
+                raise RuntimeError(f"edge-tts failed after retries: {_last_err}")
         dur = float(subprocess.run(
             ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(mp3)],
             capture_output=True, text=True, check=True,
