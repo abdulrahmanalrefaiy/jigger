@@ -617,7 +617,10 @@ async def synth_voice(text: str, speaker: str, out_mp3: Path):
         }
         rate, pitch = rates.get(speaker, rates["narrator"])
         from thumb_and_audio_utils import sanitize_tts_text
-        await edge_tts.Communicate(sanitize_tts_text(text, is_arabic=True), voice=voice, rate=rate, pitch=pitch).save(str(out_mp3))
+        from emotion_director import get_edge_prosody
+        _emo, _er, _ep = get_edge_prosody(text, is_arabic=True, default_rate=rate, default_pitch=pitch)
+        print(f"[emo] athar_short={_emo} rate={_er} pitch={_ep}")
+        await edge_tts.Communicate(sanitize_tts_text(text, is_arabic=True), voice=voice, rate=_er, pitch=_ep).save(str(out_mp3))
         if out_mp3.exists() and out_mp3.stat().st_size > 3000:
             return voice
         raise RuntimeError(f"edge-tts voice {voice} returned an empty or undersized audio file")

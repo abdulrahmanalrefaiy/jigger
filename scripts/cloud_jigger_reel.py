@@ -520,8 +520,11 @@ async def build_tts(beats):
         if not _used:
             try:
                 from kokoro_tts import try_kokoro_voice
-                if try_kokoro_voice(txt, mp3, voice="am_michael", speed=1.02):
-                    _used = "kokoro:am_michael"
+                from emotion_director import get_kokoro_speed
+                _emo, _ks = get_kokoro_speed(txt, base_speed=1.02)
+                print(f"[emo] jigger={_emo} speed={_ks}")
+                if try_kokoro_voice(txt, mp3, voice="am_michael", speed=_ks):
+                    _used = f"kokoro:am_michael:{_emo}"
             except Exception: pass
         if not _used:
             _voices = ["en-US-AndrewNeural", "en-US-GuyNeural", "en-US-BrianNeural"]
@@ -533,7 +536,9 @@ async def build_tts(beats):
                         if mp3.exists():
                             mp3.unlink()
                         from thumb_and_audio_utils import sanitize_tts_text
-                        comm = edge_tts.Communicate(sanitize_tts_text(txt, is_arabic=False), voice=_v, rate="+0%", pitch="-1Hz")
+                        from emotion_director import get_edge_prosody
+                        _emo, _er, _ep = get_edge_prosody(txt, is_arabic=False, default_rate="+0%", default_pitch="-1Hz")
+                        comm = edge_tts.Communicate(sanitize_tts_text(txt, is_arabic=False), voice=_v, rate=_er, pitch=_ep)
                         await comm.save(str(mp3))
                         if mp3.exists() and mp3.stat().st_size > 1000:
                             _ok = True

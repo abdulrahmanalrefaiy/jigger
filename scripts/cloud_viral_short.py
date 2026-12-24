@@ -518,11 +518,15 @@ def synth_line(text, speaker, idx):
     try:
         from kokoro_tts import try_kokoro_voice
         _kv = "am_adam" if speaker == "A" else "af_heart"
-        if try_kokoro_voice(text, out_mp3, voice=_kv, speed=1.06):
+        from emotion_director import get_kokoro_speed
+        _emo, _ks = get_kokoro_speed(text, base_speed=1.06)
+        print(f"[emo] gaming={_emo} speed={_ks}")
+        if try_kokoro_voice(text, out_mp3, voice=_kv, speed=_ks):
             return out_mp3
     except Exception: pass
     voice = VOICE_A if speaker == "A" else VOICE_B
-    rate = "+5%" if speaker == "A" else "+7%"
+    from emotion_director import get_edge_prosody
+    _emo, rate, _ep = get_edge_prosody(text, is_arabic=False, default_rate="+5%" if speaker == "A" else "+7%")
     for attempt in range(2):
         try:
             asyncio.run(_edge_save(text, voice, rate, out_mp3))

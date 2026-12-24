@@ -689,7 +689,10 @@ async def synth_clear_tts(text: str, speaker: str, out_mp3: Path):
                 if out_mp3.exists():
                     out_mp3.unlink()
                 from thumb_and_audio_utils import sanitize_tts_text
-                await edge_tts.Communicate(sanitize_tts_text(clean, is_arabic=True), voice=v, rate=rate, pitch=pitch).save(str(out_mp3))
+                from emotion_director import get_edge_prosody
+                _emo, _er, _ep = get_edge_prosody(clean, is_arabic=True, default_rate=rate, default_pitch=pitch)
+                print(f"[emo] athar_story={_emo} rate={_er} pitch={_ep}")
+                await edge_tts.Communicate(sanitize_tts_text(clean, is_arabic=True), voice=v, rate=_er, pitch=_ep).save(str(out_mp3))
                 if out_mp3.exists() and out_mp3.stat().st_size > 1000:
                     return v
                 last_err = RuntimeError(f"empty/small mp3 from {v}")
