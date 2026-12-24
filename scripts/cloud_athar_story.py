@@ -38,9 +38,9 @@ BANNED_AI_PHRASES = [
 HAS_RAQM = features.check("raqm")
 SPEAKER_VOICES = {
     "narrator": "ar-LB-RamiNeural",
-    "hero": "ar-SA-HamedNeural",
-    "sage": "ar-SY-LaithNeural",
-    "female": "ar-EG-SalmaNeural",
+    "hero": "ar-LB-RamiNeural",
+    "sage": "ar-LB-RamiNeural",
+    "female": "ar-LB-LaylaNeural",
 }
 SPEAKER_LABELS = {"narrator": "الراوي", "hero": "البطل", "sage": "الحكيم", "female": "مريم"}
 
@@ -445,7 +445,7 @@ def try_huggingface_flux_fallback(prompt: str, out_png: Path) -> bool:
             image_bytes = response.read()
         image = Image.open(io.BytesIO(image_bytes))
         image.verify()
-        image = Image.open(io.BytesIO(image_bytes)).convert("RGB").resize((W, H), Image.Resampling.LANCZOS)
+        image = __import__("PIL.ImageOps", fromlist=["ImageOps"]).fit(Image.open(io.BytesIO(image_bytes)).convert("RGB"), (W, H), method=Image.Resampling.LANCZOS)
         if max(ImageStat.Stat(image).stddev) <= 8.0:
             raise RuntimeError("generated image is nearly blank")
         image.save(out_png, format="PNG")
@@ -471,7 +471,7 @@ def _pollinations_scene_fallback(prompt: str, out_png: Path) -> bool:
             h = hashlib.sha256(raw).hexdigest()
             if h in _USED_IMG_HASHES:
                 continue
-            img = Image.open(io.BytesIO(raw)).convert("RGB").resize((W, H), Image.Resampling.LANCZOS)
+            img = __import__("PIL.ImageOps", fromlist=["ImageOps"]).fit(Image.open(io.BytesIO(raw)).convert("RGB"), (W, H), method=Image.Resampling.LANCZOS)
             if max(ImageStat.Stat(img).stddev) <= 8.0:
                 continue
             _USED_IMG_HASHES.add(h)
@@ -670,7 +670,7 @@ async def synth_clear_tts(text: str, speaker: str, out_mp3: Path):
         raise RuntimeError("edge-tts is unavailable; install the workflow dependency before generating voice audio") from e
     import asyncio, re
     primary = SPEAKER_VOICES.get(speaker, SPEAKER_VOICES["narrator"])
-    voices = list(dict.fromkeys([primary, "ar-EG-ShakirNeural", "ar-JO-TaimNeural", "ar-AE-HamdanNeural"]))
+    voices = [primary] * 3
     clean = re.sub(r"[*_`#<>\[\]{}|~^]+", " ", text)
     clean = re.sub(r"\s+", " ", clean).strip()
     if not clean or not re.search(r"[\u0600-\u06FFa-zA-Z0-9]", clean):
@@ -747,7 +747,7 @@ def make_ambient_particles_mp4(out_mp4, w, h, fps=24, dur=6.0, rgb=(255, 208, 12
     total_frames = max(12, int(round(fps * dur)))
     pts = [(rng.random()*w, rng.random()*h, rng.uniform(2.5,9.0), rng.randint(1,2), rng.uniform(0,math.tau), rng.uniform(8,26), rng.uniform(0.30,0.88)) for _ in range(count)]
     sw, sh = max(320, w//3), max(180, h//3)
-    cmd = ["ffmpeg","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{sw}x{sh}","-r",str(fps),"-i","-","-vf",f"scale={w}:{h}:flags=lanczos","-c:v","libx264","-preset","ultrafast","-crf","24","-pix_fmt","yuv420p",str(out_mp4)]
+    cmd = ["ffmpeg","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{sw}x{sh}","-r",str(fps),"-i","-","-vf",f"scale={w}:{h}:flags=lanczos","-c:v","libx264","-preset","veryfast","-crf","18","-pix_fmt","yuv420p",str(out_mp4)]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for f in range(total_frames):
         t = f / total_frames
@@ -819,7 +819,7 @@ async def build_chapters_media(chapters):
         )
         af = (
             "[2:a]aformat=sample_rates=48000:channel_layouts=stereo,asplit=2[voice0][key];"
-            "[voice0]apad=pad_dur=0.35,aresample=48000,highpass=f=60,equalizer=f=180:t=o:w=1.5:g=1.5,equalizer=f=3500:t=o:w=1.5:g=1.2,acompressor=threshold=-18dB:ratio=2.0:attack=20:release=250:makeup=1.4,volume=1.05[v];"
+            "[voice0]apad=pad_dur=0.35,highpass=f=70,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[v];"
             "[3:a]aformat=sample_rates=48000:channel_layouts=stereo,lowpass=f=6500,volume=0.18[m0];"
             "[m0][key]sidechaincompress=threshold=0.03:ratio=3.5:attack=40:release=900:makeup=1.0[m];"
             "[4:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=0.22[sfx];"
@@ -915,7 +915,7 @@ def create_and_upload_thumbnail(at: str, vid: str, scene_png: Path, title: str):
             shaped = raw_t
         dir_kw = {}
     try:
-        im = Image.open(scene_png).convert("RGBA").resize((1280, 720), Image.Resampling.LANCZOS)
+        im = __import__("PIL.ImageOps", fromlist=["ImageOps"]).fit(Image.open(scene_png).convert("RGBA"), (1280, 720), method=Image.Resampling.LANCZOS)
         ov = Image.new("RGBA", (1280, 720), (0, 0, 0, 0))
         d = ImageDraw.Draw(ov)
         d.rectangle((0, 0, 1280, 720), fill=(8, 12, 24, 100))

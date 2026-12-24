@@ -300,7 +300,7 @@ def try_huggingface_flux_fallback(prompt, out_path):
                 image_bytes = response.read()
             image = Image.open(io.BytesIO(image_bytes))
             image.verify()
-            image = Image.open(io.BytesIO(image_bytes)).convert("RGB").resize((1080, 1920), Image.Resampling.LANCZOS)
+            image = __import__("PIL.ImageOps", fromlist=["ImageOps"]).fit(Image.open(io.BytesIO(image_bytes)).convert("RGB"), (1080, 1920), method=Image.Resampling.LANCZOS)
             if max(ImageStat.Stat(image).stddev) <= 8.0:
                 raise RuntimeError("generated image is nearly blank")
             image.save(out_path, format="PNG")
@@ -326,7 +326,7 @@ def try_huggingface_flux_fallback(prompt, out_path):
                 raise RuntimeError("duplicate image hash detected")
             image = Image.open(io.BytesIO(image_bytes))
             image.verify()
-            image = Image.open(io.BytesIO(image_bytes)).convert("RGB").resize((1080, 1920), Image.Resampling.LANCZOS)
+            image = __import__("PIL.ImageOps", fromlist=["ImageOps"]).fit(Image.open(io.BytesIO(image_bytes)).convert("RGB"), (1080, 1920), method=Image.Resampling.LANCZOS)
             if max(ImageStat.Stat(image).stddev) <= 10.0:
                 raise RuntimeError("generated image is nearly blank")
             _dedup.add(h)
@@ -602,7 +602,7 @@ def make_ambient_particles_mp4(out_mp4, w, h, fps=24, dur=6.0, rgb=(255, 208, 12
     total_frames = max(12, int(round(fps * dur)))
     pts = [(rng.random()*w, rng.random()*h, rng.uniform(2.5,9.0), rng.randint(1,2), rng.uniform(0,math.tau), rng.uniform(8,26), rng.uniform(0.30,0.88)) for _ in range(count)]
     sw, sh = max(320, w//3), max(180, h//3)
-    cmd = ["ffmpeg","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{sw}x{sh}","-r",str(fps),"-i","-","-vf",f"scale={w}:{h}:flags=lanczos","-c:v","libx264","-preset","ultrafast","-crf","24","-pix_fmt","yuv420p",str(out_mp4)]
+    cmd = ["ffmpeg","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{sw}x{sh}","-r",str(fps),"-i","-","-vf",f"scale={w}:{h}:flags=lanczos","-c:v","libx264","-preset","veryfast","-crf","18","-pix_fmt","yuv420p",str(out_mp4)]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for f in range(total_frames):
         t = f / total_frames
@@ -626,7 +626,7 @@ def make_ambient_particles_mp4(out_mp4, w, h, fps=24, dur=6.0, rgb=(255, 208, 12
     total_frames = max(12, int(round(fps * dur)))
     pts = [(rng.random()*w, rng.random()*h, rng.uniform(2.5,9.0), rng.randint(1,2), rng.uniform(0,math.tau), rng.uniform(8,26), rng.uniform(0.30,0.88)) for _ in range(count)]
     sw, sh = max(320, w//3), max(180, h//3)
-    cmd = ["ffmpeg","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{sw}x{sh}","-r",str(fps),"-i","-","-vf",f"scale={w}:{h}:flags=lanczos","-c:v","libx264","-preset","ultrafast","-crf","24","-pix_fmt","yuv420p",str(out_mp4)]
+    cmd = ["ffmpeg","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{sw}x{sh}","-r",str(fps),"-i","-","-vf",f"scale={w}:{h}:flags=lanczos","-c:v","libx264","-preset","veryfast","-crf","18","-pix_fmt","yuv420p",str(out_mp4)]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for f in range(total_frames):
         t = f / total_frames
@@ -685,7 +685,7 @@ def build_video(script_data):
             f"eq=brightness=0.0:contrast=1.12,unsharp=5:5:0.45:5:5:0.0[bg];"
             f"[bg]format=yuv420p[bgf];[bgf]format=gbrp[bgfr];[5:v]format=gbrp[p5r];[bgfr][p5r]blend=all_mode=screen:all_opacity=0.42:shortest=1,format=yuv420p[bg_fx];[bg_fx][1:v]overlay=0:0:shortest=1[v0];color=c=0x06b6d4:s=1080x9:r=30:d={dur:.2f}[bar];[v0][bar]overlay=x='-w+(w*t/{max(0.5, dur):.2f})':y=H-14:shortest=1[v];"
             f"[2:a]aformat=sample_rates=48000:channel_layouts=stereo,asplit=2[sp0][key];"
-            f"[sp0]aresample=48000,highpass=f=60,equalizer=f=180:t=o:w=1.5:g=1.5,equalizer=f=3500:t=o:w=1.5:g=1.2,acompressor=threshold=-18dB:ratio=2.0:attack=20:release=250:makeup=1.4,volume=1.06[sp];"
+            f"[sp0]highpass=f=70,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[sp];"
             f"[3:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=0.18[bed0];"
             f"[bed0][key]sidechaincompress=threshold=0.03:ratio=4.0:attack=15:release=300:makeup=1.2[bed];"
             f"[4:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=0.38[sfx];"
