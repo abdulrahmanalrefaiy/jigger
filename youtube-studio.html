@@ -4,209 +4,610 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>BarMX YouTube Studio Control</title>
-<link rel="icon" href="./logo.jpg" />
   <style>
-    :root { --bg:#0b101b; --card:#121a2b; --line:#23304c; --txt:#edf2ff; --muted:#95a4c6; --acc:#4be0ff; --ok:#35d07f; --warn:#f7b955; }
+    :root {
+      --bg:#090e18;
+      --bg2:#0e1524;
+      --card:#121b2d;
+      --card-hi:#162238;
+      --line:#24334f;
+      --txt:#eef3ff;
+      --muted:#91a2c4;
+      --acc:#38d9ff;
+      --gold:#f5b942;
+      --ok:#34d399;
+      --warn:#fb923c;
+      --bad:#f87171;
+      --radius:14px;
+    }
     * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--txt); padding:18px; }
-    .wrap { max-width:1040px; margin:0 auto; }
-    header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; }
-    h1 { margin:0; font-size:1.35rem; }
-    .sub { color:var(--muted); font-size:.9rem; margin-top:4px; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:14px; }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; }
-    .card h2 { margin:0 0 12px; font-size:1.05rem; color:var(--acc); }
-    .toggle { display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid #1b263d; gap:10px; }
-    .toggle:last-child { border-bottom:0; }
-    .lbl { font-size:.92rem; }
-    .hint { color:var(--muted); font-size:.76rem; display:block; }
-    input[type=checkbox] { width:20px; height:20px; accent-color:var(--ok); cursor:pointer; }
-    label.field { display:block; font-size:.82rem; color:var(--muted); margin:10px 0 4px; }
-    input[type=text], input[type=number], textarea, select {
-      width:100%; background:#0a0f1a; color:var(--txt); border:1px solid var(--line);
-      border-radius:9px; padding:9px 10px; font-size:.88rem;
+    body {
+      margin:0;
+      font-family:system-ui,-apple-system,"Segoe UI",Roboto,Tahoma,sans-serif;
+      background:radial-gradient(circle at top right,#14233e 0%,var(--bg) 48%);
+      color:var(--txt);
+      line-height:1.5;
+      padding:16px 14px 48px;
     }
-    textarea { min-height:60px; resize:vertical; }
-    .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
-    button, .btn {
-      background:var(--acc); color:#05101a; border:0; border-radius:10px; padding:10px 14px;
-      font-weight:700; cursor:pointer; text-decoration:none; font-size:.88rem;
+    .wrap { max-width:1120px; margin:0 auto; }
+
+    /* Header */
+    header {
+      display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+      gap:12px; padding:16px 18px; background:rgba(18,27,45,.88);
+      border:1px solid var(--line); border-radius:var(--radius);
+      margin-bottom:16px; backdrop-filter:blur(8px);
     }
-    button.sec, .btn.sec { background:#1d2942; color:var(--txt); border:1px solid var(--line); }
-    button.del { background:#3b1c24; color:#ff9aa9; padding:5px 9px; font-size:.78rem; }
-    .pill { display:inline-block; background:#17243d; border:1px solid var(--line); color:var(--ok); border-radius:999px; padding:4px 10px; font-size:.78rem; }
-    pre { background:#080c15; border:1px solid var(--line); border-radius:10px; padding:12px; overflow:auto; font-size:.78rem; direction:ltr; text-align:left; max-height:240px; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .logo {
+      width:40px; height:40px; border-radius:11px;
+      background:linear-gradient(135deg,#0b5f86,#38d9ff);
+      display:flex; align-items:center; justify-content:center;
+      font-weight:800; color:#06131f; font-size:1.1rem; flex-shrink:0;
+    }
+    h1 { margin:0; font-size:1.25rem; }
+    .sub { color:var(--muted); font-size:.84rem; margin-top:2px; }
+    .badges { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .pill {
+      display:inline-flex; align-items:center; gap:6px;
+      padding:5px 11px; border-radius:999px; font-size:.78rem;
+      background:#0c1422; border:1px solid var(--line); color:var(--muted);
+    }
+    .pill.ok { border-color:rgba(52,211,153,.4); color:var(--ok); }
+    .pill.gold { border-color:rgba(245,185,66,.4); color:var(--gold); }
+
+    /* Tabs */
+    .tabs {
+      display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px;
+      padding:6px; background:var(--card); border:1px solid var(--line);
+      border-radius:12px;
+    }
+    .tab-btn {
+      flex:1 1 auto; min-width:120px; border:0; cursor:pointer;
+      padding:10px 14px; border-radius:9px; font-size:.88rem; font-weight:600;
+      background:transparent; color:var(--muted); transition:.18s ease;
+    }
+    .tab-btn:hover { color:var(--txt); background:rgba(255,255,255,.04); }
+    .tab-btn.active { background:linear-gradient(135deg,#124968,#1a6b93); color:#fff; box-shadow:0 2px 10px rgba(56,217,255,.15); }
+    .tab-panel { display:none; }
+    .tab-panel.active { display:block; }
+
+    /* KPI row */
+    .kpis {
+      display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+      gap:12px; margin-bottom:18px;
+    }
+    .kpi {
+      background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+      padding:15px 16px;
+    }
+    .kpi.gold { border-color:rgba(245,185,66,.35); background:linear-gradient(180deg,rgba(245,185,66,.08),var(--card)); }
+    .kpi .lbl { color:var(--muted); font-size:.8rem; margin-bottom:4px; }
+    .kpi .val { font-size:1.65rem; font-weight:800; letter-spacing:-.02em; }
+    .kpi.gold .val { color:var(--gold); }
+    .kpi .hint { font-size:.75rem; color:var(--muted); margin-top:4px; }
+
+    /* Grids & Cards */
+    .section-title {
+      font-size:1.02rem; font-weight:700; margin:18px 0 10px;
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+    }
+    .grid-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:14px; }
+    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:14px; }
+    .card {
+      background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+      padding:16px;
+    }
+    .ch-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
+    .ch-name { font-size:1.02rem; font-weight:700; }
+    .ch-link { color:var(--acc); text-decoration:none; font-size:.78rem; }
+    .ch-link:hover { text-decoration:underline; }
+
+    /* View Counter box */
+    .view-big {
+      display:flex; align-items:baseline; justify-content:space-between;
+      padding:10px 12px; background:var(--bg2); border:1px solid var(--line);
+      border-radius:10px; margin-bottom:10px;
+    }
+    .view-big .num { font-size:1.85rem; font-weight:800; color:var(--acc); }
+    .view-big .unit { font-size:.78rem; color:var(--muted); }
+    .bar-bg { height:7px; background:#0a111d; border-radius:999px; overflow:hidden; margin-bottom:10px; }
+    .bar-fill { height:100%; background:linear-gradient(90deg,#0b5f86,var(--acc)); border-radius:999px; transition:width .3s ease; }
+    .meta-row { display:flex; justify-content:space-between; font-size:.79rem; color:var(--muted); margin-bottom:12px; }
+
+    /* Per-channel AdSense box */
+    .adsense-mini {
+      padding:11px 12px; border-radius:10px;
+      background:rgba(245,185,66,.07); border:1px solid rgba(245,185,66,.28);
+    }
+    .adsense-mini .row { display:flex; justify-content:space-between; align-items:center; font-size:.82rem; }
+    .adsense-mini .money { font-size:1.18rem; font-weight:800; color:var(--gold); }
+    .adsense-mini .proj { font-size:.75rem; color:var(--muted); margin-top:4px; }
+
+    /* Simulator */
+    .sim-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin-top:10px; }
+    .sim-ctrl label { display:flex; justify-content:space-between; font-size:.82rem; color:var(--muted); margin-bottom:5px; }
+    .sim-ctrl label b { color:var(--txt); }
+    input[type="range"] { width:100%; accent-color:var(--gold); cursor:pointer; }
+    .preset-row { display:flex; flex-wrap:wrap; gap:7px; margin-top:10px; }
+    .chip {
+      padding:5px 11px; border-radius:999px; font-size:.77rem; cursor:pointer;
+      background:#0c1422; border:1px solid var(--line); color:var(--muted);
+    }
+    .chip.active, .chip:hover { border-color:var(--gold); color:var(--gold); background:rgba(245,185,66,.08); }
+
+    /* Video highlight cards */
+    .vid-card {
+      display:flex; gap:11px; padding:10px; background:var(--bg2);
+      border:1px solid var(--line); border-radius:11px; text-decoration:none;
+      color:var(--txt); transition:.15s ease;
+    }
+    .vid-card:hover { border-color:var(--acc); background:var(--card-hi); }
+    .vid-card.top { border-color:rgba(245,185,66,.4); background:rgba(245,185,66,.05); }
+    .vid-thumb {
+      width:112px; height:64px; object-fit:cover; border-radius:7px;
+      background:#060a12; flex-shrink:0;
+    }
+    .vid-info { min-width:0; flex:1; display:flex; flex-direction:column; justify-content:space-between; }
+    .vid-tag { font-size:.7rem; font-weight:700; color:var(--acc); }
+    .vid-card.top .vid-tag { color:var(--gold); }
+    .vid-title {
+      font-size:.82rem; font-weight:600; line-height:1.35;
+      display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+    }
+    .vid-stats { font-size:.75rem; color:var(--muted); display:flex; gap:10px; align-items:center; }
+
+    /* Video table/list */
+    .filter-bar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; align-items:center; justify-content:space-between; }
+    .vid-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:10px; }
+
+    /* Controls */
+    .toggle-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:9px; }
+    .toggle {
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      padding:10px 12px; background:var(--bg2); border:1px solid var(--line);
+      border-radius:10px; font-size:.84rem;
+    }
+    .toggle input[type="checkbox"] { width:18px; height:18px; accent-color:var(--ok); cursor:pointer; }
+    .field { margin-bottom:10px; }
+    .field label { display:block; font-size:.77rem; color:var(--muted); margin-bottom:4px; }
+    input[type="text"], textarea, select {
+      width:100%; background:#0a111d; color:var(--txt); border:1px solid var(--line);
+      border-radius:8px; padding:8px 10px; font-size:.85rem; font-family:inherit;
+    }
+    textarea { min-height:66px; resize:vertical; }
+
+    /* Buttons & Code */
+    .btn-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    button.btn {
+      border:0; border-radius:9px; padding:10px 16px; font-size:.86rem; font-weight:700;
+      cursor:pointer; transition:.15s ease;
+    }
+    .btn-primary { background:var(--acc); color:#051522; }
+    .btn-gold { background:var(--gold); color:#1a1102; }
+    .btn-dark { background:#1d2b45; color:var(--txt); border:1px solid var(--line); }
+    pre {
+      background:#060b14; border:1px solid var(--line); border-radius:10px;
+      padding:13px; overflow:auto; font-size:.78rem; color:#bfe3ff;
+      direction:ltr; text-align:left; max-height:360px;
+    }
+    .toast {
+      position:fixed; bottom:18px; left:50%; transform:translateX(-50%);
+      background:#102235; border:1px solid var(--ok); color:var(--ok);
+      padding:9px 18px; border-radius:999px; font-size:.84rem; font-weight:600;
+      opacity:0; pointer-events:none; transition:.22s ease; z-index:99;
+    }
+    .toast.show { opacity:1; }
+    .note { font-size:.77rem; color:var(--muted); margin-top:8px; }
   </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div>
-      <div style="display:flex;align-items:center;gap:12px"><img src="./logo.svg" onerror="this.onerror=null;this.src='https://barmx.pages.dev/logo.svg';" alt="BarMX Logo" style="width:44px;height:44px;border-radius:12px;border:1px solid #23304c;flex-shrink:0;display:block" /><h1>لوحة تحكم استوديو YouTube</h1></div>
-      <div class="sub">إدارة القنوات الثلاث والإضافات وجودة الإنتاج من مكان واحد — بدون تكلفة إضافية</div>
+    <div class="brand">
+      <div class="logo">BX</div>
+      <div>
+        <h1>لوحة تحكم BarMX YouTube Studio</h1>
+        <div class="sub">عداد المشاهدات • حاسبة AdSense • الفيديوهات • التحكم بالقنوات</div>
+      </div>
     </div>
-    <div class="row" style="margin:0">
-      <span id="statusPill" class="pill">جاري التحميل...</span>
-      <a class="btn sec" href="https://github.com/abdulrahmanalrefaiy/jigger/actions" target="_blank" rel="noopener">GitHub Actions</a>
+    <div class="badges">
+      <span id="statsPill" class="pill">جاري تحميل الإحصائيات...</span>
+      <span id="cfgPill" class="pill">جاري تحميل الإعدادات...</span>
     </div>
   </header>
 
-  <div id="ytViewsSection" class="card" style="margin-bottom:14px">
-    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">
-      <h2 style="margin:0">📊 مشاهدات القنوات والأرباح التقديرية (AdSense)</h2>
-      <span id="ytUpdated" class="pill" style="color:#4be0ff">جاري جلب المشاهدات...</span>
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="overview">📊 المشاهدات و AdSense</button>
+    <button class="tab-btn" data-tab="videos">🎬 الفيديوهات والأعلى مشاهدة</button>
+    <button class="tab-btn" data-tab="controls">⚙️ التحكم بالقنوات والميزات</button>
+    <button class="tab-btn" data-tab="export">💾 حفظ ونشر الإعدادات</button>
+  </nav>
+
+  <!-- TAB 1: OVERVIEW & ADSENSE -->
+  <section id="tab-overview" class="tab-panel active">
+    <div class="kpis">
+      <div class="kpi">
+        <div class="lbl">إجمالي المشاهدات (كل القنوات)</div>
+        <div class="val" id="kpiTotalViews">0</div>
+        <div class="hint" id="kpiChannelsCount">3 قنوات متصلة</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">الفيديوهات المرصودة</div>
+        <div class="val" id="kpiTotalVideos">0</div>
+        <div class="hint" id="kpiSubsTotal">0 مشترك</div>
+      </div>
+      <div class="kpi gold">
+        <div class="lbl">حسبة AdSense التقديرية (للمشاهدات الحالية)</div>
+        <div class="val" id="kpiAdsenseCurrent">$0.00</div>
+        <div class="hint" id="kpiAdsenseFormula">حسب الـ RPM المحدد بالأسفل</div>
+      </div>
+      <div class="kpi gold">
+        <div class="lbl">التقدير الشهري لو تضاعفت المشاهدات</div>
+        <div class="val" id="kpiAdsenseSim">$0.00</div>
+        <div class="hint" id="kpiSimLabel">مضاعف النمو: ×1</div>
+      </div>
     </div>
-    <div class="row" style="margin:0 0 12px;align-items:center">
-      <span class="lbl" style="color:#95a4c6">إجمالي المشاهدات: <strong id="ytTotalViews" style="color:#edf2ff;font-size:1.15rem">—</strong></span>
-      <span class="lbl" style="color:#95a4c6;margin-right:auto">متوسط RPM: <strong id="rpmVal" style="color:#35d07f">$2.50</strong></span>
-      <input id="rpmSlider" type="range" min="0.5" max="10" step="0.25" value="2.5" style="width:160px;accent-color:#35d07f" />
+
+    <div class="section-title">
+      <span>عداد المشاهدات + حسبة AdSense لكل قناة</span>
+      <span id="updatedAt" class="pill">آخر تحديث: --</span>
     </div>
-    <div id="ytViewsGrid" class="grid"></div>
-  </div>
+    <div id="channelStatsGrid" class="grid-3"></div>
 
-
-  <div class="card" style="margin-bottom:14px">
-    <h2>🧩 إضافات الاستوديو (تشغيل / إيقاف)</h2>
-    <div id="addonsGrid" class="grid"></div>
-  </div>
-
-  <div class="card" style="margin-bottom:14px">
-    <h2>➕ إضافات مخصّصة للفيديوهات</h2>
-    <div class="row" style="margin-top:0">
-      <input id="newAddonName" type="text" placeholder="مثال: شاشة ختامية للاشتراك / فصل موسيقى هادئ / مقدمة قصيرة" style="flex:1;min-width:220px" />
-      <button onclick="addCustomAddon()">إضافة</button>
+    <div class="card" style="margin-top:16px;">
+      <div class="ch-head" style="margin-bottom:6px;">
+        <div class="ch-name">💰 حاسبة أرباح AdSense (لو تفعل الربح على القنوات)</div>
+        <span class="pill gold">تقدير فوري بالدولار</span>
+      </div>
+      <div class="sub">عدّل قيم الـ RPM أو اختار سيناريو نمو سريع لتشوف كم بتدخل كل قناة لو تفعلت AdSense:</div>
+      <div class="sim-grid">
+        <div class="sim-ctrl">
+          <label><span>RPM الفيديوهات الطويلة (لكل 1000 مشاهدة)</span><b id="lblLongRpm">$2.50</b></label>
+          <input id="rngLongRpm" type="range" min="0.5" max="8" step="0.25" value="2.5" />
+        </div>
+        <div class="sim-ctrl">
+          <label><span>RPM الشورتس (لكل 1000 مشاهدة)</span><b id="lblShortRpm">$0.06</b></label>
+          <input id="rngShortRpm" type="range" min="0.02" max="0.25" step="0.01" value="0.06" />
+        </div>
+        <div class="sim-ctrl">
+          <label><span>نسبة مشاهدات الفيديوهات الطويلة</span><b id="lblLongMix">45%</b></label>
+          <input id="rngLongMix" type="range" min="0" max="100" step="5" value="45" />
+        </div>
+      </div>
+      <div class="preset-row">
+        <button class="chip active" data-mult="1">المشاهدات الحالية (×1)</button>
+        <button class="chip" data-mult="10">هدف قريب (×10)</button>
+        <button class="chip" data-mult="50">نمو متوسط (×50)</button>
+        <button class="chip" data-mult="100">نمو قوي (×100)</button>
+        <button class="chip" data-mult="500">انتشار فيرال (×500)</button>
+      </div>
+      <div class="note">ملاحظة: شروط تفعيل الربح الرسمية في YouTube هي 1,000 مشترك + 4,000 ساعة مشاهدة (للفيديوهات الطويلة) أو 10 مليون مشاهدة Shorts خلال 90 يوماً. الحساب أعلاه يعتمد على صيغة تقريبية: <code>(المشاهدات / 1000) × RPM المختلط</code>.</div>
     </div>
-    <div id="customAddonsList" style="margin-top:10px"></div>
-  </div>
+  </section>
 
-  <div id="channelsGrid" class="grid" style="margin-bottom:14px"></div>
-
-  <div class="card">
-    <h2>💾 حفظ وتطبيق التعديلات على GitHub</h2>
-    <div class="row">
-      <button onclick="copyTermuxCmd()">نسخ أمر Termux للحفظ والرفع</button>
-      <button class="sec" onclick="downloadJson()">تحميل studio_config.json</button>
-      <button class="sec" onclick="copyJson()">نسخ JSON فقط</button>
+  <!-- TAB 2: VIDEOS & TOP PERFORMERS -->
+  <section id="tab-videos" class="tab-panel">
+    <div class="section-title">
+      <span>🆕 آخر فيديو انرفع + 🏆 أكثر فيديو محقق مشاهدات (لكل قناة)</span>
     </div>
-    <pre id="preview"></pre>
-    <div id="toast" class="sub" style="margin-top:8px"></div>
-  </div>
+    <div id="highlightsGrid" class="grid-3"></div>
+
+    <div class="section-title" style="margin-top:22px;">
+      <span>كل الفيديوهات المرفوعة (الأحدث من كل قناة)</span>
+    </div>
+    <div class="card">
+      <div class="filter-bar">
+        <div id="vidChannelFilters" class="preset-row" style="margin:0;"></div>
+        <select id="vidSort" style="width:auto;min-width:160px;">
+          <option value="recent">ترتيب: الأحدث أولاً</option>
+          <option value="views">ترتيب: الأعلى مشاهدة</option>
+        </select>
+      </div>
+      <div id="allVideosList" class="vid-list"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: CONTROLS -->
+  <section id="tab-controls" class="tab-panel">
+    <div class="card" style="margin-bottom:16px;">
+      <div class="ch-head">
+        <div class="ch-name">الإضافات والميزات العامة (تشتغل على القنوات)</div>
+      </div>
+      <div id="globalAddons" class="toggle-list"></div>
+      <div class="btn-row" style="margin-top:14px;">
+        <input id="newAddonInput" type="text" placeholder="أضف ميزة جديدة (مثلاً: auto_pinned_comment)" style="max-width:300px;" />
+        <button class="btn btn-dark" onclick="addCustomAddon()">+ إضافة ميزة</button>
+      </div>
+    </div>
+
+    <div class="section-title">إعدادات كل قناة</div>
+    <div id="channelsControlGrid" class="grid-3"></div>
+  </section>
+
+  <!-- TAB 4: EXPORT -->
+  <section id="tab-export" class="tab-panel">
+    <div class="card">
+      <div class="ch-head">
+        <div class="ch-name">حفظ ونشر التعديلات على GitHub / Cloudflare</div>
+      </div>
+      <div class="sub">بعد ما تعدّل القنوات أو الميزات بتبويب التحكم، انسخ أمر Termux والصقه لنشر الإعدادات مباشرة على <code>main</code>:</div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="copyTermuxCmd()">نسخ أمر Termux</button>
+        <button class="btn btn-gold" onclick="downloadJson()">تحميل studio_config.json</button>
+      </div>
+      <pre id="jsonPreview" style="margin-top:14px;"></pre>
+    </div>
+  </section>
 </div>
 
+<div id="toast" class="toast">تم النسخ بنجاح</div>
+
 <script>
-const ADDON_META = {
-  fullhd_thumbnail: ["ثامبنيل Full HD 1280x720", "منع الانقلاب + خط عريض + تدرّج غامق"],
-  seo_hashtags: ["SEO وهاشتاغات تلقائية", "اختيار أقوى عنوان وضمان #Shorts والهاشتاغات"],
-  script_critic: ["ناقد السكربت قبل الرندر", "يفحص الـ Hook والإيقاع والعاطفة والعبارات الممنوعة"],
-  cinematic_ken_burns: ["حركة سينمائية Ken Burns", "زووم وبان ناعم Full HD + Color Grading لكل قناة"],
-  ambient_audio_bed: ["خلفية صوتية Auto-Ducking", "توطّي الخلفية تلقائياً وقت الكلام (صفر حقوق نشر)"],
-  cinema_subtitles: ["ترجمة سينمائية .ass", "حرق ترجمة بخط عريض وظل ناعم على الفيديو"],
-  emotion_director: ["موجّه العاطفة والنبرة", "تغيير الإحساس والإيقاع حسب كل مشهد"],
-  growth_intel: ["ذكاء النمو والسلاسل", "يركّز على أنجح أنواع الفيديوهات من الإحصاءات"],
-  telegram_failure_alert: ["تنبيهات أعطال تليغرام", "إشعار فوري لو وقف أو فشل أي Workflow"]
+const CHANNEL_META = {
+  "UCvZvZ1DbkS7L9rF2RiFEc4A": { key:"athar", label:"أثر (Athar)", handle:"@abdulrahmanrefaiy", url:"https://www.youtube.com/@abdulrahmanrefaiy" },
+  "UCnRFomCfGaUZC37W98h6ouw": { key:"barmx", label:"BarMX / JIGGER", handle:"@barmx-d8r", url:"https://www.youtube.com/@barmx-d8r" },
+  "UCZcRKiIJDu33JlY2_sBYWDA": { key:"gaming", label:"Refaiy Gaming", handle:"@refaiygaming2027", url:"https://www.youtube.com/@refaiygaming2027" }
 };
 
-const VOICES = [
-  "ar-LB-RamiNeural", "ar-LB-LaylaNeural",
-  "kokoro:am_michael", "kokoro:am_adam", "kokoro:af_heart",
-  "en-US-AndrewNeural"
-];
+const DEFAULT_CFG = {
+  version: "1.0",
+  global_addons: {
+    fullhd_thumbnail: true,
+    seo_hashtags: true,
+    script_critic: true,
+    cinematic_ken_burns: true,
+    ambient_audio_bed: true,
+    cinema_subtitles: false,
+    emotion_director: true,
+    growth_intel: true,
+    telegram_failure_alert: true
+  },
+  channels: {
+    athar: { name:"أثر (Athar)", enabled:true, voice:"ar-LB-RamiNeural", topic_focus:"قصص تاريخية وفلسفية وإنسانية قبل النوم بعاطفة وعمق", tone:"دافئ، إنساني، فصيح بسيط بدون حشو", ambient_gain:0.18, hashtags:["#أثر","#قصص_قبل_النوم","#تاريخ"] },
+    barmx: { name:"BarMX / JIGGER", enabled:true, voice:"kokoro:am_michael", topic_focus:"Practical bar profit, pour cost control, inventory speed", tone:"sharp B2B hospitality advisor", ambient_gain:0.16, hashtags:["#BarManagement","#JIGGER","#BarMX"] },
+    gaming: { name:"Refaiy Gaming", enabled:true, voice:"kokoro:am_adam", topic_focus:"Game AI secrets, hidden mechanics, indie dev psychology", tone:"curious, energetic game design breakdowns", ambient_gain:0.20, hashtags:["#Gaming","#GameAI","#RefaiyGaming"] }
+  },
+  custom_addons: []
+};
 
-let cfg = null;
+const ADDON_LABELS = {
+  fullhd_thumbnail: "صور مصغّرة Full HD",
+  seo_hashtags: "هاشتاجات و SEO تلقائي",
+  script_critic: "ناقد ومطوّر السكربت",
+  cinematic_ken_burns: "حركة كاميرا سينمائية",
+  ambient_audio_bed: "موسيقى خلفية هادئة",
+  cinema_subtitles: "ترجمة / كابشن سينمائي",
+  emotion_director: "توجيه عاطفة الصوت",
+  growth_intel: "تحليل النمو والأفكار",
+  telegram_failure_alert: "تنبيه أعطال تليغرام"
+};
 
-function toast(msg) {
-  document.getElementById("toast").textContent = msg;
-  setTimeout(() => { if (document.getElementById("toast").textContent === msg) document.getElementById("toast").textContent = ""; }, 4000);
+let cfg = JSON.parse(JSON.stringify(DEFAULT_CFG));
+let ytStats = { updated_at: "--", channels: [] };
+let simMult = 1;
+let vidFilter = "all";
+
+function fmtNum(n) { return Number(n || 0).toLocaleString("en-US"); }
+function fmtUsd(n) { return "$" + Number(n || 0).toLocaleString("en-US", { minimumFractionDigits:2, maximumFractionDigits:2 }); }
+function esc(s) { return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2200);
 }
 
-async function init() {
-  try {
-    const r = await fetch("./data/studio_config.json?_=" + Date.now());
-    cfg = await r.json();
-    document.getElementById("statusPill").textContent = "متصل بـ studio_config.json";
-  } catch (e) {
-    document.getElementById("statusPill").textContent = "وضع محلي افتراضي";
-    cfg = { version:"1.0", global_addons:{}, channels:{}, custom_addons:[] };
+function blendedRpm() {
+  const longRpm = parseFloat(document.getElementById("rngLongRpm").value);
+  const shortRpm = parseFloat(document.getElementById("rngShortRpm").value);
+  const longMix = parseFloat(document.getElementById("rngLongMix").value) / 100;
+  return longRpm * longMix + shortRpm * (1 - longMix);
+}
+
+function calcAdsense(views, rpm) { return (Number(views || 0) / 1000) * rpm; }
+
+function channelDisplay(c) {
+  const meta = CHANNEL_META[c.channel_id] || {};
+  return {
+    key: meta.key || c.channel_id,
+    label: meta.label || c.title || "قناة",
+    handle: meta.handle || "",
+    url: meta.url || ("https://www.youtube.com/channel/" + c.channel_id)
+  };
+}
+
+function renderOverview() {
+  const longRpm = parseFloat(document.getElementById("rngLongRpm").value);
+  const shortRpm = parseFloat(document.getElementById("rngShortRpm").value);
+  const longMix = parseFloat(document.getElementById("rngLongMix").value);
+  document.getElementById("lblLongRpm").textContent = fmtUsd(longRpm);
+  document.getElementById("lblShortRpm").textContent = fmtUsd(shortRpm);
+  document.getElementById("lblLongMix").textContent = longMix + "%";
+
+  const rpm = blendedRpm();
+  const chans = ytStats.channels || [];
+  const totalViews = chans.reduce((s, c) => s + Number(c.total_views || 0), 0);
+  const totalVids = chans.reduce((s, c) => s + Number(c.video_count_350d || (c.videos || []).length || 0), 0);
+  const totalSubs = chans.reduce((s, c) => s + Number(c.subscribers || 0), 0);
+  const maxViews = Math.max(1, ...chans.map(c => Number(c.total_views || 0)));
+
+  document.getElementById("kpiTotalViews").textContent = fmtNum(totalViews);
+  document.getElementById("kpiChannelsCount").textContent = chans.length + " قنوات متصلة";
+  document.getElementById("kpiTotalVideos").textContent = fmtNum(totalVids);
+  document.getElementById("kpiSubsTotal").textContent = fmtNum(totalSubs) + " مشترك";
+  document.getElementById("kpiAdsenseCurrent").textContent = fmtUsd(calcAdsense(totalViews, rpm));
+  document.getElementById("kpiAdsenseFormula").textContent = "RPM مختلط: " + fmtUsd(rpm) + " / 1,000 مشاهدة";
+  document.getElementById("kpiAdsenseSim").textContent = fmtUsd(calcAdsense(totalViews * simMult, rpm));
+  document.getElementById("kpiSimLabel").textContent = "مضاعف النمو: ×" + simMult + " (" + fmtNum(totalViews * simMult) + " مشاهدة)";
+  document.getElementById("updatedAt").textContent = "آخر تحديث: " + (ytStats.updated_at || "--");
+
+  const grid = document.getElementById("channelStatsGrid");
+  if (!chans.length) {
+    grid.innerHTML = '<div class="card">لا توجد بيانات قنوات حالياً في <code>data/yt_stats.json</code>.</div>';
+    return;
   }
-  render();
+  grid.innerHTML = chans.map(c => {
+    const info = channelDisplay(c);
+    const views = Number(c.total_views || 0);
+    const subs = Number(c.subscribers || 0);
+    const vCount = Number(c.video_count_350d || (c.videos || []).length || 0);
+    const pct = views > 0 ? Math.max(4, Math.round((views / maxViews) * 100)) : 0;
+    const revNow = calcAdsense(views, rpm);
+    const revSim = calcAdsense(views * simMult, rpm);
+    return `
+      <div class="card">
+        <div class="ch-head">
+          <div class="ch-name">${esc(info.label)}</div>
+          <a class="ch-link" href="${esc(info.url)}" target="_blank" rel="noopener">فتح القناة ↗</a>
+        </div>
+        <div class="view-big">
+          <span class="num">${fmtNum(views)}</span>
+          <span class="unit">مشاهدة إجمالية</span>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+        <div class="meta-row">
+          <span>👥 ${fmtNum(subs)} مشترك</span>
+          <span>🎬 ${fmtNum(vCount)} فيديو</span>
+        </div>
+        <div class="adsense-mini">
+          <div class="row">
+            <span>حسبة AdSense لو تفعلت:</span>
+            <span class="money">${fmtUsd(revNow)}</span>
+          </div>
+          <div class="proj">عند ×${simMult} مشاهدة (${fmtNum(views * simMult)}): <b style="color:var(--gold)">${fmtUsd(revSim)}</b></div>
+        </div>
+      </div>`;
+  }).join("");
 }
 
-function render() {
-  const ag = document.getElementById("addonsGrid");
-  ag.innerHTML = "";
-  Object.keys(ADDON_META).forEach(k => {
-    const [title, hint] = ADDON_META[k];
-    const row = document.createElement("div");
-    row.className = "toggle";
-    row.innerHTML = `<div><span class="lbl">${title}</span><span class="hint">${hint}</span></div>
-      <input type="checkbox" ${cfg.global_addons[k] ? "checked" : ""} onchange="cfg.global_addons['${k}']=this.checked;updatePreview()">`;
-    ag.appendChild(row);
-  });
-
-  const cal = document.getElementById("customAddonsList");
-  cal.innerHTML = "";
-  (cfg.custom_addons || []).forEach((item, idx) => {
-    const d = document.createElement("div");
-    d.className = "toggle";
-    d.innerHTML = `<span class="lbl">${item.name}</span>
-      <div style="display:flex;align-items:center;gap:10px">
-        <input type="checkbox" ${item.enabled ? "checked" : ""} onchange="cfg.custom_addons[${idx}].enabled=this.checked;updatePreview()">
-        <button class="del" onclick="cfg.custom_addons.splice(${idx},1);render()">حذف</button>
-      </div>`;
-    cal.appendChild(d);
-  });
-
-  const cg = document.getElementById("channelsGrid");
-  cg.innerHTML = "";
-  Object.entries(cfg.channels || {}).forEach(([id, ch]) => {
-    const c = document.createElement("div");
-    c.className = "card";
-    const opts = VOICES.map(v => `<option value="${v}" ${ch.voice===v?"selected":""}>${v}</option>`).join("");
-    c.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <h2 style="margin:0">${ch.name || id}</h2>
-        <input type="checkbox" ${ch.enabled?"checked":""} onchange="cfg.channels['${id}'].enabled=this.checked;updatePreview()">
+function vidCardHtml(v, tag, isTop, chLabel) {
+  const thumb = "https://i.ytimg.com/vi/" + encodeURIComponent(v.id) + "/hqdefault.jpg";
+  const url = "https://www.youtube.com/watch?v=" + encodeURIComponent(v.id);
+  return `
+    <a class="vid-card ${isTop ? 'top' : ''}" href="${url}" target="_blank" rel="noopener">
+      <img class="vid-thumb" src="${thumb}" alt="" loading="lazy" />
+      <div class="vid-info">
+        <div class="vid-tag">${esc(tag)}${chLabel ? ' • ' + esc(chLabel) : ''}</div>
+        <div class="vid-title">${esc(v.title)}</div>
+        <div class="vid-stats">
+          <span>👁 ${fmtNum(v.views)}</span>
+          ${v.likes ? `<span>👍 ${fmtNum(v.likes)}</span>` : ''}
+          ${v.published_at ? `<span>📅 ${esc(v.published_at.slice(0,10))}</span>` : ''}
+        </div>
       </div>
-      <label class="field">الصوت</label>
-      <select onchange="cfg.channels['${id}'].voice=this.value;updatePreview()">${opts}</select>
-      <label class="field">تركيز المواضيع</label>
-      <textarea onchange="cfg.channels['${id}'].topic_focus=this.value;updatePreview()">${ch.topic_focus || ""}</textarea>
-      <label class="field">النبرة والأسلوب</label>
-      <input type="text" value="${(ch.tone||"").replace(/"/g,'&quot;')}" onchange="cfg.channels['${id}'].tone=this.value;updatePreview()">
-      <label class="field">مستوى الخلفية الصوتية (0.05 – 0.40)</label>
-      <input type="number" step="0.02" min="0" max="0.5" value="${ch.ambient_gain ?? 0.18}" onchange="cfg.channels['${id}'].ambient_gain=parseFloat(this.value)||0.18;updatePreview()">
-      <label class="field">الهاشتاغات (مفصولة بمسافة)</label>
-      <input type="text" value="${(ch.hashtags||[]).join(' ')}" onchange="cfg.channels['${id}'].hashtags=this.value.trim().split(/\\s+/).filter(Boolean);updatePreview()">
-    `;
-    cg.appendChild(c);
+    </a>`;
+}
+
+function renderVideos() {
+  const chans = ytStats.channels || [];
+  const hl = document.getElementById("highlightsGrid");
+  hl.innerHTML = chans.map(c => {
+    const info = channelDisplay(c);
+    const vids = c.videos || [];
+    if (!vids.length) {
+      return `<div class="card"><div class="ch-name">${esc(info.label)}</div><div class="note">ما في فيديوهات مرصودة بعد.</div></div>`;
+    }
+    const latest = vids[0];
+    const top = [...vids].sort((a, b) => Number(b.views || 0) - Number(a.views || 0))[0];
+    return `
+      <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="ch-head" style="margin:0;">
+          <div class="ch-name">${esc(info.label)}</div>
+          <a class="ch-link" href="${esc(info.url)}" target="_blank" rel="noopener">${esc(info.handle || 'القناة')} ↗</a>
+        </div>
+        ${vidCardHtml(latest, "🆕 آخر فيديو انرفع", false, "")}
+        ${vidCardHtml(top, "🏆 الأكثر مشاهدة", true, "")}
+      </div>`;
+  }).join("");
+
+  // Filters
+  const fbar = document.getElementById("vidChannelFilters");
+  const buttons = [{ key:"all", label:"كل القنوات" }].concat(chans.map(c => {
+    const info = channelDisplay(c);
+    return { key:info.key, label:info.label };
+  }));
+  fbar.innerHTML = buttons.map(b =>
+    `<button class="chip ${vidFilter === b.key ? 'active' : ''}" onclick="setVidFilter('${esc(b.key)}')">${esc(b.label)}</button>`
+  ).join("");
+
+  // Flat list
+  const sortBy = document.getElementById("vidSort").value;
+  let all = [];
+  chans.forEach(c => {
+    const info = channelDisplay(c);
+    (c.videos || []).forEach((v, idx) => all.push({ ...v, _chKey:info.key, _chLabel:info.label, _idx:idx }));
   });
+  if (vidFilter !== "all") all = all.filter(v => v._chKey === vidFilter);
+  if (sortBy === "views") all.sort((a, b) => Number(b.views || 0) - Number(a.views || 0));
+  else all.sort((a, b) => a._idx - b._idx);
+
+  document.getElementById("allVideosList").innerHTML = all.length
+    ? all.map(v => vidCardHtml(v, sortBy === "views" ? "ترتيب المشاهدات" : "فيديو مرفوع", false, v._chLabel)).join("")
+    : '<div class="note">لا توجد فيديوهات مطابقة.</div>';
+}
+
+function setVidFilter(k) { vidFilter = k; renderVideos(); }
+
+function renderControls() {
+  const ga = document.getElementById("globalAddons");
+  const keys = Object.keys(cfg.global_addons || {});
+  ga.innerHTML = keys.map(k => `
+    <label class="toggle">
+      <span>${esc(ADDON_LABELS[k] || k)}</span>
+      <input type="checkbox" ${cfg.global_addons[k] ? "checked" : ""} onchange="cfg.global_addons['${k}']=this.checked;updatePreview()" />
+    </label>`).join("");
+
+  const cg = document.getElementById("channelsControlGrid");
+  cg.innerHTML = Object.entries(cfg.channels || {}).map(([id, ch]) => `
+    <div class="card">
+      <div class="ch-head">
+        <div class="ch-name">${esc(ch.name)}</div>
+        <label class="pill" style="cursor:pointer;">
+          <input type="checkbox" ${ch.enabled ? "checked" : ""} onchange="cfg.channels['${id}'].enabled=this.checked;updatePreview()" /> مفعّل
+        </label>
+      </div>
+      <div class="field"><label>الصوت (Voice)</label><input type="text" value="${esc(ch.voice)}" onchange="cfg.channels['${id}'].voice=this.value;updatePreview()" /></div>
+      <div class="field"><label>تركيز المواضيع</label><textarea onchange="cfg.channels['${id}'].topic_focus=this.value;updatePreview()">${esc(ch.topic_focus)}</textarea></div>
+      <div class="field"><label>الأسلوب (Tone)</label><input type="text" value="${esc(ch.tone)}" onchange="cfg.channels['${id}'].tone=this.value;updatePreview()" /></div>
+      <div class="field"><label>هاشتاجات (بمسافة)</label><input type="text" value="${esc((ch.hashtags||[]).join(' '))}" onchange="cfg.channels['${id}'].hashtags=this.value.trim().split(/\\s+/).filter(Boolean);updatePreview()" /></div>
+    </div>`).join("");
   updatePreview();
 }
 
 function addCustomAddon() {
-  const inp = document.getElementById("newAddonName");
-  const name = inp.value.trim();
-  if (!name) return;
-  cfg.custom_addons = cfg.custom_addons || [];
-  cfg.custom_addons.push({ name, enabled: true });
+  const inp = document.getElementById("newAddonInput");
+  const val = inp.value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "_");
+  if (!val) return;
+  cfg.global_addons[val] = true;
+  if (!cfg.custom_addons.includes(val)) cfg.custom_addons.push(val);
   inp.value = "";
-  render();
+  renderControls();
+  showToast("تمت إضافة الميزة: " + val);
 }
 
 function updatePreview() {
-  document.getElementById("preview").textContent = JSON.stringify(cfg, null, 2);
+  document.getElementById("jsonPreview").textContent = JSON.stringify(cfg, null, 2);
 }
 
-function copyJson() {
-  navigator.clipboard.writeText(JSON.stringify(cfg, null, 2));
-  toast("✅ تم نسخ studio_config.json");
+function fallbackCopy(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand("copy");
+  document.body.removeChild(ta);
 }
 
 function copyTermuxCmd() {
-  const jsonText = JSON.stringify(cfg, null, 2);
-  const cmd = `cd ~/jigger && cat > data/studio_config.json << 'EOF'\n${jsonText}\nEOF\ngit add data/studio_config.json && git commit -m "chore: update youtube studio config" && git pull --rebase origin main && git push origin main`;
-  navigator.clipboard.writeText(cmd);
-  toast("✅ تم نسخ أمر Termux — الصقه وشغّله!");
+  const jsonStr = JSON.stringify(cfg, null, 2);
+  const cmd = `cd ~/jigger && cat << 'EOF' > data/studio_config.json\n${jsonStr}\nEOF\ngit add data/studio_config.json && git commit -m "chore(studio): update studio_config from dashboard" && git push origin main`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(cmd).then(() => showToast("تم نسخ أمر Termux")).catch(() => { fallbackCopy(cmd); showToast("تم نسخ أمر Termux"); });
+  } else {
+    fallbackCopy(cmd);
+    showToast("تم نسخ أمر Termux");
+  }
 }
 
 function downloadJson() {
@@ -215,81 +616,73 @@ function downloadJson() {
   a.href = URL.createObjectURL(blob);
   a.download = "studio_config.json";
   a.click();
+  showToast("تم تحميل studio_config.json");
+}
+
+// Tabs wiring
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+  });
+});
+
+// Simulator wiring
+["rngLongRpm", "rngShortRpm", "rngLongMix"].forEach(id => {
+  document.getElementById(id).addEventListener("input", renderOverview);
+});
+document.querySelectorAll(".preset-row .chip[data-mult]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".preset-row .chip[data-mult]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    simMult = parseInt(btn.dataset.mult, 10) || 1;
+    renderOverview();
+  });
+});
+document.getElementById("vidSort").addEventListener("change", renderVideos);
+
+async function fetchJsonTry(urls) {
+  for (const u of urls) {
+    try {
+      const r = await fetch(u + (u.includes("?") ? "&" : "?") + "_=" + Date.now());
+      if (r.ok) return await r.json();
+    } catch (e) {}
+  }
+  return null;
+}
+
+async function init() {
+  const [loadedStats, loadedCfg] = await Promise.all([
+    fetchJsonTry(["./data/yt_stats.json", "https://barmx.pages.dev/data/yt_stats.json"]),
+    fetchJsonTry(["./data/studio_config.json", "https://barmx.pages.dev/data/studio_config.json"])
+  ]);
+
+  if (loadedStats && Array.isArray(loadedStats.channels)) {
+    ytStats = loadedStats;
+    const sp = document.getElementById("statsPill");
+    sp.textContent = "متصل بإحصائيات YouTube";
+    sp.classList.add("ok");
+  } else {
+    document.getElementById("statsPill").textContent = "تعذّر تحميل الإحصائيات";
+  }
+
+  if (loadedCfg && loadedCfg.channels) {
+    cfg = loadedCfg;
+    const cp = document.getElementById("cfgPill");
+    cp.textContent = "متصل بـ studio_config.json";
+    cp.classList.add("ok");
+  } else {
+    document.getElementById("cfgPill").textContent = "وضع محلي افتراضي";
+  }
+
+  renderOverview();
+  renderVideos();
+  renderControls();
 }
 
 init();
 </script>
-<script>
-/* YT_STATS_PATCH */
-(function(){
-  const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
-  const num = n => Number(n || 0).toLocaleString("en-US");
-  const NAMES = {
-    "UCvZvZ1DbkS7L9rF2RiFEc4A": { label: "أثر (Athar)", handle: "@abdulrahmanrefaiy" },
-    "UCnRFomCfGaUZC37W98h6ouw": { label: "BarMX / JIGGER", handle: "@barmx-d8r" },
-    "UCZcRKiIJDu33JlY2_sBYWDA": { label: "Refaiy Gaming", handle: "@refaiygaming2027" }
-  };
-  let statsData = null;
-
-  function renderYtViews(){
-    const grid = document.getElementById("ytViewsGrid");
-    const totalEl = document.getElementById("ytTotalViews");
-    const updEl = document.getElementById("ytUpdated");
-    const rpm = Number((document.getElementById("rpmSlider") || {}).value || 2.5);
-    const rpmVal = document.getElementById("rpmVal");
-    if (rpmVal) rpmVal.textContent = "$" + rpm.toFixed(2);
-    if (!grid || !statsData) return;
-
-    const list = Array.isArray(statsData.channels) ? statsData.channels : Object.values(statsData.channels || {});
-    const total = list.reduce((s, c) => s + Number(c.total_views || 0), 0);
-    if (totalEl) totalEl.textContent = num(total);
-    if (updEl) updEl.textContent = "آخر تحديث: " + (statsData.updated_at || "—");
-
-    grid.innerHTML = list.map(c => {
-      const m = NAMES[c.channel_id] || { label: c.title || c.channel_id, handle: "" };
-      const views = Number(c.total_views || 0);
-      const subs = Number(c.subscribers || 0);
-      const vids = Array.isArray(c.videos) ? c.videos : [];
-      const est = ((views / 1000) * rpm).toFixed(2);
-      const topV = [...vids].sort((a,b) => Number(b.views||0) - Number(a.views||0))[0];
-      const latestV = vids[0];
-      const vLine = (tag, v) => v ? `<div style="margin-top:6px;font-size:.82rem"><span style="color:#95a4c6">${tag}:</span> <a href="https://youtu.be/${encodeURIComponent(v.id)}" target="_blank" rel="noopener" style="color:#4be0ff;text-decoration:none">${esc((v.title||"").slice(0,48))}</a> <span style="color:#35d07f">(${num(v.views)} مشاهدة)</span></div>` : "";
-      return `<div style="background:#0a0f1a;border:1px solid #23304c;border-radius:12px;padding:12px">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-          <strong style="font-size:1rem">${esc(m.label)}</strong>
-          <span style="color:#95a4c6;font-size:.78rem" dir="ltr">${esc(m.handle)}</span>
-        </div>
-        <div style="display:flex;gap:14px;margin-top:10px;flex-wrap:wrap">
-          <div><div style="font-size:1.3rem;font-weight:800;color:#4be0ff">${num(views)}</div><div style="font-size:.75rem;color:#95a4c6">مشاهدة</div></div>
-          <div><div style="font-size:1.3rem;font-weight:800;color:#edf2ff">${num(subs)}</div><div style="font-size:.75rem;color:#95a4c6">مشترك</div></div>
-          <div><div style="font-size:1.3rem;font-weight:800;color:#35d07f">$${est}</div><div style="font-size:.75rem;color:#95a4c6">تقدير AdSense</div></div>
-        </div>
-        ${vLine("الأعلى مشاهدة", topV)}
-        ${vLine("آخر فيديو", latestV)}
-      </div>`;
-    }).join("");
-  }
-
-  async function loadYtStats(){
-    const urls = ["./data/yt_stats.json?v=" + Date.now(), "https://barmx.pages.dev/data/yt_stats.json?v=" + Date.now()];
-    for (const u of urls){
-      try {
-        const r = await fetch(u, { cache: "no-store" });
-        if (!r.ok) continue;
-        statsData = await r.json();
-        renderYtViews();
-        return;
-      } catch(e){}
-    }
-    const updEl = document.getElementById("ytUpdated");
-    if (updEl) updEl.textContent = "تعذر تحميل yt_stats.json";
-  }
-
-  const slider = document.getElementById("rpmSlider");
-  if (slider) slider.addEventListener("input", renderYtViews);
-  loadYtStats();
-})();
-</script>
-
 </body>
 </html>
