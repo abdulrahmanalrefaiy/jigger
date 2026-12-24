@@ -610,7 +610,8 @@ async def synth_voice(text: str, speaker: str, out_mp3: Path):
             "female": ("-2%", "+1Hz"),
         }
         rate, pitch = rates.get(speaker, rates["narrator"])
-        await edge_tts.Communicate(text, voice=voice, rate=rate, pitch=pitch).save(str(out_mp3))
+        from thumb_and_audio_utils import sanitize_tts_text
+        await edge_tts.Communicate(sanitize_tts_text(text, is_arabic=True), voice=voice, rate=rate, pitch=pitch).save(str(out_mp3))
         if out_mp3.exists() and out_mp3.stat().st_size > 3000:
             return voice
         raise RuntimeError(f"edge-tts voice {voice} returned an empty or undersized audio file")
@@ -696,6 +697,20 @@ def upload_short(mp4: Path, title: str, desc: str):
         ["curl", "-sS", "-X", "PUT", up_url, "-H", "Content-Type: video/mp4", "--data-binary", f"@{mp4}"],
         capture_output=True, text=True, check=True,
     ).stdout)
+
+    _vid = up.get("id", "")
+    if _vid:
+        try:
+            import subprocess as _sp
+            from thumb_and_audio_utils import build_hq_thumbnail, upload_youtube_thumbnail
+            _fr = str(mp4) + "_thumb_bg.jpg"
+            _th = str(mp4) + "_thumb.jpg"
+            _sp.run(["ffmpeg", "-y", "-ss", "2", "-i", str(mp4), "-frames:v", "1", "-q:v", "2", _fr], capture_output=True)
+            build_hq_thumbnail(_fr, title[:70], _th, is_arabic=True, accent="#d99a26", badge="أثر")
+            _ok = upload_youtube_thumbnail(at, _vid, _th)
+            print(f"THUMB_UPLOADED({_vid}): {_ok}")
+        except Exception as _te:
+            print(f"THUMB_WARN: {_te}")
     vid = up.get("id")
     if not vid:
         raise RuntimeError(f"YouTube upload failed: {up}")
@@ -870,7 +885,7 @@ def main():
         )
         af = (
             "[2:a]aformat=sample_rates=44100:channel_layouts=stereo,asplit=2[voice0][key];"
-            "[voice0]apad=pad_dur=0.8,highpass=f=75,equalizer=f=190:t=q:w=1.2:g=2.2,equalizer=f=2800:t=q:w=1.5:g=1.4,equalizer=f=4500:t=q:w=1.8:g=-2.4,lowpass=f=11500,acompressor=threshold=-20dB:ratio=2.5:attack=15:release=200:makeup=2.3,aecho=0.8:0.65:38:0.07,volume=1.06[v];"
+            "[voice0]apad=pad_dur=0.12,highpass=f=75,equalizer=f=190:t=q:w=1.2:g=2.2,equalizer=f=2800:t=q:w=1.5:g=1.4,equalizer=f=4500:t=q:w=1.8:g=-2.4,lowpass=f=11500,acompressor=threshold=-20dB:ratio=2.5:attack=15:release=200:makeup=2.3,aecho=0.8:0.65:38:0.07,volume=1.06[v];"
             "[3:a]aformat=sample_rates=44100:channel_layouts=stereo,lowpass=f=2400,volume=0.18[m0];"
             "[m0][key]sidechaincompress=threshold=0.03:ratio=3.5:attack=35:release=600:makeup=1.0[m];"
             "[4:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.35[sfx];"

@@ -520,7 +520,8 @@ async def build_tts(beats):
                     try:
                         if mp3.exists():
                             mp3.unlink()
-                        comm = edge_tts.Communicate(txt, voice=_v, rate="+0%", pitch="-1Hz")
+                        from thumb_and_audio_utils import sanitize_tts_text
+                        comm = edge_tts.Communicate(sanitize_tts_text(txt, is_arabic=False), voice=_v, rate="+0%", pitch="-1Hz")
                         await comm.save(str(mp3))
                         if mp3.exists() and mp3.stat().st_size > 1000:
                             _ok = True
@@ -692,6 +693,20 @@ def upload_youtube(mp4: Path, title: str, description: str):
         ["curl", "-sS", "-X", "PUT", up_url, "-H", "Content-Type: video/mp4", "--data-binary", f"@{mp4}"],
         capture_output=True, text=True, check=True,
     ).stdout)
+
+    _vid = up.get("id", "")
+    if _vid:
+        try:
+            import subprocess as _sp
+            from thumb_and_audio_utils import build_hq_thumbnail, upload_youtube_thumbnail
+            _fr = str(mp4) + "_thumb_bg.jpg"
+            _th = str(mp4) + "_thumb.jpg"
+            _sp.run(["ffmpeg", "-y", "-ss", "2", "-i", str(mp4), "-frames:v", "1", "-q:v", "2", _fr], capture_output=True)
+            build_hq_thumbnail(_fr, title[:70], _th, is_arabic=False, accent="#d99a26", badge="BARMX")
+            _ok = upload_youtube_thumbnail(at, _vid, _th)
+            print(f"THUMB_UPLOADED({_vid}): {_ok}")
+        except Exception as _te:
+            print(f"THUMB_WARN: {_te}")
     return f"https://youtube.com/shorts/{up['id']}"
 
 
@@ -817,7 +832,7 @@ def main():
         )
         af = (
             "[2:a]aformat=sample_rates=44100:channel_layouts=stereo,asplit=2[voice0][key];"
-            "[voice0]apad=pad_dur=0.5,highpass=f=80,equalizer=f=200:t=q:w=1.2:g=2.0,equalizer=f=3200:t=q:w=1.4:g=1.8,equalizer=f=6800:t=q:w=2.0:g=-2.6,lowpass=f=13000,acompressor=threshold=-18dB:ratio=3.0:attack=10:release=160:makeup=2.2,volume=1.08[v];"
+            "[voice0]apad=pad_dur=0.10,highpass=f=80,equalizer=f=200:t=q:w=1.2:g=2.0,equalizer=f=3200:t=q:w=1.4:g=1.8,equalizer=f=6800:t=q:w=2.0:g=-2.6,lowpass=f=13000,acompressor=threshold=-18dB:ratio=3.0:attack=10:release=160:makeup=2.2,volume=1.08[v];"
             "[3:a]aformat=sample_rates=44100:channel_layouts=stereo,lowpass=f=4800,volume=0.34[m0];"
             "[m0][key]sidechaincompress=threshold=0.035:ratio=3.2:attack=25:release=420:makeup=1.1[m];"
             "[4:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.42[sfx];"

@@ -661,7 +661,8 @@ async def synth_clear_tts(text: str, speaker: str, out_mp3: Path):
             try:
                 if out_mp3.exists():
                     out_mp3.unlink()
-                await edge_tts.Communicate(clean, voice=v, rate=rate, pitch=pitch).save(str(out_mp3))
+                from thumb_and_audio_utils import sanitize_tts_text
+                await edge_tts.Communicate(sanitize_tts_text(clean, is_arabic=True), voice=v, rate=rate, pitch=pitch).save(str(out_mp3))
                 if out_mp3.exists() and out_mp3.stat().st_size > 1000:
                     return v
                 last_err = RuntimeError(f"empty/small mp3 from {v}")
@@ -673,7 +674,7 @@ async def synth_clear_tts(text: str, speaker: str, out_mp3: Path):
 
 
 
-def fetch_pixabay_broll(query, out_mp4, idx=0, min_w=720):
+def fetch_pixabay_broll(query, out_mp4, idx=0, min_w=1080):
     import os, json, urllib.request, urllib.parse
     from pathlib import Path
     key = os.environ.get("PIXABAY_API_KEY", "").strip()
@@ -719,7 +720,7 @@ def make_ambient_particles_mp4(out_mp4, w, h, fps=24, dur=6.0, rgb=(255, 208, 12
     total_frames = max(12, int(round(fps * dur)))
     pts = [(rng.random()*w, rng.random()*h, rng.uniform(2.5,9.0), rng.randint(1,2), rng.uniform(0,math.tau), rng.uniform(8,26), rng.uniform(0.30,0.88)) for _ in range(count)]
     sw, sh = max(320, w//3), max(180, h//3)
-    cmd = ["ffmpeg","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{sw}x{sh}","-r",str(fps),"-i","-","-vf",f"scale={w}:{h}:flags=bilinear","-c:v","libx264","-preset","ultrafast","-crf","24","-pix_fmt","yuv420p",str(out_mp4)]
+    cmd = ["ffmpeg","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{sw}x{sh}","-r",str(fps),"-i","-","-vf",f"scale={w}:{h}:flags=lanczos","-c:v","libx264","-preset","ultrafast","-crf","24","-pix_fmt","yuv420p",str(out_mp4)]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for f in range(total_frames):
         t = f / total_frames
@@ -791,7 +792,7 @@ async def build_chapters_media(chapters):
         )
         af = (
             "[2:a]aformat=sample_rates=44100:channel_layouts=stereo,asplit=2[voice0][key];"
-            "[voice0]apad=pad_dur=2.0,highpass=f=75,equalizer=f=185:t=q:w=1.2:g=2.2,equalizer=f=2800:t=q:w=1.5:g=1.2,equalizer=f=4400:t=q:w=1.8:g=-2.6,lowpass=f=11200,acompressor=threshold=-20dB:ratio=2.4:attack=15:release=220:makeup=2.2,aecho=0.8:0.65:42:0.08,volume=1.06[v];"
+            "[voice0]apad=pad_dur=0.35,highpass=f=75,equalizer=f=185:t=q:w=1.2:g=2.2,equalizer=f=2800:t=q:w=1.5:g=1.2,equalizer=f=4400:t=q:w=1.8:g=-2.6,lowpass=f=11200,acompressor=threshold=-20dB:ratio=2.4:attack=15:release=220:makeup=2.2,aecho=0.8:0.65:42:0.08,volume=1.06[v];"
             "[3:a]aformat=sample_rates=44100:channel_layouts=stereo,lowpass=f=2400,volume=0.18[m0];"
             "[m0][key]sidechaincompress=threshold=0.03:ratio=3.5:attack=40:release=900:makeup=1.0[m];"
             "[4:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.22[sfx];"

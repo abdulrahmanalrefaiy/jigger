@@ -1,0 +1,112 @@
+import os, re, urllib.request
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+
+def sanitize_tts_text(text: str, is_arabic: bool = True) -> str:
+    if not text:
+        return text
+    t = text.replace("—", " ").replace("–", " ").replace("...", "، ").replace("…", "، ")
+    t = re.sub(r'["“”«»`*_#]+', '', t)
+    if is_arabic:
+        t = re.sub(r'(?:^|(?<=\s))و\s+(?=\S)', 'و', t)
+        t = re.sub(r'\s+([،.؟!:])', r'\1', t)
+        t = re.sub(r'([،.؟!:])(?=\S)', r'\1 ', t)
+    t = re.sub(r'\s{2,}', ' ', t).strip()
+    return t
+
+def _shape_ar(text: str) -> str:
+    try:
+        import arabic_reshaper
+        from bidi.algorithm import get_display
+        return get_display(arabic_reshaper.reshape(text))
+    except Exception:
+        return text
+
+def _pick_font(size: int, is_arabic: bool = False):
+    candidates = [
+        "/usr/share/fonts/truetype/noto/NotoSansArabic-Bold.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    ] if is_arabic else [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+    ]
+    for p in candidates:
+        if os.path.exists(p):
+            return ImageFont.truetype(p, size)
+    return ImageFont.load_default()
+
+def build_hq_thumbnail(bg_path: str, hook_text: str, out_path: str,
+                       is_arabic: bool = False, accent: str = "#d99a26",
+                       badge: str = "", size=(1280, 720)) -> str:
+    w, h = size
+    if bg_path and os.path.exists(bg_path):
+        im = Image.open(bg_path).convert("RGB")
+        iw, ih = im.size
+        scale = max(w / iw, h / ih)
+        im = im.resize((int(iw * scale), int(ih * scale)), Image.Resampling.LANCZOS)
+        left, top = (im.width - w) // 2, (im.height - h) // 2
+        im = im.crop((left, top, left + w, top + h))
+    else:
+        im = Image.new("RGB", (w, h), (11, 28, 38))
+
+    im = im.filter(ImageFilter.GaussianBlur(radius=1.2))
+    ov = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    od = ImageDraw.Draw(ov)
+    for y in range(h):
+        alpha = int(60 + 185 * (y / h) ** 1.3)
+        od.line([(0, y), (w, y)], fill=(7, 18, 26, alpha))
+    od.rectangle([(0, h - 14), (w, h)], fill=accent)
+    im = Image.alpha_composite(im.convert("RGBA"), ov).convert("RGB")
+    draw = ImageDraw.Draw(im)
+
+    if badge:
+        bf = _pick_font(34, is_arabic)
+        bt = _shape_ar(badge) if is_arabic else badge.upper()
+        bb = draw.textbbox((0, 0), bt, font=bf)
+        bw, bh = bb[2] - bb[0] + 44, bb[3] - bb[1] + 22
+        bx = w - bw - 60 if is_arabic else 60
+        draw.rounded_rectangle([(bx, 50), (bx + bw, 50 + bh)], radius=12, fill=accent)
+        draw.text((bx + 22, 50 + 8), bt, font=bf, fill=(11, 28, 38))
+
+    words = hook_text.strip().split()
+    lines, cur = [], []
+    for wd in words:
+        if len(" ".join(cur + [wd])) > (22 if is_arabic else 20) and cur:
+            lines.append(" ".join(cur))
+            cur = [wd]
+        else:
+            cur.append(wd)
+    if cur:
+        lines.append(" ".join(cur))
+    lines = lines[:3]
+
+    tf = _pick_font(78 if len(lines) <= 2 else 66, is_arabic)
+    y_start = h - 70 - len(lines) * 98
+    for i, ln in enumerate(lines):
+        txt = _shape_ar(ln) if is_arabic else ln
+        tb = draw.textbbox((0, 0), txt, font=tf)
+        tw = tb[2] - tb[0]
+        x = (w - tw) // 2
+        y = y_start + i * 98
+        draw.text((x + 4, y + 4), txt, font=tf, fill=(0, 0, 0))
+        draw.text((x, y), txt, font=tf, fill=(255, 255, 255))
+
+    os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
+    im.save(out_path, "JPEG", quality=95, optimize=True)
+    return out_path
+
+def upload_youtube_thumbnail(access_token: str, video_id: str, thumb_path: str) -> bool:
+    if not (access_token and video_id and os.path.exists(thumb_path)):
+        return False
+    url = f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={video_id}"
+    with open(thumb_path, "rb") as f:
+        data = f.read()
+    req = urllib.request.Request(
+        url, data=data, method="POST",
+        headers={
+            "Authorization": f"Bearer {access_token}",
+            "Content-Type": "image/jpeg",
+            "Content-Length": str(len(data)),
+        },
+    )
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        return 200 <= resp.status < 300
