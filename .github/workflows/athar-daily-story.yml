@@ -29,6 +29,11 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq fonts-hosny-amiri
           pip install -q pillow edge-tts arabic-reshaper python-bidi
+      - name: Install Arabic fonts & shaping libs for HD thumbnails
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core fonts-dejavu-core
+          python3 -m pip install -q arabic-reshaper python-bidi pillow
+          fc-cache -f
       - name: Generate & Publish Bedtime Story
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}

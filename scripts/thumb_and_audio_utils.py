@@ -22,12 +22,17 @@ def _shape_ar(text: str) -> str:
         return text
 
 def _pick_font(size: int, is_arabic: bool = False):
+    import glob
     candidates = [
         "/usr/share/fonts/truetype/noto/NotoSansArabic-Bold.ttf",
+        "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Bold.ttf",
+        *sorted(glob.glob("/usr/share/fonts/**/Noto*Arabic*Bold*.ttf", recursive=True)),
+        *sorted(glob.glob("/usr/share/fonts/**/*Arabic*Bold*.ttf", recursive=True)),
         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
     ] if is_arabic else [
         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
         "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+        *sorted(glob.glob("/usr/share/fonts/**/NotoSans-Bold.ttf", recursive=True)),
     ]
     for p in candidates:
         if os.path.exists(p):
