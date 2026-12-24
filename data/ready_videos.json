@@ -1,6 +1,19 @@
 {
-  "updated_at": "2026-12-24 03:31 UTC",
+  "updated_at": "2026-12-24 04:10 UTC",
   "videos": [
+    {
+      "id": "athar_20261224_041046",
+      "channel": "athar",
+      "title": "Athar Daily Short 2026-12-24",
+      "mp4_url": "",
+      "telegram_sent": false,
+      "qa": {
+        "size_mb": 56.83,
+        "frame_mean": 45.0,
+        "frame_std": 75.7
+      },
+      "created_at": "2026-12-24 04:10 UTC"
+    },
     {
       "id": "barmx_20261224_033137",
       "channel": "barmx",
