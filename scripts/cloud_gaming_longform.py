@@ -25,26 +25,52 @@ TOPICS = [
 ]
 
 def _groq_json(messages, max_tokens=2200):
-    key = os.environ.get("GROQ_API_KEY", "").strip()
-    if not key:
-        raise RuntimeError("Missing GROQ_API_KEY")
-    body = json.dumps({
-        "model": os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b"),
-        "messages": messages,
-        "temperature": 0.72,
-        "max_tokens": max_tokens,
-        "response_format": {"type": "json_object"},
-    }).encode("utf-8")
-    req = urllib.request.Request(
-        "https://api.groq.com/openai/v1/chat/completions",
-        data=body,
-        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": UA},
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=90) as r:
-        txt = json.loads(r.read().decode("utf-8"))["choices"][0]["message"]["content"]
-    m = re.search(r"\{.*\}", txt, re.S)
-    return json.loads(m.group(0) if m else txt, strict=False)
+    api_key = os.environ["GROQ_API_KEY"]
+    url = "https://api.groq.com/openai/v1/chat/completions"
+    attempts = [
+        ("openai/gpt-oss-120b", True),
+        ("openai/gpt-oss-20b", True),
+        ("openai/gpt-oss-120b", False),
+        ("openai/gpt-oss-20b", False),
+    ]
+    last_err = None
+    for model, use_json_mode in attempts:
+        body = {
+            "model": model,
+            "messages": messages,
+            "temperature": 0.72,
+            "max_tokens": max_tokens,
+        }
+        if use_json_mode:
+            body["response_format"] = {"type": "json_object"}
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(body).encode("utf-8"),
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json", "User-Agent": "jigger-studio/1.0"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=90) as r:
+                raw = json.loads(r.read().decode("utf-8"))["choices"][0]["message"]["content"]
+            raw = raw.strip()
+            if raw.startswith("```"):
+                raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw, flags=re.I).strip()
+            m = re.search(r"\{.*\}", raw, re.S)
+            return json.loads(m.group(0) if m else raw)
+        except urllib.error.HTTPError as e:
+            err_body = ""
+            try:
+                err_body = e.read().decode("utf-8", errors="ignore")[:300]
+            except Exception:
+                pass
+            print(f"[groq_json] {model} json={use_json_mode} HTTP {e.code}: {err_body}")
+            last_err = e
+            if e.code == 429:
+                time.sleep(8)
+        except Exception as e:
+            print(f"[groq_json] {model} json={use_json_mode} err: {e}")
+            last_err = e
+    raise RuntimeError(f"Groq JSON failed across all fallbacks: {last_err}")
 
 def write_episode(topic: str) -> dict:
     from growth_intel import safe_growth_prompt
