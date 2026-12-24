@@ -1,8 +1,48 @@
 {
-  "updated_at": "2026-12-23 22:53 UTC",
-  "blocked_duplicates_total": 47,
-  "new_today": 1,
+  "updated_at": "2026-12-24 05:58 UTC",
+  "blocked_duplicates_total": 51,
+  "new_today": 4,
   "items": [
+    {
+      "id": "barmx_2026-12-24_1_14ceb9",
+      "hash": "14ceb92308794cfd",
+      "channel": "barmx",
+      "channel_label": "BarMX / JIGGER",
+      "source": "google_trends",
+      "title": "gas prices",
+      "schedule_utc": "2026-12-24 08:00",
+      "status": "planned"
+    },
+    {
+      "id": "barmx_2026-12-24_2_6c5977",
+      "hash": "6c5977fa4a42b3e0",
+      "channel": "barmx",
+      "channel_label": "BarMX / JIGGER",
+      "source": "google_trends",
+      "title": "betfair",
+      "schedule_utc": "2026-12-24 11:00",
+      "status": "planned"
+    },
+    {
+      "id": "gaming_2026-12-24_1_656911",
+      "hash": "65691193bd222249",
+      "channel": "gaming",
+      "channel_label": "AI Gaming",
+      "source": "google_trends",
+      "title": "mavs game",
+      "schedule_utc": "2026-12-24 08:00",
+      "status": "planned"
+    },
+    {
+      "id": "gaming_2026-12-24_2_b25120",
+      "hash": "b25120bfe1611954",
+      "channel": "gaming",
+      "channel_label": "AI Gaming",
+      "source": "google_trends",
+      "title": "beast games",
+      "schedule_utc": "2026-12-24 11:00",
+      "status": "planned"
+    },
     {
       "id": "athar_2026-12-23_1_68ed06",
       "hash": "68ed06e7a8dbf1ec",
