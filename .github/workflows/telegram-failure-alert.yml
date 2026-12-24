@@ -2,12 +2,32 @@ name: Telegram Failure Alert
 
 on:
   workflow_run:
+    workflows:
+      - "BarMX AI Manager Debate"
+      - "AI PR Review"
+      - "Athar — Daily Arabic Bedtime Story"
+      - "Athar — 4x Daily Arabic Shorts"
+      - "Autonomous Brain — 6h Ops & Keep-Alive"
+      - "BarMX JIGGER — Auto Reels & YouTube Shorts"
+      - "Cinema Long-Form Film Producer"
+      - "Daily R&D, Anti-AI Audit & Continuous Upgrade"
+      - "Deploy to Cloudflare Pages"
+      - "Deploy payment Edge Functions"
+      - "Refaiy Gaming — Long-Form Video (Every 2 Days)"
+      - "Revenue Hunter Daily"
+      - "Shared Browser Agent — Online & Offline"
+      - "Deploy Supabase (RLS & payment-webhook)"
+      - "Multi-Department Team Ops & Research"
+      - "BarMX Daily Trend Queue & Dedup"
+      - "Update YouTube Descriptions & Tags (barmx.com)"
+      - "BarMX Auto-Upload Approved Videos to YouTube"
+      - "Refaiy Gaming — Viral English Shorts"
+      - "BarMX YouTube Analytics & AI Review"
     types: [completed]
 
 jobs:
   notify:
     if: >-
-      github.event.workflow_run.name != 'Telegram Failure Alert' &&
       github.event.workflow_run.conclusion != 'success' &&
       github.event.workflow_run.conclusion != 'skipped'
     runs-on: ubuntu-latest
@@ -22,7 +42,6 @@ jobs:
         run: |
           python3 - << 'PYEOF'
           import json, os, urllib.request
-
           url = "https://gwhwevsjfrqewvoeaquz.supabase.co/functions/v1/notify-telegram"
           msg = (
               f"⚠️ توقف/فشل Workflow على GitHub!\n"
@@ -33,12 +52,7 @@ jobs:
               f"• الرابط: {os.environ['RUN_URL']}"
           )
           payload = json.dumps({"message": msg, "text": msg}).encode("utf-8")
-          req = urllib.request.Request(
-              url,
-              data=payload,
-              headers={"Content-Type": "application/json"},
-              method="POST",
-          )
+          req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
           with urllib.request.urlopen(req, timeout=20) as resp:
               print("Telegram alert status:", resp.status)
           PYEOF
