@@ -9,6 +9,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib import request
+from urllib.error import HTTPError
 
 SYSTEM_PROMPT = (
     "أنت كاتب ومدقق سيناريو وثائقي عربي محترف بأسلوب مشوّق قريب من الدحيح مع كوميديا خفيفة ذكية. "
@@ -72,6 +73,16 @@ def call_llm(prompt, max_tokens=2400):
                         {"Authorization": f"Bearer {groq_key}"},
                     )
                     return _extract_json(res["choices"][0]["message"]["content"]), f"groq:{model}"
+                except HTTPError as e:
+                    body = e.read().decode("utf-8", errors="replace")
+                    msg = f"HTTP {e.code}: {body[:300]}"
+                    print(f"[writer] groq/{model} try {attempt + 1}/4 failed: {msg}")
+                    if e.code == 429 and attempt < 3:
+                        wait_s = 20 * (attempt + 1)
+                        print(f"[writer] rate-limited, sleeping {wait_s}s...")
+                        time.sleep(wait_s)
+                        continue
+                    break
                 except Exception as e:
                     msg = str(e)
                     print(f"[writer] groq/{model} try {attempt + 1}/4 failed: {msg}")
@@ -82,36 +93,7 @@ def call_llm(prompt, max_tokens=2400):
                         continue
                     break
 
-    gem_key = os.getenv("GEMINI_API_KEY", "").strip()
-    if gem_key:
-        for model in ("gemini-2.5-flash-lite", "gemini-2.5-flash"):
-            try:
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gem_key}"
-                res = _http_json(
-                    url,
-                    {"contents": [{"parts": [{"text": SYSTEM_PROMPT + "\n\n" + prompt}]}],
-                     "generationConfig": {"temperature": 0.7, "responseMimeType": "application/json"}},
-                    {},
-                )
-                return _extract_json(res["candidates"][0]["content"]["parts"][0]["text"]), f"gemini:{model}"
-            except Exception as e:
-                print(f"[writer] gemini/{model} failed: {e}")
-
-    or_key = os.getenv("OPENROUTER_API_KEY", "").strip()
-    if or_key:
-        for model in ("meta-llama/llama-3.3-70b-instruct:free", "google/gemma-3-27b-it:free", "qwen/qwen3-235b-a22b:free"):
-            try:
-                res = _http_json(
-                    "https://openrouter.ai/api/v1/chat/completions",
-                    {"model": model, "temperature": 0.6, "max_tokens": max_tokens, "response_format": {"type": "json_object"},
-                     "messages": [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": prompt}]},
-                    {"Authorization": f"Bearer {or_key}"},
-                )
-                return _extract_json(res["choices"][0]["message"]["content"]), f"openrouter:{model}"
-            except Exception as e:
-                print(f"[writer] openrouter/{model} failed: {e}")
-
-    raise RuntimeError("All LLM providers failed")
+    raise RuntimeError("Groq LLM models failed; configure GROQ_API_KEY and verify model availability")
 
 
 def pick_trending_topic(cli_topic: str) -> str:

@@ -1,7 +1,7 @@
 name: Athar — 4x Daily Arabic Shorts
 on:
   schedule:
-    - cron: '0 9 * * *'
+    - cron: '0 9,15,21 * * *'
   workflow_dispatch:
 
 concurrency:
