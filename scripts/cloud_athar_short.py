@@ -416,6 +416,12 @@ def try_huggingface_flux_fallback(prompt: str, out_png: Path) -> bool:
         try:
             seed = random.randint(1000, 999999)
             q = urllib.parse.quote(prompt[:420])
+            try:
+                from pixabay_photo import fetch_pixabay_photo
+                if fetch_pixabay_photo(prompt, out_png, orientation='vertical', seed=locals().get('seed', 0)):
+                    return True
+            except Exception as _pe:
+                print(f'[pixabay_photo] skip: {_pe}')
             url = f"https://image.pollinations.ai/prompt/{q}?width=1024&height=1792&nologo=true&seed={seed}"
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
             with urllib.request.urlopen(req, timeout=90) as response:
