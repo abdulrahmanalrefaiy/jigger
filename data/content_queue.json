@@ -1,8 +1,28 @@
 {
-  "updated_at": "2026-12-25 05:55 UTC",
-  "blocked_duplicates_total": 55,
-  "new_today": 0,
+  "updated_at": "2026-12-25 13:40 UTC",
+  "blocked_duplicates_total": 57,
+  "new_today": 2,
   "items": [
+    {
+      "id": "barmx_2026-12-25_1_782c87",
+      "hash": "782c875ae6752f69",
+      "channel": "barmx",
+      "channel_label": "BarMX / JIGGER",
+      "source": "google_trends",
+      "title": "is price chopper open on christmas day",
+      "schedule_utc": "2026-12-25 08:00",
+      "status": "planned"
+    },
+    {
+      "id": "gaming_2026-12-25_1_58ab6c",
+      "hash": "58ab6c8999dd8cbc",
+      "channel": "gaming",
+      "channel_label": "AI Gaming",
+      "source": "google_trends",
+      "title": "nfl games today",
+      "schedule_utc": "2026-12-25 08:00",
+      "status": "planned"
+    },
     {
       "id": "barmx_2026-12-24_1_fece1c",
       "hash": "fece1c00e257162c",
