@@ -168,41 +168,52 @@ def log_production(title: str, description: str, topic: str, yt_url: str, qa_sum
 
 def robust_groq_json(messages, temperature=0.60):
     key = os.environ["GROQ_API_KEY"]
-    models = ("openai/gpt-oss-120b",)
+    models = ("openai/gpt-oss-120b", "openai/gpt-oss-20b")
     last_err = None
-    for attempt in range(len(models) * 2):
-        model = models[attempt % len(models)]
+    for model in models:
         payload = {
             "model": model,
             "messages": messages,
             "temperature": temperature,
             "response_format": {"type": "json_object"},
         }
-        try:
-            r = subprocess.run(
-                ["curl", "-sS", "--max-time", "45", "-X", "POST", "https://api.groq.com/openai/v1/chat/completions",
-                 "-H", f"Authorization: Bearer {key}", "-H", "Content-Type: application/json", "-d", json.dumps(payload)],
-                capture_output=True, text=True, check=True,
-            )
-            raw = json.loads(r.stdout)
-            if "choices" not in raw:
-                last_err = raw.get("error", raw)
-                print(f"Groq {model} non-choice:", str(last_err)[:180])
-                time.sleep(2.0)
-                continue
-            content = (raw["choices"][0]["message"]["content"] or "").strip()
-            content = re.sub(r"^```(?:json)?\s*|\s*```$", "", content, flags=re.IGNORECASE | re.DOTALL).strip()
+        req = urllib.request.Request(
+            "https://api.groq.com/openai/v1/chat/completions",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+            method="POST",
+        )
+        for attempt in range(2):
             try:
-                return json.loads(content)
-            except json.JSONDecodeError:
-                m = re.search(r"\{.*\}", content, re.DOTALL)
-                if m:
-                    return json.loads(m.group(0))
-                raise
-        except Exception as e:
-            last_err = e
-            print(f"Groq {model} attempt {attempt+1} error:", e)
-            time.sleep(2.0)
+                with urllib.request.urlopen(req, timeout=45) as response:
+                    raw = json.loads(response.read().decode("utf-8"))
+                if "choices" not in raw:
+                    last_err = raw.get("error", raw)
+                    print(f"Groq {model} non-choice:", str(last_err)[:180])
+                    break
+                content = (raw["choices"][0]["message"]["content"] or "").strip()
+                content = re.sub(r"^```(?:json)?\s*|\s*```$", "", content, flags=re.IGNORECASE | re.DOTALL).strip()
+                try:
+                    return json.loads(content)
+                except json.JSONDecodeError:
+                    match = re.search(r"\{.*\}", content, re.DOTALL)
+                    if match:
+                        return json.loads(match.group(0))
+                    raise
+            except urllib.error.HTTPError as error:
+                body = error.read().decode("utf-8", errors="replace")
+                last_err = f"HTTP {error.code}: {body[:300]}"
+                print(f"Groq {model} HTTP error:", last_err)
+                if error.code == 404 or attempt == 1:
+                    break
+                if error.code == 429:
+                    time.sleep(2.0)
+            except Exception as error:
+                last_err = error
+                print(f"Groq {model} attempt {attempt + 1} error:", error)
+                if attempt == 1:
+                    break
+                time.sleep(2.0)
     raise RuntimeError(f"All Groq models failed: {last_err}")
 
 

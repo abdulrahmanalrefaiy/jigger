@@ -62,8 +62,6 @@ jobs:
       - name: Write Daheeh-style dark-comedy script
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           python3 films/scripts/episode_writer.py             --topic "${{ steps.pick.outputs.topic }}"             --minutes "${{ github.event.inputs.minutes || '60' }}"             --out films/data/current_episode.json
 
