@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24 18:39 UTC",
+  "updated_at": "2026-12-25 14:13 UTC",
   "window_days": 350,
   "channels": [
     {
@@ -7,9 +7,9 @@
       "channel_id": "UCvZvZ1DbkS7L9rF2RiFEc4A",
       "title": "أثر",
       "subscribers": 0,
-      "total_views": 985,
-      "video_count_350d": 46,
-      "views_350d": 985,
+      "total_views": 986,
+      "video_count_350d": 47,
+      "views_350d": 986,
       "videos": [
         {
           "id": "DE2hQzKPJ5M",
@@ -91,6 +91,13 @@
           "likes": 0
         },
         {
+          "id": "PToUp69Y-mY",
+          "title": "جابر بن حيان: من الخيمياء إلى علم التجربة | أثر #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
           "id": "wg893TvUebI",
           "title": "خولة بنت الأزهر وذكاءها في معركة حطين 1187 | أثر #Shorts",
           "published_at": "",
@@ -110,13 +117,6 @@
           "published_at": "",
           "views": 0,
           "likes": 0
-        },
-        {
-          "id": "GtcUnWJXboQ",
-          "title": "قصة أنمي تاريخي عن معركة القادسية تُروى من منظور شابة عربية | أثر #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
         }
       ],
       "key": "athar",
@@ -129,36 +129,36 @@
       "channel_id": "UCnRFomCfGaUZC37W98h6ouw",
       "title": "gigger app",
       "subscribers": 0,
-      "total_views": 397,
-      "video_count_350d": 20,
-      "views_350d": 397,
+      "total_views": 349,
+      "video_count_350d": 22,
+      "views_350d": 349,
       "videos": [
         {
           "id": "KB0Ce7mcw1E",
           "title": "5‑Sec Keg Tap Calibration Saves $120 Weekly #Shorts",
           "published_at": "2026-12-20T19:45:59+00:00",
-          "views": 83,
+          "views": 85,
           "likes": 0
         },
         {
           "id": "HvDHjIA4m18",
           "title": "Stop Shift Flavor Swings: Consistent Iced Coffee & Cocktails #Shorts",
           "published_at": "2026-12-18T04:39:57+00:00",
-          "views": 43,
-          "likes": 0
-        },
-        {
-          "id": "yvibxVDy57U",
-          "title": "60‑Sec Pre‑Shift Check Saves Friday Night 86s #Shorts",
-          "published_at": "2026-12-17T03:38:31+00:00",
-          "views": 41,
+          "views": 44,
           "likes": 0
         },
         {
           "id": "I2npK3v2Os0",
           "title": "Jigger vs Free‑Pour: Slash Ticket Time & Pour Costs #Shorts",
           "published_at": "2026-12-24T03:30:28+00:00",
-          "views": 33,
+          "views": 36,
+          "likes": 0
+        },
+        {
+          "id": "Sjp_n7NdPSE",
+          "title": "Jigger Speed Beats Free‑Pour: Cut Ticket Time & Waste #Shorts",
+          "published_at": "2026-12-20T09:52:37+00:00",
+          "views": 31,
           "likes": 0
         },
         {
@@ -176,9 +176,9 @@
           "likes": 0
         },
         {
-          "id": "Sjp_n7NdPSE",
-          "title": "Jigger Speed Beats Free‑Pour: Cut Ticket Time & Waste #Shorts",
-          "published_at": "2026-12-20T09:52:37+00:00",
+          "id": "4ojCtJmuclM",
+          "title": "Train New Barbacks on Bottle Specs in 10 Min – Profit Hack #Shorts",
+          "published_at": "2026-12-24T11:08:58+00:00",
           "views": 28,
           "likes": 0
         },
@@ -190,54 +190,54 @@
           "likes": 0
         },
         {
-          "id": "4ojCtJmuclM",
-          "title": "Train New Barbacks on Bottle Specs in 10 Min – Profit Hack #Shorts",
-          "published_at": "2026-12-24T11:08:58+00:00",
-          "views": 23,
+          "id": "oRuEiaaKpsA",
+          "title": "Sunday Night Excel Errors? 2‑Minute Shift Fix Saves $140/Week #Shorts",
+          "published_at": "2026-12-23T21:03:12+00:00",
+          "views": 14,
           "likes": 0
         },
         {
-          "id": "ilx8KQvgdTw",
-          "title": "Slash Pour Waste by 30% with a QR‑Code Stock Sheet #Shorts",
-          "published_at": "2026-12-17T03:30:16+00:00",
-          "views": 23,
+          "id": "CrimNObEWhA",
+          "title": "The $380/Month Gin & Tequila Well Leak Exposed #Shorts",
+          "published_at": "2026-12-19T19:29:37+00:00",
+          "views": 13,
           "likes": 0
         }
       ],
       "weak_videos": [
         {
+          "id": "2xlsS0jk5N0",
+          "title": "Why a 15ml Free-Pour Drift Bleeds $142 Every Weekend #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "NGZyf7a8ZLI",
+          "title": "60‑Sec Pre‑Shift Par Check Stops Friday 86s Before Doors Open #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
           "id": "4ojCtJmuclM",
           "title": "Train New Barbacks on Bottle Specs in 10 Min – Profit Hack #Shorts",
           "published_at": "",
-          "views": 23,
+          "views": 28,
           "likes": 0
         },
         {
           "id": "I2npK3v2Os0",
           "title": "Jigger vs Free‑Pour: Slash Ticket Time & Pour Costs #Shorts",
           "published_at": "",
-          "views": 33,
+          "views": 36,
           "likes": 0
         },
         {
           "id": "oRuEiaaKpsA",
           "title": "Sunday Night Excel Errors? 2‑Minute Shift Fix Saves $140/Week #Shorts",
           "published_at": "",
-          "views": 0,
-          "likes": 0
-        },
-        {
-          "id": "KB0Ce7mcw1E",
-          "title": "5‑Sec Keg Tap Calibration Saves $120 Weekly #Shorts",
-          "published_at": "",
-          "views": 83,
-          "likes": 0
-        },
-        {
-          "id": "Sjp_n7NdPSE",
-          "title": "Jigger Speed Beats Free‑Pour: Cut Ticket Time & Waste #Shorts",
-          "published_at": "",
-          "views": 28,
+          "views": 14,
           "likes": 0
         }
       ],
@@ -251,9 +251,9 @@
       "channel_id": "UCZcRKiIJDu33JlY2_sBYWDA",
       "title": "ai gaming",
       "subscribers": 0,
-      "total_views": 3896,
-      "video_count_350d": 20,
-      "views_350d": 3896,
+      "total_views": 3958,
+      "video_count_350d": 21,
+      "views_350d": 3958,
       "videos": [
         {
           "id": "8j3-lnZB3vw",
@@ -273,14 +273,14 @@
           "id": "4QJnN5hV0sk",
           "title": "Fortnite Secret NPC Dialogue Unlocks Hidden Ending #Shorts",
           "published_at": "2026-12-20T05:57:58+00:00",
-          "views": 828,
+          "views": 829,
           "likes": 0
         },
         {
           "id": "UzHFSSTp_Uc",
           "title": "AI Anti‑Cheat Catches Mouse Micro‑Moves – Hidden Ban #Shorts",
           "published_at": "2026-12-19T17:30:28+00:00",
-          "views": 403,
+          "views": 405,
           "likes": 0
         },
         {
@@ -305,6 +305,13 @@
           "likes": 0
         },
         {
+          "id": "ITtV6FY_ZHI",
+          "title": "Minecraft Echo NPC Mirrors You, Unlocks Prism Biome #Shorts",
+          "published_at": "2026-12-25T13:53:11+00:00",
+          "views": 68,
+          "likes": 0
+        },
+        {
           "id": "c4EqF3_HEEQ",
           "title": "Elden Ring’s 24‑Hour Patch: The Secret Glitch They Erased #Shorts",
           "published_at": "2026-12-17T18:15:42+00:00",
@@ -312,21 +319,21 @@
           "likes": 0
         },
         {
-          "id": "SYVMUwQNpJs",
-          "title": "Audio Crashes = Speedrun Cheats? #Shorts",
-          "published_at": "2026-12-17T01:24:02+00:00",
-          "views": 16,
-          "likes": 0
-        },
-        {
           "id": "IGWLIexANrI",
           "title": "Apex Legends Secret NPC Grants Mythic Skin? #Shorts",
           "published_at": "2026-12-20T17:40:08+00:00",
-          "views": 14,
+          "views": 15,
           "likes": 0
         }
       ],
       "weak_videos": [
+        {
+          "id": "ITtV6FY_ZHI",
+          "title": "Minecraft Echo NPC Mirrors You, Unlocks Prism Biome #Shorts",
+          "published_at": "",
+          "views": 68,
+          "likes": 0
+        },
         {
           "id": "D6uH8KOTfLU",
           "title": "Valorant Hidden NPC Gives Unlimited Spike Plant #Shorts",
@@ -353,13 +360,6 @@
           "title": "Hidden Zelda Boss Only Appears When It Rains #Shorts",
           "published_at": "",
           "views": 0,
-          "likes": 0
-        },
-        {
-          "id": "IGWLIexANrI",
-          "title": "Apex Legends Secret NPC Grants Mythic Skin? #Shorts",
-          "published_at": "",
-          "views": 14,
           "likes": 0
         }
       ],
