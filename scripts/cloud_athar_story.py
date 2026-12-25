@@ -662,7 +662,7 @@ def make_story_subtitle_overlay(chapter, idx: int, out_png: Path):
 async def synth_clear_tts(text: str, speaker: str, out_mp3: Path):
     try:
         from studio_engine import try_studio_voice
-        _p = try_studio_voice(text, out_mp3, 'athar_story')
+        _p = try_studio_voice(text, out_mp3, 'athar_story') if os.environ.get('ATHAR_STORY_USE_GEMINI_TTS') == '1' else None
         if _p: return _p
     except Exception as _e: print('studio_voice fallback:', _e)
     try:

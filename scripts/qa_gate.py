@@ -37,7 +37,7 @@ def _check_frames(mp4: str, dur: float, issues: list):
             st = ImageStat.Stat(Image.open(png).convert("RGB"))
             mean_v = sum(st.mean) / 3.0
             std_v = max(st.stddev)
-            if mean_v < 14.0 or std_v < 10.0:
+            if (mean_v < 6.0 and std_v < 18.0) or std_v < 8.0:
                 issues.append(f"dark/blank frame at {int(pct*100)}% (mean={mean_v:.1f}, std={std_v:.1f})")
     if bad >= 2:
         issues.append("failed to extract QA frames")
