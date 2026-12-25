@@ -269,6 +269,7 @@ def build_clear_story(ep, published_list):
         "لكل فصل برومبت بصري إنجليزي فريد: لقطة قريبة سينمائية للشخصية في الحوار، أو لقطة واسعة جوية للسرد، مع no text. أعد JSON فقط. "
         + prompt_guidance("athar_story")
         + __import__("growth_intel").safe_growth_prompt("athar")
+        + "\n\nقواعد تحريرية إلزامية (أولوية قصوى):\n- اجعل الموضوع والسرد إنسانياً، تاريخياً، علمياً، أو استكشافياً بعيداً عن الدين والوعظ والجدل الديني تماماً (ركّز على الاختراعات، الهندسة، الفلك، العمارة، الطب، الأسفار، الفنون، وألغاز الحضارات القديمة).\n- اكتب بعربية فصحى معاصرة راقية، سلسة، وطبيعية جداً للأذن — بدون ترجمة حرفية أو عبارات مستهلكة أو حشو.\n- أضف تشكيلاً خفيفاً ودقيقاً على الكلمات الملتبسة فقط لضمان نطق سليم أثناء القراءة الصوتية.\n- في `visual_prompt`: صف المكان والحدث والأدوات والإضاءة بدقة بالإنجليزية بلقطات واسعة أو متوسطة، وتجنّب الوجوه القريبة أو الأيدي أو أي نص داخل الصورة.\n"
     )
     p1 = groq_chat([
         {"role": "system", "content": sys_msg},
@@ -505,6 +506,8 @@ def fetch_scene_image(prompt: str, idx: int, out_png: Path):
         print(f"Cloudflare Workers AI unavailable: {last_error}")
     else:
         url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/@cf/black-forest-labs/flux-1-schnell"
+        if "no deformed hands" not in full_prompt.lower():
+            full_prompt = full_prompt + ", painterly cinematic illustration, cohesive twilight amber and deep slate palette, wide atmospheric establishing composition, no close-up faces, no deformed hands, no text, no watermark"
         payload = json.dumps({"prompt": full_prompt, "steps": 4}).encode("utf-8")
         last_error = "Cloudflare Workers AI returned no usable image"
         for attempt in range(2):

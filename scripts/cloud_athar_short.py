@@ -229,6 +229,7 @@ def groq_short(topic: str, published_list: list):
         "ممنوع تماماً عبارات الذكاء الاصطناعي المستهلكة (دعونا نغوص، في خضم، في نهاية المطاف، تجدر الإشارة، رحلة عبر الزمن). أعد JSON فقط."
         + " " + prompt_guidance("athar_short")
         + " " + __import__("growth_intel").safe_growth_prompt("athar")
+        + "\n\nقواعد تحريرية إلزامية (أولوية قصوى):\n- اجعل الموضوع والسرد إنسانياً، تاريخياً، علمياً، أو استكشافياً بعيداً عن الدين والوعظ والجدل الديني تماماً (ركّز على الاختراعات، الهندسة، الفلك، العمارة، الطب، الأسفار، الفنون، وألغاز الحضارات القديمة).\n- اكتب بعربية فصحى معاصرة راقية، سلسة، وطبيعية جداً للأذن — بدون ترجمة حرفية أو عبارات مستهلكة أو حشو.\n- أضف تشكيلاً خفيفاً ودقيقاً على الكلمات الملتبسة فقط لضمان نطق سليم أثناء القراءة الصوتية.\n- في `visual_prompt`: صف المكان والحدث والأدوات والإضاءة بدقة بالإنجليزية بلقطات واسعة أو متوسطة، وتجنّب الوجوه القريبة أو الأيدي أو أي نص داخل الصورة.\n"
     )
     res = {}
     beats = []
@@ -458,7 +459,7 @@ def fetch_vertical_anime_scene(prompt: str, out_png: Path, seed_offset: int = 0)
     else:
         url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/@cf/black-forest-labs/flux-1-schnell"
         payload = json.dumps({
-            "prompt": anime_style,
+            "prompt": anime_style + ", painterly cinematic illustration, cohesive twilight amber and deep slate palette, wide atmospheric establishing composition, no close-up faces, no deformed hands, no text, no watermark",
             "steps": 4,
         }).encode("utf-8")
         last_error = "Cloudflare Workers AI returned no usable image"
@@ -609,7 +610,7 @@ async def synth_voice(text: str, speaker: str, out_mp3: Path):
     except ImportError as e:
         raise RuntimeError("edge-tts is unavailable; install the workflow dependency before generating voice audio") from e
     voices = {
-        "narrator": "ar-LB-RamiNeural",
+        "narrator": "ar-SA-HamedNeural",
         "hero": "ar-LB-RamiNeural",
         "sage": "ar-LB-RamiNeural",
         "female": "ar-LB-LaylaNeural",

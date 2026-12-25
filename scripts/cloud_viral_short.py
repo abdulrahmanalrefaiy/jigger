@@ -368,6 +368,8 @@ def fetch_bg_image(prompt_txt, idx):
         print(f"Cloudflare Workers AI unavailable: {last_error}")
     else:
         url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/@cf/black-forest-labs/flux-1-schnell"
+        if "no deformed hands" not in prompt.lower():
+            prompt = prompt + ", dramatic wide composition, crisp lighting, no deformed hands, no text, no watermark"
         payload = json.dumps({"prompt": prompt, "steps": 4}).encode("utf-8")
         last_error = "Cloudflare Workers AI returned no usable image"
         for attempt in range(2):
