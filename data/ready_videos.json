@@ -1,6 +1,19 @@
 {
-  "updated_at": "2026-12-25 19:11 UTC",
+  "updated_at": "2026-12-25 21:06 UTC",
   "videos": [
+    {
+      "id": "barmx_20261225_210634",
+      "channel": "barmx",
+      "title": "BarMX JIGGER Reel 2026-12-25",
+      "mp4_url": "",
+      "telegram_sent": false,
+      "qa": {
+        "size_mb": 54.68,
+        "frame_mean": 37.8,
+        "frame_std": 58.7
+      },
+      "created_at": "2026-12-25 21:06 UTC"
+    },
     {
       "id": "gaming_20261225_191130",
       "channel": "gaming",
