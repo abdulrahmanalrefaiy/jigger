@@ -377,6 +377,10 @@ def build_clear_story(ep, published_list):
         "athar_story", clean_spoken_arabic(p1.get("title", "")) or ep["title"],
         clean_spoken_arabic(p1.get("description", "")), ep["topic"], published_list,
     )
+    if chapters:
+        _cta = ' وإذا أحببت هذا الأسلوب من القصص العلمية والتاريخية، اشترك في قناة أثر وفعّل زر الإشعارات لتصلك الحلقة القادمة.'
+        if 'اشترك' not in (chapters[-1].get('text') or ''):
+            chapters[-1]['text'] = (chapters[-1].get('text') or '').rstrip() + _cta
     return final_title, final_description, chapters
 
 
@@ -833,7 +837,7 @@ async def build_chapters_media(chapters):
         af = (
             "[2:a]aformat=sample_rates=48000:channel_layouts=stereo,asplit=2[voice0][key];"
             "[voice0]apad=pad_dur=0.35,highpass=f=70,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[v];"
-            "[3:a]aformat=sample_rates=48000:channel_layouts=stereo,lowpass=f=6500,volume=0.18[m0];"
+            "[3:a]aformat=sample_rates=48000:channel_layouts=stereo,lowpass=f=5200,volume=0.14[m0];"
             "[m0][key]sidechaincompress=threshold=0.03:ratio=3.5:attack=40:release=900:makeup=1.0[m];"
             "[4:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=0.22[sfx];"
             "[v][m][sfx]amix=inputs=3:duration=first:normalize=0[a]"
@@ -854,7 +858,7 @@ async def build_chapters_media(chapters):
 
     outro_png = chapter_png_cache.get(max(chapter_png_cache.keys()), WORK / "chapter_scene_0.png")
     outro_mp4 = WORK / "seg_outro.mp4"
-    outro_dur = 120.0
+    outro_dur = 12.0
     outro_frames = int(outro_dur * FPS) + 2
     timestamps.append(f"{fmt_ts(cur_t)} موسيقى هادئة للنوم العميق")
     outro_vf = (
@@ -862,7 +866,7 @@ async def build_chapters_media(chapters):
         f"zoompan=z='min(zoom+0.00012,1.06)':d={outro_frames}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s={W}x{H}:fps={FPS},"
         f"setsar=1,unsharp=3:3:0.30,fade=t=in:st=0:d=1.2,fade=t=out:st=110:d=10"
     )
-    outro_af = "aformat=sample_rates=44100:channel_layouts=stereo,lowpass=f=2200,volume=0.32,afade=t=out:st=108:d=12"
+    outro_af = "aformat=sample_rates=44100:channel_layouts=stereo,lowpass=f=2200,volume=0.32,afade=t=out:st=8:d=4"
     subprocess.run([
         "ffmpeg", "-y", "-loop", "1", "-i", str(outro_png),
         "-stream_loop", "-1", "-i", str(music),

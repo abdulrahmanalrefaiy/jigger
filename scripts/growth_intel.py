@@ -112,7 +112,7 @@ def build_growth_context(channel: str) -> str:
             "قواعد كسر الملل: ممنوع تماماً المقدمات البطيئة مثل (أهلاً بكم، في هذا الفيديو، في حكاية، كان يا ما كان). "
             "ابدأ مباشرة بأقوى لحظة أو معلومة خلال أول ثانيتين. نوّع طول الجمل (جملة قصيرة حادة كل 5-7 ثوانٍ). "
             "أنهِ الشورت بجملة تعود بذكاء للفكرة الافتتاحية (Loop). "
-            "حافظ على السرد إنسانياً وعلمياً وتاريخياً بعيداً عن الدين والوعظ."
+            "حافظ على السرد إنسانياً وعلمياً وتاريخياً بعيداً عن الدين والوعظ. قدّم تفاصيل ملموسة (أماكن، آليات عمل، أسباب ونتائج واضحة) بلا تعميمات فارغة. ممنوع اختراع اقتباسات أو أرقام أو تواريخ غير مؤكدة؛ عند عدم اليقين استخدم صياغة دقيقة مثل (تُشير الروايات / غالباً)."
         )
         if recent:
             parts.append("عناوين نُشرت مؤخراً (تجنّب تكرار نفس الموضوع أو نفس الافتتاحية): " + " | ".join(recent))
@@ -123,7 +123,7 @@ def build_growth_context(channel: str) -> str:
             "ANTI-BOREDOM RETENTION RULES: NEVER open with slow/generic intros ('Hey guys', 'Did you know', 'Welcome back', 'Today we look at'). "
             "Hook in the first 1.8 seconds with a concrete number, tension, or surprise. "
             "Add a pattern interrupt every 5-7 seconds (short punchy sentence, unexpected stat, or sharp contrast). "
-            "For Shorts, craft the final line so it loops naturally back into line 1."
+            "For Shorts, craft the final line so it loops naturally back into line 1. DEPTH & ANTI-HALLUCINATION: include concrete steps, mechanisms, or real-world examples — zero vague filler. Never invent fake quotes, statistics, or dates; qualify uncertain details accurately."
         )
         if recent:
             parts.append("RECENTLY PUBLISHED (do NOT clone their angle, hook, or phrasing): " + " | ".join(recent))

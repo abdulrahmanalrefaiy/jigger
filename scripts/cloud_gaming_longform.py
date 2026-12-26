@@ -235,6 +235,8 @@ def main():
     except Exception as _sc:
         print("[gaming_longform] critic warn:", _sc)
     segs, chapter_ts, cursor = [], [], 0.0
+    if ep.get("chapters") and "subscribe" not in (ep["chapters"][-1].get("text") or "").lower():
+        ep["chapters"][-1]["text"] = (ep["chapters"][-1].get("text") or "").rstrip() + " If you want more deep-dive gaming breakdowns like this, hit subscribe and turn on the notification bell so you never miss the next episode."
     for i, ch in enumerate(ep["chapters"]):
         img_p, aud_p, seg_p = WORK / f"ch_{i}.png", WORK / f"ch_{i}.mp3", WORK / f"ch_{i}.mp4"
         fetch_scene_image(ch["visual_prompt"], img_p)
