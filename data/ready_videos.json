@@ -1,6 +1,19 @@
 {
-  "updated_at": "2026-12-26 07:21 UTC",
+  "updated_at": "2026-12-26 15:41 UTC",
   "videos": [
+    {
+      "id": "athar_20261226_154116",
+      "channel": "athar",
+      "title": "Athar Daily Short 2026-12-26",
+      "mp4_url": "https://gwhwevsjfrqewvoeaquz.supabase.co/storage/v1/object/public/videos/athar/20261226_154116.mp4",
+      "telegram_sent": false,
+      "qa": {
+        "size_mb": 49.68,
+        "frame_mean": 44.8,
+        "frame_std": 75.4
+      },
+      "created_at": "2026-12-26 15:41 UTC"
+    },
     {
       "id": "gaming_20261226_072123",
       "channel": "gaming",
