@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/kai-manifest.json" />
+  <title>Kai 9000 — المدير الشخصي</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface2: #1e293b;
+      --border: rgba(255,255,255,0.09);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --amber: #f59e0b;
+      --amber-soft: rgba(245,158,11,0.14);
+      --teal: #0f766e;
+      --teal-bright: #14b8a6;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Cairo", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
+      line-height: 1.55;
+    }
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(11,17,32,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .orb {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fbbf24, #d97706 55%, #0f766e);
+      box-shadow: 0 0 18px rgba(245,158,11,0.35);
+      flex-shrink: 0;
+    }
+    .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: 0.2px; }
+    .brand span { display: block; font-size: 11px; color: var(--muted); }
+    .status-pill {
+      font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--muted); cursor: pointer;
+    }
+    .status-pill.online { color: var(--teal-bright); border-color: rgba(20,184,166,0.4); }
+    main { max-width: 720px; margin: 0 auto; padding: 14px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .hats {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .hats::-webkit-scrollbar { display: none; }
+    .hat-btn {
+      flex-shrink: 0; border: 1px solid var(--border); background: var(--surface);
+      color: var(--muted); border-radius: 999px; padding: 7px 12px; font-size: 12px;
+      font-weight: 700; cursor: pointer;
+    }
+    .hat-btn.active { background: var(--amber-soft); color: var(--amber); border-color: rgba(245,158,11,0.5); }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; margin-bottom: 12px;
+    }
+    .card h2 { font-size: 14px; font-weight: 800; margin-bottom: 8px; color: var(--amber); }
+    .card p.sub { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .chat-box {
+      display: flex; flex-direction: column; gap: 10px;
+      max-height: 44vh; overflow-y: auto; padding: 4px 2px 10px;
+    }
+    .msg {
+      padding: 11px 13px; border-radius: 14px; font-size: 14px; max-width: 92%;
+      white-space: pre-wrap; word-wrap: break-word;
+    }
+    .msg.kai { background: var(--surface2); border: 1px solid var(--border); align-self: flex-start; }
+    .msg.user { background: var(--teal); color: #fff; align-self: flex-end; }
+    .msg-actions { display: flex; gap: 8px; margin-top: 8px; }
+    .mini-btn {
+      font-size: 11px; padding: 4px 9px; border-radius: 8px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05); color: var(--text); cursor: pointer;
+    }
+    .composer { display: flex; gap: 8px; align-items: flex-end; margin-top: 10px; }
+    textarea, input, select {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+      font-family: inherit; font-size: 14px;
+    }
+    .btn {
+      background: var(--amber); color: #0b1120; border: none; border-radius: 12px;
+      padding: 10px 14px; font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+    .btn.secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+    .btn.teal { background: var(--teal); color: #fff; }
+    .btn.danger { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+    .icon-btn {
+      width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface2); color: var(--text); font-size: 18px; flex-shrink: 0; cursor: pointer;
+    }
+    .icon-btn.listening { border-color: var(--danger); background: rgba(239,68,68,0.2); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .wf-card {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .wf-card strong { font-size: 13px; }
+    .wf-card small { font-size: 11px; color: var(--muted); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .between { justify-content: space-between; }
+    pre.code {
+      background: #060a14; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; font-size: 11.5px; color: #cbd5e1; overflow-x: auto;
+      direction: ltr; text-align: left; white-space: pre-wrap; margin-top: 8px;
+    }
+    .list-item {
+      border-top: 1px solid var(--border); padding: 10px 0;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .list-item:first-child { border-top: none; padding-top: 2px; }
+    nav.bottom {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: rgba(11,17,32,0.96); backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px calc(8px + env(safe-area-inset-bottom));
+    }
+    nav.bottom button {
+      background: none; border: none; color: var(--muted); font-size: 10.5px;
+      font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      padding: 6px 2px; cursor: pointer;
+    }
+    nav.bottom button.active { color: var(--amber); }
+    nav.bottom button .ico { font-size: 17px; }
+    .toast {
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
+      background: #0f766e; color: #fff; padding: 8px 14px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; z-index: 100; display: none;
+    }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 90;
+      display: none; align-items: center; justify-content: center; padding: 18px;
+    }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 18px; width: 100%; max-width: 420px;
+    }
+    .badge {
+      display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 8px;
+      border-radius: 999px; background: var(--amber-soft); color: var(--amber);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="orb"></div>
+      <div>
+        <h1>Kai 9000</h1>
+        <span id="hat-label">المدير التنفيذي • وضع الجاهزية</span>
+      </div>
+    </div>
+    <button id="auth-pill" class="status-pill" onclick="openAuthModal()">تسجيل الدخول</button>
+  </header>
+
+  <div id="toast" class="toast"></div>
+
+  <main>
+    <!-- TAB 1: CHAT & VOICE -->
+    <section id="tab-chat" class="tab-panel active">
+      <div class="hats" id="hat-bar">
+        <button class="hat-btn active" data-hat="ceo">المدير التنفيذي</button>
+        <button class="hat-btn" data-hat="youtube">خبير يوتيوب</button>
+        <button class="hat-btn" data-hat="sales">المسوّق والبيع</button>
+        <button class="hat-btn" data-hat="cfo">المحلل المالي</button>
+        <button class="hat-btn" data-hat="builder">المطوّر والأدوات</button>
+      </div>
+
+      <div class="card">
+        <div class="chat-box" id="chat-box"></div>
+        <div class="composer">
+          <button id="mic-btn" class="icon-btn" title="تحدّث بالصوت" onclick="toggleVoice()">🎙️</button>
+          <textarea id="chat-input" rows="2" placeholder="احكي أو اكتب لكاي... مثلاً: خطة لبيع BarMX اليوم أو فحص قنوات اليوتيوب"></textarea>
+          <button class="btn" onclick="sendChat()">إرسال</button>
+        </div>
+        <div class="row between" style="margin-top:8px;">
+          <label style="font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px;">
+            <input type="checkbox" id="auto-speak" style="width:auto;" checked /> ردّ صوتي تلقائي
+          </label>
+          <button class="mini-btn" onclick="runBrief()">ملخّص الحالة الآن</button>
+        </div>
+      </div>
+
+      <div class="card" id="decisions-card">
+        <div class="row between">
+          <h2>صندوق القرارات (بانتظار موافقتك)</h2>
+          <button class="mini-btn" onclick="refreshBrain()">تحديث</button>
+        </div>
+        <div id="decisions-list"><p class="sub">سجّل دخولك لجلب القرارات الحية من Supabase.</p></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: YOUTUBE & AUTOMATION -->
+    <section id="tab-yt" class="tab-panel">
+      <div class="card">
+        <h2>تحكّم مباشر بقنوات اليوتيوب (6 مسارات)</h2>
+        <p class="sub">كل تشغيل بيطلب تأكيدك قبل الإرسال إلى GitHub Actions.</p>
+        <div class="grid-2" id="wf-grid"></div>
+      </div>
+      <div class="card">
+        <h2>معيار الجودة الموحّد (Checklist)</h2>
+        <div class="list-item"><small>✅ الفيديو: <strong>CRF 17 / preset medium / 192k / loudnorm</strong></small></div>
+        <div class="list-item"><small>✅ أثر: صوت <strong>ar-EG-ShakirNeural</strong> + موسيقى <strong>athar_signature</strong> (FluidSynth + 8 مودات)</small></div>
+        <div class="list-item"><small>✅ العناوين: أقل من 40 حرف للموبايل + هوك مصغّرة ≤ 4 كلمات</small></div>
+        <div class="list-item"><small>✅ منع التكرار: dedup JSONs + 6 سلاسل أسبوعية متغيرة</small></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SALES, BARMX & EMAIL -->
+    <section id="tab-sales" class="tab-panel">
+      <div class="card">
+        <h2>حاسبة الصفقة و ROI (Zero-Capital)</h2>
+        <div class="grid-2">
+          <div><label class="sub">سعر العرض ($)</label><input id="roi-price" type="number" value="49" oninput="calcRoi()" /></div>
+          <div><label class="sub">عدد العملاء</label><input id="roi-qty" type="number" value="10" oninput="calcRoi()" /></div>
+          <div><label class="sub">ساعات الشغل</label><input id="roi-hrs" type="number" value="4" oninput="calcRoi()" /></div>
+          <div><label class="sub">تكلفة إعلانات ($)</label><input id="roi-cost" type="number" value="0" oninput="calcRoi()" /></div>
+        </div>
+        <div id="roi-out" style="margin-top:10px;font-size:13px;color:var(--teal-bright);font-weight:700;"></div>
+      </div>
+
+      <div class="card">
+        <h2>مولّد رسالة بيع / إيميل / إغلاق صفقة</h2>
+        <select id="pitch-type" onchange="genPitch()" style="margin-bottom:8px;">
+          <option value="barmx_en">عرض BarMX لمطعم/كافيه (EN)</option>
+          <option value="barmx_close">إغلاق صفقة بعد اهتمام عميل (EN)</option>
+          <option value="getly_ar">عرض منتج رقمي على Getly (AR)</option>
+        </select>
+        <input id="pitch-client" placeholder="اسم المطعم أو العميل (اختياري)" oninput="genPitch()" />
+        <pre class="code" id="pitch-out"></pre>
+        <div class="row" style="margin-top:8px;">
+          <button class="btn teal" onclick="copyText('pitch-out')">نسخ الرسالة</button>
+          <button class="btn secondary" onclick="speakText(document.getElementById('pitch-out').textContent)">اسمعها</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: MEMORY & RULES -->
+    <section id="tab-mem" class="tab-panel">
+      <div class="card">
+        <h2>علّم كاي قاعدة جديدة (تتحفظ للأبد)</h2>
+        <textarea id="rule-text" rows="2" placeholder="مثلاً: دايماً ركّز على الحلول المجانية قبل المدفوعة..."></textarea>
+        <button class="btn" style="margin-top:8px;width:100%;" onclick="addRule()">حفظ القاعدة في عقل كاي</button>
+      </div>
+      <div class="card">
+        <div class="row between">
+          <h2>القواعد والمعرفة المحفوظة</h2>
+          <button class="mini-btn" onclick="refreshBrain()">تحديث</button>
+        </div>
+        <div id="rules-list"><p class="sub">سجّل دخولك لعرض قواعد كاي الحية.</p></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: LAB (BLENDER / FFMPEG / PROJECT A-Z / TERMUX) -->
+    <section id="tab-lab" class="tab-panel">
+      <div class="card">
+        <h2>بناء مشروع من الألف للياء + أدوات مجانية</h2>
+        <select id="lab-tool" onchange="genLab()" style="margin-bottom:8px;">
+          <option value="blender">Blender Python (.py) — مشهد استوديو 3D</option>
+          <option value="ffmpeg_hq">FFmpeg — ترقية جودة فيديو + Loudnorm + Fade</option>
+          <option value="project_az">قالب خطة مشروع 7 أيام (Zero-Capital)</option>
+          <option value="termux_snap">أمر فحص Termux آمن (بدون أسرار)</option>
+        </select>
+        <input id="lab-arg" placeholder="اسم المشروع أو الملف (اختياري)" oninput="genLab()" />
+        <pre class="code" id="lab-out"></pre>
+        <div class="row" style="margin-top:8px;">
+          <button class="btn" onclick="copyText('lab-out')">نسخ الكود</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>السجل الحي للنظام</h2>
+        <div id="ledger-list"><p class="sub">اضغط تحديث بعد تسجيل الدخول لجلب السجل.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom">
+    <button class="active" data-tab="tab-chat"><span class="ico">🧠</span>كاي</button>
+    <button data-tab="tab-yt"><span class="ico">🎬</span>يوتيوب</button>
+    <button data-tab="tab-sales"><span class="ico">💰</span>البيع</button>
+    <button data-tab="tab-mem"><span class="ico">📚</span>الذاكرة</button>
+    <button data-tab="tab-lab"><span class="ico">🛠️</span>المختبر</button>
+  </nav>
+
+  <!-- AUTH MODAL (JWT ONLY — NO GITHUB PAT / NO SECRETS IN LOCALSTORAGE) -->
+  <div id="auth-modal" class="modal-bg">
+    <div class="modal">
+      <h2 style="color:var(--amber);margin-bottom:8px;">ربط كاي بعقلك السحابي</h2>
+      <p class="sub" style="color:var(--muted);font-size:12px;margin-bottom:10px;">
+        الرابط الرسمي: <code>gwhwevsjfrqewvoeaquz.supabase.co</code><br/>
+        سجّل دخول بحساب Google المعتمد للتحكم المباشر بـ <code>command-center</code>.
+      </p>
+      <div class="row" style="flex-direction:column;gap:8px;align-items:stretch;">
+        <button class="btn" onclick="googleSignIn()">دخول آمن عبر Google OAuth</button>
+        <button class="btn secondary" onclick="closeAuthModal()">المتابعة بوضع الأدوات المحلية</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://gwhwevsjfrqewvoeaquz.supabase.co";
+    const CC_URL = SUPABASE_URL + "/functions/v1/command-center";
+    let sessionToken = sessionStorage.getItem("kai_jwt") || "";
+    let currentHat = "ceo";
+    let brainState = null;
+
+    const HATS = {
+      ceo: { label: "المدير التنفيذي", intro: "أنا كاي، مديرك الشخصي. بعطيك أولوية وحدة واضحة بتجيب أثر ودخل بأقل وقت." },
+      youtube: { label: "خبير يوتيوب", intro: "وضع استوديو اليوتيوب شغّال: بنراقب المسارات الستة، جودة CRF 17، وموسيقى أثر السينمائية." },
+      sales: { label: "المسوّق وإغلاق الصفقات", intro: "وضع المبيع شغّال: جاهز أصيغ لك عرض بيع، رد على اعتراض عميل، أو إغلاق صفقة لـ BarMX أو Getly." },
+      cfo: { label: "المحلل المالي", intro: "وضع Zero-Capital: قبل أي فكرة بنقيس الوقت، التكلفة (0$)، وأسرع طريق لأول دولار." },
+      builder: { label: "المطوّر والأدوات", intro: "وضع الهندسة: بجهزلك أوامر Termux مختبرة، سكريبتات Blender، وقوالب FFmpeg." },
+    };
+
+    const WORKFLOWS = [
+      { id: "athar-daily-story.yml", title: "أثر — قصة يومية طويلة", desc: "سرد وثائقي علمي + موسيقى athar_signature" },
+      { id: "athar-shorts.yml", title: "أثر — شورتس (3× يومياً)", desc: "مواضيع غموض واكتشاف مع فيد ناعم" },
+      { id: "barmx-jigger-reels.yml", title: "BarMX — ريلز ضيافة (2×)", desc: "مشاهد Pixabay متطابقة مع السكربت" },
+      { id: "latte-art-shorts.yml", title: "BarMX — لاتي آرت (2×)", desc: "بلا وجوه + بيانو Nocturne واقعي" },
+      { id: "viral-gaming-shorts.yml", title: "Gaming — شورتس يومي", desc: "محتوى غيمينغ سريع ومحسّن للموبايل" },
+      { id: "gaming-longform.yml", title: "Gaming — فيديو طويل", desc: "كل يومين بسلسلة أسبوعية متجددة" },
+    ];
+
+    function toast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg; t.style.display = "block";
+      setTimeout(() => t.style.display = "none", 2600);
+    }
+
+    function openAuthModal() { document.getElementById("auth-modal").style.display = "flex"; }
+    function closeAuthModal() { document.getElementById("auth-modal").style.display = "none"; }
+
+    function googleSignIn() {
+      const redirect = encodeURIComponent(window.location.origin + window.location.pathname);
+      window.location.href = `${SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${redirect}`;
+    }
+
+    function captureOAuthHash() {
+      if (window.location.hash.includes("access_token=")) {
+        const params = new URLSearchParams(window.location.hash.slice(1));
+        const tok = params.get("access_token");
+        if (tok) {
+          sessionToken = tok;
+          sessionStorage.setItem("kai_jwt", tok);
+          history.replaceState(null, "", window.location.pathname);
+          toast("تم تسجيل الدخول بنجاح");
+        }
+      }
+      const pill = document.getElementById("auth-pill");
+      if (sessionToken) { pill.textContent = "متصل ✅"; pill.classList.add("online"); }
+    }
+
+    async function callCC(payload) {
+      if (!sessionToken) { openAuthModal(); throw new Error("يرجى تسجيل الدخول أولاً"); }
+      const res = await fetch(CC_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + sessionToken,
+        },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    }
+
+    function addMsg(role, text) {
+      const box = document.getElementById("chat-box");
+      const el = document.createElement("div");
+      el.className = "msg " + role;
+      el.textContent = text;
+      if (role === "kai") {
+        const act = document.createElement("div");
+        act.className = "msg-actions";
+        const spk = document.createElement("button");
+        spk.className = "mini-btn"; spk.textContent = "🔊 اسمع";
+        spk.onclick = () => speakText(text);
+        const cp = document.createElement("button");
+        cp.className = "mini-btn"; cp.textContent = "📋 نسخ";
+        cp.onclick = () => { navigator.clipboard.writeText(text); toast("تم النسخ"); };
+        act.append(spk, cp);
+        el.appendChild(act);
+      }
+      box.appendChild(el);
+      box.scrollTop = box.scrollHeight;
+      if (role === "kai" && document.getElementById("auto-speak").checked) speakText(text);
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const clean = (text || "").replace(/[*_`#]/g, "").slice(0, 600);
+      const u = new SpeechSynthesisUtterance(clean);
+      const voices = window.speechSynthesis.getVoices();
+      const ar = voices.find(v => /ar-(LB|EG|SA)/i.test(v.lang)) || voices.find(v => v.lang.startsWith("ar"));
+      if (ar) u.voice = ar;
+      u.lang = ar ? ar.lang : "ar-SA";
+      u.rate = 0.96; u.pitch = 1.0;
+      window.speechSynthesis.speak(u);
+    }
+
+    let recog = null;
+    function toggleVoice() {
+      const btn = document.getElementById("mic-btn");
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { toast("المتصفح لا يدعم الإدخال الصوتي"); return; }
+      if (recog) { recog.stop(); recog = null; btn.classList.remove("listening"); return; }
+      recog = new SR();
+      recog.lang = "ar-LB";
+      recog.interimResults = false;
+      btn.classList.add("listening");
+      recog.onresult = (e) => {
+        const t = e.results[0][0].transcript;
+        document.getElementById("chat-input").value = t;
+        btn.classList.remove("listening");
+        recog = null;
+        sendChat();
+      };
+      recog.onerror = () => { btn.classList.remove("listening"); recog = null; };
+      recog.onend = () => { btn.classList.remove("listening"); recog = null; };
+      recog.start();
+    }
+
+    async function sendChat() {
+      const inp = document.getElementById("chat-input");
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = "";
+      addMsg("user", text);
+
+      if (sessionToken) {
+        try {
+          const r = await fetch(SUPABASE_URL + "/functions/v1/ai-advisor", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + sessionToken },
+            body: JSON.stringify({ message: `[MODE:${currentHat}] ${text}` }),
+          });
+          if (r.ok) {
+            const d = await r.json();
+            const reply = d.reply || d.message || d.response || JSON.stringify(d).slice(0, 400);
+            addMsg("kai", reply);
+            return;
+          }
+        } catch (_) {}
+      }
+      addMsg("kai", `[${HATS[currentHat].label}] استلمت طلبك: "${text}".\nلتفعيل الرد الحي من السيرفر اضغط "تسجيل الدخول" فوق. حالياً تقدر تستخدم تابات اليوتيوب، البيع، والمختبر فوراً!`);
+    }
+
+    async function runBrief() {
+      if (!sessionToken) { openAuthModal(); return; }
+      try {
+        const data = await callCC({ action: "get_brain_state" });
+        brainState = data;
+        const dq = (data.decisions || data.decision_queue || []).length;
+        const rl = (data.rules || []).length;
+        addMsg("kai", `تقرير سريع: عندك ${dq} قرار بانتظار موافقتك و${rl} قاعدة محفوظة في عقلي. شيك على صندوق القرارات بالأسفل.`);
+        renderBrain(data);
+      } catch (e) {
+        toast("تعذّر جلب الحالة: " + e.message);
+      }
+    }
+
+    async function refreshBrain() {
+      try {
+        const data = await callCC({ action: "get_brain_state" });
+        brainState = data;
+        renderBrain(data);
+        toast("تم التحديث");
+      } catch (e) {
+        toast("خطأ بالتحديث: " + e.message);
+      }
+    }
+
+    function renderBrain(data) {
+      const decEl = document.getElementById("decisions-list");
+      const decisions = data.decisions || data.decision_queue || [];
+      decEl.innerHTML = decisions.length ? "" : '<p class="sub">ما في قرارات معلّقة حالياً ✅</p>';
+      decisions.slice(0, 10).forEach(d => {
+        const item = document.createElement("div");
+        item.className = "list-item";
+        item.innerHTML = `<strong>${d.title || d.action || "قرار"}</strong><small style="color:var(--muted)">${d.rationale || d.description || ""}</small>`;
+        const row = document.createElement("div"); row.className = "row";
+        const ok = document.createElement("button"); ok.className = "btn teal"; ok.textContent = "موافق ✅";
+        ok.onclick = () => resolveDec(d.id, "approved");
+        const no = document.createElement("button"); no.className = "btn danger"; no.textContent = "رفض";
+        no.onclick = () => resolveDec(d.id, "rejected");
+        row.append(ok, no); item.appendChild(row); decEl.appendChild(item);
+      });
+
+      const rulesEl = document.getElementById("rules-list");
+      const rules = data.rules || [];
+      rulesEl.innerHTML = rules.length ? "" : '<p class="sub">لا توجد قواعد محفوظة بعد.</p>';
+      rules.forEach(r => {
+        const item = document.createElement("div");
+        item.className = "list-item";
+        item.innerHTML = `<strong>${r.rule_text || r.content || r.title || ""}</strong><small style="color:var(--muted)">${r.enabled === false ? "معطّلة" : "مفعّلة ✅"}</small>`;
+        rulesEl.appendChild(item);
+      });
+
+      const ledEl = document.getElementById("ledger-list");
+      const ledger = data.ledger || data.production_ledger || [];
+      ledEl.innerHTML = ledger.length ? "" : '<p class="sub">السجل فارغ حالياً.</p>';
+      ledger.slice(0, 8).forEach(x => {
+        const item = document.createElement("div");
+        item.className = "list-item";
+        item.innerHTML = `<span class="badge">${x.channel || x.status || "run"}</span> <small>${x.title || x.summary || JSON.stringify(x).slice(0, 90)}</small>`;
+        ledEl.appendChild(item);
+      });
+    }
+
+    async function resolveDec(id, decision) {
+      try {
+        await callCC({ action: "resolve_decision", id, decision });
+        toast(decision === "approved" ? "تم الاعتماد ✅" : "تم الرفض");
+        refreshBrain();
+      } catch (e) { toast("خطأ: " + e.message); }
+    }
+
+    async function addRule() {
+      const txt = document.getElementById("rule-text").value.trim();
+      if (!txt) return;
+      try {
+        await callCC({ action: "save_rule", rule_text: txt, enabled: true });
+        document.getElementById("rule-text").value = "";
+        toast("انحفظت القاعدة ✅");
+        refreshBrain();
+      } catch (e) { toast("خطأ: " + e.message); }
+    }
+
+    async function dispatchWf(wfId, title) {
+      if (!confirm(`متأكد بدك تشغّل "${title}" الآن؟`)) return;
+      try {
+        await callCC({ action: "dispatch_workflow", workflow: wfId });
+        toast(`انبعت أمر تشغيل ${title} ✅`);
+      } catch (e) { toast("خطأ بالتشغيل: " + e.message); }
+    }
+
+    function renderWorkflows() {
+      const grid = document.getElementById("wf-grid");
+      grid.innerHTML = "";
+      WORKFLOWS.forEach(w => {
+        const c = document.createElement("div"); c.className = "wf-card";
+        c.innerHTML = `<strong>${w.title}</strong><small>${w.desc}</small>`;
+        const b = document.createElement("button"); b.className = "btn"; b.style.marginTop = "4px";
+        b.textContent = "تشغيل الآن";
+        b.onclick = () => dispatchWf(w.id, w.title);
+        c.appendChild(b); grid.appendChild(c);
+      });
+    }
+
+    function calcRoi() {
+      const p = Number(document.getElementById("roi-price").value || 0);
+      const q = Number(document.getElementById("roi-qty").value || 0);
+      const h = Math.max(0.5, Number(document.getElementById("roi-hrs").value || 1));
+      const c = Number(document.getElementById("roi-cost").value || 0);
+      const net = p * q - c;
+      const perHr = net / h;
+      document.getElementById("roi-out").textContent = `الصافي: $${net.toFixed(2)} • العائد بالساعة: $${perHr.toFixed(2)}/س`;
+    }
+
+    function genPitch() {
+      const t = document.getElementById("pitch-type").value;
+      const name = (document.getElementById("pitch-client").value || "your team").trim();
+      const map = {
+        barmx_en: `Hi ${name},\n\nWe built BarMX to help restaurants, cafes & bars track inventory, cut pour/prep waste, and cost every dish in minutes — no messy spreadsheets.\n\nYou can test our free Food Cost Calculator & 10 international menus here: https://barmx.com/menus\n\nWould a quick 5-minute walkthrough this week be useful?\nBest,\nAbed — BarMX`,
+        barmx_close: `Hi ${name},\n\nGlad you liked what BarMX offers. We can get your team live today with your menu items and cost sheets imported cleanly.\n\nShould we start with your top 20 dishes/drinks first so you see immediate savings this week?\nBest,\nAbed`,
+        getly_ar: `مرحباً ${name}،\nجهّزتلك حزمة عملية جاهزة للتطبيق مباشرة على مطعمك/مقهى لتنظيم التكاليف والجرد بأقل مجهود.\nبتقدر تطّلع عليها من متجر Zero Capital وإذا بتحب بساعدك تخصصها لاحتياجك خلال 10 دقائق.`,
+      };
+      document.getElementById("pitch-out").textContent = map[t];
+    }
+
+    function genLab() {
+      const t = document.getElementById("lab-tool").value;
+      const a = (document.getElementById("lab-arg").value || "my_project").trim();
+      const map = {
+        blender: `# Run: blender --background --python ${a}.py\nimport bpy\nbpy.ops.wm.read_factory_settings(use_empty=True)\nbpy.ops.mesh.primitive_cylinder_add(radius=1, depth=2, location=(0,0,1))\nobj = bpy.context.active_object\nobj.name = "${a}_hero"\nmat = bpy.data.materials.new("AmberStudio")\nmat.use_nodes = True\nbsdf = mat.node_tree.nodes["Principled BSDF"]\nbsdf.inputs["Base Color"].default_value = (0.96, 0.62, 0.04, 1)\nbsdf.inputs["Metallic"].default_value = 0.7\nobj.data.materials.append(mat)\nbpy.ops.object.light_add(type="AREA", location=(4,-4,5))\nbpy.ops.object.camera_add(location=(5,-5,3.2), rotation=(1.15,0,0.78))\nbpy.context.scene.camera = bpy.context.active_object\nbpy.context.scene.render.filepath = "//${a}.png"\nbpy.ops.render.render(write_still=True)`,
+        ffmpeg_hq: `ffmpeg -y -i input.mp4 -vf "fade=t=in:st=0:d=0.25" -c:v libx264 -preset medium -crf 17 -pix_fmt yuv420p -af "loudnorm=I=-16:TP=-1.5:LRA=11" -c:a aac -b:a 192k ${a}_hq.mp4`,
+        project_az: `# مشروع: ${a} (Zero-Capital • 7 أيام)\n- اليوم 1: تحديد العميل + أول عرض مجاني جذاب\n- اليوم 2: بناء النسخة الأولى (MVP) على Cloudflare Pages ($0)\n- اليوم 3: ربط WhatsApp / Lead capture / صفحة دفع\n- اليوم 4: 3 فيديوهات/منشورات تسويقية بخطاف <40 حرف\n- اليوم 5: التواصل المباشر مع 15 عميل مستهدف\n- اليوم 6: معالجة الاعتراضات وإغلاق أول بيعة\n- اليوم 7: مراجعة الأرقام وتكرار القناة الأنجح فقط`,
+        termux_snap: `cd ~/jigger && git status -sb && git log --oneline -n 6 && ls -1 scripts/*.py .github/workflows/*.yml`,
+      };
+      document.getElementById("lab-out").textContent = map[t];
+    }
+
+    function copyText(id) {
+      const txt = document.getElementById(id).textContent;
+      navigator.clipboard.writeText(txt).then(() => toast("تم النسخ ✅"));
+    }
+
+    // Wire tabs & hats
+    document.querySelectorAll("nav.bottom button").forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll("nav.bottom button").forEach(x => x.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        document.getElementById(b.dataset.tab).classList.add("active");
+      };
+    });
+    document.querySelectorAll(".hat-btn").forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll(".hat-btn").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        currentHat = b.dataset.hat;
+        document.getElementById("hat-label").textContent = HATS[currentHat].label + " • وضع الجاهزية";
+        addMsg("kai", HATS[currentHat].intro);
+      };
+    });
+
+    captureOAuthHash();
+    renderWorkflows();
+    calcRoi();
+    genPitch();
+    genLab();
+    addMsg("kai", HATS.ceo.intro + "\nاضغط المايك 🎙️ لتحكي معي مباشرة، أو بدّل القبعة من فوق.");
+  </script>
+</body>
+</html>
