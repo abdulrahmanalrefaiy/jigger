@@ -610,7 +610,7 @@ async def synth_voice(text: str, speaker: str, out_mp3: Path):
     except ImportError as e:
         raise RuntimeError("edge-tts is unavailable; install the workflow dependency before generating voice audio") from e
     voices = {
-        "narrator": "ar-SA-HamedNeural",
+        "narrator": "ar-EG-ShakirNeural",
         "hero": "ar-LB-RamiNeural",
         "sage": "ar-LB-RamiNeural",
         "female": "ar-LB-LaylaNeural",

@@ -37,7 +37,7 @@ BANNED_AI_PHRASES = [
 
 HAS_RAQM = features.check("raqm")
 SPEAKER_VOICES = {
-    "narrator": "ar-LB-RamiNeural",
+    "narrator": "ar-EG-ShakirNeural",
     "hero": "ar-LB-RamiNeural",
     "sage": "ar-LB-RamiNeural",
     "female": "ar-LB-LaylaNeural",
