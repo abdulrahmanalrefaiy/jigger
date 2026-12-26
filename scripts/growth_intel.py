@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Zero-cost Growth Intel: anti-repetition hooks, rotating formats, and retention rules."""
+import datetime
 import json
 import random
 from pathlib import Path
@@ -13,6 +14,9 @@ WEEKLY_SERIES = {
         "اختراعات سبقت عصرها",
         "ألغاز الهندسة القديمة",
         "اكتشافات غيّرت العالم",
+        "أماكن حقيقية حيّرت العلماء",
+        "أخطاء صغيرة صنعت إنجازات كبرى",
+        "رحلات رسمت خرائط العالم",
     ],
     "barmx": [
         "Restaurant & Bar Profit Leaks (mention barmx.com/calculators naturally)",
@@ -23,6 +27,9 @@ WEEKLY_SERIES = {
         "Game Design Secrets",
         "Player Psychology Tricks",
         "Hidden Math Behind Hit Games",
+        "Broken Mechanics That Changed Gaming",
+        "Why Iconic Levels Never Age",
+        "AI & Physics Secrets in Modern Games",
     ],
 }
 
@@ -123,7 +130,7 @@ def build_growth_context(channel: str) -> str:
     trends = get_fresh_trends(channel, limit=3)
     parts = []
     _slist = WEEKLY_SERIES.get(channel, [])
-    _series = _RNG.choice(_slist) if _slist else ""
+    _week = datetime.date.today().isocalendar()[1]; _series = _slist[_week % len(_slist)] if _slist else ""
 
     if channel == "athar":
         angle = _RNG.choice(ROTATING_ANGLES_AR)
