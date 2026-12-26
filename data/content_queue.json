@@ -1,8 +1,18 @@
 {
-  "updated_at": "2026-12-25 22:49 UTC",
-  "blocked_duplicates_total": 57,
-  "new_today": 0,
+  "updated_at": "2026-12-26 05:48 UTC",
+  "blocked_duplicates_total": 58,
+  "new_today": 1,
   "items": [
+    {
+      "id": "barmx_2026-12-26_1_dccc8c",
+      "hash": "dccc8c6bdf151f04",
+      "channel": "barmx",
+      "channel_label": "BarMX / JIGGER",
+      "source": "google_trends",
+      "title": "food places open near me",
+      "schedule_utc": "2026-12-26 08:00",
+      "status": "planned"
+    },
     {
       "id": "barmx_2026-12-25_1_782c87",
       "hash": "782c875ae6752f69",
