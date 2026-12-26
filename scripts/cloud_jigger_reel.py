@@ -392,6 +392,12 @@ def try_huggingface_flux_fallback(prompt: str, out_png: Path) -> bool:
         try:
             seed = random.randint(1000, 999999)
             q = urllib.parse.quote(prompt[:420])
+            try:
+                from pixabay_photo import fetch_pixabay_photo
+                if fetch_pixabay_photo(prompt, out_png, orientation='vertical', channel='barmx'):
+                    return True
+            except Exception as _pe:
+                print(f'[pixabay_photo] skip: {_pe}')
             url = f"https://image.pollinations.ai/prompt/{q}?width=1024&height=1792&nologo=true&seed={seed}"
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
             with urllib.request.urlopen(req, timeout=90) as response:
@@ -740,44 +746,105 @@ def upload_youtube(mp4: Path, title: str, description: str):
 
 
 
+_BARMX_USED_VIDEOS_RUN = set()
+_BARMX_VID_HIST = Path("data/used_pixabay_video_ids.json")
+
+def _load_broll_hist():
+    try:
+        if _BARMX_VID_HIST.exists():
+            d = json.loads(_BARMX_VID_HIST.read_text(encoding="utf-8"))
+            if isinstance(d, list):
+                return [int(x) for x in d if str(x).isdigit()]
+    except Exception:
+        pass
+    return []
+
+def _save_broll_hist(ids):
+    try:
+        _BARMX_VID_HIST.parent.mkdir(parents=True, exist_ok=True)
+        _BARMX_VID_HIST.write_text(json.dumps(ids[-600:]), encoding="utf-8")
+    except Exception:
+        pass
+
 def fetch_pixabay_broll(query, out_mp4, idx=0, min_w=1080):
-    import os, json, urllib.request, urllib.parse
-    from pathlib import Path
+    import random as _r
     key = os.environ.get("PIXABAY_API_KEY", "").strip()
     if not key:
         return False
-    out_p = Path(out_mp4)
-    if out_p.exists() and out_p.stat().st_size > 100_000:
-        return True
-    try:
-        url = f"https://pixabay.com/api/videos/?key={urllib.parse.quote(key)}&q={urllib.parse.quote(query)}&per_page=8&safesearch=true"
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=20) as r:
-            hits = json.loads(r.read().decode("utf-8")).get("hits") or []
-        if not hits:
-            return False
-        pick = hits[idx % len(hits)].get("videos") or {}
-        vurl = ""
-        for tier in ("large", "medium", "small"):
-            cand = pick.get(tier) or {}
-            if cand.get("url") and int(cand.get("width") or 0) >= min_w:
-                vurl = cand["url"]
-                break
-        if not vurl:
-            vurl = (pick.get("medium") or pick.get("small") or {}).get("url", "")
-        if not vurl:
-            return False
-        vreq = urllib.request.Request(vurl, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(vreq, timeout=45) as vr:
-            data = vr.read()
-        if len(data) < 100_000:
-            return False
-        out_p.write_bytes(data)
-        print(f"Pixabay B-roll OK ({query}): {len(data)} bytes")
-        return True
-    except Exception as e:
-        print(f"Pixabay B-roll skipped ({query}): {e}")
-        return False
+    rng = _r.SystemRandom()
+    hist = _load_broll_hist()
+    used = set(hist) | _BARMX_USED_VIDEOS_RUN
+    pool = [
+        query,
+        "cocktail pouring", "bartender bar", "whiskey ice glass", "night bar drinks",
+        "restaurant kitchen chef", "espresso coffee pouring", "barista cafe latte",
+        "wine bottle pouring", "cocktail shaker ice", "bar counter lights",
+        "chef cooking flame", "fine dining plate", "glasses bar shelf",
+        "craft cocktail garnish", "restaurant dining room", "coffee beans roasted",
+        "champagne glass bubbles", "bartender mixing drink", "wine cellar barrels",
+    ]
+    seen_q = []
+    for q in pool:
+        if q and q not in seen_q:
+            seen_q.append(q)
+    rest = seen_q[1:]
+    rng.shuffle(rest)
+    candidates = [seen_q[0]] + rest[:5]
+
+    for strict in (True, False):
+        for q in candidates:
+            try:
+                page = rng.randint(1, 3)
+                url = (
+                    f"https://pixabay.com/api/videos/?key={urllib.parse.quote(key)}"
+                    f"&q={urllib.parse.quote(q)}&per_page=30&page={page}&safesearch=true"
+                )
+                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                with urllib.request.urlopen(req, timeout=20) as r:
+                    hits = json.loads(r.read().decode("utf-8")).get("hits") or []
+                if not hits and page > 1:
+                    url1 = (
+                        f"https://pixabay.com/api/videos/?key={urllib.parse.quote(key)}"
+                        f"&q={urllib.parse.quote(q)}&per_page=30&page=1&safesearch=true"
+                    )
+                    req1 = urllib.request.Request(url1, headers={"User-Agent": "Mozilla/5.0"})
+                    with urllib.request.urlopen(req1, timeout=20) as r1:
+                        hits = json.loads(r1.read().decode("utf-8")).get("hits") or []
+                if not hits:
+                    continue
+                rng.shuffle(hits)
+                if strict:
+                    hits = [h for h in hits if int(h.get("id") or 0) not in used]
+                if not hits:
+                    continue
+                for h in hits[:4]:
+                    vid_id = int(h.get("id") or 0)
+                    pick = h.get("videos") or {}
+                    chosen = None
+                    for sz in ("large", "medium", "small"):
+                        cand = pick.get(sz) or {}
+                        if cand.get("url") and int(cand.get("width") or 0) >= (min_w if sz == "large" else 640):
+                            chosen = cand["url"]
+                            break
+                    if not chosen:
+                        continue
+                    vreq = urllib.request.Request(chosen, headers={"User-Agent": "Mozilla/5.0"})
+                    with urllib.request.urlopen(vreq, timeout=40) as vr:
+                        data = vr.read()
+                    if len(data) < 40000:
+                        continue
+                    Path(out_mp4).write_bytes(data)
+                    if vid_id:
+                        _BARMX_USED_VIDEOS_RUN.add(vid_id)
+                        if vid_id not in used:
+                            hist.append(vid_id)
+                            _save_broll_hist(hist)
+                    print(f"Pixabay B-roll OK (q={q!r}, id={vid_id}, p={page}, strict={strict}): {len(data)} bytes")
+                    return True
+            except Exception as e:
+                print(f"Pixabay B-roll skipped ({q}): {e}")
+    return False
+
 
 def make_ambient_particles_mp4(out_mp4, w, h, fps=24, dur=6.0, rgb=(255, 208, 128), count=28, seed=7):
     import math, random, subprocess
@@ -844,7 +911,7 @@ def main():
         dur = cues[idx][1] - cues[idx][0] + 0.35
         frames = int(dur * FPS) + 2
         zp = f"z='1+0.045*on/{max(2, frames)}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
-        px_queries = ["cocktail pouring", "bartender bar", "whiskey ice glass", "night bar drinks"]
+        px_queries = ["cocktail pouring", "bartender bar", "whiskey ice glass", "night bar drinks", "restaurant kitchen chef", "espresso coffee pouring", "barista cafe latte", "wine bottle pouring", "cocktail shaker ice", "chef cooking flame", "fine dining plate", "glasses bar shelf", "craft cocktail garnish", "restaurant dining room", "champagne glass bubbles", "wine cellar barrels"]; random.shuffle(px_queries)
         px_mp4 = WORK / f"px_bar_{idx}.mp4"
         use_px = fetch_pixabay_broll(px_queries[idx % len(px_queries)], px_mp4, idx, min_w=1080)
         seg_mp4 = WORK / f"seg_{idx}.mp4"
