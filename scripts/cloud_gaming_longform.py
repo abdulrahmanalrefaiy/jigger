@@ -40,7 +40,7 @@ def _groq_json(messages, max_tokens=6000):
     attempts = [
         ("openai/gpt-oss-120b", True),
         ("openai/gpt-oss-120b", False),
-        ("openai/gpt-oss-20b", True),
+        ("openai/gpt-oss-20b", "llama-3.3-70b-versatile", "llama-3.1-8b-instant", True),
         ("openai/gpt-oss-20b", False),
     ]
     last_err = None
