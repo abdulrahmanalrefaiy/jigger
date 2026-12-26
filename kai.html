@@ -309,6 +309,11 @@
         سجّل دخول بحساب Google المعتمد للتحكم المباشر بـ <code>command-center</code>.
       </p>
       <div class="row" style="flex-direction:column;gap:8px;align-items:stretch;">
+      <form onsubmit="passwordSignIn(event)" style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px">
+        <input id="login-user" name="username" autocomplete="username" placeholder="الاسم" required autocapitalize="none" style="padding:10px;font-size:16px" />
+        <input id="login-pass" name="password" type="password" autocomplete="current-password" placeholder="الباسورد" required style="padding:10px;font-size:16px" />
+        <button class="btn" type="submit">دخول</button>
+      </form>
         <button class="btn" onclick="googleSignIn()">دخول آمن عبر Google OAuth</button>
         <button class="btn secondary" onclick="closeAuthModal()">المتابعة بوضع الأدوات المحلية</button>
       </div>
@@ -348,6 +353,29 @@
     function openAuthModal() { document.getElementById("auth-modal").style.display = "flex"; }
     function closeAuthModal() { document.getElementById("auth-modal").style.display = "none"; }
 
+    async function passwordSignIn(ev) {
+      ev.preventDefault();
+      const user = document.getElementById("login-user").value.trim().toLowerCase();
+      const pass = document.getElementById("login-pass");
+      try {
+        const r = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", apikey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd3aHdldnNqZnJxZXd2b2VhcXV6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMTU1NjMsImV4cCI6MjExMjY5MTU2M30.z4OD5mPZ_EN0Zn9jVMFXaWODeFMIJRrw28MhSsIkeiU" },
+          body: JSON.stringify({ email: user === "abed" ? "abedrefaiy5@gmail.com" : user, password: pass.value }),
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || !d.access_token) throw new Error(d.error_description || d.msg || "HTTP " + r.status);
+        sessionToken = d.access_token;
+        sessionStorage.setItem("kai_jwt", sessionToken);
+        pass.value = "";
+        captureOAuthHash();
+        closeAuthModal();
+        toast("تم تسجيل الدخول");
+      } catch (e) {
+        toast("فشل الدخول: " + e.message);
+      }
+    }
+
     function googleSignIn() {
       const redirect = encodeURIComponent(window.location.origin + window.location.pathname);
       window.location.href = `${SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${redirect}`;
@@ -378,6 +406,7 @@
         },
         body: JSON.stringify(payload),
       });
+      if (res.status === 401) { sessionToken = ""; sessionStorage.removeItem("kai_jwt"); openAuthModal(); }
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `HTTP ${res.status}`);
       return await res.json();
     }
