@@ -25,6 +25,15 @@ SOUNDFONT_CANDIDATES = [
 
 # Mood chord progressions (MIDI note numbers: bass root, pad triad/7th, melody pool)
 MOODS = {
+    "athar_signature": {  # Exclusive Athar Sonic Identity (D-minor/Dorian wonder + haunting motif)
+        "bpm": 64,
+        "chords": [
+            (38, [50, 53, 57, 62], [74, 69, 70, 76, 74]),  # Dm (iconic rising/falling motif)
+            (34, [46, 50, 53, 57], [69, 70, 74, 72, 69]),  # Bbmaj7 (warm mystery)
+            (36, [48, 52, 55, 62], [72, 74, 76, 74, 72]),  # Cadd9 (discovery lift)
+            (33, [45, 50, 52, 57], [69, 72, 74, 70, 69]),  # A7sus4 -> resolve
+        ],
+    },
     "nocturne": {  # Intimate Chopin-inspired D-minor (BarMX Latte Art / quiet reflection)
         "bpm": 66,
         "chords": [
@@ -110,6 +119,12 @@ def write_cinematic_midi(out_mid: Path, mood: str = "melancholy", duration: floa
         (0, bytes([0xB1, 7, 82])),
         (0, bytes([0xB1, 91, 96])),
     ]
+    # Track 3: Distant Harp shimmer (signature sparkle for discovery moments)
+    t_harp = [
+        (0, bytes([0xC3, 46])),      # Orchestral Harp
+        (0, bytes([0xB3, 7, 58])),
+        (0, bytes([0xB3, 91, 115])),
+    ]
     # Track 2: String Ensemble Pad (ch 2, prog 48)
     t_strings = [
         (0, bytes([0xC2, 48])),      # String Ensemble 1
@@ -160,6 +175,13 @@ def write_cinematic_midi(out_mid: Path, mood: str = "melancholy", duration: floa
             t_cello.append((bar_start, bytes([0x91, bass, c_vel])))
             t_cello.append((bar_start + bar_len - 40, bytes([0x81, bass, 0])))
 
+        # Signature harp echo on the opening hook bar and every 4th bar
+        if mood == "athar_signature" and bar % 4 == 0:
+            for h_i, h_note in enumerate((74, 69, 70, 76, 74)):
+                ht = bar_start + int(h_i * 0.5 * tpq)
+                t_harp.append((ht, bytes([0x93, h_note, 62 - h_i * 4])))
+                t_harp.append((ht + int(0.85 * tpq), bytes([0x83, h_note, 0])))
+
         # Strings swell gently on odd/climactic bars for film-score emotion
         if bar >= 1:
             for s_note in pad[:3]:
@@ -174,9 +196,9 @@ def write_cinematic_midi(out_mid: Path, mood: str = "melancholy", duration: floa
         bar += 1
         beat += bar_beats
 
-    header = b"MThd" + struct.pack(">IHHH", 6, 1, 3, tpq)
+    header = b"MThd" + struct.pack(">IHHH", 6, 1, 4, tpq)
     out_mid.write_bytes(
-        header + _make_track(t_piano) + _make_track(t_cello) + _make_track(t_strings)
+        header + _make_track(t_piano) + _make_track(t_cello) + _make_track(t_strings) + _make_track(t_harp)
     )
 
 
