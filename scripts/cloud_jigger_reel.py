@@ -766,6 +766,47 @@ def _save_broll_hist(ids):
     except Exception:
         pass
 
+_BARMX_USED_VIDEOS_RUN = set()
+_BARMX_VID_HIST = Path("data/used_pixabay_video_ids.json")
+_BARMX_STOP = {
+    "wide", "establishing", "shot", "shots", "close", "closeup", "medium", "aerial",
+    "angle", "frame", "film", "cinema", "cinematic", "scene", "view", "focus",
+    "camera", "lens", "vertical", "horizontal", "portrait", "landscape", "ratio",
+    "moody", "luxury", "macro", "photography", "amber", "lighting", "light", "dark",
+    "warm", "soft", "glow", "with", "and", "the", "for", "from", "that", "this",
+    "into", "over", "under", "very", "text", "watermark", "logo", "blurry", "high",
+    "quality", "contrast", "style", "aesthetic", "background", "foreground",
+}
+
+def _barmx_scene_query(raw_text, max_words=2):
+    words = re.findall(r"[A-Za-z]{3,}", (raw_text or "").lower())
+    picked, seen = [], set()
+    for w in words:
+        if w in _BARMX_STOP or w in seen:
+            continue
+        seen.add(w)
+        picked.append(w)
+        if len(picked) >= max_words:
+            break
+    return " ".join(picked)
+
+def _load_broll_hist():
+    try:
+        if _BARMX_VID_HIST.exists():
+            d = json.loads(_BARMX_VID_HIST.read_text(encoding="utf-8"))
+            if isinstance(d, list):
+                return [int(x) for x in d if str(x).isdigit()]
+    except Exception:
+        pass
+    return []
+
+def _save_broll_hist(ids):
+    try:
+        _BARMX_VID_HIST.parent.mkdir(parents=True, exist_ok=True)
+        _BARMX_VID_HIST.write_text(json.dumps(ids[-600:]), encoding="utf-8")
+    except Exception:
+        pass
+
 def fetch_pixabay_broll(query, out_mp4, idx=0, min_w=1080):
     import random as _r
     key = os.environ.get("PIXABAY_API_KEY", "").strip()
@@ -774,22 +815,28 @@ def fetch_pixabay_broll(query, out_mp4, idx=0, min_w=1080):
     rng = _r.SystemRandom()
     hist = _load_broll_hist()
     used = set(hist) | _BARMX_USED_VIDEOS_RUN
-    pool = [
-        query,
-        "cocktail pouring", "bartender bar", "whiskey ice glass", "night bar drinks",
-        "restaurant kitchen chef", "espresso coffee pouring", "barista cafe latte",
-        "wine bottle pouring", "cocktail shaker ice", "bar counter lights",
-        "chef cooking flame", "fine dining plate", "glasses bar shelf",
-        "craft cocktail garnish", "restaurant dining room", "coffee beans roasted",
-        "champagne glass bubbles", "bartender mixing drink", "wine cellar barrels",
+
+    # Scene-first keywords (match the actual narration/beat)
+    q_scene_2 = _barmx_scene_query(query, 2)
+    q_scene_1 = _barmx_scene_query(query, 1)
+
+    # Cohesive BarMX dark-amber hospitality fallback only if exact scene is exhausted
+    on_brand_fallbacks = [
+        "cocktail pouring dark",
+        "bartender bar night",
+        "whiskey glass ice",
+        "bar counter lights",
+        "cocktail shaker dark",
+        "restaurant kitchen dark",
+        "wine bottle pouring",
+        "bar glasses amber",
     ]
-    seen_q = []
-    for q in pool:
-        if q and q not in seen_q:
-            seen_q.append(q)
-    rest = seen_q[1:]
-    rng.shuffle(rest)
-    candidates = [seen_q[0]] + rest[:5]
+    rng.shuffle(on_brand_fallbacks)
+
+    candidates = []
+    for q in [q_scene_2, q_scene_1, query.strip()[:40]] + on_brand_fallbacks[:4]:
+        if q and q not in candidates:
+            candidates.append(q)
 
     for strict in (True, False):
         for q in candidates:
@@ -913,7 +960,7 @@ def main():
         zp = f"z='1+0.045*on/{max(2, frames)}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
         px_queries = ["cocktail pouring", "bartender bar", "whiskey ice glass", "night bar drinks", "restaurant kitchen chef", "espresso coffee pouring", "barista cafe latte", "wine bottle pouring", "cocktail shaker ice", "chef cooking flame", "fine dining plate", "glasses bar shelf", "craft cocktail garnish", "restaurant dining room", "champagne glass bubbles", "wine cellar barrels"]; random.shuffle(px_queries)
         px_mp4 = WORK / f"px_bar_{idx}.mp4"
-        use_px = fetch_pixabay_broll(px_queries[idx % len(px_queries)], px_mp4, idx, min_w=1080)
+        use_px = fetch_pixabay_broll(prompts[idx % len(prompts)], px_mp4, idx, min_w=1080)
         seg_mp4 = WORK / f"seg_{idx}.mp4"
 
         _bg = f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},setsar=1," if use_px else f"[0:v]scale=3240:5760:flags=lanczos,zoompan={zp}:d={frames}:s={W}x{H}:fps={FPS},setsar=1,"
