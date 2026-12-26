@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Athar (أثر) V3 — High-Res Historical Anime Vertical Shorts (1080x1920, 24 FPS)
+Athar (أثر) V4 — High-Res Historical Anime Vertical Shorts (1440x2560, 30 FPS)
 - Strict deduplication against Supabase production_ledger (project=athar)
 - Unique per-video & per-beat historical anime visual prompts (Flux + LANCZOS + CRF 19)
 - Cohesive multi-beat storytelling, natural human pacing, emotional reactions & realistic ambient SFX
@@ -16,7 +16,8 @@ except Exception:
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps, ImageStat, features
 from media_metadata import DuplicateMetadataError, finalize_metadata, history_entry, prompt_guidance
 
-W, H, FPS = 1080, 1920, 30
+W, H, FPS = 1440, 2560, 30
+SC = W / 1080.0  # overlay layout was authored at 1080x1920
 AI_W, AI_H = 576, 1024
 ai_images_ok = 0
 fallback_count = 0
@@ -533,31 +534,39 @@ def fetch_vertical_anime_scene(prompt: str, out_png: Path, seed_offset: int = 0)
 
 
 def make_subtitle_overlay(beat_text: str, speaker: str, speaker_label: str, out_png: Path):
-    """Transparent RGBA overlay so the anime background can pan/zoom independently underneath."""
+    """Transparent RGBA overlay so the anime background can pan/zoom independently underneath.
+
+    All layout numbers below were authored for a 1080x1920 frame and are multiplied by
+    SC so the composition stays identical at 1440x2560.
+    """
+    def px(v):
+        return int(round(v * SC))
+
     overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     od = ImageDraw.Draw(overlay)
     font_path = find_arabic_font()
     dir_kw = {"direction": "rtl"} if HAS_RAQM else {}
+    min_size = px(24)
 
     def fit_font(txt, start_size, max_w):
-        for sz in range(start_size, 24, -2):
+        for sz in range(px(start_size), min_size, -px(2)):
             ft = ImageFont.truetype(font_path, sz)
             bb = od.textbbox((0, 0), txt, font=ft, **dir_kw)
             if (bb[2] - bb[0]) <= max_w:
                 return ft, bb
-        ft = ImageFont.truetype(font_path, 24)
+        ft = ImageFont.truetype(font_path, min_size)
         return ft, od.textbbox((0, 0), txt, font=ft, **dir_kw)
 
-    panel_top = H - 390
-    for y in range(panel_top, H - 48):
-        alpha = int(150 * (y - panel_top) / (H - 48 - panel_top))
+    panel_top = H - px(390)
+    for y in range(panel_top, H - px(48)):
+        alpha = int(150 * (y - panel_top) / max(1, (H - px(48) - panel_top)))
         od.line((0, y, W, y), fill=(3, 7, 18, alpha), width=1)
-    od.rounded_rectangle((56, panel_top, W - 56, H - 74), radius=42, fill=(5, 9, 20, 194), outline=(255, 255, 255, 44), width=2)
+    od.rounded_rectangle((px(56), panel_top, W - px(56), H - px(74)), radius=px(42), fill=(5, 9, 20, 194), outline=(255, 255, 255, 44), width=px(2))
     if speaker != "narrator":
         badge_text = shape_ar(speaker_label)
-        badge_font, badge_box = fit_font(badge_text, 34, 400)
-        badge_w = badge_box[2] - badge_box[0] + 74
-        badge_h = badge_box[3] - badge_box[1] + 34
+        badge_font, badge_box = fit_font(badge_text, 34, px(400))
+        badge_w = badge_box[2] - badge_box[0] + px(74)
+        badge_h = badge_box[3] - badge_box[1] + px(34)
         badge_x = (W - badge_w) // 2
         badge_y = panel_top - badge_h // 2
         glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -565,11 +574,11 @@ def make_subtitle_overlay(beat_text: str, speaker: str, speaker_label: str, out_
             (badge_x, badge_y, badge_x + badge_w, badge_y + badge_h), radius=badge_h // 2,
             fill=(87, 181, 255, 150),
         )
-        overlay.alpha_composite(glow.filter(ImageFilter.GaussianBlur(24)))
+        overlay.alpha_composite(glow.filter(ImageFilter.GaussianBlur(px(24))))
         od = ImageDraw.Draw(overlay)
         od.rounded_rectangle(
             (badge_x, badge_y, badge_x + badge_w, badge_y + badge_h), radius=badge_h // 2,
-            fill=(12, 27, 49, 245), outline=(111, 204, 255, 255), width=3,
+            fill=(12, 27, 49, 245), outline=(111, 204, 255, 255), width=px(3),
         )
         od.text(
             (W // 2 - (badge_box[2] - badge_box[0]) // 2, badge_y + (badge_h - (badge_box[3] - badge_box[1])) // 2 - badge_box[1]),
@@ -577,11 +586,11 @@ def make_subtitle_overlay(beat_text: str, speaker: str, speaker_label: str, out_
         )
     words = beat_text.split()
     lines, cur = [], ""
-    wrap_font = ImageFont.truetype(font_path, 42)
+    wrap_font = ImageFont.truetype(font_path, px(42))
     for w in words:
         candidate = (cur + " " + w).strip()
         bb = od.textbbox((0, 0), shape_ar(candidate), font=wrap_font, **dir_kw)
-        if (bb[2] - bb[0]) > W - 150 and cur:
+        if (bb[2] - bb[0]) > W - px(150) and cur:
             lines.append(cur)
             cur = w
         else:
@@ -590,11 +599,11 @@ def make_subtitle_overlay(beat_text: str, speaker: str, speaker_label: str, out_
         lines.append(cur)
     if len(lines) > 3:
         raise ValueError(f"Subtitle text exceeds three safe lines: {beat_text}")
-    start_y = panel_top + 70
+    start_y = panel_top + px(70)
     for idx, ln in enumerate(lines):
         shaped = shape_ar(ln)
-        f_sub, bb = fit_font(shaped, 43, W - 140)
-        od.text((W // 2 - (bb[2] - bb[0]) // 2, start_y + idx * 66), shaped, font=f_sub, fill=(241, 245, 249, 255), **dir_kw)
+        f_sub, bb = fit_font(shaped, 43, W - px(140))
+        od.text((W // 2 - (bb[2] - bb[0]) // 2, start_y + idx * px(66)), shaped, font=f_sub, fill=(241, 245, 249, 255), **dir_kw)
 
     overlay.save(out_png)
 
@@ -609,31 +618,45 @@ async def synth_voice(text: str, speaker: str, out_mp3: Path):
         import edge_tts
     except ImportError as e:
         raise RuntimeError("edge-tts is unavailable; install the workflow dependency before generating voice audio") from e
-    voices = {
-        "narrator": "ar-EG-ShakirNeural",
-        "hero": "ar-LB-RamiNeural",
-        "sage": "ar-LB-RamiNeural",
-        "female": "ar-LB-LaylaNeural",
+    voice_chain = {
+        "narrator": ["ar-EG-ShakirNeural", "ar-SA-HamedNeural", "ar-EG-SalmaNeural"],
+        "hero": ["ar-LB-RamiNeural", "ar-SA-HamedNeural", "ar-EG-ShakirNeural"],
+        "sage": ["ar-LB-RamiNeural", "ar-SA-HamedNeural", "ar-EG-ShakirNeural"],
+        "female": ["ar-LB-LaylaNeural", "ar-EG-SalmaNeural", "ar-SA-ZariyahNeural"],
     }
-    voice = voices.get(speaker, voices["narrator"])
-    try:
-        rates = {
-            "narrator": ("-4%", "-2Hz"),
-            "hero": ("+0%", "-1Hz"),
-            "sage": ("-5%", "-3Hz"),
-            "female": ("-2%", "+1Hz"),
-        }
-        rate, pitch = rates.get(speaker, rates["narrator"])
-        from thumb_and_audio_utils import sanitize_tts_text
-        from emotion_director import get_edge_prosody
-        _emo, _er, _ep = get_edge_prosody(text, is_arabic=True, default_rate=rate, default_pitch=pitch)
-        print(f"[emo] athar_short={_emo} rate={_er} pitch={_ep}")
-        await edge_tts.Communicate(sanitize_tts_text(text, is_arabic=True), voice=voice, rate=_er, pitch=_ep).save(str(out_mp3))
-        if out_mp3.exists() and out_mp3.stat().st_size > 3000:
-            return voice
-        raise RuntimeError(f"edge-tts voice {voice} returned an empty or undersized audio file")
-    except Exception as e:
-        raise RuntimeError(f"edge-tts voice {voice} failed: {type(e).__name__}: {e}") from e
+    candidates = voice_chain.get(speaker, voice_chain["narrator"])
+    rates = {
+        "narrator": ("-4%", "-2Hz"),
+        "hero": ("+0%", "-1Hz"),
+        "sage": ("-5%", "-3Hz"),
+        "female": ("-2%", "+1Hz"),
+    }
+    rate, pitch = rates.get(speaker, rates["narrator"])
+    from thumb_and_audio_utils import sanitize_tts_text
+    from emotion_director import get_edge_prosody
+    _emo, _er, _ep = get_edge_prosody(text, is_arabic=True, default_rate=rate, default_pitch=pitch)
+    print(f"[emo] athar_short={_emo} rate={_er} pitch={_ep}")
+    clean = sanitize_tts_text(text, is_arabic=True)
+    last_err = None
+    for v_idx, voice in enumerate(candidates):
+        for sub in range(2):
+            try:
+                if out_mp3.exists():
+                    out_mp3.unlink()
+                await edge_tts.Communicate(clean, voice=voice, rate=_er, pitch=_ep).save(str(out_mp3))
+                if out_mp3.exists() and out_mp3.stat().st_size > 3000:
+                    if v_idx or sub:
+                        print(f"[tts] recovered with {voice} (voice {v_idx + 1}, attempt {sub + 1})")
+                    return voice
+                raise RuntimeError("edge-tts returned an empty or undersized audio file")
+            except Exception as e:
+                last_err = e
+                print(f"[tts] {voice} attempt {sub + 1}/2 failed: {type(e).__name__}: {e}")
+                await asyncio.sleep(3 + 5 * sub + 6 * v_idx)
+    raise RuntimeError(
+        f"edge-tts failed for every Arabic voice ({', '.join(candidates)}): "
+        f"{type(last_err).__name__}: {last_err}"
+    )
 
 
 def verify_media_qa(mp4: Path, min_dur: float = 20.0):
@@ -889,16 +912,16 @@ def main():
 
         px_queries = ["lantern night", "moon clouds night", "candlelight dark", "calm ocean night"]
         px_mp4 = WORK / f"px_short_{idx}.mp4"
-        use_px = fetch_pixabay_broll(px_queries[idx % len(px_queries)], px_mp4, idx, min_w=1080)
+        use_px = fetch_pixabay_broll(px_queries[idx % len(px_queries)], px_mp4, idx, min_w=1440)
         seg_mp4 = WORK / f"seg_{idx}.mp4"
         seg_dur = dur + 0.55
         frames = int(seg_dur * FPS) + 2
         zp = f"z='1+0.045*on/{max(2, frames)}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
-        _bg = f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},setsar=1,fade=t=in:st=0:d=0.22,eq=brightness=0.0:contrast=1.08," if use_px else f"[0:v]scale=3240:5760:flags=lanczos,zoompan={zp}:d={frames}:s={W}x{H}:fps={FPS},setsar=1,fade=t=in:st=0:d=0.22,unsharp=3:3:0.25,"
+        _bg = f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},setsar=1,fade=t=in:st=0:d=0.22,eq=brightness=0.0:contrast=1.08," if use_px else f"[0:v]scale={W * 2}:{H * 2}:flags=lanczos,zoompan={zp}:d={frames}:s={W}x{H}:fps={FPS},setsar=1,fade=t=in:st=0:d=0.22,unsharp=3:3:0.25,"
         vf = (
             _bg +
             f"fade=t=in:st=0:d=0.35,fade=t=out:st={max(0.2, seg_dur - 0.35):.2f}:d=0.35[bg];"
-            f"[bg]format=yuv420p[bgf];[bgf]format=gbrp[bgfr];[5:v]format=gbrp[p5r];[bgfr][p5r]blend=all_mode=screen:all_opacity=0.45:shortest=1,format=yuv420p[bg_fx];[bg_fx][1:v]overlay=0:0:shortest=1[vid0];color=c=0xf59e0b:s={W}x8:r={FPS}:d={seg_dur:.2f}[bar];[vid0][bar]overlay=x='-w+(w*t/{max(0.5, seg_dur):.2f})':y=H-14:shortest=1[vid]"
+            f"[bg]format=yuv420p[bgf];[bgf]format=gbrp[bgfr];[5:v]format=gbrp[p5r];[bgfr][p5r]blend=all_mode=screen:all_opacity=0.45:shortest=1,format=yuv420p[bg_fx];[bg_fx][1:v]overlay=0:0:shortest=1[vid0];color=c=0xf59e0b:s={W}x{int(8 * SC)}:r={FPS}:d={seg_dur:.2f}[bar];[vid0][bar]overlay=x='-w+(w*t/{max(0.5, seg_dur):.2f})':y=H-{int(14 * SC)}:shortest=1[vid]"
         )
         af = (
             "[2:a]aformat=sample_rates=48000:channel_layouts=stereo,asplit=2[voice0][key];"
@@ -918,7 +941,7 @@ def main():
             "-stream_loop", "-1", "-i", str(particles_mp4),
             "-filter_complex", f"{vf};{af}",
             "-map", "[vid]", "-map", "[a]", "-t", f"{seg_dur:.2f}",
-            "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-tune", "grain", "-video_track_timescale", "12288",
+            "-c:v", "libx264", "-preset", "medium", "-crf", "15", "-tune", "grain", "-video_track_timescale", "12288",
             "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", str(seg_mp4),
         ], check=True)
         seg_videos.append(seg_mp4)

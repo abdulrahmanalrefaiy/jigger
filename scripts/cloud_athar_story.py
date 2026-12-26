@@ -11,7 +11,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps, ImageStat, features
 from media_metadata import DuplicateMetadataError, finalize_metadata, history_entry, prompt_guidance
 
-W, H, FPS = 1920, 1080, 30
+W, H, FPS = 2560, 1440, 30
 AI_W, AI_H = 1024, 576
 ai_images_ok = 0
 fallback_count = 0
@@ -849,7 +849,7 @@ async def build_chapters_media(chapters):
             "-stream_loop", "-1", "-i", str(particles_mp4),
             "-filter_complex", f"[0:v]{vf},format=yuv420p[bg0];[bg0]format=gbrp[bg0r];[5:v]format=gbrp[p5r];[bg0r][p5r]blend=all_mode=screen:all_opacity=0.45:shortest=1,format=yuv420p[bg];[bg][1:v]overlay=0:0:shortest=1[vid];{af}",
             "-map", "[vid]", "-map", "[a]", "-t", f"{seg_dur:.2f}",
-            "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-tune", "grain", "-video_track_timescale", "15360",
+            "-c:v", "libx264", "-preset", "medium", "-crf", "15", "-tune", "grain", "-video_track_timescale", "15360",
             "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", str(seg_mp4),
         ], check=True)
         seg_videos.append(seg_mp4)
@@ -873,7 +873,7 @@ async def build_chapters_media(chapters):
         "-stream_loop", "-1", "-i", str(particles_mp4),
         "-filter_complex", f"[0:v]{outro_vf},format=yuv420p[obg];[obg]format=gbrp[obgr];[2:v]format=gbrp[p2r];[obgr][p2r]blend=all_mode=screen:all_opacity=0.42:shortest=1,format=yuv420p[ovid];[1:a]{outro_af}[oa]",
         "-map", "[ovid]", "-map", "[oa]", "-t", f"{outro_dur:.2f}",
-        "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-tune", "grain", "-video_track_timescale", "15360",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "15", "-tune", "grain", "-video_track_timescale", "15360",
         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2", str(outro_mp4),
     ], check=True)
     seg_videos.append(outro_mp4)
@@ -1051,7 +1051,7 @@ def main():
 
     mins = int(total_sec // 60)
     tg_tok, tg_chat = os.environ["TELEGRAM_BOT_TOKEN"], os.environ["TELEGRAM_CHAT_ID"]
-    msg = f"🌙 تم نشر حلقة أثر أنمي تاريخي الجديدة (1080p 24fps ✅ · {mins} دقيقة):\n{yt_url}\n\n📌 {title}"
+    msg = f"🌙 تم نشر حلقة أثر أنمي تاريخي الجديدة (1440p ✅ · {mins} دقيقة):\n{yt_url}\n\n📌 {title}"
     subprocess.run([
         "curl", "-sS", "-X", "POST", f"https://api.telegram.org/bot{tg_tok}/sendMessage",
         "-d", f"chat_id={tg_chat}", "--data-urlencode", f"text={msg}",

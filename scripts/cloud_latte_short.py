@@ -213,14 +213,14 @@ def render_short(clips: list, music_wav: Path, out_mp4: Path, clip_dur: float = 
     for i, raw in enumerate(clips):
         seg = WORK / f"seg_{i}.mp4"
         vf = (
-            f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,setsar=1,"
+            f"scale=1440:2560:force_original_aspect_ratio=increase,crop=1440:2560,fps=30,setsar=1,"
             f"eq=contrast=1.04:saturation=1.08:brightness=-0.02,"
             f"fade=t=in:st=0:d=0.65,fade=t=out:st={clip_dur - 0.65:.2f}:d=0.65"
         )
         cmd = [
             "ffmpeg", "-y", "-stream_loop", "-1", "-i", str(raw),
             "-t", f"{clip_dur:.2f}", "-vf", vf, "-an",
-            "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p",
+            "-c:v", "libx264", "-preset", "medium", "-crf", "15", "-pix_fmt", "yuv420p",
             str(seg),
         ]
         subprocess.run(cmd, check=True)
