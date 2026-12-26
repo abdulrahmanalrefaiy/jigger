@@ -474,6 +474,78 @@ async function handleAction(request: Request, body: JsonRecord): Promise<JsonRec
     return { ok: true, decision: saved, learned_rule: learnedRule };
   }
 
+  if (action === "cf_status") {
+    const accId = Deno.env.get("CF_ACCOUNT_ID") || "09a4324bba731015c6b0a634a8af754c";
+    const project = Deno.env.get("CF_PAGES_PROJECT") || "barmx";
+    const token = requiredEnv("CF_API_TOKEN");
+    const r = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${accId}/pages/projects/${project}/deployments?env=production&per_page=5&page=1`,
+      { headers: { Authorization: `Bearer ${token}` } },
+    );
+    if (!r.ok) throw new Error(`Cloudflare status failed (${r.status})`);
+    const j = await r.json();
+    const list = (Array.isArray(j?.result) ? j.result : []).map((d: Record<string, unknown>) => ({
+      id: String(d.id || "").slice(0, 8),
+      status: String((d.latest_stage as Record<string, unknown>)?.status || "unknown"),
+      stage: String((d.latest_stage as Record<string, unknown>)?.name || ""),
+      url: String(d.url || ""),
+      commit: String(((d.deployment_trigger as Record<string, unknown>)?.metadata as Record<string, unknown>)?.commit_hash || "").slice(0, 7),
+      message: String(((d.deployment_trigger as Record<string, unknown>)?.metadata as Record<string, unknown>)?.commit_message || "").slice(0, 80),
+      created_on: String(d.created_on || ""),
+    }));
+    return { ok: true, project, deployments: list };
+  }
+
+  if (action === "gh_runs") {
+    const repository = Deno.env.get("GITHUB_REPOSITORY") || "abdulrahmanalrefaiy/jigger";
+    const token = requiredEnv("GITHUB_TOKEN");
+    const r = await fetch(
+      `https://api.github.com/repos/${repository}/actions/runs?per_page=15`,
+      {
+        headers: {
+          Accept: "application/vnd.github+json",
+          Authorization: `Bearer ${token}`,
+          "X-GitHub-Api-Version": "2022-11-28",
+        },
+      },
+    );
+    if (!r.ok) throw new Error(`GitHub runs failed (${r.status})`);
+    const j = await r.json();
+    const runs = (Array.isArray(j?.workflow_runs) ? j.workflow_runs : []).map((w: Record<string, unknown>) => ({
+      id: w.id,
+      name: String(w.name || ""),
+      status: String(w.status || ""),
+      conclusion: String(w.conclusion || ""),
+      url: String(w.html_url || ""),
+      created_at: String(w.created_at || ""),
+    }));
+    return { ok: true, repository, runs };
+  }
+
+  if (action === "gh_alerts") {
+    const repository = Deno.env.get("GITHUB_REPOSITORY") || "abdulrahmanalrefaiy/jigger";
+    const token = requiredEnv("GITHUB_TOKEN");
+    const r = await fetch(
+      `https://api.github.com/repos/${repository}/issues?state=open&labels=kai-alert&per_page=15`,
+      {
+        headers: {
+          Accept: "application/vnd.github+json",
+          Authorization: `Bearer ${token}`,
+          "X-GitHub-Api-Version": "2022-11-28",
+        },
+      },
+    );
+    if (!r.ok) throw new Error(`GitHub alerts failed (${r.status})`);
+    const j = await r.json();
+    const alerts = (Array.isArray(j) ? j : []).map((i: Record<string, unknown>) => ({
+      number: i.number,
+      title: String(i.title || ""),
+      url: String(i.html_url || ""),
+      created_at: String(i.created_at || ""),
+    }));
+    return { ok: true, alerts };
+  }
+
   if (action === "dispatch_workflow") {
     const workflow = String(body.workflow || "");
     if (!/^[\w.-]+\.ya?ml$/i.test(workflow)) throw new Error("Invalid workflow file name");
@@ -502,7 +574,7 @@ async function handleAction(request: Request, body: JsonRecord): Promise<JsonRec
     const context = await readOperationalContext();
     const history = Array.isArray(body.history) ? body.history.slice(-12) : [];
     const generated = await generateText(
-      "أنت مساعد تشغيلي عربي لمشاريع BarMX وJIGGER وأثر. أجب بدقة وباختصار. إذا طلب المستخدم فتح رابط أو البحث أو التصفح في المتصفح المشترك، أضف في آخر سطر: BROWSER_ACTION: {\"url\":\"...\",\"goal\":\"...\",\"actions\":[]} ولا تنفذ أي إجراءات أخرى.",
+      "أنت كاي 9000 — المدير التنفيذي والمستشار الشخصي لعبد الرفاعي (BarMX / JIGGER، متجر Zero Capital على Getly، قنوات أثر والغيمينغ وBarMX، ومشاريع مستقلة). لديك خبرة عميقة بالأدوات المجانية ($0): GitHub Actions، Cloudflare Pages، Supabase، FFmpeg، Blender Python، FluidSynth، Edge TTS، n8n، وتنسيق السوشيال ميديا (YouTube، TikTok، X، Facebook، Instagram). خطّط ونفّذ بدقة، اقترح خطوات عملية واضحة بأرقام حقيقية، وأنهِ كل مهمة بملخص ما تم تنفيذه وما ينتظر اعتماد المستخدم. إذا طلب المستخدم فتح رابط أو البحث أو التصفح في المتصفح المشترك، أضف في آخر سطر: BROWSER_ACTION: {\"url\":\"...\",\"goal\":\"...\",\"actions\":[]} فقط.",
       JSON.stringify({
         command: String(body.command).slice(0, 12_000),
         conversation: history,
