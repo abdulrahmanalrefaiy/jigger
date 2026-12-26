@@ -1,7 +1,56 @@
+import re
 import os, re, urllib.request
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
+
+_AR_SPELL_FIXES = [
+    ("انشاء الله", "إن شاء الله"),
+    ("إنشاء الله", "إن شاء الله"),
+    ("ان شاء الله", "إن شاء الله"),
+    ("الذيين", "الذين"),
+    ("هاذا", "هذا"),
+    ("هاذه", "هذه"),
+    ("هاؤلاء", "هؤلاء"),
+    ("لاكن", "لكن"),
+    ("ذالك", "ذلك"),
+    ("كذالك", "كذلك"),
+    ("الرحمان", "الرحمن"),
+    ("مسؤلية", "مسؤولية"),
+    ("شئ", "شيء"),
+    ("سئ", "سيء"),
+    ("مائه", "مئة"),
+    ("مائة", "مئة"),
+    ("الي ", "إلى "),
+    ("الى ", "إلى "),
+    ("او ", "أو "),
+    ("اذا ", "إذا "),
+    ("اكثر", "أكثر"),
+    ("اولئك", "أولئك"),
+    ("استخدام", "استخدام"),
+    ("الاجابة", "الإجابة"),
+    ("الانسان", "الإنسان"),
+    ("العالمى", "العالمي"),
+    ("التاريخى", "التاريخي"),
+    ("العلمى", "العلمي"),
+]
+
+def _fix_arabic_orthography(txt: str) -> str:
+    if not txt:
+        return txt
+    # Remove stray markdown / formatting noise
+    txt = re.sub(r"[*_`#]+", " ", txt)
+    for bad, good in _AR_SPELL_FIXES:
+        txt = txt.replace(bad, good)
+    # Fix Arabic punctuation spacing
+    txt = re.sub(r"\s+([،؛؟!.])", r"\1", txt)
+    txt = re.sub(r",(?=\s*[\u0600-\u06FF])", "،", txt)
+    txt = re.sub(r"\?(?=\s*$|[\s\u0600-\u06FF])", "؟", txt)
+    txt = re.sub(r"\s{2,}", " ", txt).strip()
+    return txt
+
 def sanitize_tts_text(text: str, is_arabic: bool = True) -> str:
+    if is_arabic:
+        text = _fix_arabic_orthography(text)
     if not text:
         return text
     t = text.replace("—", " ").replace("–", " ").replace("...", "، ").replace("…", "، ")

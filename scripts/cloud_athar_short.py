@@ -723,7 +723,7 @@ def upload_short(mp4: Path, title: str, desc: str):
             _fr = str(mp4) + "_thumb_bg.jpg"
             _th = str(mp4) + "_thumb.jpg"
             _sp.run(["ffmpeg", "-y", "-ss", "2", "-i", str(mp4), "-frames:v", "1", "-q:v", "2", _fr], capture_output=True)
-            build_hq_thumbnail(_fr, title[:70], _th, is_arabic=True, accent="#d99a26", badge="أثر")
+            build_hq_thumbnail(_fr, title[:70], _th, is_arabic=True, accent="#f59e0b", badge="أثر")
             _ok = upload_youtube_thumbnail(at, _vid, _th)
             print(f"THUMB_UPLOADED({_vid}): {_ok}")
         except Exception as _te:

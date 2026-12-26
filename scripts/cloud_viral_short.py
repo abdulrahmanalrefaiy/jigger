@@ -802,7 +802,7 @@ def upload_youtube(video_path, title, description):
             _fr = str(video_path) + "_thumb_bg.jpg"
             _th = str(video_path) + "_thumb.jpg"
             subprocess.run(["ffmpeg", "-y", "-ss", "2", "-i", str(video_path), "-frames:v", "1", "-q:v", "2", _fr], capture_output=True)
-            build_hq_thumbnail(_fr, title[:70], _th, is_arabic=False, accent="#d99a26", badge="GAMING")
+            build_hq_thumbnail(_fr, title[:70], _th, is_arabic=False, accent="#22d3ee", badge="GAMING")
             _ok = upload_youtube_thumbnail(access_token, _vid, _th)
             print(f"THUMB_UPLOADED({_vid}): {_ok}")
         except Exception as _te:

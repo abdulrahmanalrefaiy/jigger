@@ -845,7 +845,7 @@ async def build_chapters_media(chapters):
             "-stream_loop", "-1", "-i", str(particles_mp4),
             "-filter_complex", f"[0:v]{vf},format=yuv420p[bg0];[bg0]format=gbrp[bg0r];[5:v]format=gbrp[p5r];[bg0r][p5r]blend=all_mode=screen:all_opacity=0.45:shortest=1,format=yuv420p[bg];[bg][1:v]overlay=0:0:shortest=1[vid];{af}",
             "-map", "[vid]", "-map", "[a]", "-t", f"{seg_dur:.2f}",
-            "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-tune", "grain", "-video_track_timescale", "15360",
+            "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-tune", "grain", "-video_track_timescale", "15360",
             "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", str(seg_mp4),
         ], check=True)
         seg_videos.append(seg_mp4)
@@ -869,7 +869,7 @@ async def build_chapters_media(chapters):
         "-stream_loop", "-1", "-i", str(particles_mp4),
         "-filter_complex", f"[0:v]{outro_vf},format=yuv420p[obg];[obg]format=gbrp[obgr];[2:v]format=gbrp[p2r];[obgr][p2r]blend=all_mode=screen:all_opacity=0.42:shortest=1,format=yuv420p[ovid];[1:a]{outro_af}[oa]",
         "-map", "[ovid]", "-map", "[oa]", "-t", f"{outro_dur:.2f}",
-        "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-tune", "grain", "-video_track_timescale", "15360",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-tune", "grain", "-video_track_timescale", "15360",
         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2", str(outro_mp4),
     ], check=True)
     seg_videos.append(outro_mp4)
@@ -919,7 +919,7 @@ def create_and_upload_thumbnail(at: str, vid: str, scene_png: Path, title: str):
     try:
         from thumbnail_agent import build_fullhd_thumbnail
         thumb_jpg = WORK / "thumb.jpg"
-        build_fullhd_thumbnail(scene_png, title, thumb_jpg, size=(1280, 720), accent_rgb=(248, 224, 160))
+        build_fullhd_thumbnail(scene_png, title, thumb_jpg, size=(1280, 720), accent_rgb=(245, 158, 11))
         subprocess.run([
             "curl", "-sS", "-X", "POST", f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={vid}",
             "-H", f"Authorization: Bearer {at}", "-H", "Content-Type: image/jpeg", "--data-binary", f"@{thumb_jpg}",
@@ -981,7 +981,7 @@ def upload_athar(mp4: Path, title: str, desc: str, timestamps):
     st = item.get("status", {}).get("uploadStatus", "unknown")
     if st in ("rejected", "failed", "deleted"):
         raise RuntimeError(f"YouTube post-upload check failed: {item}")
-    create_and_upload_thumbnail(at, vid, WORK / "scene_0.png", title)
+    import random as _tr; _cands = sorted(WORK.glob("scene_*.png")); _pick_th = _tr.choice(_cands) if _cands else (WORK / "scene_0.png"); create_and_upload_thumbnail(at, vid, _pick_th, title)
     return f"https://youtu.be/{vid}"
 
 

@@ -180,7 +180,7 @@ def render_segment(img_png: Path, audio_mp3: Path, out_seg: Path, idx: int):
         "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
         "-loop", "1", "-i", str(img_png), "-i", str(audio_mp3),
         "-vf", vf, "-af", "highpass=f=70,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000",
-        "-t", f"{dur:.3f}", "-r", "30", "-c:v", "libx264", "-preset", "medium", "-crf", "18",
+        "-t", f"{dur:.3f}", "-r", "30", "-c:v", "libx264", "-preset", "medium", "-crf", "17",
         "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", str(out_seg),
     ], check=True)
 
@@ -260,7 +260,7 @@ def main():
         from thumbnail_agent import build_fullhd_thumbnail
         vid_id = yt_url.split("v=")[-1].split("&")[0]
         thumb_jpg = WORK / "gaming_thumb.jpg"
-        build_fullhd_thumbnail(WORK / "ch_0.png", ep["title"], thumb_jpg, size=(1280, 720), accent_rgb=(80, 235, 255))
+        import random as _tr; _cands = sorted(WORK.glob("ch_*.png")); _pick_th = _tr.choice(_cands) if _cands else (WORK / "ch_0.png"); build_fullhd_thumbnail(_pick_th, ep["title"], thumb_jpg, size=(1280, 720), accent_rgb=(34, 211, 238))
         tok_data = urllib.parse.urlencode({
             "client_id": os.environ["YOUTUBE_CLIENT_ID"],
             "client_secret": os.environ["YOUTUBE_CLIENT_SECRET"],
