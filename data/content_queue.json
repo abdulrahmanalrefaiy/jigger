@@ -1,8 +1,18 @@
 {
-  "updated_at": "2026-12-26 12:56 UTC",
-  "blocked_duplicates_total": 59,
+  "updated_at": "2026-12-26 21:45 UTC",
+  "blocked_duplicates_total": 60,
   "new_today": 1,
   "items": [
+    {
+      "id": "gaming_2026-12-26_1_487d39",
+      "hash": "487d394921d9897f",
+      "channel": "gaming",
+      "channel_label": "AI Gaming",
+      "source": "google_trends",
+      "title": "cincinnati bengals game today",
+      "schedule_utc": "2026-12-26 08:00",
+      "status": "planned"
+    },
     {
       "id": "barmx_2026-12-26_1_c08437",
       "hash": "c08437345969bdfa",
