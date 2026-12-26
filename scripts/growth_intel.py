@@ -1,16 +1,37 @@
 #!/usr/bin/env python3
-"""Zero-cost Growth Intel: combines real top-performing YouTube videos + fresh Google Trends queue."""
+"""Zero-cost Growth Intel: anti-repetition hooks, rotating formats, and retention rules."""
 import json
+import random
 from pathlib import Path
 
 YT_STATS = Path("data/yt_stats.json")
 CONTENT_QUEUE = Path("data/content_queue.json")
+_RNG = random.SystemRandom()
 
 CHANNEL_IDS = {
     "athar": "UCvZvZ1DbkS7L9rF2RiFEc4A",
     "barmx": "UCnRFomCfGaUZC37W98h6ouw",
-    "gaming": "",
+    "gaming": "UCZcRKiIJDu33JlY2_sBYWDA",
 }
+
+ROTATING_ANGLES_AR = [
+    "مفارقة صادمة: ابدأ فوراً بحقيقة متناقضة أو رقم غير متوقع في أول جملة بلا أي تمهيد.",
+    "لغز وتأجيل الكشف: افتح بتفصيل غامض لم يفسّره أحد في البداية، ولا تكشف الإجابة إلا في آخر 20% من الفيديو.",
+    "داخل اللحظة الحاسمة (POV): ضع المشاهد مباشرة وسط 5 ثوانٍ مصيرية قبل لحظة الفشل أو الاكتشاف.",
+    "كشف اعتقاد خاطئ: ابدأ بعبارة تكسر فكرة يظنها الجميع صحيحة ثم أثبت العكس بدليل ملموس.",
+    "التفصيل المخفي: ركّز على جزء صغير جداً يتجاهله الناس لكنه هو السبب الحقيقي وراء الحدث الكبير.",
+    "مقارنة حادة قبل وبعد: اعرض نقيضين متباعدين في الثواني الأولى ثم اشرح ما الذي قلب الموازين.",
+]
+
+ROTATING_ANGLES_EN = [
+    "Paradox Hook: open straight with a shocking contradiction or hard number in sentence 1 (zero warm-up).",
+    "Mystery Loop: start with one unexplained clue and withhold the payoff until the final 20%.",
+    "Inside the Moment (POV): drop the viewer directly into the tense 5 seconds right before disaster or breakthrough.",
+    "Myth-Buster: shatter one popular assumption immediately, then prove the real reason with a concrete example.",
+    "Hidden Leak / Mechanic: expose one tiny overlooked detail that secretly controls the entire outcome.",
+    "Before vs After Contrast: open on two sharp extremes side by side, then reveal what actually flipped the result.",
+]
+
 
 def get_top_winners(channel: str, limit: int = 5) -> list:
     if not YT_STATS.exists():
@@ -34,6 +55,29 @@ def get_top_winners(channel: str, limit: int = 5) -> list:
         print(f"[growth_intel] yt_stats read skipped: {e}")
     return []
 
+
+def get_recent_titles(channel: str, limit: int = 8) -> list:
+    if not YT_STATS.exists():
+        return []
+    try:
+        data = json.loads(YT_STATS.read_text(encoding="utf-8"))
+        cid = CHANNEL_IDS.get(channel, "")
+        for ch in data.get("channels", []):
+            title = (ch.get("title") or "").lower()
+            match = (
+                (cid and ch.get("channel_id") == cid)
+                or (channel == "athar" and "أثر" in title)
+                or (channel == "barmx" and ("barmx" in title or "jigger" in title))
+                or (channel == "gaming" and ("gaming" in title or "refaiy" in title))
+            )
+            if match:
+                vids = [v.get("title", "").strip() for v in ch.get("videos", []) if v.get("title")]
+                return vids[:limit]
+    except Exception:
+        pass
+    return []
+
+
 def get_fresh_trends(channel: str, limit: int = 3) -> list:
     if not CONTENT_QUEUE.exists():
         return []
@@ -54,31 +98,45 @@ def get_fresh_trends(channel: str, limit: int = 3) -> list:
         print(f"[growth_intel] queue read skipped: {e}")
     return out
 
+
 def build_growth_context(channel: str) -> str:
-    """Returns a concise prompt block with real winning patterns, series continuation, and fresh trends."""
-    winners = get_top_winners(channel, limit=4)
+    """Returns rotating storytelling format, retention rules, and anti-repetition guardrails."""
+    recent = get_recent_titles(channel, limit=6)
     trends = get_fresh_trends(channel, limit=3)
     parts = []
-    if winners:
-        top_title, top_views = winners[0]
-        w_txt = "; ".join(f"{t} ({v} views)" for t, v in winners)
+
+    if channel == "athar":
+        angle = _RNG.choice(ROTATING_ANGLES_AR)
+        parts.append(f"تنويع إلزامي لهذه الحلقة — استخدم هذا القالب فقط: {angle}")
         parts.append(
-            f"REAL TOP PERFORMERS on this channel: {w_txt}. "
-            f"Double down on the emotional depth, pacing, hook style, and theme of the #1 winner ('{top_title}', {top_views} views) "
-            f"— if natural, frame this video as a fresh follow-up angle or next episode in that winning style/series (without repeating the script)."
+            "قواعد كسر الملل: ممنوع تماماً المقدمات البطيئة مثل (أهلاً بكم، في هذا الفيديو، في حكاية، كان يا ما كان). "
+            "ابدأ مباشرة بأقوى لحظة أو معلومة خلال أول ثانيتين. نوّع طول الجمل (جملة قصيرة حادة كل 5-7 ثوانٍ). "
+            "أنهِ الشورت بجملة تعود بذكاء للفكرة الافتتاحية (Loop). "
+            "حافظ على السرد إنسانياً وعلمياً وتاريخياً بعيداً عن الدين والوعظ."
         )
+        if recent:
+            parts.append("عناوين نُشرت مؤخراً (تجنّب تكرار نفس الموضوع أو نفس الافتتاحية): " + " | ".join(recent))
+    else:
+        angle = _RNG.choice(ROTATING_ANGLES_EN)
+        parts.append(f"MANDATORY FORMAT ROTATION for this video — use ONLY this angle: {angle}")
+        parts.append(
+            "ANTI-BOREDOM RETENTION RULES: NEVER open with slow/generic intros ('Hey guys', 'Did you know', 'Welcome back', 'Today we look at'). "
+            "Hook in the first 1.8 seconds with a concrete number, tension, or surprise. "
+            "Add a pattern interrupt every 5-7 seconds (short punchy sentence, unexpected stat, or sharp contrast). "
+            "For Shorts, craft the final line so it loops naturally back into line 1."
+        )
+        if recent:
+            parts.append("RECENTLY PUBLISHED (do NOT clone their angle, hook, or phrasing): " + " | ".join(recent))
+
     if trends:
-        parts.append("FRESH LIVE TRENDS to inspire a timely, accurate angle (never copy verbatim): " + " | ".join(trends))
-    return "\n".join(parts)
+        parts.append("FRESH LIVE TRENDS (use as a fresh angle only if relevant, never copy verbatim): " + "; ".join(trends))
+
+    return " ".join(parts) + " "
+
 
 def safe_growth_prompt(channel: str) -> str:
     try:
-        ctx = build_growth_context(channel)
-        return f"\n{ctx}\n" if ctx else ""
-    except Exception:
+        return build_growth_context(channel)
+    except Exception as e:
+        print(f"[growth_intel] fallback empty: {e}")
         return ""
-
-if __name__ == "__main__":
-    for ch in ("athar", "barmx", "gaming"):
-        print(f"=== {ch} ===")
-        print(build_growth_context(ch) or "(no local data yet)")
