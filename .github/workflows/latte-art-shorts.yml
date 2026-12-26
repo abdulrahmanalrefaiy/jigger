@@ -19,6 +19,13 @@ jobs:
           python-version: "3.11"
       - name: Ensure ffmpeg is installed
         run: which ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - name: Install FluidSynth & Grand Piano SoundFont
+        run: |
+          if ! command -v fluidsynth >/dev/null 2>&1 || [ ! -f /usr/share/sounds/sf2/FluidR3_GM.sf2 ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq fluidsynth fluid-soundfont-gm
+          fi
+
       - name: Generate & Publish Latte Art Short
         env:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}

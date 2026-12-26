@@ -34,6 +34,13 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core fonts-dejavu-core
           python3 -m pip install -q arabic-reshaper python-bidi pillow
           fc-cache -f
+      - name: Install FluidSynth & Grand Piano SoundFont
+        run: |
+          if ! command -v fluidsynth >/dev/null 2>&1 || [ ! -f /usr/share/sounds/sf2/FluidR3_GM.sf2 ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq fluidsynth fluid-soundfont-gm
+          fi
+
       - name: Generate & Publish Athar Short
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}

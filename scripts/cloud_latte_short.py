@@ -131,6 +131,13 @@ def fetch_latte_clips(count: int = 3) -> list:
 
 
 def generate_nocturne_piano(out_wav: Path, duration: float = 22.0, sr: int = 44100) -> None:
+    try:
+        from cinematic_music import generate_cinematic_music
+        generate_cinematic_music(out_wav, mood="nocturne", duration=duration)
+        return
+    except Exception as _me:
+        print(f"[latte] FluidSynth fallback -> synth ({_me})")
+
     """Synthesize a gentle, original Chopin-inspired Nocturne piano piece (100% Public-Domain/original)."""
     # Soft C-minor / Ab-major / Fm / G7 romantic arpeggiated harmony (Hz)
     chords = [
