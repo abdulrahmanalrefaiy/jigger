@@ -45,6 +45,7 @@ def _fix_arabic_orthography(txt: str) -> str:
     txt = re.sub(r"\s+([،؛؟!.])", r"\1", txt)
     txt = re.sub(r",(?=\s*[\u0600-\u06FF])", "،", txt)
     txt = re.sub(r"\?(?=\s*$|[\s\u0600-\u06FF])", "؟", txt)
+    txt = re.sub(r"\.{4,}", "...", txt)
     txt = re.sub(r"\s{2,}", " ", txt).strip()
     return txt
 
