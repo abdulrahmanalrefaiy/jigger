@@ -474,10 +474,64 @@ async function handleAction(request: Request, body: JsonRecord): Promise<JsonRec
     return { ok: true, decision: saved, learned_rule: learnedRule };
   }
 
+  
+  const readIntegration = async (k: string, envFallback?: string): Promise<string> => {
+    const fromEnv = envFallback ? (Deno.env.get(envFallback) || "") : "";
+    if (fromEnv) return fromEnv;
+    try {
+      const { data } = await supabaseAdmin
+        .from("app_integrations")
+        .select("value")
+        .eq("key", k)
+        .maybeSingle();
+      return String(data?.value || "");
+    } catch {
+      return "";
+    }
+  };
+
+  if (action === "get_integrations") {
+    const { data } = await supabaseAdmin
+      .from("app_integrations")
+      .select("key, updated_at");
+    const map: Record<string, string> = {};
+    for (const row of data || []) {
+      map[String(row.key)] = String(row.updated_at || "");
+    }
+    const cfSet = Boolean(Deno.env.get("CF_API_TOKEN") || map["CF_API_TOKEN"]);
+    const ghSet = Boolean(Deno.env.get("GH_TOKEN") || Deno.env.get("GITHUB_TOKEN") || map["GH_TOKEN"]);
+    return jsonResponse({
+      cf_token_saved: cfSet,
+      gh_token_saved: ghSet,
+      cf_account_id: (await readIntegration("CF_ACCOUNT_ID", "CF_ACCOUNT_ID")) || "09a4324bba731015c6b0a634a8af754c",
+      cf_project: (await readIntegration("CF_PAGES_PROJECT", "CF_PAGES_PROJECT")) || "barmx",
+      updated: map,
+    });
+  }
+
+  if (action === "save_integration") {
+    const allowed = ["CF_API_TOKEN", "CF_ACCOUNT_ID", "CF_PAGES_PROJECT", "GH_TOKEN"];
+    const entries: Array<{ key: string; value: string; updated_at: string }> = [];
+    const now = new Date().toISOString();
+    for (const k of allowed) {
+      const v = String((body as Record<string, unknown>)[k] || "").trim();
+      if (v) entries.push({ key: k, value: v, updated_at: now });
+    }
+    if (!entries.length) {
+      return jsonResponse({ ok: false, error: "لا توجد قيم جديدة للحفظ." }, 400);
+    }
+    const { error } = await supabaseAdmin
+      .from("app_integrations")
+      .upsert(entries, { onConflict: "key" });
+    if (error) return jsonResponse({ ok: false, error: error.message }, 500);
+    return jsonResponse({ ok: true, saved_keys: entries.map((e) => e.key) });
+  }
+
   if (action === "cf_status") {
-    const accId = Deno.env.get("CF_ACCOUNT_ID") || "09a4324bba731015c6b0a634a8af754c";
-    const project = Deno.env.get("CF_PAGES_PROJECT") || "barmx";
-    const token = requiredEnv("CF_API_TOKEN");
+    const accId = (await readIntegration("CF_ACCOUNT_ID", "CF_ACCOUNT_ID")) || "09a4324bba731015c6b0a634a8af754c";
+    const project = (await readIntegration("CF_PAGES_PROJECT", "CF_PAGES_PROJECT")) || "barmx";
+    const token = await readIntegration("CF_API_TOKEN", "CF_API_TOKEN");
+    if (!token) throw new Error("CF_API_TOKEN غير محفوظ بعد — أضفه من مركز الربط في كاي.");
     const r = await fetch(
       `https://api.cloudflare.com/client/v4/accounts/${accId}/pages/projects/${project}/deployments?env=production&per_page=5&page=1`,
       { headers: { Authorization: `Bearer ${token}` } },

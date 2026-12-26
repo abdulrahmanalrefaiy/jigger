@@ -225,6 +225,20 @@
         <div id="live-ops-runs" style="margin-top:8px;"></div>
       </div>
       <div class="card">
+        <div class="row between">
+          <h2>مركز الربط (محفوظ بأمان في Supabase)</h2>
+          <button class="mini-btn" onclick="loadIntegrations()">تحديث الحالة</button>
+        </div>
+        <p class="sub" id="int-status">اضغط «تحديث الحالة» لفحص الربط الحالي.</p>
+        <div style="display:grid;gap:8px;margin-top:8px;">
+          <input id="int-cf-acc" placeholder="Cloudflare Account ID" value="09a4324bba731015c6b0a634a8af754c" />
+          <input id="int-cf-proj" placeholder="Pages Project" value="barmx" />
+          <input id="int-cf-tok" type="password" placeholder="Cloudflare API Token (يُحفظ في Supabase فقط)" />
+          <input id="int-gh-tok" type="password" placeholder="GitHub Token (اختياري)" />
+          <button class="mini-btn" onclick="saveIntegrations()">حفظ وربط في Supabase</button>
+        </div>
+      </div>
+      <div class="card">
         <h2>معيار الجودة الموحّد (Checklist)</h2>
         <div class="list-item"><small>✅ الفيديو: <strong>CRF 17 / preset medium / 192k / loudnorm</strong></small></div>
         <div class="list-item"><small>✅ أثر: صوت <strong>ar-EG-ShakirNeural</strong> + موسيقى <strong>athar_signature</strong> (FluidSynth + 8 مودات)</small></div>
@@ -708,6 +722,43 @@
     genLab();
     addMsg("kai", HATS.ceo.intro + "\nاضغط المايك 🎙️ لتحكي معي مباشرة، أو بدّل القبعة من فوق.");
       if ("serviceWorker" in navigator) navigator.serviceWorker.register("/kai-sw.js").catch(() => {});
-  </script>
+  
+async function loadIntegrations() {
+  const el = document.getElementById("int-status");
+  if (!el) return;
+  el.textContent = "جاري الفحص...";
+  try {
+    const r = await apiCall("get_integrations");
+    const acc = document.getElementById("int-cf-acc");
+    const proj = document.getElementById("int-cf-proj");
+    if (acc && r.cf_account_id) acc.value = r.cf_account_id;
+    if (proj && r.cf_project) proj.value = r.cf_project;
+    el.textContent = `Cloudflare: ${r.cf_token_saved ? "متصل" : "غير مربوط"} | GitHub Token: ${r.gh_token_saved ? "متصل" : "اختياري"}`;
+  } catch (e) {
+    el.textContent = "تعذر الفحص: " + (e.message || e);
+  }
+}
+
+async function saveIntegrations() {
+  const el = document.getElementById("int-status");
+  const payload = {
+    CF_ACCOUNT_ID: (document.getElementById("int-cf-acc")?.value || "").trim(),
+    CF_PAGES_PROJECT: (document.getElementById("int-cf-proj")?.value || "").trim(),
+    CF_API_TOKEN: (document.getElementById("int-cf-tok")?.value || "").trim(),
+    GH_TOKEN: (document.getElementById("int-gh-tok")?.value || "").trim(),
+  };
+  try {
+    const r = await apiCall("save_integration", payload);
+    if (!r.ok) throw new Error(r.error || "فشل الحفظ");
+    document.getElementById("int-cf-tok").value = "";
+    document.getElementById("int-gh-tok").value = "";
+    if (el) el.textContent = "تم الحفظ بأمان في Supabase: " + (r.saved_keys || []).join(", ");
+    loadIntegrations();
+  } catch (e) {
+    if (el) el.textContent = "خطأ أثناء الحفظ: " + (e.message || e);
+  }
+}
+
+</script>
 </body>
 </html>
