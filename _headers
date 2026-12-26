@@ -9,3 +9,15 @@
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+/kai.html
+  Cache-Control: no-cache, must-revalidate
+  Pragma: no-cache
+
+/kai-sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+  Pragma: no-cache
+
+/kai-manifest.json
+  Cache-Control: no-cache, must-revalidate
+  Pragma: no-cache
