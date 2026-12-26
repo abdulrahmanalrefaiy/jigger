@@ -663,6 +663,7 @@
     genPitch();
     genLab();
     addMsg("kai", HATS.ceo.intro + "\nاضغط المايك 🎙️ لتحكي معي مباشرة، أو بدّل القبعة من فوق.");
+      if ("serviceWorker" in navigator) navigator.serviceWorker.register("/kai-sw.js").catch(() => {});
   </script>
 </body>
 </html>

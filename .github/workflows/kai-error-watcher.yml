@@ -1,0 +1,48 @@
+name: Kai Error Watcher (Safe Auto-Triage)
+on:
+  workflow_run:
+    workflows:
+      - "Athar — Daily Story"
+      - "Athar — 4x Daily Arabic Shorts"
+      - "BarMX Latte Art Shorts (2x Daily)"
+      - "Refaiy Gaming — Long-Form Video (Every 2 Days)"
+    types: [completed]
+
+permissions:
+  contents: read
+  actions: read
+  issues: write
+
+jobs:
+  triage-failure:
+    if: ${{ github.event.workflow_run.conclusion == 'failure' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Capture failure summary & open safe triage issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const run = context.payload.workflow_run;
+            const title = `[Kai Alert] Failed: ${run.name} (#${run.run_number})`;
+            const body = [
+              `Workflow **${run.name}** failed on \`${run.head_branch}\`.`,
+              `- Run URL: ${run.html_url}`,
+              `- Commit: \`${run.head_sha.slice(0, 7)}\``,
+              `- Guardrail: Read-only alert (no direct push to \`main\`). Review & approve fix via PR.`,
+            ].join("\n");
+            const existing = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: "open",
+              labels: "kai-alert",
+              per_page: 20,
+            });
+            if (!existing.data.some((i) => i.title === title)) {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title,
+                body,
+                labels: ["kai-alert"],
+              });
+            }

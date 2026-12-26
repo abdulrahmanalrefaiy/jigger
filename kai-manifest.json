@@ -1,12 +1,16 @@
 {
-  "name": "Kai 9000 — Executive OS",
+  "name": "Kai 9000 — Executive AI OS",
   "short_name": "Kai OS",
-  "description": "Personal AI executive, YouTube studio controller, BarMX strategist & project builder",
+  "description": "Personal multi-agent AI workspace for BarMX, YouTube & independent projects",
   "start_url": "/kai.html",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#0b1120",
   "theme_color": "#0b1120",
   "orientation": "portrait",
   "lang": "ar",
-  "dir": "rtl"
+  "dir": "rtl",
+  "icons": [
+    { "src": "/kai-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
 }
