@@ -262,7 +262,7 @@ def main():
         from thumbnail_agent import build_fullhd_thumbnail
         vid_id = yt_url.split("v=")[-1].split("&")[0]
         thumb_jpg = WORK / "gaming_thumb.jpg"
-        import random as _tr; _cands = sorted(WORK.glob("ch_*.png")); _pick_th = _tr.choice(_cands) if _cands else (WORK / "ch_0.png"); build_fullhd_thumbnail(_pick_th, ep["title"], thumb_jpg, size=(1280, 720), accent_rgb=(34, 211, 238))
+        import random as _tr; _cands = sorted(WORK.glob("ch_*.png")); _pick_th = _tr.choice(_cands) if _cands else (WORK / "ch_0.png"); _short_gt = " ".join(ep["title"].split("|")[0].split("—")[0].split()[:4]); build_fullhd_thumbnail(_pick_th, _short_gt, thumb_jpg, size=(1280, 720), accent_rgb=(34, 211, 238))
         tok_data = urllib.parse.urlencode({
             "client_id": os.environ["YOUTUBE_CLIENT_ID"],
             "client_secret": os.environ["YOUTUBE_CLIENT_SECRET"],

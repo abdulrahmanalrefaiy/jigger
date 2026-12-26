@@ -894,7 +894,7 @@ def main():
         seg_dur = dur + 0.55
         frames = int(seg_dur * FPS) + 2
         zp = f"z='1+0.045*on/{max(2, frames)}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
-        _bg = f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},setsar=1,eq=brightness=0.0:contrast=1.08," if use_px else f"[0:v]scale=3240:5760:flags=lanczos,zoompan={zp}:d={frames}:s={W}x{H}:fps={FPS},setsar=1,unsharp=3:3:0.25,"
+        _bg = f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},setsar=1,fade=t=in:st=0:d=0.22,eq=brightness=0.0:contrast=1.08," if use_px else f"[0:v]scale=3240:5760:flags=lanczos,zoompan={zp}:d={frames}:s={W}x{H}:fps={FPS},setsar=1,fade=t=in:st=0:d=0.22,unsharp=3:3:0.25,"
         vf = (
             _bg +
             f"fade=t=in:st=0:d=0.35,fade=t=out:st={max(0.2, seg_dur - 0.35):.2f}:d=0.35[bg];"

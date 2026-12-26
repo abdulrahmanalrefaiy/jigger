@@ -923,7 +923,8 @@ def create_and_upload_thumbnail(at: str, vid: str, scene_png: Path, title: str):
     try:
         from thumbnail_agent import build_fullhd_thumbnail
         thumb_jpg = WORK / "thumb.jpg"
-        build_fullhd_thumbnail(scene_png, title, thumb_jpg, size=(1280, 720), accent_rgb=(245, 158, 11))
+        _short_t = ' '.join(title.split('|')[0].split('—')[0].split()[:4])
+        build_fullhd_thumbnail(scene_png, _short_t, thumb_jpg, size=(1280, 720), accent_rgb=(245, 158, 11))
         subprocess.run([
             "curl", "-sS", "-X", "POST", f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={vid}",
             "-H", f"Authorization: Bearer {at}", "-H", "Content-Type: image/jpeg", "--data-binary", f"@{thumb_jpg}",

@@ -698,7 +698,7 @@ def build_video(script_data):
 
         frames = int(dur * 30) + 2
         zoom_expr = f"1+0.055*on/{max(2, frames)}"
-        _bg = f"[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,setsar=1," if use_px else f"[0:v]scale=3240:5760:flags=lanczos,zoompan=z='{zoom_expr}':d={frames}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=30,"
+        _bg = f"[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,setsar=1,fade=t=in:st=0:d=0.22," if use_px else f"[0:v]scale=3240:5760:flags=lanczos,zoompan=z='{zoom_expr}':d={frames}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=30,"
         fc = (
             _bg +
             f"eq=brightness=0.0:contrast=1.12,unsharp=5:5:0.45:5:5:0.0[bg];"

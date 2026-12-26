@@ -97,6 +97,18 @@ def _pick_font(size: int, is_arabic: bool = False):
             return ImageFont.truetype(p, size)
     return ImageFont.load_default()
 
+
+def _shorten_thumb_hook(text: str, max_words: int = 4) -> str:
+    if not text:
+        return ""
+    # Split off subtitles / channel suffixes after | or — or :
+    head = re.split(r"\s*[|—–]|\s+#", text.strip())[0]
+    head = re.sub(r"[:،,!?؟.]+$", "", head).strip()
+    words = [w for w in head.split() if w]
+    if len(words) <= max_words:
+        return " ".join(words)
+    return " ".join(words[:max_words]).rstrip(":،,")
+
 def build_hq_thumbnail(bg_path: str, hook_text: str, out_path: str,
                        is_arabic: bool = False, accent: str = "#d99a26",
                        badge: str = "", size=(1280, 720)) -> str:

@@ -8,6 +8,24 @@ YT_STATS = Path("data/yt_stats.json")
 CONTENT_QUEUE = Path("data/content_queue.json")
 _RNG = random.SystemRandom()
 
+WEEKLY_SERIES = {
+    "athar": [
+        "اختراعات سبقت عصرها",
+        "ألغاز الهندسة القديمة",
+        "اكتشافات غيّرت العالم",
+    ],
+    "barmx": [
+        "Restaurant & Bar Profit Leaks (mention barmx.com/calculators naturally)",
+        "60-Second Pre-Shift Checks (mention barmx.com/audit naturally)",
+        "Menu & Pour Cost Breakdowns (mention barmx.com/guides naturally)",
+    ],
+    "gaming": [
+        "Game Design Secrets",
+        "Player Psychology Tricks",
+        "Hidden Math Behind Hit Games",
+    ],
+}
+
 CHANNEL_IDS = {
     "athar": "UCvZvZ1DbkS7L9rF2RiFEc4A",
     "barmx": "UCnRFomCfGaUZC37W98h6ouw",
@@ -104,6 +122,8 @@ def build_growth_context(channel: str) -> str:
     recent = get_recent_titles(channel, limit=6)
     trends = get_fresh_trends(channel, limit=3)
     parts = []
+    _slist = WEEKLY_SERIES.get(channel, [])
+    _series = _RNG.choice(_slist) if _slist else ""
 
     if channel == "athar":
         angle = _RNG.choice(ROTATING_ANGLES_AR)
@@ -128,6 +148,11 @@ def build_growth_context(channel: str) -> str:
         if recent:
             parts.append("RECENTLY PUBLISHED (do NOT clone their angle, hook, or phrasing): " + " | ".join(recent))
 
+    if _series:
+        if channel == "athar":
+            parts.append(f"السلسلة الأسبوعية المقترحة لهذه الحلقة: «{_series}». اجعل الكلمة الأهم بالعنوان في أول 40 حرفاً للموبايل، وأضف سؤال نقاش قصير في الوصف لتشجيع التعليقات.")
+        else:
+            parts.append(f"SERIES PACKAGING: frame under '{_series}'. Put the highest-curiosity words in the first 40 characters of the title for mobile, and include 1 short debate question for the description/pinned comment.")
     if trends:
         parts.append("FRESH LIVE TRENDS (use as a fresh angle only if relevant, never copy verbatim): " + "; ".join(trends))
 
