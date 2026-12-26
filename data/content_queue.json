@@ -1,8 +1,18 @@
 {
-  "updated_at": "2026-12-26 05:48 UTC",
-  "blocked_duplicates_total": 58,
+  "updated_at": "2026-12-26 12:56 UTC",
+  "blocked_duplicates_total": 59,
   "new_today": 1,
   "items": [
+    {
+      "id": "barmx_2026-12-26_1_c08437",
+      "hash": "c08437345969bdfa",
+      "channel": "barmx",
+      "channel_label": "BarMX / JIGGER",
+      "source": "google_trends",
+      "title": "ross barkley",
+      "schedule_utc": "2026-12-26 08:00",
+      "status": "planned"
+    },
     {
       "id": "barmx_2026-12-26_1_dccc8c",
       "hash": "dccc8c6bdf151f04",
