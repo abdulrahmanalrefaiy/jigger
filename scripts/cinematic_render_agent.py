@@ -36,7 +36,8 @@ def render_cinematic_scene(
     frames = max(30, int(round(dur * 30)))
     kb = _ken_burns_expr(scene_idx, frames, w, h)
     grade = CHANNEL_GRADES.get(channel, CHANNEL_GRADES["athar"])
-    pre_w, pre_h = (w * 2, h * 2)
+    _ss = 2 if w < 2560 else 1.5
+    pre_w, pre_h = (int(w * _ss), int(h * _ss))
     fade_out_st = max(0.0, dur - fade_sec)
     vf = (
         f"scale={pre_w}:{pre_h}:force_original_aspect_ratio=increase,"

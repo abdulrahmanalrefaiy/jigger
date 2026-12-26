@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Refaiy Gaming — Long-Form YouTube Video Producer (every 2 days, 1920x1080, 30fps)."""
+"""Refaiy Gaming — Long-Form YouTube Video Producer (every 2 days, 2560x1440, 30fps)."""
 import asyncio, hashlib, io, json, os, random, re, subprocess, sys, time, urllib.parse, urllib.request
 from pathlib import Path
 from PIL import Image, ImageOps, ImageStat
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-W, H, FPS = 1920, 1080, 30
+W, H, FPS = 2560, 1440, 30
 WORK = Path("/tmp/gaming_longform")
 WORK.mkdir(parents=True, exist_ok=True)
 OUT_MP4 = WORK / "gaming_longform.mp4"
@@ -24,13 +24,23 @@ TOPICS = [
     "The Real Math Behind Loot Drops, Near-Misses, and Player Addiction",
 ]
 
-def _groq_json(messages, max_tokens=2200):
-    api_key = os.environ["GROQ_API_KEY"]
+def _groq_json(messages, max_tokens=6000):
+    """Groq JSON helper hardened for gpt-oss reasoning models.
+
+    gpt-oss-120b/20b spend reasoning tokens inside max_tokens. With the old
+    2200 cap the completion came back empty, which Groq reports as
+    json_validate_failed with failed_generation:"" — so we raise the budget,
+    ask for low reasoning effort, back off on TPM 429s, and reject empty
+    completions before trying to parse them.
+    """
+    api_key = os.environ.get("GROQ_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError("GROQ_API_KEY is not set")
     url = "https://api.groq.com/openai/v1/chat/completions"
     attempts = [
         ("openai/gpt-oss-120b", True),
-        ("openai/gpt-oss-20b", True),
         ("openai/gpt-oss-120b", False),
+        ("openai/gpt-oss-20b", True),
         ("openai/gpt-oss-20b", False),
     ]
     last_err = None
@@ -40,36 +50,48 @@ def _groq_json(messages, max_tokens=2200):
             "messages": messages,
             "temperature": 0.72,
             "max_tokens": max_tokens,
+            "reasoning_effort": "low",
         }
         if use_json_mode:
             body["response_format"] = {"type": "json_object"}
-        req = urllib.request.Request(
-            url,
-            data=json.dumps(body).encode("utf-8"),
-            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json", "User-Agent": "jigger-studio/1.0"},
-            method="POST",
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=90) as r:
-                raw = json.loads(r.read().decode("utf-8"))["choices"][0]["message"]["content"]
-            raw = raw.strip()
-            if raw.startswith("```"):
-                raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw, flags=re.I).strip()
-            m = re.search(r"\{.*\}", raw, re.S)
-            return json.loads(m.group(0) if m else raw)
-        except urllib.error.HTTPError as e:
-            err_body = ""
+        for try_no in range(3):
+            req = urllib.request.Request(
+                url,
+                data=json.dumps(body).encode("utf-8"),
+                headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json", "User-Agent": "jigger-studio/1.0"},
+                method="POST",
+            )
             try:
-                err_body = e.read().decode("utf-8", errors="ignore")[:300]
-            except Exception:
-                pass
-            print(f"[groq_json] {model} json={use_json_mode} HTTP {e.code}: {err_body}")
-            last_err = e
-            if e.code == 429:
-                time.sleep(8)
-        except Exception as e:
-            print(f"[groq_json] {model} json={use_json_mode} err: {e}")
-            last_err = e
+                with urllib.request.urlopen(req, timeout=120) as r:
+                    content = json.loads(r.read().decode("utf-8"))["choices"][0]["message"].get("content") or ""
+                if not content.strip():
+                    raise RuntimeError("empty completion (reasoning consumed the token budget)")
+                raw = content.strip()
+                if raw.startswith("```"):
+                    raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw, flags=re.I).strip()
+                m = re.search(r"\{.*\}", raw, re.S)
+                return json.loads(m.group(0) if m else raw)
+            except urllib.error.HTTPError as e:
+                err_body = ""
+                try:
+                    err_body = e.read().decode("utf-8", errors="ignore")[:300]
+                except Exception:
+                    pass
+                print(f"[groq_json] {model} json={use_json_mode} HTTP {e.code}: {err_body}")
+                last_err = e
+                if e.code == 429:
+                    wait = 20 + 20 * try_no
+                    m = re.search(r"try again in ([\d.]+)s", err_body)
+                    if m:
+                        wait = min(70.0, float(m.group(1)) + 2)
+                    print(f"[groq_json] TPM 429 — waiting {wait:.0f}s before retry {try_no + 2}/3")
+                    time.sleep(wait)
+                    continue
+                break
+            except Exception as e:
+                print(f"[groq_json] {model} json={use_json_mode} err: {e}")
+                last_err = e
+                break
     raise RuntimeError(f"Groq JSON failed across all fallbacks: {last_err}")
 
 def write_episode(topic: str) -> dict:
@@ -164,23 +186,23 @@ def probe_dur(path: Path) -> float:
     ).strip())
 
 def render_segment(img_png: Path, audio_mp3: Path, out_seg: Path, idx: int):
-    """Full HD 1920x1080 cinematic Ken Burns + color grade + auto-ducking ambient bed."""
+    """2.5K 2560x1440 cinematic Ken Burns + color grade + auto-ducking ambient bed."""
     try:
         from audio_bed_agent import mix_voice_with_ambient_bed
         from cinematic_render_agent import render_cinematic_scene
         mixed = Path(str(audio_mp3) + ".mixed.wav")
         mix_voice_with_ambient_bed(Path(audio_mp3), mixed, channel="gaming", bed_gain=0.20)
-        render_cinematic_scene(Path(img_png), mixed, Path(out_seg), channel="gaming", scene_idx=idx, portrait=False, crf=18, preset="medium")
+        render_cinematic_scene(Path(img_png), mixed, Path(out_seg), channel="gaming", scene_idx=idx, portrait=False, crf=15, preset="medium")
         return
     except Exception as _ce:
         print(f"[gaming_longform] cinematic fallback on seg {idx}: {_ce}")
     dur = probe_dur(audio_mp3)
-    vf = "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,format=yuv420p"
+    vf = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},format=yuv420p"
     subprocess.run([
         "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
         "-loop", "1", "-i", str(img_png), "-i", str(audio_mp3),
         "-vf", vf, "-af", "highpass=f=70,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000",
-        "-t", f"{dur:.3f}", "-r", "30", "-c:v", "libx264", "-preset", "medium", "-crf", "17",
+        "-t", f"{dur:.3f}", "-r", "30", "-c:v", "libx264", "-preset", "medium", "-crf", "15",
         "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", str(out_seg),
     ], check=True)
 

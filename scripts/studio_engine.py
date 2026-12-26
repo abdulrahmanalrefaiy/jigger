@@ -1,6 +1,6 @@
 """Shared BarMX / Athar / Refaiy Gaming Studio Engine."""
 from __future__ import annotations
-import base64, json, os, subprocess, urllib.parse, urllib.request
+import base64, json, os, subprocess, time, urllib.parse, urllib.request
 from pathlib import Path
 
 UA = "Mozilla/5.0 (compatible; BarMX-Studio/1.0)"
@@ -37,7 +37,8 @@ def try_gemini_tts(text: str, out_mp3: Path, channel: str = "athar_short") -> bo
     prompt = f"{GEMINI_STYLE_MAP.get(channel, '')}\n{text.strip()}"
     url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key={urllib.parse.quote(key)}"
     payload = {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": vname}}}}}
-    try:
+    for _try in range(3):
+      try:
         req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), method="POST", headers={"Content-Type": "application/json", "User-Agent": UA})
         with urllib.request.urlopen(req, timeout=55) as r: data = json.loads(r.read().decode("utf-8"))
         pcm = base64.b64decode(data["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
@@ -47,11 +48,16 @@ def try_gemini_tts(text: str, out_mp3: Path, channel: str = "athar_short") -> bo
         raw.unlink(missing_ok=True)
         print(f"[Studio] Gemini TTS OK ({channel}/{vname})")
         return out_p.exists() and out_p.stat().st_size > 3000
-    except Exception as e:
+      except Exception as e:
         global _GEMINI_TTS_DISABLED
         if "429" in str(e):
+            if _try < 2:
+                wait = 15 + 20 * _try
+                print(f"[Studio] Gemini TTS 429 — backing off {wait}s then retrying ({_try + 1}/3)")
+                time.sleep(wait)
+                continue
             _GEMINI_TTS_DISABLED = True
-            print("[Studio] Gemini TTS hit 429 — switching to free edge-tts for rest of run")
+            print("[Studio] Gemini TTS 429 three times — switching to free edge-tts for rest of run")
         else:
             print(f"[Studio] Gemini TTS skipped: {e}")
         return False
