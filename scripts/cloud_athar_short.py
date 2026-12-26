@@ -881,7 +881,13 @@ def main():
     beats = data["beats"]
 
     music = WORK / "music.wav"
-    make_cinematic_soundscape(music, 40.0, mood=mood)
+    try:
+        from cinematic_music import generate_cinematic_music, MOODS
+        _m = mood if mood in MOODS else 'athar_signature'
+        generate_cinematic_music(music, mood=_m, duration=45.0)
+    except Exception as _me:
+        print(f'[athar-short-music] Fallback -> legacy soundscape ({_me})')
+        make_cinematic_soundscape(music, 40.0, mood=mood)
     chime = WORK / "chime.wav"
     make_transition_chime(chime)
     particles_mp4 = WORK / "athar_short_particles.mp4"
@@ -926,7 +932,7 @@ def main():
         af = (
             "[2:a]aformat=sample_rates=48000:channel_layouts=stereo,asplit=2[voice0][key];"
             "[voice0]apad=pad_dur=0.12,highpass=f=70,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[v];"
-            "[3:a]aformat=sample_rates=48000:channel_layouts=stereo,lowpass=f=6500,volume=0.18[m0];"
+            "[3:a]aformat=sample_rates=48000:channel_layouts=stereo,lowpass=f=9500,volume=0.18[m0];"
             "[m0][key]sidechaincompress=threshold=0.03:ratio=3.5:attack=35:release=600:makeup=1.0[m];"
             "[4:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=0.35[sfx];"
             "[v][m][sfx]amix=inputs=3:duration=first:normalize=0[a]"
