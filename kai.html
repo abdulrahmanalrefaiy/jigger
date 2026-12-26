@@ -378,7 +378,7 @@
         },
         body: JSON.stringify(payload),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `HTTP ${res.status}`);
       return await res.json();
     }
 
@@ -439,6 +439,9 @@
       recog.start();
     }
 
+    const chatHistory = [];
+    const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
     async function sendChat() {
       const inp = document.getElementById("chat-input");
       const text = inp.value.trim();
@@ -448,18 +451,13 @@
 
       if (sessionToken) {
         try {
-          const r = await fetch(SUPABASE_URL + "/functions/v1/ai-advisor", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + sessionToken },
-            body: JSON.stringify({ message: `[MODE:${currentHat}] ${text}` }),
-          });
-          if (r.ok) {
-            const d = await r.json();
-            const reply = d.reply || d.message || d.response || JSON.stringify(d).slice(0, 400);
-            addMsg("kai", reply);
-            return;
-          }
-        } catch (_) {}
+          const d = await callCC({ command: `[MODE:${currentHat}] ${text}`, history: chatHistory });
+          chatHistory.push({ role: "user", text }, { role: "kai", text: d.reply });
+          addMsg("kai", d.reply);
+        } catch (e) {
+          addMsg("kai", "ما قدرت رد: " + e.message);
+        }
+        return;
       }
       addMsg("kai", `[${HATS[currentHat].label}] استلمت طلبك: "${text}".\nلتفعيل الرد الحي من السيرفر اضغط "تسجيل الدخول" فوق. حالياً تقدر تستخدم تابات اليوتيوب، البيع، والمختبر فوراً!`);
     }
@@ -469,9 +467,11 @@
       try {
         const data = await callCC({ action: "get_brain_state" });
         brainState = data;
-        const dq = (data.decisions || data.decision_queue || []).length;
+        const dq = (data.decisions || []).filter((d) => d.status === "pending").length;
         const rl = (data.rules || []).length;
         addMsg("kai", `تقرير سريع: عندك ${dq} قرار بانتظار موافقتك و${rl} قاعدة محفوظة في عقلي. شيك على صندوق القرارات بالأسفل.`);
+        const u = await callCC({ action: "list_users" });
+        addMsg("kai", `الحسابات المسجّلة: ${u.count} (مع حساباتك، ومش كلها زباين دافعين).`);
         renderBrain(data);
       } catch (e) {
         toast("تعذّر جلب الحالة: " + e.message);
@@ -491,12 +491,12 @@
 
     function renderBrain(data) {
       const decEl = document.getElementById("decisions-list");
-      const decisions = data.decisions || data.decision_queue || [];
+      const decisions = (data.decisions || []).filter((d) => d.status === "pending");
       decEl.innerHTML = decisions.length ? "" : '<p class="sub">ما في قرارات معلّقة حالياً ✅</p>';
       decisions.slice(0, 10).forEach(d => {
         const item = document.createElement("div");
         item.className = "list-item";
-        item.innerHTML = `<strong>${d.title || d.action || "قرار"}</strong><small style="color:var(--muted)">${d.rationale || d.description || ""}</small>`;
+        item.innerHTML = `<strong>${esc(d.title || "قرار")}</strong><small style="color:var(--muted)">${esc(d.rationale || d.description || "")}</small>`;
         const row = document.createElement("div"); row.className = "row";
         const ok = document.createElement("button"); ok.className = "btn teal"; ok.textContent = "موافق ✅";
         ok.onclick = () => resolveDec(d.id, "approved");
@@ -511,7 +511,7 @@
       rules.forEach(r => {
         const item = document.createElement("div");
         item.className = "list-item";
-        item.innerHTML = `<strong>${r.rule_text || r.content || r.title || ""}</strong><small style="color:var(--muted)">${r.enabled === false ? "معطّلة" : "مفعّلة ✅"}</small>`;
+        item.innerHTML = `<strong>${esc(r.rule || "")}</strong><small style="color:var(--muted)">${r.enabled === false ? "معطّلة" : "مفعّلة ✅"}</small>`;
         rulesEl.appendChild(item);
       });
 
@@ -527,8 +527,13 @@
     }
 
     async function resolveDec(id, decision) {
+      let note = "";
+      if (decision === "rejected") {
+        note = (prompt("ليش رفضت؟") || "").trim();
+        if (!note) return;
+      }
       try {
-        await callCC({ action: "resolve_decision", id, decision });
+        await callCC({ action: "resolve_decision", id, resolution: decision, note });
         toast(decision === "approved" ? "تم الاعتماد ✅" : "تم الرفض");
         refreshBrain();
       } catch (e) { toast("خطأ: " + e.message); }
@@ -538,7 +543,7 @@
       const txt = document.getElementById("rule-text").value.trim();
       if (!txt) return;
       try {
-        await callCC({ action: "save_rule", rule_text: txt, enabled: true });
+        await callCC({ action: "save_rule", rule: txt, enabled: true });
         document.getElementById("rule-text").value = "";
         toast("انحفظت القاعدة ✅");
         refreshBrain();
