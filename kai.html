@@ -216,6 +216,15 @@
         <div class="grid-2" id="wf-grid"></div>
       </div>
       <div class="card">
+        <div class="row between">
+          <h2>المراقبة الحية (Cloudflare + GitHub + التنبيهات)</h2>
+          <button class="mini-btn" onclick="loadLiveOps()">فحص حي</button>
+        </div>
+        <div id="live-ops-cf"><p class="sub">اضغط «فحص حي» لجلب حالة النشر على barmx.pages.dev.</p></div>
+        <div id="live-ops-alerts" style="margin-top:8px;"></div>
+        <div id="live-ops-runs" style="margin-top:8px;"></div>
+      </div>
+      <div class="card">
         <h2>معيار الجودة الموحّد (Checklist)</h2>
         <div class="list-item"><small>✅ الفيديو: <strong>CRF 17 / preset medium / 192k / loudnorm</strong></small></div>
         <div class="list-item"><small>✅ أثر: صوت <strong>ar-EG-ShakirNeural</strong> + موسيقى <strong>athar_signature</strong> (FluidSynth + 8 مودات)</small></div>
@@ -368,7 +377,42 @@
         sessionToken = d.access_token;
         sessionStorage.setItem("kai_jwt", sessionToken);
         pass.value = "";
-        captureOAuthHash();
+        async function loadLiveOps() {
+      const cfEl = document.getElementById("live-ops-cf");
+      const alEl = document.getElementById("live-ops-alerts");
+      const rnEl = document.getElementById("live-ops-runs");
+      cfEl.innerHTML = '<p class="sub">جاري الفحص...</p>';
+      try {
+        const [cf, runs, alerts] = await Promise.all([
+          callCC({ action: "cf_status" }).catch(e => ({ error: e.message })),
+          callCC({ action: "gh_runs" }).catch(e => ({ error: e.message })),
+          callCC({ action: "gh_alerts" }).catch(e => ({ error: e.message })),
+        ]);
+        if (cf.deployments && cf.deployments.length) {
+          const d = cf.deployments[0];
+          cfEl.innerHTML = `<div class="list-item"><strong>☁️ Cloudflare (${cf.project}): ${d.status}</strong><small style="color:var(--muted)">commit ${d.commit} — ${d.message || ""}</small></div>`;
+        } else {
+          cfEl.innerHTML = `<p class="sub">Cloudflare: ${cf.error || "أضف CF_API_TOKEN في Supabase Secrets"}</p>`;
+        }
+        if (alerts.alerts && alerts.alerts.length) {
+          alEl.innerHTML = `<strong style="font-size:12px;color:#fca5a5;">🚨 تنبيهات kai-alert (${alerts.alerts.length}):</strong>` +
+            alerts.alerts.slice(0, 5).map(a => `<div class="list-item"><a href="${a.url}" target="_blank" style="color:var(--amber);font-size:12px;text-decoration:none;">#${a.number} ${a.title}</a></div>`).join("");
+        } else {
+          alEl.innerHTML = alerts.error ? "" : '<p class="sub" style="color:var(--teal-bright);">✅ لا توجد تنبيهات أخطاء مفتوحة</p>';
+        }
+        if (runs.runs && runs.runs.length) {
+          rnEl.innerHTML = `<strong style="font-size:12px;color:var(--amber);">⚙️ آخر تشغيلات GitHub Actions:</strong>` +
+            runs.runs.slice(0, 8).map(r => `<div class="list-item"><a href="${r.url}" target="_blank" style="color:var(--text);font-size:12px;text-decoration:none;">${r.conclusion === "success" ? "✅" : r.conclusion === "failure" ? "❌" : "⏳"} ${r.name}</a></div>`).join("");
+        } else {
+          rnEl.innerHTML = runs.error ? `<p class="sub">GitHub: ${runs.error}</p>` : "";
+        }
+        toast("تم الفحص الحي ✅");
+      } catch (e) {
+        cfEl.innerHTML = `<p class="sub">خطأ: ${e.message}</p>`;
+      }
+    }
+
+    captureOAuthHash();
         closeAuthModal();
         toast("تم تسجيل الدخول");
       } catch (e) {
