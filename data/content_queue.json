@@ -1,8 +1,18 @@
 {
-  "updated_at": "2026-12-27 05:39 UTC",
-  "blocked_duplicates_total": 60,
-  "new_today": 0,
+  "updated_at": "2026-12-27 13:09 UTC",
+  "blocked_duplicates_total": 61,
+  "new_today": 1,
   "items": [
+    {
+      "id": "athar_2026-12-27_1_6f8c5f",
+      "hash": "6f8c5f6944aaeb28",
+      "channel": "athar",
+      "channel_label": "أثر (Athar)",
+      "source": "google_trends",
+      "title": "خليل الحية",
+      "schedule_utc": "2026-12-27 08:00",
+      "status": "planned"
+    },
     {
       "id": "gaming_2026-12-26_1_487d39",
       "hash": "487d394921d9897f",
