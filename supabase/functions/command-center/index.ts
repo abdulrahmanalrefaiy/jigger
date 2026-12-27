@@ -226,12 +226,13 @@ async function generateText(systemPrompt: string, userPrompt: string): Promise<{
     try {
       const result = await postJson("https://api.groq.com/openai/v1/chat/completions", {
         Authorization: `Bearer ${groqKey}`,
+        "User-Agent": "Mozilla/5.0 (compatible; BarMX-Kai/1.0)",
       }, {
         model: Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-120b",
         temperature: 0.4,
         max_tokens: 600,
         messages: [
-          { role: "system", content: systemPrompt.slice(0, 1500) },
+          { role: "system", content: systemPrompt.slice(0, 12000) },
           { role: "user", content: userPrompt.slice(0, 3500) },
         ],
       });
@@ -257,7 +258,7 @@ async function generateText(systemPrompt: string, userPrompt: string): Promise<{
         temperature: 0.4,
         max_tokens: 600,
         messages: [
-          { role: "system", content: systemPrompt.slice(0, 1500) },
+          { role: "system", content: systemPrompt.slice(0, 12000) },
           { role: "user", content: userPrompt.slice(0, 3500) },
         ],
       });
