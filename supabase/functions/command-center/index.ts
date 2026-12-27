@@ -660,6 +660,65 @@ async function handleAction(request: Request, body: JsonRecord): Promise<JsonRec
     return { count: users.length, users };
   }
 
+  if (action === "list_projects") {
+    const status = String(body.status || "").trim();
+    const query = status
+      ? `projects?select=*&status=eq.${encodeURIComponent(status)}&order=created_at.asc`
+      : "projects?select=*&order=created_at.asc";
+    const projects = (await supabaseRequest(query)) as JsonRecord[] | null;
+    return { count: (projects || []).length, projects: projects || [] };
+  }
+
+  if (action === "save_project") {
+    const name = String(body.name || "").trim();
+    if (!name) throw new Error("Project name is required");
+    const rawSlug = String(body.slug || name).trim().toLowerCase();
+    const slug =
+      rawSlug.replace(/[^a-z0-9\u0600-\u06FF]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) ||
+      `project-${Date.now()}`;
+    const status = String(body.status || "active").trim();
+    const record: JsonRecord = {
+      name,
+      slug,
+      repo: body.repo ? String(body.repo).trim() : null,
+      url: body.url ? String(body.url).trim() : null,
+      monetization: body.monetization ? String(body.monetization).trim() : null,
+      status: ["active", "paused", "archived"].includes(status) ? status : "active",
+      next_milestone: body.next_milestone ? String(body.next_milestone).trim() : null,
+      notes: body.notes ? String(body.notes).trim() : null,
+      connected_workflows: Array.isArray(body.connected_workflows)
+        ? (body.connected_workflows as unknown[]).map((item) => String(item))
+        : [],
+    };
+    const id = String(body.id || "").trim();
+    if (id) {
+      const updated = (await supabaseRequest(`projects?id=eq.${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        body: JSON.stringify(record),
+      })) as JsonRecord[] | null;
+      return { ok: true, project: updated?.[0] ?? null };
+    }
+    const created = (await supabaseRequest("projects", {
+      method: "POST",
+      body: JSON.stringify(record),
+    })) as JsonRecord[] | null;
+    return { ok: true, project: created?.[0] ?? null };
+  }
+
+  if (action === "set_project_status") {
+    const id = String(body.id || "").trim();
+    const status = String(body.status || "").trim();
+    if (!id) throw new Error("Project id is required");
+    if (!["active", "paused", "archived"].includes(status)) {
+      throw new Error("Invalid status: use active, paused or archived");
+    }
+    const updated = (await supabaseRequest(`projects?id=eq.${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    })) as JsonRecord[] | null;
+    return { ok: true, project: updated?.[0] ?? null };
+  }
+
   throw new Error(`Unknown action: ${action || "(missing)"}`);
 }
 

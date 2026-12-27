@@ -335,6 +335,36 @@
         <div id="ops-pipelines"><p class="sub">جاري التحميل…</p></div>
       </div>
     </section>
+
+    <!-- TAB 7: PROJECTS HUB -->
+    <section id="tab-projects" class="tab-panel">
+      <div class="card">
+        <h2>مركز المشاريع</h2>
+        <p class="sub">كل مشروع مسجّل مع مستودعه ورابطه ونموذج ربحيته وحالته. الإضافة والتعديل يتطلبان تسجيل دخول الأدمن.</p>
+        <div class="row" style="margin-top:8px;">
+          <button class="btn" onclick="loadProjects()">تحديث</button>
+          <span id="projects-count" class="badge">—</span>
+        </div>
+      </div>
+      <div class="card">
+        <h2>المشاريع المسجّلة</h2>
+        <div id="projects-list"><p class="sub">سجّل الدخول ثم اضغط تحديث.</p></div>
+      </div>
+      <div class="card">
+        <h2>إضافة مشروع</h2>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <input id="pj-name" placeholder="اسم المشروع" />
+          <input id="pj-repo" placeholder="owner/repo (اختياري)" />
+          <input id="pj-url" placeholder="https://..." />
+          <input id="pj-money" placeholder="نموذج الربح" />
+          <input id="pj-milestone" placeholder="المرحلة الجاية" />
+          <input id="pj-workflows" placeholder="workflows مفصولة بفاصلة" />
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <button class="btn" onclick="createProject()">حفظ المشروع</button>
+        </div>
+      </div>
+    </section>
   </main>
 
   <nav class="bottom">
@@ -343,6 +373,7 @@
     <button data-tab="tab-sales"><span class="ico">💰</span>البيع</button>
     <button data-tab="tab-mem"><span class="ico">📚</span>الذاكرة</button>
     <button data-tab="tab-lab"><span class="ico">🛠️</span>المختبر</button>
+    <button data-tab="tab-projects"><span class="ico">🗂️</span>المشاريع</button>
     <button data-tab="tab-ops"><span class="ico">🛡️</span>العمليات</button>
   </nav>
 
@@ -783,6 +814,67 @@
         sEl.textContent = "ما قدرت أقرأ التقرير (" + e.message + "). شغّل «Kai 9000 — Ops & Site Audit» من GitHub Actions.";
       }
     }
+
+
+    // ---- Projects Hub (Kai 9000) ----
+    const PJ_STATUS = { active: "شغّال", paused: "موقوف", archived: "مؤرشف" };
+    function escHtml(t) {
+      return String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
+    async function loadProjects() {
+      const list = document.getElementById("projects-list");
+      const cnt = document.getElementById("projects-count");
+      list.innerHTML = '<p class="sub">جاري التحميل…</p>';
+      try {
+        const d = await callCC({ action: "list_projects" });
+        const items = d.projects || [];
+        cnt.textContent = items.length + " مشروع";
+        list.innerHTML = items.map(p => `
+          <div style="padding:8px 0;border-bottom:1px solid var(--border);">
+            <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+              <strong style="font-size:13px;">${escHtml(p.name)}</strong>
+              <span class="badge">${PJ_STATUS[p.status] || escHtml(p.status)}</span>
+            </div>
+            <div class="sub" style="font-size:11.5px;margin-top:3px;">${p.repo ? escHtml(p.repo) + " · " : ""}${p.url ? escHtml(p.url) : ""}</div>
+            <div class="sub" style="font-size:11.5px;">${escHtml(p.monetization || "")}</div>
+            <div class="sub" style="font-size:11.5px;">التالي: ${escHtml(p.next_milestone || "—")}</div>
+            <div class="row" style="margin-top:6px;gap:6px;">
+              ${p.status !== "paused"
+                ? `<button class="btn sm" onclick="setProjectStatus('${p.id}','paused')">إيقاف</button>`
+                : `<button class="btn sm" onclick="setProjectStatus('${p.id}','active')">تفعيل</button>`}
+              ${p.status !== "archived"
+                ? `<button class="btn sm" onclick="setProjectStatus('${p.id}','archived')">أرشفة</button>`
+                : ""}
+            </div>
+          </div>`).join("") || '<p class="sub">ما في مشاريع بعد.</p>';
+      } catch (e) {
+        list.innerHTML = '<p class="sub" style="color:#f87171;">' + escHtml(e.message) + '</p>';
+        cnt.textContent = "—";
+      }
+    }
+    async function setProjectStatus(id, status) {
+      try { await callCC({ action: "set_project_status", id, status }); toast("تم التحديث"); loadProjects(); }
+      catch (e) { toast("فشل: " + e.message); }
+    }
+    async function createProject() {
+      const v = id => document.getElementById(id).value.trim();
+      const payload = {
+        action: "save_project",
+        name: v("pj-name"), repo: v("pj-repo"), url: v("pj-url"),
+        monetization: v("pj-money"), next_milestone: v("pj-milestone"),
+        connected_workflows: v("pj-workflows") ? v("pj-workflows").split(",").map(x => x.trim()).filter(Boolean) : []
+      };
+      if (!payload.name) return toast("اسم المشروع مطلوب");
+      try {
+        await callCC(payload);
+        ["pj-name", "pj-repo", "pj-url", "pj-money", "pj-milestone", "pj-workflows"]
+          .forEach(i => document.getElementById(i).value = "");
+        toast("تم حفظ المشروع");
+        loadProjects();
+      } catch (e) { toast("فشل: " + e.message); }
+    }
+    document.querySelector('nav.bottom button[data-tab="tab-projects"]')
+      ?.addEventListener("click", loadProjects);
 
     captureOAuthHash();
     renderWorkflows();
