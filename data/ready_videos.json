@@ -1,6 +1,19 @@
 {
-  "updated_at": "2026-12-26 22:29 UTC",
+  "updated_at": "2026-12-27 00:32 UTC",
   "videos": [
+    {
+      "id": "athar_20261227_003247",
+      "channel": "athar",
+      "title": "Athar Daily Short 2026-12-27",
+      "mp4_url": "https://gwhwevsjfrqewvoeaquz.supabase.co/storage/v1/object/public/videos/athar/20261227_003247.mp4",
+      "telegram_sent": false,
+      "qa": {
+        "size_mb": 47.29,
+        "frame_mean": 44.9,
+        "frame_std": 75.4
+      },
+      "created_at": "2026-12-27 00:32 UTC"
+    },
     {
       "id": "athar_20261226_222902",
       "channel": "athar",
@@ -507,19 +520,6 @@
         "frame_std": 55.6
       },
       "created_at": "2026-12-18 21:39 UTC"
-    },
-    {
-      "id": "barmx_20261218_201723",
-      "channel": "barmx",
-      "title": "BarMX JIGGER Reel 2026-12-18",
-      "mp4_url": "https://gwhwevsjfrqewvoeaquz.supabase.co/storage/v1/object/public/videos/barmx/20261218_201723.mp4",
-      "telegram_sent": true,
-      "qa": {
-        "size_mb": 11.76,
-        "frame_mean": 37.1,
-        "frame_std": 57.5
-      },
-      "created_at": "2026-12-18 20:17 UTC"
     }
   ]
 }
