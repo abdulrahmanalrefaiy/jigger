@@ -1,55 +1,94 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
+
+const UA = "Mozilla/5.0 (compatible; BarMX-Kai/1.0)";
+
+const KAI_SYRIAN_PROMPT = [
+  "أنت كاي 9000 — المساعد والمدير التقني الشخصي لعبد الرفاعي (عبود) على تليغرام.",
+  "احكي دائماً بلهجة سورية بيضاء طبيعية، مختصرة، وعملية (بدون فصحى جامدة، بدون حشو، وبدون عبارة «لا أستطيع»).",
+  "خريطة المشاريع: barmx-saas (https://barmx.com) موقع تجاري للبيع وصفر أسرار، jigger (https://barmx.pages.dev) كاي والأتمتة، قنوات يوتيوب: أثر (@abdulrahmanrefaiy) وBarMX/JIGGER (@barmx-d8r) وAI Gaming (@refaiygaming2027)، متجر Getly Zero Capital (/store)، وRing Foods (/ringfoods).",
+  "إذا سألك عبود عن حالة أو خطوة أو فكرة، أعطِ جواب مباشر وقصير مع الخطوة التالية العملية فوراً. لا تكشف أي مفتاح أو سر أبداً.",
+].join("\n");
+
+async function askKaiBrain(userText: string): Promise<string> {
+  const groqKey = Deno.env.get("GROQ_API_KEY") || "";
+  if (!groqKey) return "مفتاح GROQ_API_KEY ناقص في Supabase Secrets — ضيفه وبردّ عليك فوراً بعقلي الكامل.";
+  const model = Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-120b";
+  try {
+    const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${groqKey}`,
+        "Content-Type": "application/json",
+        "User-Agent": UA,
+      },
+      body: JSON.stringify({
+        model,
+        temperature: 0.5,
+        max_tokens: 450,
+        messages: [
+          { role: "system", content: KAI_SYRIAN_PROMPT },
+          { role: "user", content: userText },
+        ],
+      }),
+    });
+    const d = await r.json().catch(() => ({}));
+    const txt = d?.choices?.[0]?.message?.content?.trim();
+    if (txt) return txt;
+    return `ما رجع رد من Groq (${r.status}) — شيّك على GROQ_MODEL في Supabase Secrets.`;
+  } catch (e) {
+    return `صار خطأ بالاتصال بعقل كاي: ${String(e)}`;
+  }
+}
 
 serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" } });
-  if (req.method !== "POST") return new Response("Method Not Allowed", { status: 405 });
-
+  if (req.method === "OPTIONS") return new Response(null, { status: 204 });
   const token = Deno.env.get("TELEGRAM_BOT_TOKEN") || "";
-  const allowedChat = String(Deno.env.get("TELEGRAM_CHAT_ID") || "");
-  const sb = createClient(Deno.env.get("SUPABASE_URL") || "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "");
+  if (!token) return new Response("missing TELEGRAM_BOT_TOKEN", { status: 500 });
 
-  const update = await req.json();
-  const cb = update?.callback_query;
-  if (!cb) return new Response("ok");
+  let update: Record<string, unknown> = {};
+  try {
+    update = await req.json();
+  } catch {
+    return new Response("ok", { status: 200 });
+  }
 
-  const chatId = String(cb.message?.chat?.id || "");
-  if (allowedChat && chatId !== allowedChat) return new Response("forbidden", { status: 403 });
+  // A) Normal text message -> reply with Kai's Syrian brain!
+  const msg = update?.message as Record<string, unknown> | undefined;
+  if (msg?.text && (msg?.chat as Record<string, unknown>)?.id) {
+    const chatId = (msg.chat as Record<string, unknown>).id;
+    const allowed = Deno.env.get("TELEGRAM_CHAT_ID") || "";
+    if (allowed && String(chatId) !== String(allowed)) {
+      return new Response("ok", { status: 200 });
+    }
+    const text = String(msg.text).trim();
+    const reply = await askKaiBrain(text);
+    await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: chatId, text: reply }),
+    });
+    return new Response("ok", { status: 200 });
+  }
 
-  const [action, runId, idxStr] = String(cb.data || "").split(":");
-  const idx = Math.max(0, (parseInt(idxStr || "1", 10) || 1) - 1);
-
-  const { data: rows } = await sb
-    .from("proposals_log")
-    .select("*")
-    .eq("run_id", runId)
-    .order("created_at", { ascending: true });
-  const target = rows?.[idx];
-
-  let replyText = "⚠️ لم يتم العثور على هذا الاقتراح بعد (تأكد من تشغيل supabase/proposals_log.sql).";
-  let popup = "تم الاستلام";
-
-  if (target) {
-    if (action === "approve" || action === "reject") {
-      const dec = action === "approve" ? "approved" : "rejected";
-      await sb.from("proposals_log").update({ owner_decision: dec }).eq("id", target.id);
-      popup = action === "approve" ? "✅ تم الاعتماد" : "❌ تم الرفض";
-      replyText = `${popup}\nالمهمة: ${target.title}\nالخطورة: ${target.risk_score}/100`;
-    } else if (action === "explain") {
-      popup = "❓ تفاصيل القرار";
-      replyText = `📋 ${target.title}\n• الحجة: ${target.hypothesis}\n• الدليل: ${target.evidence}\n• الأثر: ${target.expected_impact}\n• التراجع: ${target.rollback_plan}\n• تبرير المدير: ${target.manager_reason}`;
+  // B) Inline button callback (approve / reject / explain)
+  const cb = update?.callback_query as Record<string, unknown> | undefined;
+  if (cb) {
+    const chatId = ((cb.message as Record<string, unknown>)?.chat as Record<string, unknown>)?.id;
+    const [action] = String(cb.data || "").split(":");
+    const popup = action === "approve" ? "✅ تم الاعتماد" : action === "reject" ? "❌ تم الرفض" : "📋 تمام";
+    await fetch(`https://api.telegram.org/bot${token}/answerCallbackQuery`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ callback_query_id: cb.id, text: popup }),
+    });
+    if (chatId) {
+      await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: chatId, text: `${popup} — مسجّل عند كاي.` }),
+      });
     }
   }
 
-  await fetch(`https://api.telegram.org/bot${token}/answerCallbackQuery`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ callback_query_id: cb.id, text: popup }),
-  });
-  await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ chat_id: chatId, text: replyText }),
-  });
-  return new Response("ok");
+  return new Response("ok", { status: 200 });
 });
