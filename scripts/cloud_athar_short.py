@@ -230,7 +230,7 @@ def groq_short(topic: str, published_list: list):
         "ممنوع تماماً عبارات الذكاء الاصطناعي المستهلكة (دعونا نغوص، في خضم، في نهاية المطاف، تجدر الإشارة، رحلة عبر الزمن). أعد JSON فقط."
         + " " + prompt_guidance("athar_short")
         + " " + __import__("growth_intel").safe_growth_prompt("athar")
-        + "\n\nقواعد تحريرية إلزامية (أولوية قصوى):\n- اجعل الموضوع والسرد إنسانياً، تاريخياً، علمياً، أو استكشافياً بعيداً عن الدين والوعظ والجدل الديني تماماً (ركّز على الاختراعات، الهندسة، الفلك، العمارة، الطب، الأسفار، الفنون، وألغاز الحضارات القديمة).\n- اكتب بعربية فصحى معاصرة راقية، سلسة، وطبيعية جداً للأذن — بدون ترجمة حرفية أو عبارات مستهلكة أو حشو.\n- أضف تشكيلاً خفيفاً ودقيقاً على الكلمات الملتبسة فقط لضمان نطق سليم أثناء القراءة الصوتية.\n- في `visual_prompt`: صف المكان والحدث والأدوات والإضاءة بدقة بالإنجليزية بلقطات واسعة أو متوسطة، وتجنّب الوجوه القريبة أو الأيدي أو أي نص داخل الصورة.\n"
+        + "\n\nقواعد تحريرية إلزامية (أولوية قصوى):\n- اجعل الموضوع والسرد إنسانياً، تاريخياً، علمياً، أو استكشافياً بعيداً عن الدين والوعظ والجدل الديني تماماً (ركّز على الاختراعات، الهندسة، الفلك، العمارة، الطب، الأسفار، الفنون، وألغاز الحضارات القديمة).\n- اكتب بلهجة شامية/سورية-لبنانية بيضاء ناعمة وسلسة جداً للأذن (بعيدة عن الفصحى الجامدة المزعجة وعن التكلف)، بجمل قصيرة ومترابطة تحكي نفس الفكرة من أول الفيديو لآخره بصوت راوٍ واحد بدون تقطيع أو انتقالات مفاجئة.\n- أضف تشكيلاً خفيفاً ودقيقاً على الكلمات الملتبسة فقط لضمان نطق سليم أثناء القراءة الصوتية.\n- في `visual_prompt`: صف المكان والحدث والأدوات والإضاءة بدقة بالإنجليزية بلقطات واسعة أو متوسطة، وتجنّب الوجوه القريبة أو الأيدي أو أي نص داخل الصورة.\n"
     )
     res = {}
     beats = []
@@ -619,17 +619,17 @@ async def synth_voice(text: str, speaker: str, out_mp3: Path):
     except ImportError as e:
         raise RuntimeError("edge-tts is unavailable; install the workflow dependency before generating voice audio") from e
     voice_chain = {
-        "narrator": ["ar-EG-ShakirNeural", "ar-SA-HamedNeural", "ar-EG-SalmaNeural"],
-        "hero": ["ar-LB-RamiNeural", "ar-SA-HamedNeural", "ar-EG-ShakirNeural"],
-        "sage": ["ar-LB-RamiNeural", "ar-SA-HamedNeural", "ar-EG-ShakirNeural"],
-        "female": ["ar-LB-LaylaNeural", "ar-EG-SalmaNeural", "ar-SA-ZariyahNeural"],
+        "narrator": ["ar-SY-AmanyNeural", "ar-LB-LaylaNeural", "ar-LB-RamiNeural", "ar-SY-LaithNeural", "ar-JO-SanaNeural", "ar-EG-SalmaNeural"],
+        "hero": ["ar-SY-LaithNeural", "ar-LB-RamiNeural", "ar-JO-TaimNeural", "ar-EG-ShakirNeural"],
+        "sage": ["ar-LB-RamiNeural", "ar-SY-LaithNeural", "ar-JO-TaimNeural", "ar-EG-ShakirNeural"],
+        "female": ["ar-SY-AmanyNeural", "ar-LB-LaylaNeural", "ar-JO-SanaNeural", "ar-EG-SalmaNeural"],
     }
     candidates = voice_chain.get(speaker, voice_chain["narrator"])
     rates = {
-        "narrator": ("-4%", "-2Hz"),
-        "hero": ("+0%", "-1Hz"),
-        "sage": ("-5%", "-3Hz"),
-        "female": ("-2%", "+1Hz"),
+        "narrator": ("-2%", "+0Hz"),
+        "hero": ("+0%", "+0Hz"),
+        "sage": ("-3%", "-1Hz"),
+        "female": ("-1%", "+0Hz"),
     }
     rate, pitch = rates.get(speaker, rates["narrator"])
     from thumb_and_audio_utils import sanitize_tts_text

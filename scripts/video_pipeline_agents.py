@@ -12,6 +12,7 @@ import sys
 import urllib.request
 import urllib.error
 from pathlib import Path
+from voice_and_visual_config import VOICE_PROFILES, build_safe_visual_prompt
 from typing import Dict, Any, List
 
 HISTORY_FILE = Path("data/topic_history.json")
@@ -27,7 +28,7 @@ CHANNELS: Dict[str, Dict[str, str]] = {
     "athar": {
         "handle": "@abdulrahmanrefaiy",
         "channel_id": "UCvZvZ1DbkS7L9rF2RiFEc4A",
-        "style": "Cinematic, calm, deep contrast, single composed narrator voice, poetic Arabic.",
+        "style": "Warm natural Levantine storytelling (Syrian-Lebanese flow, easy on the ear, never stiff Fusha), single consistent narrator, cinematic dark-amber visuals.",
         "cta": "تابع أثر لمزيد من القصص العميقة.",
     },
     "gaming": {
@@ -39,7 +40,7 @@ CHANNELS: Dict[str, Dict[str, str]] = {
     "jigger": {
         "handle": "@barmx-d8r",
         "channel_id": "UCnRFomCfGaUZC37W98h6ouw",
-        "style": "Dark luxury bar aesthetic (obsidian + warm gold), one sharp Pour Cost / waste number, crisp English.",
+        "style": "Dark luxury bar aesthetic (obsidian + warm gold), relaxed human conversational English (never stiff or robotic), one sharp Pour Cost / waste number.",
         "cta": "Try the live demo at https://barmx.pages.dev",
     },
 }
@@ -180,7 +181,7 @@ def agent_visual_director(storyboard: Dict[str, Any], channel: str) -> Dict[str,
     """Build strict Cloudflare Workers AI payloads (no width/height/num_steps)."""
     style_tag = CHANNELS[channel]["style"]
     for i, sc in enumerate(storyboard.get("scenes", []), start=1):
-        prompt = f"{sc['visual_prompt'].strip()}. Visual direction: {style_tag}. Vertical 9:16 composition, no text clutter."
+        prompt = build_safe_visual_prompt(f"{sc['visual_prompt'].strip()}. {style_tag}", channel)
         sc["cf_workers_ai_payload"] = {"prompt": prompt, "steps": 4}
         sc["resize_spec"] = {"target_w": 1080, "target_h": 1920, "method": "LANCZOS_FIT"}
         sc["scene_index"] = i

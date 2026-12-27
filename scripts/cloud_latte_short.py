@@ -79,7 +79,7 @@ def fetch_latte_clips(count: int = 3) -> list:
             if len(clips) >= count:
                 break
             try:
-                page = RNG.randint(1, 3)
+                page = 1  # Always prioritize most relevant Latte Art clips first
                 url = (
                     f"https://pixabay.com/api/videos/?key={urllib.parse.quote(key)}"
                     f"&q={urllib.parse.quote(q)}&per_page=30&page={page}&safesearch=true"
@@ -100,6 +100,12 @@ def fetch_latte_clips(count: int = 3) -> list:
                         break
                     vid_id = int(h.get("id") or 0)
                     if strict and vid_id in used:
+                        continue
+                    tags_str = str(h.get("tags") or "").lower()
+                    must_have = ("latte", "espresso", "cappuccino", "coffee", "barista", "crema", "cafe", "macchiato")
+                    banned = ("forest", "tree", "trees", "jungle", "mountain", "river", "ocean", "lake", "waterfall", "park", "woods", "bird", "animal", "beach", "desert", "car", "road")
+                    if not any(k in tags_str for k in must_have) or any(b in tags_str for b in banned):
+                        print(f"[latte] Filtered off-topic id={vid_id} tags={tags_str!r}")
                         continue
                     vids = h.get("videos") or {}
                     chosen_url = None
