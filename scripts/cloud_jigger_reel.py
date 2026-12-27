@@ -507,18 +507,47 @@ def fetch_bar_scene(prompt: str, out_png: Path, idx: int):
     Image.alpha_composite(bg.convert("RGBA"), glow.filter(ImageFilter.GaussianBlur(90))).convert("RGB").save(out_png)
 
 
-async def capture_app_screens():
+def _looks_blank(path: Path) -> bool:
+    """True when a captured frame is near-black or has no contrast."""
     try:
-        from playwright.async_api import async_playwright
+        from PIL import Image, ImageStat
+        st = ImageStat.Stat(Image.open(path).convert("RGB"))
+        return (sum(st.mean) / 3.0) < 16.0 or max(st.stddev) < 10.0
+    except Exception:
+        return False
+
+
+async def capture_app_screens():
+    # barmx.com/app.html keeps polling, so wait_until="networkidle" never
+    # settles and times out at 25s. The dead capture then poisoned the reel
+    # with a near-black frame and verify_media_qa rejected the whole render
+    # (mean=15.0). Wait for DOM instead, let the page paint, retry once, and
+    # drop any capture that is still blank so the scene falls back cleanly.
+    from playwright.async_api import async_playwright
+
+    targets = [
+        ("https://barmx.com/app.html", WORK / "app_screen.png", 1800),
+        ("https://barmx.com/#live-demo", WORK / "demo_screen.png", 1500),
+    ]
+
+    try:
         async with async_playwright() as p:
             b = await p.chromium.launch()
             page = await b.new_page(viewport={"width": 430, "height": 932}, device_scale_factor=2)
-            await page.goto("https://barmx.com/app.html", wait_until="networkidle", timeout=25000)
-            await page.wait_for_timeout(1200)
-            await page.screenshot(path=str(WORK / "app_screen.png"))
-            await page.goto("https://barmx.com/#live-demo", wait_until="networkidle", timeout=25000)
-            await page.wait_for_timeout(1000)
-            await page.screenshot(path=str(WORK / "demo_screen.png"))
+            for url, out, settle in targets:
+                for attempt in (1, 2):
+                    try:
+                        await page.goto(url, wait_until="domcontentloaded", timeout=30000)
+                        await page.wait_for_timeout(settle)
+                        await page.screenshot(path=str(out))
+                        if _looks_blank(out):
+                            raise RuntimeError("captured frame is near-black")
+                        print(f"Captured {url} -> {out.name} (attempt {attempt})")
+                        break
+                    except Exception as e:
+                        print(f"Playwright capture failed for {url} (attempt {attempt}): {e}")
+                        if attempt == 2 and out.exists():
+                            out.unlink(missing_ok=True)
             await b.close()
     except Exception as e:
         print("Playwright fallback:", e)
