@@ -1,0 +1,23 @@
+name = "kai-ops-cron"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Fires every 5 minutes; the Worker decides which jobs are due in Asia/Beirut
+# local time, so DST (UTC+2 winter / UTC+3 summer) is handled without edits.
+[triggers]
+crons = ["*/5 * * * *"]
+
+[vars]
+GITHUB_OWNER = "abdulrahmanalrefaiy"
+GITHUB_REPO = "jigger"
+DEFAULT_REF = "main"
+TIMEZONE = "Asia/Beirut"
+
+# Create once with: npx wrangler kv namespace create OPS_KV
+# then paste the returned id here.
+[[kv_namespaces]]
+binding = "OPS_KV"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+[observability]
+enabled = true

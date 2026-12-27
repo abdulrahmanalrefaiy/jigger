@@ -1,0 +1,187 @@
+diff --git a/.github/workflows/ai-manager-debate.yml b/.github/workflows/ai-manager-debate.yml
+index e507523..c662fd5 100644
+--- a/.github/workflows/ai-manager-debate.yml
++++ b/.github/workflows/ai-manager-debate.yml
+@@ -2,8 +2,6 @@ name: BarMX AI Manager Debate
+ 
+ on:
+   workflow_dispatch:
+-  schedule:
+-    - cron: "0 7 * * *"
+ 
+ jobs:
+   debate:
+diff --git a/.github/workflows/athar-daily-story.yml b/.github/workflows/athar-daily-story.yml
+index 98c0e08..dd03bb6 100644
+--- a/.github/workflows/athar-daily-story.yml
++++ b/.github/workflows/athar-daily-story.yml
+@@ -1,7 +1,5 @@
+ name: Athar — Daily Arabic Bedtime Story
+ on:
+-  schedule:
+-    - cron: '0 18 * * *'
+   workflow_dispatch:
+ 
+ concurrency:
+diff --git a/.github/workflows/athar-shorts.yml b/.github/workflows/athar-shorts.yml
+index 7a60d73..ceb32c3 100644
+--- a/.github/workflows/athar-shorts.yml
++++ b/.github/workflows/athar-shorts.yml
+@@ -1,7 +1,5 @@
+ name: Athar — 4x Daily Arabic Shorts
+ on:
+-  schedule:
+-    - cron: '0 9,15,21 * * *'
+   workflow_dispatch:
+ 
+ concurrency:
+diff --git a/.github/workflows/autonomous-brain-cron.yml b/.github/workflows/autonomous-brain-cron.yml
+index 63f2fe5..9aac4fe 100644
+--- a/.github/workflows/autonomous-brain-cron.yml
++++ b/.github/workflows/autonomous-brain-cron.yml
+@@ -1,8 +1,6 @@
+ name: Autonomous Brain — 6h Ops & Keep-Alive
+ 
+ on:
+-  schedule:
+-    - cron: "0 */6 * * *"
+   workflow_dispatch:
+ 
+ jobs:
+diff --git a/.github/workflows/barmx-jigger-reels.yml b/.github/workflows/barmx-jigger-reels.yml
+index e198d06..cb4c81a 100644
+--- a/.github/workflows/barmx-jigger-reels.yml
++++ b/.github/workflows/barmx-jigger-reels.yml
+@@ -1,7 +1,5 @@
+ name: BarMX JIGGER — Auto Reels & YouTube Shorts
+ on:
+-  schedule:
+-    - cron: '0 4,16 * * *'
+   workflow_dispatch:
+ 
+ concurrency:
+diff --git a/.github/workflows/daily-rd-upgrade.yml b/.github/workflows/daily-rd-upgrade.yml
+index 6d0c166..3ab56e2 100644
+--- a/.github/workflows/daily-rd-upgrade.yml
++++ b/.github/workflows/daily-rd-upgrade.yml
+@@ -1,7 +1,5 @@
+ name: Daily R&D, Anti-AI Audit & Continuous Upgrade
+ on:
+-  schedule:
+-    - cron: '0 4 * * *'
+   workflow_dispatch:
+ 
+ jobs:
+diff --git a/.github/workflows/gaming-longform.yml b/.github/workflows/gaming-longform.yml
+index 94bb5fd..181af36 100644
+--- a/.github/workflows/gaming-longform.yml
++++ b/.github/workflows/gaming-longform.yml
+@@ -1,7 +1,5 @@
+ name: Refaiy Gaming — Long-Form Video (Every 2 Days)
+ on:
+-  schedule:
+-    - cron: '0 15 */2 * *'
+   workflow_dispatch:
+     inputs:
+       topic:
+diff --git a/.github/workflows/latte-art-shorts.yml b/.github/workflows/latte-art-shorts.yml
+index 20ebb89..5b9a3bb 100644
+--- a/.github/workflows/latte-art-shorts.yml
++++ b/.github/workflows/latte-art-shorts.yml
+@@ -1,8 +1,6 @@
+ name: BarMX Latte Art Shorts (2x Daily)
+ 
+ on:
+-  schedule:
+-    - cron: "0 10,19 * * *"
+   workflow_dispatch:
+ 
+ permissions:
+diff --git a/.github/workflows/revenue-hunter-daily.yml b/.github/workflows/revenue-hunter-daily.yml
+index 56fbd4b..93aac28 100644
+--- a/.github/workflows/revenue-hunter-daily.yml
++++ b/.github/workflows/revenue-hunter-daily.yml
+@@ -1,7 +1,5 @@
+ name: Revenue Hunter Daily
+ on:
+-  schedule:
+-    - cron: '0 0 * * *'
+   workflow_dispatch:
+ jobs:
+   hunt:
+diff --git a/.github/workflows/shared-browser.yml b/.github/workflows/shared-browser.yml
+index 0d984ec..b0332be 100644
+--- a/.github/workflows/shared-browser.yml
++++ b/.github/workflows/shared-browser.yml
+@@ -14,8 +14,6 @@ on:
+         description: 'Optional JSON actions array'
+         required: false
+         default: '[]'
+-  schedule:
+-    - cron: '0 */8 * * *'
+ 
+ permissions:
+   contents: write
+diff --git a/.github/workflows/team-ops-research.yml b/.github/workflows/team-ops-research.yml
+index 7088048..c185654 100644
+--- a/.github/workflows/team-ops-research.yml
++++ b/.github/workflows/team-ops-research.yml
+@@ -1,7 +1,5 @@
+ name: Multi-Department Team Ops & Research
+ on:
+-  schedule:
+-    - cron: '0 */6 * * *'
+   workflow_dispatch:
+ 
+ jobs:
+diff --git a/.github/workflows/trend-queue-daily.yml b/.github/workflows/trend-queue-daily.yml
+index b2181fd..81c4990 100644
+--- a/.github/workflows/trend-queue-daily.yml
++++ b/.github/workflows/trend-queue-daily.yml
+@@ -2,8 +2,6 @@ name: BarMX Daily Trend Queue & Dedup
+ 
+ on:
+   workflow_dispatch:
+-  schedule:
+-    - cron: "15 */6 * * *"
+ 
+ permissions:
+   contents: write
+diff --git a/.github/workflows/upload-approved-youtube.yml b/.github/workflows/upload-approved-youtube.yml
+index 58483a9..30417a4 100644
+--- a/.github/workflows/upload-approved-youtube.yml
++++ b/.github/workflows/upload-approved-youtube.yml
+@@ -2,8 +2,6 @@ name: BarMX Auto-Upload Approved Videos to YouTube
+ 
+ on:
+   workflow_dispatch:
+-  schedule:
+-    - cron: "0 */2 * * *"
+ 
+ permissions:
+   contents: write
+diff --git a/.github/workflows/viral-gaming-shorts.yml b/.github/workflows/viral-gaming-shorts.yml
+index bce40c4..cde6d95 100644
+--- a/.github/workflows/viral-gaming-shorts.yml
++++ b/.github/workflows/viral-gaming-shorts.yml
+@@ -1,7 +1,5 @@
+ name: Refaiy Gaming — Viral English Shorts
+ on:
+-  schedule:
+-    - cron: '0 13 * * *'
+   workflow_dispatch:
+ 
+ concurrency:
+diff --git a/.github/workflows/yt-analytics-sync.yml b/.github/workflows/yt-analytics-sync.yml
+index a66f0df..13c97cc 100644
+--- a/.github/workflows/yt-analytics-sync.yml
++++ b/.github/workflows/yt-analytics-sync.yml
+@@ -2,8 +2,6 @@ name: BarMX YouTube Analytics & AI Review
+ 
+ on:
+   workflow_dispatch:
+-  schedule:
+-    - cron: "30 6 * * *"
+ 
+ permissions:
+   contents: write
