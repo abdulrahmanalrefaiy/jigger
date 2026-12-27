@@ -30,7 +30,7 @@ def groq_plan_actions(url: str, goal: str, dom_summary: dict) -> list:
                 "temperature": 0.1,
                 "max_tokens": 500,
             }).encode("utf-8"),
-            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json", "User-Agent": "BarMX-Jigger/1.0 (+https://barmx.com)"},
         )
         with urllib.request.urlopen(req, timeout=25) as r:
             txt = json.loads(r.read().decode("utf-8"))["choices"][0]["message"]["content"].strip()

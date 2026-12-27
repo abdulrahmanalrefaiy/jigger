@@ -97,7 +97,7 @@ def build_system_prompt(mem):
 
 
 def http_json(url, payload, headers, timeout=90):
-    req = request.Request(url, data=json.dumps(payload).encode("utf-8"), headers={"Content-Type": "application/json", **headers}, method="POST")
+    req = request.Request(url, data=json.dumps(payload).encode("utf-8"), headers={"Content-Type": "application/json", "User-Agent": "BarMX-Jigger/1.0 (+https://barmx.com)", **headers}, method="POST")
     with request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
