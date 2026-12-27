@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26 13:38 UTC",
+  "updated_at": "2026-12-27 13:52 UTC",
   "window_days": 350,
   "channels": [
     {
@@ -7,9 +7,9 @@
       "channel_id": "UCvZvZ1DbkS7L9rF2RiFEc4A",
       "title": "أثر",
       "subscribers": 0,
-      "total_views": 988,
-      "video_count_350d": 52,
-      "views_350d": 988,
+      "total_views": 994,
+      "video_count_350d": 55,
+      "views_350d": 994,
       "videos": [
         {
           "id": "DE2hQzKPJ5M",
@@ -50,7 +50,7 @@
           "id": "wmZwpx1WqbM",
           "title": "الرجل الذي خاف من كل شيء... فكتب ما لم يجرؤ أحد على قوله | حكاية كافكا لنوم عميق",
           "published_at": "",
-          "views": 20,
+          "views": 22,
           "likes": 0
         },
         {
@@ -84,15 +84,22 @@
       ],
       "weak_videos": [
         {
-          "id": "YrxJf4Ugqls",
-          "title": "الغرفة المظلمة التي غيّرت مسار النور: حكاية الحسن بن الهيثم | أثر",
+          "id": "gLguK1YiZOc",
+          "title": "زرينا وفجر القادسية: حكاية شجاعة قبل النوم | أثر",
           "published_at": "",
           "views": 0,
           "likes": 0
         },
         {
-          "id": "gLguK1YiZOc",
-          "title": "زرينا وفجر القادسية: حكاية شجاعة قبل النوم | أثر",
+          "id": "SqURARK33kI",
+          "title": "معركة ذات الصواري في البحر المتوسط: كيف تحوّلت أشرعة بسيطة | أثر #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "nKbF0--yttk",
+          "title": "قصة مريم الإسطرلابية في حلب: المرأة التي صنعت أجهزة تحسب | أثر #Shorts",
           "published_at": "",
           "views": 0,
           "likes": 0
@@ -110,13 +117,6 @@
           "published_at": "",
           "views": 0,
           "likes": 0
-        },
-        {
-          "id": "AjI7SHjl2bI",
-          "title": "نظرة أبو عبد الله الأخيرة على سقوط غرناطة | أثر #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
         }
       ],
       "key": "athar",
@@ -129,15 +129,15 @@
       "channel_id": "UCnRFomCfGaUZC37W98h6ouw",
       "title": "gigger app",
       "subscribers": 0,
-      "total_views": 409,
-      "video_count_350d": 24,
-      "views_350d": 409,
+      "total_views": 397,
+      "video_count_350d": 26,
+      "views_350d": 397,
       "videos": [
         {
           "id": "AXZCaLdv2CY",
           "title": "Minimalist Barista Art & Nocturne Piano (Dec 26) #Shorts",
           "published_at": "2026-12-26T07:17:47+00:00",
-          "views": 91,
+          "views": 92,
           "likes": 0
         },
         {
@@ -151,28 +151,21 @@
           "id": "I2npK3v2Os0",
           "title": "Jigger vs Free‑Pour: Slash Ticket Time & Pour Costs #Shorts",
           "published_at": "2026-12-24T03:30:28+00:00",
-          "views": 44,
-          "likes": 0
-        },
-        {
-          "id": "HvDHjIA4m18",
-          "title": "Stop Shift Flavor Swings: Consistent Iced Coffee & Cocktails #Shorts",
-          "published_at": "2026-12-18T04:39:57+00:00",
-          "views": 44,
+          "views": 47,
           "likes": 0
         },
         {
           "id": "4ojCtJmuclM",
           "title": "Train New Barbacks on Bottle Specs in 10 Min – Profit Hack #Shorts",
           "published_at": "2026-12-24T11:08:58+00:00",
-          "views": 34,
+          "views": 35,
           "likes": 0
         },
         {
           "id": "Sjp_n7NdPSE",
           "title": "Jigger Speed Beats Free‑Pour: Cut Ticket Time & Waste #Shorts",
           "published_at": "2026-12-20T09:52:37+00:00",
-          "views": 32,
+          "views": 34,
           "likes": 0
         },
         {
@@ -183,10 +176,17 @@
           "likes": 0
         },
         {
+          "id": "TqlVzWHKPk4",
+          "title": "Golden Crema & Velvet Milk Pour (Dec 26) #Shorts",
+          "published_at": "2026-12-26T16:04:59+00:00",
+          "views": 22,
+          "likes": 0
+        },
+        {
           "id": "oRuEiaaKpsA",
           "title": "Sunday Night Excel Errors? 2‑Minute Shift Fix Saves $140/Week #Shorts",
           "published_at": "2026-12-23T21:03:12+00:00",
-          "views": 16,
+          "views": 17,
           "likes": 0
         },
         {
@@ -206,10 +206,24 @@
       ],
       "weak_videos": [
         {
+          "id": "HW0jTG1zFhQ",
+          "title": "Golden Crema & Velvet Milk Pour (Dec 26) #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "TqlVzWHKPk4",
+          "title": "Golden Crema & Velvet Milk Pour (Dec 26) #Shorts",
+          "published_at": "",
+          "views": 22,
+          "likes": 0
+        },
+        {
           "id": "AXZCaLdv2CY",
           "title": "Minimalist Barista Art & Nocturne Piano (Dec 26) #Shorts",
           "published_at": "",
-          "views": 91,
+          "views": 92,
           "likes": 0
         },
         {
@@ -225,20 +239,6 @@
           "published_at": "",
           "views": 0,
           "likes": 0
-        },
-        {
-          "id": "NGZyf7a8ZLI",
-          "title": "60‑Sec Pre‑Shift Par Check Stops Friday 86s Before Doors Open #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
-        },
-        {
-          "id": "4ojCtJmuclM",
-          "title": "Train New Barbacks on Bottle Specs in 10 Min – Profit Hack #Shorts",
-          "published_at": "",
-          "views": 34,
-          "likes": 0
         }
       ],
       "key": "barmx",
@@ -251,9 +251,9 @@
       "channel_id": "UCZcRKiIJDu33JlY2_sBYWDA",
       "title": "ai gaming",
       "subscribers": 0,
-      "total_views": 1482,
-      "video_count_350d": 26,
-      "views_350d": 1482,
+      "total_views": 1519,
+      "video_count_350d": 27,
+      "views_350d": 1519,
       "videos": [
         {
           "id": "4QJnN5hV0sk",
@@ -270,17 +270,24 @@
           "likes": 0
         },
         {
-          "id": "UFnTpUJ3u2I",
-          "title": "Stardew Quantum Duplication: Clone Crops Instantly #Shorts",
-          "published_at": "2026-12-19T05:58:43+00:00",
-          "views": 122,
-          "likes": 0
-        },
-        {
           "id": "ITtV6FY_ZHI",
           "title": "Minecraft Echo NPC Mirrors You, Unlocks Prism Biome #Shorts",
           "published_at": "2026-12-25T13:53:11+00:00",
-          "views": 80,
+          "views": 85,
+          "likes": 0
+        },
+        {
+          "id": "8o_M_U-2t9U",
+          "title": "Sleep‑Cycle Hack: Why Battle Passes Reset Every 7.5 Hours #Shorts",
+          "published_at": "2026-12-26T07:19:49+00:00",
+          "views": 83,
+          "likes": 0
+        },
+        {
+          "id": "f9ZsgJhQkyI",
+          "title": "End City NPC Repairs Elytra Forever #Shorts",
+          "published_at": "2026-12-25T19:09:35+00:00",
+          "views": 59,
           "likes": 0
         },
         {
@@ -288,6 +295,13 @@
           "title": "Apex Legends Secret NPC Grants Mythic Skin? #Shorts",
           "published_at": "2026-12-20T17:40:08+00:00",
           "views": 15,
+          "likes": 0
+        },
+        {
+          "id": "5uK6KTAvocQ",
+          "title": "GTA 6 Weather Physics Flip Police Chases #Shorts",
+          "published_at": "2026-12-26T17:56:46+00:00",
+          "views": 13,
           "likes": 0
         },
         {
@@ -310,20 +324,6 @@
           "published_at": "2026-12-21T06:56:41+00:00",
           "views": 5,
           "likes": 0
-        },
-        {
-          "id": "evZ3SonNAJw",
-          "title": "Why Bad Platformers Still Feel Awesome: Hitstop, Screen Shake & Coyote Time",
-          "published_at": "2026-12-24T11:24:21+00:00",
-          "views": 4,
-          "likes": 0
-        },
-        {
-          "id": "65XCNovzbo8",
-          "title": "Loot Drop Math Exposed: Why Near‑Misses Hook You Forever",
-          "published_at": "2026-12-25T20:28:17+00:00",
-          "views": 2,
-          "likes": 0
         }
       ],
       "weak_videos": [
@@ -335,31 +335,31 @@
           "likes": 0
         },
         {
+          "id": "5uK6KTAvocQ",
+          "title": "GTA 6 Weather Physics Flip Police Chases #Shorts",
+          "published_at": "",
+          "views": 13,
+          "likes": 0
+        },
+        {
           "id": "8o_M_U-2t9U",
           "title": "Sleep‑Cycle Hack: Why Battle Passes Reset Every 7.5 Hours #Shorts",
           "published_at": "",
-          "views": 0,
+          "views": 83,
           "likes": 0
         },
         {
           "id": "f9ZsgJhQkyI",
           "title": "End City NPC Repairs Elytra Forever #Shorts",
           "published_at": "",
-          "views": 0,
+          "views": 59,
           "likes": 0
         },
         {
           "id": "ITtV6FY_ZHI",
           "title": "Minecraft Echo NPC Mirrors You, Unlocks Prism Biome #Shorts",
           "published_at": "",
-          "views": 80,
-          "likes": 0
-        },
-        {
-          "id": "D6uH8KOTfLU",
-          "title": "Valorant Hidden NPC Gives Unlimited Spike Plant #Shorts",
-          "published_at": "",
-          "views": 0,
+          "views": 85,
           "likes": 0
         }
       ],
