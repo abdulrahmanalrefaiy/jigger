@@ -622,6 +622,27 @@ body { padding-bottom: 72px !important; }
         </div>
       </div>
     </section>
+
+    <!-- TAB 8: RESEARCH & OPPORTUNITIES -->
+    <section id="tab-research" class="tab-panel">
+      <div class="card">
+        <h2>البحث والفرص</h2>
+        <p class="sub">بحث حي بالويب (قراءة فقط) + طابور الفرص والطلبات. ولا شي بينرسل قبل اعتمادك.</p>
+        <div class="row" style="margin-top:8px;">
+          <input id="rs-query" placeholder="مثال: Cloudflare Pages _redirects 404" style="flex:1;" />
+          <button class="btn" onclick="runWebSearch()">بحث</button>
+        </div>
+        <div id="rs-results" style="margin-top:10px;"><p class="sub">اكتب كلمة واضغط بحث.</p></div>
+      </div>
+      <div class="card">
+        <h2>طابور الفرص والطلبات</h2>
+        <div class="row" style="gap:8px;align-items:center;">
+          <button class="btn sm" onclick="loadApplications()">تحديث</button>
+          <span id="rs-count" class="badge">—</span>
+        </div>
+        <div id="rs-apps" style="margin-top:8px;"><p class="sub">سجّل الدخول ثم اضغط تحديث.</p></div>
+      </div>
+    </section>
   </main>
 
   <nav class="bottom">
@@ -631,6 +652,7 @@ body { padding-bottom: 72px !important; }
     <button data-tab="tab-mem"><span class="ico">📚</span>الذاكرة</button>
     <button data-tab="tab-lab"><span class="ico">🛠️</span>المختبر</button>
     <button data-tab="tab-projects"><span class="ico">🗂️</span>المشاريع</button>
+    <button data-tab="tab-research"><span class="ico">🔎</span>الفرص</button>
     <button data-tab="tab-ops"><span class="ico">🛡️</span>العمليات</button>
   </nav>
 
@@ -1133,8 +1155,53 @@ body { padding-bottom: 72px !important; }
     document.querySelector('nav.bottom button[data-tab="tab-projects"]')
       ?.addEventListener("click", loadProjects);
 
+
+    // ---- Research & Opportunities ----
+    const APP_STATUS = { draft: "مسودة", ready: "جاهز", approved: "معتمد", submitted: "مُرسل", rejected: "مرفوض", archived: "مؤرشف" };
+
+    async function runWebSearch() {
+      const q = document.getElementById("rs-query").value.trim();
+      const box = document.getElementById("rs-results");
+      if (!q) return toast("اكتب كلمة بحث");
+      box.innerHTML = `<p class="sub">جاري البحث…</p>`;
+      try {
+        const d = await callCC({ action: "web_search", query: q });
+        const items = d.results || [];
+        box.innerHTML = `<p class="sub">${d.count || 0} نتيجة · ${new Date(d.checked_at).toLocaleString("ar-LB")}</p>` +
+          (items.map(r => `<div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:12px;">
+            <a href="${esc(r.url)}" target="_blank" rel="noopener" style="color:var(--amber);">${esc(r.title)}</a>
+            <div class="sub" style="font-size:10.5px;overflow-wrap:anywhere;">${esc(r.url)}</div></div>`).join("")
+           || `<p class="sub">ما في نتائج — افتح المصدر الرسمي مباشرة.</p>`);
+      } catch (e) { box.innerHTML = `<p class="sub" style="color:#f87171;">${esc(e.message)}</p>`; }
+    }
+
+    async function loadApplications() {
+      const box = document.getElementById("rs-apps"), cnt = document.getElementById("rs-count");
+      box.innerHTML = `<p class="sub">جاري التحميل…</p>`;
+      try {
+        const d = await callCC({ action: "list_applications" });
+        const items = d.items || [];
+        cnt.textContent = items.length + " عنصر";
+        box.innerHTML = items.map(a => `<div style="padding:8px 0;border-bottom:1px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;gap:8px;"><strong style="font-size:12.5px;">${esc(a.title)}</strong><span class="badge">${APP_STATUS[a.status] || esc(a.status)}</span></div>
+          <div class="sub" style="font-size:11px;">${esc(a.kind)}${a.source_url ? " · " + esc(a.source_url) : ""}</div>
+          ${a.deadline ? `<div class="sub" style="font-size:11px;">الموعد: ${esc(a.deadline)}</div>` : ""}
+          <div class="row" style="margin-top:6px;gap:6px;">
+            ${a.status === "draft" ? `<button class="btn sm" onclick="setAppStatus('${a.id}','ready')">جهّزه</button>` : ""}
+            ${a.status === "ready" ? `<button class="btn sm" onclick="setAppStatus('${a.id}','approved')">اعتماد</button>` : ""}
+            ${a.status !== "archived" ? `<button class="btn sm" onclick="setAppStatus('${a.id}','archived')">أرشفة</button>` : ""}
+          </div></div>`).join("") || `<p class="sub">الطابور فاضي.</p>`;
+      } catch (e) { box.innerHTML = `<p class="sub" style="color:#f87171;">${esc(e.message)}</p>`; cnt.textContent = "—"; }
+    }
+
+    async function setAppStatus(id, status) {
+      try { await callCC({ action: "set_application_status", id, status }); toast("تم التحديث"); loadApplications(); }
+      catch (e) { toast("فشل: " + e.message); }
+    }
+
     captureOAuthHash();
     renderWorkflows();
+    document.querySelector('nav.bottom button[data-tab="tab-research"]')?.addEventListener("click", () => { loadApplications(); });
     calcRoi();
     genPitch();
     genLab();

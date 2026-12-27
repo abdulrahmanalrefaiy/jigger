@@ -13,6 +13,9 @@ const adminEmails = new Set(
 
 type JsonRecord = Record<string, unknown>;
 
+const BROWSER_UA =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
+
 function jsonResponse(body: JsonRecord, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -28,6 +31,36 @@ function requiredEnv(name: string): string {
 
 function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
+}
+
+const SECRET_PATTERNS: Array<[RegExp, string]> = [
+  [/gh[pousr]_[A-Za-z0-9]{20,}/g, "[REDACTED_GITHUB_TOKEN]"],
+  [/github_pat_[A-Za-z0-9_]{20,}/g, "[REDACTED_GITHUB_TOKEN]"],
+  [/sk-[A-Za-z0-9]{20,}/g, "[REDACTED_API_KEY]"],
+  [/eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g, "[REDACTED_JWT]"],
+  [/xox[baprs]-[A-Za-z0-9-]{10,}/g, "[REDACTED_SLACK_TOKEN]"],
+  [/AKIA[0-9A-Z]{16}/g, "[REDACTED_AWS_KEY]"],
+  [/(api[_-]?key|token|secret|password)\s*[:=]\s*["']?[A-Za-z0-9_\-]{12,}/gi, "$1=[REDACTED]"],
+];
+
+function redactSecrets(value: string): string {
+  let out = value;
+  for (const [pattern, replacement] of SECRET_PATTERNS) out = out.replace(pattern, replacement);
+  return out;
+}
+
+function htmlToText(html: string): string {
+  return redactSecrets(
+    html
+      .replace(/<script[\s\S]*?<\/script>/gi, " ")
+      .replace(/<style[\s\S]*?<\/style>/gi, " ")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&nbsp;/g, " ")
+      .replace(/&amp;/g, "&")
+      .replace(/&quot;/g, '"')
+      .replace(/\s+/g, " ")
+      .trim(),
+  );
 }
 
 async function responseJson(response: Response): Promise<JsonRecord> {
@@ -717,6 +750,113 @@ async function handleAction(request: Request, body: JsonRecord): Promise<JsonRec
       body: JSON.stringify({ status }),
     })) as JsonRecord[] | null;
     return { ok: true, project: updated?.[0] ?? null };
+  }
+
+  if (action === "web_search") {
+    const query = String(body.query || "").trim();
+    if (!query) throw new Error("query is required");
+    const target = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`;
+    const response = await fetch(target, {
+      headers: {
+        "User-Agent": BROWSER_UA,
+        "Accept-Language": "en-US,en;q=0.9,ar;q=0.8",
+      },
+      signal: AbortSignal.timeout(15000),
+    });
+    const html = await response.text();
+    const results: JsonRecord[] = [];
+    const matcher = /<a[^>]+class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g;
+    let match: RegExpExecArray | null;
+    while ((match = matcher.exec(html)) !== null && results.length < 8) {
+      const rawHref = match[1].replace(/&amp;/g, "&");
+      const link = rawHref.includes("uddg=")
+        ? decodeURIComponent(rawHref.split("uddg=")[1].split("&")[0])
+        : rawHref;
+      const title = htmlToText(match[2]).slice(0, 200);
+      if (link && title) results.push({ title, url: link });
+    }
+    return {
+      query,
+      checked_at: new Date().toISOString(),
+      http_status: response.status,
+      count: results.length,
+      results,
+      note: results.length ? undefined : "No parsed results; treat as unverified and fetch the source directly.",
+    };
+  }
+
+  if (action === "fetch_url") {
+    const target = String(body.url || "").trim();
+    if (!/^https?:\/\//i.test(target)) throw new Error("url must start with http:// or https://");
+    const response = await fetch(target, {
+      headers: { "User-Agent": BROWSER_UA, Accept: "text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.8" },
+      redirect: "follow",
+      signal: AbortSignal.timeout(20000),
+    });
+    const raw = await response.text();
+    return {
+      requested_url: target,
+      final_url: response.url,
+      status: response.status,
+      content_type: response.headers.get("content-type") || "",
+      checked_at: new Date().toISOString(),
+      text: htmlToText(raw).slice(0, 8000),
+    };
+  }
+
+  if (action === "list_applications") {
+    const status = String(body.status || "").trim();
+    const query = status
+      ? `applications_queue?select=*&status=eq.${encodeURIComponent(status)}&order=created_at.desc`
+      : "applications_queue?select=*&order=created_at.desc";
+    const items = (await supabaseRequest(query)) as JsonRecord[];
+    return { count: (items || []).length, items: items || [] };
+  }
+
+  if (action === "save_application") {
+    const title = String(body.title || "").trim();
+    if (!title) throw new Error("title is required");
+    const kinds = ["opportunity", "application", "troubleshooting"];
+    const record: JsonRecord = {
+      title,
+      kind: kinds.includes(String(body.kind)) ? String(body.kind) : "opportunity",
+      source_url: body.source_url ? String(body.source_url).trim() : null,
+      checked_at: body.checked_at ? String(body.checked_at) : new Date().toISOString(),
+      eligibility: body.eligibility ? String(body.eligibility).slice(0, 2000) : null,
+      payout: body.payout ? String(body.payout).slice(0, 500) : null,
+      deadline: body.deadline ? String(body.deadline).slice(0, 10) : null,
+      risk_notes: body.risk_notes ? String(body.risk_notes).slice(0, 2000) : null,
+      packet: typeof body.packet === "object" && body.packet !== null ? body.packet : {},
+    };
+    const id = String(body.id || "").trim();
+    if (id) {
+      const updated = (await supabaseRequest(`applications_queue?id=eq.${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        body: JSON.stringify(record),
+      })) as JsonRecord[];
+      return { ok: true, item: updated?.[0] ?? null };
+    }
+    const created = (await supabaseRequest("applications_queue", {
+      method: "POST",
+      body: JSON.stringify(record),
+    })) as JsonRecord[];
+    return { ok: true, item: created?.[0] ?? null };
+  }
+
+  if (action === "set_application_status") {
+    const id = String(body.id || "").trim();
+    const status = String(body.status || "").trim();
+    const allowed = ["draft", "ready", "approved", "submitted", "rejected", "archived"];
+    if (!id) throw new Error("id is required");
+    if (!allowed.includes(status)) throw new Error("Invalid status");
+    if (status === "submitted" && body.approved !== true) {
+      throw new Error("اعتماد required: pass approved=true only after Abed approves the submission");
+    }
+    const updated = (await supabaseRequest(`applications_queue?id=eq.${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    })) as JsonRecord[];
+    return { ok: true, item: updated?.[0] ?? null };
   }
 
   throw new Error(`Unknown action: ${action || "(missing)"}`);
