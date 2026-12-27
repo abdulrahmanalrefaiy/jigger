@@ -1,0 +1,127 @@
+{
+  "generated_at": "2026-12-27T13:18:53.062570+00:00",
+  "repo": "abdulrahmanalrefaiy/jigger",
+  "site": {
+    "base": "https://barmx.com",
+    "routes": [
+      {
+        "path": "/",
+        "label": "الصفحة الرئيسية",
+        "expected_status": 200,
+        "actual_status": 200,
+        "expected_host": null,
+        "actual_host": "",
+        "location": "",
+        "error": "",
+        "pass": true
+      },
+      {
+        "path": "/store",
+        "label": "متجر Getly — Zero Capital",
+        "expected_status": 302,
+        "actual_status": 302,
+        "expected_host": "www.getly.store",
+        "actual_host": "www.getly.store",
+        "location": "https://www.getly.store/store/zero-capital-mxcr84x9?sref=zero-capital-mxcr84x9",
+        "error": "",
+        "pass": true
+      },
+      {
+        "path": "/ringfoods",
+        "label": "Ring Foods",
+        "expected_status": 302,
+        "actual_status": 302,
+        "expected_host": "www.ringfoods.com",
+        "actual_host": "www.ringfoods.com",
+        "location": "https://www.ringfoods.com/?ref=ABEDREFAIY63627524",
+        "error": "",
+        "pass": true
+      },
+      {
+        "path": "/kai-audit-6fq854copgfv",
+        "label": "رابط غير موجود (يجب 404 حقيقي)",
+        "expected_status": 404,
+        "actual_status": 404,
+        "expected_host": null,
+        "actual_host": "",
+        "location": "",
+        "error": "",
+        "pass": true
+      }
+    ],
+    "pass": true
+  },
+  "automation": {
+    "pipelines": [
+      {
+        "workflow": "barmx-jigger-reels.yml",
+        "name": "BarMX JIGGER — Auto Reels & YouTube Shorts",
+        "run_id": 52097142916,
+        "run_number": 51,
+        "conclusion": "failure",
+        "created_at": "2026-12-27T10:47:50Z",
+        "url": "https://github.com/abdulrahmanalrefaiy/jigger/actions/runs/52097142916",
+        "signals": [
+          {
+            "signature": "error code: 1010",
+            "meaning": "Cloudflare حجب الطلب (User-Agent مفقود)"
+          },
+          {
+            "signature": "All Groq models failed",
+            "meaning": "كل موديلات Groq فشلت"
+          }
+        ],
+        "pass": false
+      },
+      {
+        "workflow": "gaming-longform.yml",
+        "name": "Refaiy Gaming — Long-Form Video",
+        "run_id": 51914244410,
+        "run_number": 10,
+        "conclusion": "success",
+        "created_at": "2026-12-26T07:15:51Z",
+        "url": "https://github.com/abdulrahmanalrefaiy/jigger/actions/runs/51914244410",
+        "signals": [],
+        "pass": true
+      },
+      {
+        "workflow": "athar-shorts.yml",
+        "name": "Athar — Arabic Shorts",
+        "run_id": 52031494447,
+        "run_number": 52,
+        "conclusion": "success",
+        "created_at": "2026-12-27T00:27:49Z",
+        "url": "https://github.com/abdulrahmanalrefaiy/jigger/actions/runs/52031494447",
+        "signals": [],
+        "pass": true
+      },
+      {
+        "workflow": "latte-art-shorts.yml",
+        "name": "BarMX Latte Art Shorts",
+        "run_id": 52019360711,
+        "run_number": 5,
+        "conclusion": "success",
+        "created_at": "2026-12-26T22:38:44Z",
+        "url": "https://github.com/abdulrahmanalrefaiy/jigger/actions/runs/52019360711",
+        "signals": [],
+        "pass": true
+      },
+      {
+        "workflow": "athar-daily-story.yml",
+        "name": "Athar — Daily Story",
+        "run_id": 52008918120,
+        "run_number": 35,
+        "conclusion": "success",
+        "created_at": "2026-12-26T21:08:32Z",
+        "url": "https://github.com/abdulrahmanalrefaiy/jigger/actions/runs/52008918120",
+        "signals": [],
+        "pass": true
+      }
+    ],
+    "pass": false
+  },
+  "verdict": "fail",
+  "blockers": [
+    "BarMX JIGGER — Auto Reels & YouTube Shorts: Cloudflare حجب الطلب (User-Agent مفقود), كل موديلات Groq فشلت"
+  ]
+}
