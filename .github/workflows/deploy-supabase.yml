@@ -15,7 +15,7 @@ jobs:
           version: latest
       - run: supabase functions deploy command-center --project-ref gwhwevsjfrqewvoeaquz
         env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.Kai_api }}
       - run: supabase functions deploy telegram-callback --project-ref gwhwevsjfrqewvoeaquz
         env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.Kai_api }}
