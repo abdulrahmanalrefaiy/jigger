@@ -5,17 +5,20 @@ on:
     branches: [main]
     paths:
       - "supabase/functions/**"
+      - ".github/workflows/deploy-supabase.yml"
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: supabase/setup-cli@v1
+      - uses: actions/setup-node@v4
         with:
-          version: latest
-      - run: supabase functions deploy command-center --project-ref gwhwevsjfrqewvoeaquz
+          node-version: "22"
+      - name: Deploy command-center
+        run: npx --yes supabase functions deploy command-center --project-ref gwhwevsjfrqewvoeaquz --no-verify-jwt
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.Kai_api }}
-      - run: supabase functions deploy telegram-callback --project-ref gwhwevsjfrqewvoeaquz
+      - name: Deploy telegram-callback
+        run: npx --yes supabase functions deploy telegram-callback --project-ref gwhwevsjfrqewvoeaquz --no-verify-jwt
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.Kai_api }}
