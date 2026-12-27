@@ -24,7 +24,7 @@ Backend: Supabase Edge Function `command-center` (Google OAuth JWT + `ADMIN_EMAI
 7. **Billing & Users**: Read-only `list_users`, server-side locked plan prices for OxaPay / `create-invoice`, webhook verification.
 8. **Integrations & Security**: Server-side Secrets only (Supabase / GitHub Secrets), zero browser `localStorage` PATs, secret redaction, admin audit log.
 
-## Non-Negotiable Safety Gates (`اعتماد` — HITL)
-- Autonomous: read-only checks, web research, diagnostics, drafts, PR proposals.
-- Requires explicit approval: PR merges, deploys, live writes, payment/price changes, outbound emails, external form submissions/signups, and YouTube publishing runs.
+## Execution Mode: Autonomous Plan -> Execute -> Verify -> Report
+- When Abed gives a plan, Kai executes routine steps end-to-end without nagging popups, verifies live results, and sends ONE final report when finished.
+- Silent automated guardrails (in code, not popups): `QA Gate >= 8.0/10`, `fallback_count == 0`, `topic_hash` deduplication, exact `channel_id` check, server-side locked prices, and zero browser `localStorage` PATs.
 - Known platform fixes: browser-like `User-Agent` on Groq API calls (avoid Cloudflare 403/1010), auto-discover live Groq models (avoid 404), Workers AI `flux-1-schnell` payload `{"prompt": ..., "steps": 4}` only.
