@@ -158,6 +158,125 @@
       border-radius: 999px; background: var(--amber-soft); color: var(--amber);
     }
   </style>
+<style>
+/* KAI_VIP_THEME_V2 */
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
+
+:root {
+  --vip-bg: #07080d;
+  --vip-bg2: #0d1018;
+  --vip-card: rgba(16, 20, 30, 0.78);
+  --vip-border: rgba(212, 175, 55, 0.22);
+  --vip-border-soft: rgba(255, 255, 255, 0.08);
+  --vip-gold: #d4af37;
+  --vip-gold2: #f5d061;
+  --vip-text: #f5f7fb;
+  --vip-muted: #9aa3b2;
+  --vip-ok: #22c55e;
+  --vip-warn: #f59e0b;
+  --vip-bad: #ef4444;
+  --vip-radius: 16px;
+}
+
+html, body {
+  font-family: 'Cairo', system-ui, -apple-system, sans-serif !important;
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgba(212,175,55,0.14), transparent 60%),
+    radial-gradient(700px 450px at 10% 10%, rgba(56,189,248,0.08), transparent 60%),
+    var(--vip-bg) !important;
+  color: var(--vip-text) !important;
+}
+
+/* Smooth glass cards */
+.card, .panel, .box, .modal-card, [class*="card"] {
+  background: var(--vip-card) !important;
+  border: 1px solid var(--vip-border-soft) !important;
+  border-radius: var(--vip-radius) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Compact VIP navigation tabs */
+[data-tab] {
+  transition: all 0.2s ease !important;
+  border-radius: 12px !important;
+  font-weight: 700 !important;
+}
+[data-tab]:hover {
+  border-color: var(--vip-border) !important;
+  background: rgba(212, 175, 55, 0.10) !important;
+  transform: translateY(-1px);
+}
+[data-tab].active {
+  background: linear-gradient(135deg, rgba(212,175,55,0.24), rgba(245,208,97,0.12)) !important;
+  border: 1px solid rgba(212,175,55,0.55) !important;
+  color: var(--vip-gold2) !important;
+  box-shadow: 0 6px 20px rgba(212,175,55,0.18) !important;
+}
+
+/* Primary buttons */
+button, .btn {
+  font-family: 'Cairo', sans-serif !important;
+  border-radius: 12px !important;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease !important;
+}
+button:active, .btn:active {
+  transform: scale(0.98) !important;
+}
+button.primary, .btn.primary {
+  background: linear-gradient(135deg, var(--vip-gold), var(--vip-gold2)) !important;
+  color: #0b0d12 !important;
+  font-weight: 800 !important;
+  border: none !important;
+  box-shadow: 0 8px 22px rgba(212,175,55,0.25) !important;
+}
+
+/* Inputs */
+input, textarea, select {
+  font-family: 'Cairo', sans-serif !important;
+  background: rgba(8, 10, 16, 0.85) !important;
+  border: 1px solid rgba(255,255,255,0.12) !important;
+  color: var(--vip-text) !important;
+  border-radius: 12px !important;
+}
+input:focus, textarea:focus, select:focus {
+  outline: none !important;
+  border-color: var(--vip-gold) !important;
+  box-shadow: 0 0 0 3px rgba(212,175,55,0.16) !important;
+}
+
+/* VIP Floating Voice & Quick-Hub Bar */
+#kai-vip-dock {
+  position: fixed;
+  left: 14px;
+  bottom: 14px;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(11, 14, 22, 0.90);
+  border: 1px solid var(--vip-border);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+}
+#kai-vip-dock button {
+  padding: 6px 10px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  border: 1px solid rgba(255,255,255,0.12) !important;
+  background: rgba(255,255,255,0.05) !important;
+  color: var(--vip-text) !important;
+  cursor: pointer;
+}
+#kai-vip-dock button.on {
+  border-color: rgba(212,175,55,0.6) !important;
+  color: var(--vip-gold2) !important;
+  background: rgba(212,175,55,0.14) !important;
+}
+</style>
 </head>
 <body>
   <header>
@@ -921,5 +1040,109 @@ async function saveIntegrations() {
 }
 
 </script>
+
+<!-- KAI_VIP_RUNTIME_V2 -->
+<div id="kai-vip-dock" dir="rtl" aria-label="Kai VIP Controls">
+  <button id="vip-voice-toggle" type="button" onclick="window.kaiVipToggleVoice()" title="تشغيل/كتم الصوت">🔊 صوت سوري</button>
+  <button id="vip-voice-stop" type="button" onclick="window.kaiVipStopVoice()" title="إيقاف الصوت فوراً">⏹️</button>
+  <button type="button" onclick="window.kaiVipPingSites()" title="فحص الروابط الحية">🌐 فحص</button>
+</div>
+<script>
+(function(){
+  const VKEY = 'kai_vip_voice_enabled';
+  if (localStorage.getItem(VKEY) === null) localStorage.setItem(VKEY, '1');
+
+  function cleanSpoken(txt) {
+    return String(txt || '')
+      .replace(/```[\s\S]*?```/g, ' ')
+      .replace(/https?:\/\/\S+/g, ' ')
+      .replace(/[*_`#>~|]/g, ' ')
+      .replace(/[\u{1F300}-\u{1FAFF}]/gu, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .split(/(?<=[.!؟،])\s+/)
+      .slice(0, 2)
+      .join(' ')
+      .slice(0, 230);
+  }
+
+  function pickSyrianFemaleVoice() {
+    if (!('speechSynthesis' in window)) return null;
+    const vs = window.speechSynthesis.getVoices() || [];
+    const ar = vs.filter(v => (v.lang || '').toLowerCase().startsWith('ar'));
+    const rules = [
+      v => /amany|أماني|سوري/i.test(v.name) || (v.lang || '').toLowerCase() === 'ar-sy',
+      v => /layla|ليلى/i.test(v.name) || (v.lang || '').toLowerCase() === 'ar-lb',
+      v => /salma|سلمى|fatima|فاطمة|zariyah|hoda|rana|sana/i.test(v.name),
+      v => (v.lang || '').toLowerCase() === 'ar-jo',
+      v => true
+    ];
+    for (const test of rules) {
+      const hit = ar.find(test);
+      if (hit) return hit;
+    }
+    return null;
+  }
+
+  function syncBtn() {
+    const b = document.getElementById('vip-voice-toggle');
+    if (!b) return;
+    const on = localStorage.getItem(VKEY) === '1';
+    b.classList.toggle('on', on);
+    b.textContent = on ? '🔊 صوت سوري' : '🔇 مكتوم';
+  }
+
+  window.kaiVipStopVoice = function() {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  };
+
+  window.kaiVipToggleVoice = function() {
+    const next = localStorage.getItem(VKEY) === '1' ? '0' : '1';
+    localStorage.setItem(VKEY, next);
+    if (next === '0') window.kaiVipStopVoice();
+    syncBtn();
+    if (typeof toast === 'function') toast(next === '1' ? '🔊 تم تفعيل الصوت السوري الأنثوي' : '🔇 تم كتم الصوت');
+  };
+
+  // Override/enhance speakText safely so replies stay concise & Syrian female
+  const origSpeak = window.speakText;
+  window.speakText = function(text) {
+    if (localStorage.getItem(VKEY) !== '1') return;
+    if (!('speechSynthesis' in window)) return origSpeak ? origSpeak(text) : undefined;
+    const shortTxt = cleanSpoken(text);
+    if (!shortTxt) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(shortTxt);
+    const v = pickSyrianFemaleVoice();
+    if (v) u.voice = v;
+    u.lang = (v && v.lang) ? v.lang : 'ar-SY';
+    u.rate = 0.98;
+    u.pitch = 1.06;
+    window.speechSynthesis.speak(u);
+  };
+
+  // Safe quick-ping replacing legacy status.html (no eval!)
+  window.kaiVipPingSites = async function() {
+    const urls = ['https://barmx.com', 'https://barmx.com/store', 'https://barmx.com/ringfoods', 'https://barmx.pages.dev'];
+    const out = [];
+    for (const u of urls) {
+      const t0 = performance.now();
+      try {
+        await fetch(u, { mode: 'no-cors', cache: 'no-store' });
+        out.push(`✅ ${u.replace('https://','')} (${Math.round(performance.now()-t0)}ms)`);
+      } catch {
+        out.push(`❌ ${u.replace('https://','')}`);
+      }
+    }
+    const msg = out.join(' | ');
+    if (typeof toast === 'function') toast(msg);
+    else alert(msg);
+  };
+
+  if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = syncBtn;
+  syncBtn();
+})();
+</script>
+
 </body>
 </html>
