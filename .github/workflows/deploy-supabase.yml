@@ -15,10 +15,10 @@ jobs:
         with:
           node-version: "22"
       - name: Deploy command-center
-        run: npx --yes supabase functions deploy command-center --project-ref gwhwevsjfrqewvoeaquz --no-verify-jwt
+        run: npx --yes supabase functions deploy command-center --remote=gwhwevsjfrqewvoeaquz --no-verify-jwt --yes
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.Kai_api }}
       - name: Deploy telegram-callback
-        run: npx --yes supabase functions deploy telegram-callback --project-ref gwhwevsjfrqewvoeaquz --no-verify-jwt
+        run: npx --yes supabase functions deploy telegram-callback --remote=gwhwevsjfrqewvoeaquz --no-verify-jwt --yes
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.Kai_api }}
