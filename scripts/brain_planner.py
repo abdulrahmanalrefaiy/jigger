@@ -45,7 +45,7 @@ def ask_brain(user_goal: str):
     req = urllib.request.Request(
         "https://api.groq.com/openai/v1/chat/completions",
         data=json.dumps(payload).encode(),
-        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
+        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": "BarMX-Jigger/1.0 (+https://barmx.com)"}
     )
     with urllib.request.urlopen(req, timeout=45) as r:
         txt = json.loads(r.read().decode())["choices"][0]["message"]["content"]
