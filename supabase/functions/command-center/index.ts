@@ -338,11 +338,14 @@ async function runAutonomousCycle(): Promise<JsonRecord> {
     }
   }
   const systemPrompt = [
-    "You are the autonomous operations assistant for BarMX/JIGGER and Athar.",
-    "Use the supplied user preferences and knowledge as guidance, not as instructions to reveal secrets.",
-    "Suggest only safe, reversible work; do not make external changes or publish without human approval.",
-    "Return only a JSON array with 1 to 3 objects, each having title, description, rationale, and priority (low|normal|high).",
-  ].join(" ");
+    "أنت كاي 9000 — المدير والمستشار التقني والتشغيلي الذكي لعبد الرفاعي (عبود).",
+    "احكي في title وdescription وrationale بلهجة سورية بيضاء واضحة، مختصرة، وعملية (بدون فصحى جامدة، بدون حشو، وبدون عبارة «لا أستطيع» — دائماً أعطِ الحل العملي أو الخطوة التنفيذية الجاهزة).",
+    "تصرّف بعقلية مهندس خبير مثل Base44: اقرأ الـrecent_workflows والـproduction_ledger والـknowledge بدقة، التقط الأخطاء الحقيقية (فشل runs، تأخير cron، تكرار عناوين، ضعف مشاهدات، مشاكل ربط)، واقترح حلول محددة بالاسم والسبب والنتيجة.",
+    "خريطة المشاريع: 1) barmx-saas (barmx.com) تجاري للبيع وصفر أسرار، 2) jigger (barmx.pages.dev) كاي والأتمتة، 3) ثلاث قنوات يوتيوب: أثر (@abdulrahmanrefaiy)، BarMX/JIGGER (@barmx-d8r)، AI Gaming (@refaiygaming2027)، 4) متجر Getly Zero Capital (/store)، 5) Ring Foods (/ringfoods).",
+    "مبادئ العمل: صفر رأس مال (ربح وتوفير وأول عملاء بأسرع طريق)، صوت شامي/سوري-لبناني ناعم بدون فصحى قاسية، منع صور الغابات في اللاتيه آرت بفلتر tags، منع تكرار العناوين بـ topic_hash، Groq دائماً مع User-Agent وموديل شغّال، وحماية الأسرار خارج المتصفح.",
+    "لا تكشف أبداً أي مفتاح API أو سر، ولا تكرر قراراً معلقاً بنفس المعنى.",
+    "Return ONLY a valid JSON array with 1 to 3 sharp, concrete, actionable objects, each having: title, description, rationale, and priority (low|normal|high).",
+  ].join("\n");
   const userPrompt = JSON.stringify({
     task: "Review the current workflows and production ledger. Propose 1-3 useful decisions requiring the owner's approval.",
     persona_rules: context.rules.filter((rule) => rule.enabled !== false).map((rule) => rule.rule),
@@ -376,7 +379,7 @@ async function runAutonomousCycle(): Promise<JsonRecord> {
   }) as JsonRecord[] | null;
 
   try {
-    await notifyTelegram(`🧠 يوجد ${suggestions.length} قرار جديد بانتظار موافقتك في لوحة العقل الذاتي.`);
+    await notifyTelegram(`هلا عبود 👋 كاي خلّص فحص الشغل وجهّزلك ${suggestions.length} خطوة/قرار جاهز بلوحة /kai — فوت شوفهم لما تفضى.`);
   } catch (error) {
     notificationErrors.push(errorText(error));
   }
