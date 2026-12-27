@@ -313,6 +313,28 @@
         <div id="ledger-list"><p class="sub">اضغط تحديث بعد تسجيل الدخول لجلب السجل.</p></div>
       </div>
     </section>
+
+    <!-- TAB 6: OPS & SITE AUDIT (Kai 9000 — verified reality only) -->
+    <section id="tab-ops" class="tab-panel">
+      <div class="card">
+        <h2>تدقيق حي — الموقع والبايبلاينات</h2>
+        <p class="sub">لا ادّعاء بدون قياس: كل رقم هون مقيس فعلياً عبر HTTP ومن سجلات GitHub Actions.</p>
+        <div class="row" style="margin-top:8px;">
+          <button class="btn" onclick="loadOpsAudit()">تحديث التدقيق</button>
+          <span id="ops-verdict" class="badge">—</span>
+        </div>
+        <p class="sub" id="ops-stamp" style="margin-top:8px;">—</p>
+        <div id="ops-blockers" style="margin-top:8px;"></div>
+      </div>
+      <div class="card">
+        <h2>عقد الموقع — barmx.com</h2>
+        <div id="ops-routes"><p class="sub">جاري التحميل…</p></div>
+      </div>
+      <div class="card">
+        <h2>آخر تشغيل للبايبلاينات</h2>
+        <div id="ops-pipelines"><p class="sub">جاري التحميل…</p></div>
+      </div>
+    </section>
   </main>
 
   <nav class="bottom">
@@ -321,6 +343,7 @@
     <button data-tab="tab-sales"><span class="ico">💰</span>البيع</button>
     <button data-tab="tab-mem"><span class="ico">📚</span>الذاكرة</button>
     <button data-tab="tab-lab"><span class="ico">🛠️</span>المختبر</button>
+    <button data-tab="tab-ops"><span class="ico">🛡️</span>العمليات</button>
   </nav>
 
   <!-- AUTH MODAL (JWT ONLY — NO GITHUB PAT / NO SECRETS IN LOCALSTORAGE) -->
@@ -703,6 +726,7 @@
         document.querySelectorAll(".tab-panel").forEach(x => x.classList.remove("active"));
         b.classList.add("active");
         document.getElementById(b.dataset.tab).classList.add("active");
+        if (b.dataset.tab === "tab-ops") loadOpsAudit();
       };
     });
     document.querySelectorAll(".hat-btn").forEach(b => {
@@ -714,6 +738,51 @@
         addMsg("kai", HATS[currentHat].intro);
       };
     });
+
+    // ---- Kai 9000: Ops & Site Audit — render measured reality, never memory ----
+    function opsRow(label, expected, actual, pass) {
+      const color = pass ? "var(--teal-bright)" : "#f87171";
+      return `<div style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px;">
+        <span style="flex:1;min-width:0;overflow-wrap:anywhere;">${label}</span>
+        <span style="color:var(--muted);text-align:left;">${expected}</span>
+        <span style="color:${color};font-weight:700;text-align:left;">${actual}</span>
+        <span style="color:${color};font-weight:700;min-width:38px;text-align:left;">${pass ? "PASS" : "FAIL"}</span>
+      </div>`;
+    }
+
+    async function loadOpsAudit() {
+      const routesEl = document.getElementById("ops-routes");
+      const pipeEl = document.getElementById("ops-pipelines");
+      const vEl = document.getElementById("ops-verdict");
+      const sEl = document.getElementById("ops-stamp");
+      const bEl = document.getElementById("ops-blockers");
+      try {
+        const r = await fetch("ops/last-audit.json?t=" + Date.now(), { cache: "no-store" });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const d = await r.json();
+        const pass = d.verdict === "pass";
+        vEl.textContent = pass ? "سليم" : "خلل";
+        vEl.style.background = pass ? "var(--teal-bright)" : "#7f1d1d";
+        vEl.style.color = "#fff";
+        sEl.textContent = "آخر تدقيق: " + new Date(d.generated_at).toLocaleString("ar-LB");
+        bEl.innerHTML = (d.blockers || []).length
+          ? d.blockers.map(x => `<p class="sub" style="color:#f87171;margin:4px 0;">• ${x}</p>`).join("")
+          : `<p class="sub" style="color:var(--teal-bright);margin:4px 0;">ما في عوائق — كل الفحوصات ناجحة.</p>`;
+        routesEl.innerHTML = (d.site && d.site.routes || []).map(x => opsRow(
+          x.path + " — " + x.label,
+          "متوقع " + x.expected_status + (x.expected_host ? " → " + x.expected_host : ""),
+          "فعلي " + x.actual_status + (x.actual_host ? " → " + x.actual_host : ""),
+          x.pass)).join("") || '<p class="sub">ما في بيانات.</p>';
+        pipeEl.innerHTML = (d.automation && d.automation.pipelines || []).map(x => {
+          const sig = (x.signals || []).map(y => y.meaning).join("، ");
+          const when = x.created_at ? new Date(x.created_at).toLocaleString("ar-LB") : "—";
+          return opsRow(x.name, when, x.conclusion + (sig ? " — " + sig : ""), x.pass);
+        }).join("") || '<p class="sub">ما في بيانات.</p>';
+      } catch (e) {
+        vEl.textContent = "غير متاح";
+        sEl.textContent = "ما قدرت أقرأ التقرير (" + e.message + "). شغّل «Kai 9000 — Ops & Site Audit» من GitHub Actions.";
+      }
+    }
 
     captureOAuthHash();
     renderWorkflows();
