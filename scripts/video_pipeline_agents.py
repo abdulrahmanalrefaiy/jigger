@@ -10,6 +10,7 @@ import json
 import os
 import sys
 import urllib.request
+import urllib.error
 from pathlib import Path
 from typing import Dict, Any, List
 
@@ -63,34 +64,72 @@ def topic_hash(channel: str, topic: str) -> str:
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
 
 
-def call_groq_json(system_prompt: str, user_prompt: str, model: str = "llama-3.3-70b-versatile") -> Dict[str, Any]:
+def pick_groq_model(api_key: str) -> List[str]:
+    preferred = [
+        "llama-3.3-70b-versatile",
+        "llama-3.1-8b-instant",
+        "meta-llama/llama-4-scout-17b-16e-instruct",
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-20b",
+        "qwen/qwen3-32b",
+    ]
+    try:
+        req = urllib.request.Request(
+            "https://api.groq.com/openai/v1/models",
+            headers={"Authorization": f"Bearer {api_key}", "User-Agent": USER_AGENT},
+            method="GET",
+        )
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        live = [m["id"] for m in data.get("data", []) if "whisper" not in m["id"] and "tts" not in m["id"] and "guard" not in m["id"]]
+        ordered = [m for m in preferred if m in live] + [m for m in live if m not in preferred]
+        if ordered:
+            return ordered[:5]
+    except Exception:
+        pass
+    return preferred
+
+
+def call_groq_json(system_prompt: str, user_prompt: str, model: str = "") -> Dict[str, Any]:
     api_key = os.environ.get("GROQ_API_KEY", "").strip()
     if not api_key:
         raise RuntimeError("GROQ_API_KEY not set")
 
-    payload = {
-        "model": model,
-        "temperature": 0.4,
-        "response_format": {"type": "json_object"},
-        "messages": [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_prompt},
-        ],
-    }
-    req = urllib.request.Request(
-        "https://api.groq.com/openai/v1/chat/completions",
-        data=json.dumps(payload).encode("utf-8"),
-        headers={
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json",
-            "User-Agent": USER_AGENT,
-        },
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=45) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-    content = data["choices"][0]["message"]["content"]
-    return json.loads(content)
+    candidates = [model] if model else pick_groq_model(api_key)
+    last_err = None
+    for m in candidates:
+        payload = {
+            "model": m,
+            "temperature": 0.4,
+            "response_format": {"type": "json_object"},
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+        }
+        req = urllib.request.Request(
+            "https://api.groq.com/openai/v1/chat/completions",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+                "User-Agent": USER_AGENT,
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=45) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            content = data["choices"][0]["message"]["content"]
+            parsed = json.loads(content)
+            parsed["_model_used"] = m
+            return parsed
+        except urllib.error.HTTPError as e:
+            last_err = f"{m}: HTTP {e.code}"
+            if e.code in (400, 404, 429):
+                continue
+            raise
+    raise RuntimeError(f"All Groq models failed: {last_err}")
 
 
 def agent_scriptwriter(channel: str, topic: str, dry_run: bool) -> Dict[str, Any]:
