@@ -187,6 +187,21 @@ const YT_CHANNELS = [
   { name: "BarMX / JIGGER", id: "UCnRFomCfGaUZC37W98h6ouw" },
 ];
 
+
+async function sendTelegram(text: string): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const url = "https://gwhwevsjfrqewvoeaquz." + "supabase.co/functions/v1/notify-telegram";
+    const r = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: text.slice(0, 3900) }),
+    });
+    return { ok: r.ok, error: r.ok ? undefined : ("HTTP " + r.status) };
+  } catch (e: any) {
+    return { ok: false, error: e?.message || "tg_error" };
+  }
+}
+
 async function fetchYoutubePulse(): Promise<string> {
   const out: string[] = [];
   for (const ch of YT_CHANNELS) {
@@ -261,7 +276,7 @@ serve(async (req) => {
   const action = body.action || "ping";
 
   try {
-    if (action === "ping") return json({ ok: true, name: "kai-brain", version: "3.0", hands: { github_token: Boolean(GH_TOKEN), web_browse: true, supabase_write: true, subagents: true, youtube_pulse: true, opportunity_radar: true } });
+    if (action === "ping") return json({ ok: true, name: "kai-brain", version: "4.0", hands: { github_token: Boolean(GH_TOKEN), web_browse: true, supabase_write: true, subagents: true, youtube_pulse: true, opportunity_radar: true, run_subagent: true, daily_brief: true, telegram_push: true } });
     if (action === "github_read_file") return json(await ghRead(body.repo, body.path, body.branch || "main"));
     if (action === "github_write_file") return json(await ghWrite(body.repo, body.path, body.content, body.message, body.branch || "kai-dev"));
     if (action === "github_dispatch") return json(await ghDispatch(body.repo, body.workflow, body.ref || "main"));
@@ -279,6 +294,58 @@ serve(async (req) => {
       if (ue) return json({ ok: false, error: ue.message }, 500);
       return json({ ok: true, subagent: up });
     }
+        if (action === "run_subagent") {
+      const q = body.id ? sb.from("kai_subagents").select("*").eq("id", body.id) : sb.from("kai_subagents").select("*").eq("slug", body.slug || "");
+      const { data: ag, error: ae } = await q.single();
+      if (ae || !ag) return json({ ok: false, error: "subagent not found" }, 404);
+      const blocks: string[] = [];
+      if (ag.domain === "ops") {
+        blocks.push(await fetchGitHubPulse());
+        blocks.push(await checkSites());
+      } else if (ag.domain === "youtube") {
+        blocks.push(await fetchYoutubePulse());
+      } else if (ag.domain === "radar") {
+        blocks.push(await fetchOpportunityRadar());
+      } else {
+        const [mRes, aRes] = await Promise.all([
+          sb.from("kai_missions").select("domain,title,priority,status,reason").neq("status", "done").limit(10),
+          sb.from("kai_approvals").select("kind,title,status").eq("status", "pending").limit(5),
+        ]);
+        blocks.push("المهام:\n" + JSON.stringify(mRes.data || []));
+        blocks.push("موافقات معلقة:\n" + JSON.stringify(aRes.data || []));
+      }
+      const prompt = "أنت الوكيل الفرعي '" + ag.name + "' (المهمة: " + (ag.mission || ag.domain) + "). قدّم تقريراً تنفيذياً عربياً مختصراً ومباشراً (حد أقصى 8 أسطر) مع أولوية واحدة واضحة للتنفيذ الآن استناداً فقط للبيانات الحية التالية:\n\n" + blocks.join("\n\n");
+      const report = await callGroq([{ role: "system", content: "اكتب بالعربية المباشرة والعملية بدون مقدمات أو مجاملات." }, { role: "user", content: prompt }], false);
+      const nextRuns = Number(ag.runs_count || 0) + 1;
+      await sb.from("kai_subagents").update({ runs_count: nextRuns, last_run_at: new Date().toISOString() }).eq("id", ag.id);
+      let tg: any = null;
+      if (body.send_telegram) tg = await sendTelegram("🤖 " + ag.name + "\n\n" + report);
+      return json({ ok: true, subagent: { ...ag, runs_count: nextRuns }, report, telegram: tg });
+    }
+    if (action === "daily_brief") {
+      const [gh, sites, yt, radar, mRes, aRes] = await Promise.all([
+        fetchGitHubPulse(),
+        checkSites(),
+        fetchYoutubePulse(),
+        fetchOpportunityRadar(),
+        sb.from("kai_missions").select("domain,title,priority,status").neq("status", "done").limit(8),
+        sb.from("kai_approvals").select("kind,title,status").eq("status", "pending").limit(5),
+      ]);
+      const dataCtx = [gh, sites, yt, radar, "المهام النشطة:\n" + JSON.stringify(mRes.data || []), "موافقات معلقة:\n" + JSON.stringify(aRes.data || [])].join("\n\n");
+      const brief = await callGroq([
+        { role: "system", content: "أنت Kai SuperAgent. اكتب تقرير الصباح التنفيذي لعبود بالعربية المباشرة (حد أقصى 12 سطراً): 1) حالة الأنظمة 2) نبض يوتيوب 3) الكريبتو والفرص 4) أهم أولويتين اليوم." },
+        { role: "user", content: dataCtx },
+      ], false);
+      const today = new Date().toISOString().slice(0, 10);
+      try {
+        const { data: cv } = await sb.from("kai_conversations").insert({ title: "تقرير يومي — " + today }).select().single();
+        if (cv && cv.id) await sb.from("kai_messages").insert({ conversation_id: cv.id, role: "assistant", content: brief });
+      } catch {}
+      let tg: any = null;
+      if (body.send_telegram) tg = await sendTelegram("☀️ تقرير Kai اليومي (" + today + ")\n\n" + brief);
+      return json({ ok: true, date: today, brief, telegram: tg });
+    }
+
     if (action === "create_subagent") {
       const row = {
         slug: (body.slug || ("agent-" + Date.now())).toString().slice(0, 48),

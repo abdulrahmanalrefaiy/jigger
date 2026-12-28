@@ -86,6 +86,7 @@ background-image:radial-gradient(circle at 12% 8%,rgba(212,175,55,.12),transpare
   <button class="qchip" data-q="راجع نبض قنوات اليوتيوب وZero Capital">📊 نبض المشاريع</button>
   <button class="qchip" data-q="اعطني نبض قنوات يوتيوب الآن (RSS)">📺 نبض يوتيوب</button>
   <button class="qchip" data-q="افحص رادار الفرص والكريبتو الآن">💰 رادار الكريبتو</button>
+  <button class="qchip" id="dailyBtn">📨 تقرير يومي → تليغرام</button>
 </div>
 
 <main class="main">
@@ -318,7 +319,8 @@ async function loadTab(){
       (r.subagents||[]).forEach(a=>{
         const el = document.createElement("div"); el.className="item";
         const isOn = a.status === "active";
-        el.innerHTML = `<div class="item-row"><span class="pill">${esc(a.domain)}</span><span class="pill">${esc(a.schedule||"manual")}</span></div><strong>${esc(a.name)}</strong><small style="color:var(--muted)">${esc(a.mission||"")}</small><div class="item-row"><small style="color:${isOn?"var(--ok)":"var(--muted)"}">${isOn?"● فعّال":"○ متوقف"}</small><button class="cbtn" data-tg="${a.id}">${isOn?"إيقاف":"تفعيل"}</button></div>`;
+        el.innerHTML = `<div class="item-row"><span class="pill">${esc(a.domain)}</span><span class="pill">${esc(a.schedule||"manual")}</span></div><strong>${esc(a.name)}</strong><small style="color:var(--muted)">${esc(a.mission||"")}</small><div class="item-row"><small style="color:${isOn?"var(--ok)":"var(--muted)"}">${isOn?"● فعّال":"○ متوقف"}</small><div style="display:flex;gap:6px"><button class="cbtn" data-run="${a.id}">▶ تشغيل</button><button class="cbtn" data-tg="${a.id}">${isOn?"إيقاف":"تفعيل"}</button></div></div>`;
+        el.querySelector("[data-run]").onclick = async (ev) => { ev.target.textContent="..."; toast("جاري تشغيل "+a.name); try { const rr = await api({action:"run_subagent", id:a.id}); $("drawer").classList.remove("open"); addMsg("assistant", "**تقرير "+a.name+":**\n\n"+(rr.report||rr.error)); } catch(err){ toast("خطأ بالتشغيل"); } loadTab(); };
         el.querySelector("[data-tg]").onclick = async () => { await api({action:"toggle_subagent", id:a.id, status:isOn?"paused":"active"}); loadTab(); };
         box.appendChild(el);
       });
@@ -353,6 +355,7 @@ async function refreshBadge(){
   } catch {}
 }
 
+if($("dailyBtn")) $("dailyBtn").onclick = async () => { toast("جاري تجهيز التقرير وإرساله لتليغرام..."); try { const r = await api({action:"daily_brief", send_telegram:true}); addMsg("assistant", "**☀️ تقرير Kai اليومي:**\n\n"+(r.brief||r.error)+"\n\n"+(r.telegram&&r.telegram.ok?"✅ تم الإرسال إلى تليغرام":"⚠️ تليغرام: "+(r.telegram?.error||"غير مرسل"))); } catch(e){ toast("فشل التقرير"); } };
 $("btnDrawer").onclick = () => { $("drawer").classList.add("open"); loadTab(); };
 $("closeDrawer").onclick = () => $("drawer").classList.remove("open");
 $("drawer").onclick = e => { if(e.target===$("drawer")) $("drawer").classList.remove("open"); };
