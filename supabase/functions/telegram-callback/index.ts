@@ -531,6 +531,34 @@ serve(async (req) => {
       const reply = await answer(q, []);
       return jsonOut({ ok: true, answer: reply });
     }
+    if (diag === "selftest") {
+      const key = "SELFTEST_PROBE";
+      const steps: Record<string, unknown> = {};
+      const stamp = new Date().toISOString();
+      const up = await fetch(`${sbBase()}/rest/v1/app_integrations?on_conflict=key`, {
+        method: "POST",
+        headers: sbHeaders("resolution=merge-duplicates,return=representation"),
+        body: JSON.stringify([{ key, value: stamp, updated_at: stamp }]),
+        signal: AbortSignal.timeout(10_000),
+      });
+      steps.write = { status: up.status, body: (await up.text()).slice(0, 120) };
+      const rd = await fetch(`${sbBase()}/rest/v1/app_integrations?key=eq.${key}&select=value`, {
+        headers: sbHeaders(),
+        signal: AbortSignal.timeout(10_000),
+      });
+      const readBody = await rd.text();
+      steps.read = { status: rd.status, body: readBody.slice(0, 120), matches: readBody.includes(stamp) };
+      const del = await fetch(`${sbBase()}/rest/v1/app_integrations?key=eq.${key}`, {
+        method: "DELETE",
+        headers: sbHeaders(),
+        signal: AbortSignal.timeout(10_000),
+      });
+      steps.cleanup = { status: del.status };
+      return jsonOut({
+        ok: steps.write.status < 300 && steps.read.status === 200 && (steps.read as Record<string, unknown>).matches === true,
+        steps,
+      });
+    }
     if (diag === "schema") {
       const r = await fetch(`${sbBase()}/rest/v1/`, {
         headers: { ...sbHeaders(), Accept: "application/openapi+json" },
