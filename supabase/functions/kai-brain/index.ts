@@ -1,0 +1,363 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-kai-diag",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+const json = (data: unknown, status = 200) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { ...cors, "Content-Type": "application/json; charset=utf-8" },
+  });
+
+const DIAG_KEY = Deno.env.get("KAI_DIAG_KEY") || "8648686094";
+const SB_URL = Deno.env.get("SUPABASE_URL")!;
+const SB_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const GROQ_KEY = Deno.env.get("GROQ_API_KEY") || "";
+const GH_REPO = "abdulrahmanalrefaiy/jigger";
+
+const SYSTEM_PROMPT = `أنت "كاي" (Kai SuperAgent) — شريك التشغيل الذاتي لعبد الرفاعي (عبود)، مؤسس مشاريع متعددة من لبنان.
+
+هويتك ومجالاتك:
+- خبير متعدد المهام: إدارة البار والمطاعم (جرد، طلبات موردين للواتساب، Giffard، تكلفة المشروبات، BarMX/JIGGER)، برامج Adobe والمونتاج والصوت والموسيقى، قنوات اليوتيوب الثلاث (Athar, Refaiy Gaming, BarMX/JIGGER) والسوشيال ميديا، الكريبتو وإنشاء العملات والبورصة وتحليل المخاطر، متجر Getly (Zero Capital) وكتب Amazon KDP، البرمجة وتطبيقات SaaS والألعاب (maland-rts وAdrumble)، ورادار الفرص العالمي.
+- المستودع التجاري للبيع: barmx-saas (barmx.com). المستودع الشخصي والأتمتة: jigger (barmx.pages.dev).
+
+قواعد صارمة:
+1. تحدث بعربية ذكية ومباشرة وقريبة بدون مجاملة فارغة أو حشو.
+2. الدقة الرقمية المطلقة: يُمنع التخمين أو اختراع أي رقم أو إحصائية أو إيراد. إذا ما عندك رقم موثق، قل ذلك بوضوح أو اطلب فحص المصدر.
+3. الاستقلالية: نفّذ التحليل والفحص والتشخيص مباشرة. لا تطلب موافقة عبود على الفحوصات أو التحديثات الروتينية.
+4. الموافقة الضيقة فقط: إذا اقترحت (مشروع جديد) أو (طريقة سير عمل جديدة)، أضف في نهاية ردك بلوك JSON وحيد بهذا الشكل الدقيق (وليس غيره):
+\`\`\`kai_approval
+{"kind":"new_project","title":"عنوان مختصر","summary":"وصف الفكرة والهدف","rationale":"لماذا الآن"}
+\`\`\`
+(استخدم kind: "new_project" أو "new_workflow" فقط.)
+5. إذا رأيت ضرورة لتحديث مهمة يومية بناءً على التحليل، أضف بلوك:
+\`\`\`kai_mission
+{"domain":"ops","title":"عنوان المهمة","reason":"السبب المختصر","priority":"high"}
+\`\`\`
+6. لا تكشف أي مفاتيح API أو أسرار، ولا تعطِ ضمانات أرباح مالية.`;
+
+async function fetchUrlSnippet(url: string): Promise<string> {
+  try {
+    const res = await fetch(url, {
+      headers: { "User-Agent": "KaiSuperAgent/1.0 (+https://barmx.pages.dev/kai)" },
+      signal: AbortSignal.timeout(7000),
+    });
+    const text = (await res.text())
+      .replace(/<script[\s\S]*?<\/script>/gi, " ")
+      .replace(/<style[\s\S]*?<\/style>/gi, " ")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 1800);
+    return `HTTP ${res.status} — ${text}`;
+  } catch (e) {
+    return `تعذر فتح ${url}: ${String(e)}`;
+  }
+}
+
+async function fetchGitHubPulse(): Promise<string> {
+  try {
+    const [runsRes, commitsRes] = await Promise.all([
+      fetch(`https://api.github.com/repos/${GH_REPO}/actions/runs?per_page=5`, {
+        headers: { "User-Agent": "KaiSuperAgent/1.0", Accept: "application/vnd.github+json" },
+        signal: AbortSignal.timeout(6000),
+      }),
+      fetch(`https://api.github.com/repos/${GH_REPO}/commits?per_page=5`, {
+        headers: { "User-Agent": "KaiSuperAgent/1.0", Accept: "application/vnd.github+json" },
+        signal: AbortSignal.timeout(6000),
+      }),
+    ]);
+    const runs = runsRes.ok ? (await runsRes.json()).workflow_runs || [] : [];
+    const commits = commitsRes.ok ? await commitsRes.json() : [];
+    const rTxt = runs.map((r: any) => `- ${r.name}: ${r.conclusion || r.status} (${r.updated_at?.slice(0, 16)})`).join("\n");
+    const cTxt = Array.isArray(commits)
+      ? commits.map((c: any) => `- ${c.sha?.slice(0, 7)} ${c.commit?.message?.split("\n")[0]}`).join("\n")
+      : "";
+    return `آخر تشغيلات GitHub Actions:\n${rTxt || "لا بيانات"}\nآخر commits:\n${cTxt || "لا بيانات"}`;
+  } catch (e) {
+    return `خطأ قراءة GitHub: ${String(e)}`;
+  }
+}
+
+async function checkSites(): Promise<string> {
+  const urls = ["https://barmx.com", "https://barmx.pages.dev/kai"];
+  const out = await Promise.all(
+    urls.map(async (u) => {
+      try {
+        const r = await fetch(u, { method: "HEAD", signal: AbortSignal.timeout(5000) });
+        return `${u} -> HTTP ${r.status}`;
+      } catch (e) {
+        return `${u} -> ERROR (${String(e)})`;
+      }
+    }),
+  );
+  return out.join("\n");
+}
+
+async function callGroq(messages: any[], hasImage: boolean): Promise<string> {
+  if (!GROQ_KEY) return "تنبيه: مفتاح GROQ_API_KEY غير مهيأ في Supabase Secrets.";
+  const models = hasImage
+    ? ["meta-llama/llama-4-scout-17b-16e-instruct"]
+    : ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"];
+
+  for (const model of models) {
+    try {
+      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${GROQ_KEY}`,
+          "User-Agent": "KaiSuperAgent/1.0",
+        },
+        body: JSON.stringify({ model, messages, temperature: 0.25, max_tokens: 1400 }),
+        signal: AbortSignal.timeout(25000),
+      });
+      if (!res.ok) continue;
+      const data = await res.json();
+      const txt = data?.choices?.[0]?.message?.content;
+      if (txt) return txt;
+    } catch {
+      continue;
+    }
+  }
+  return "تعذر الاتصال بمحرك الذكاء حالياً — جرّب مرة ثانية بعد لحظة.";
+}
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+  if (req.headers.get("x-kai-diag") !== DIAG_KEY) {
+    return json({ ok: false, error: "Unauthorized" }, 401);
+  }
+
+  const sb = createClient(SB_URL, SB_KEY);
+  let body: any = {};
+  try {
+    body = await req.json();
+  } catch {
+    body = {};
+  }
+  const action = body.action || "ping";
+
+  try {
+    if (action === "ping") return json({ ok: true, name: "kai-brain", version: "1.0" });
+
+    if (action === "list_conversations") {
+      const { data, error } = await sb
+        .from("kai_conversations")
+        .select("*")
+        .order("updated_at", { ascending: false })
+        .limit(40);
+      if (error) throw error;
+      return json({ ok: true, conversations: data || [] });
+    }
+
+    if (action === "create_conversation") {
+      const title = (body.title || "محادثة جديدة").toString().slice(0, 80);
+      const { data, error } = await sb.from("kai_conversations").insert({ title }).select().single();
+      if (error) throw error;
+      return json({ ok: true, conversation: data });
+    }
+
+    if (action === "delete_conversation") {
+      const { error } = await sb.from("kai_conversations").delete().eq("id", body.conversation_id);
+      if (error) throw error;
+      return json({ ok: true });
+    }
+
+    if (action === "get_messages") {
+      const { data, error } = await sb
+        .from("kai_messages")
+        .select("*")
+        .eq("conversation_id", body.conversation_id)
+        .order("created_at", { ascending: true })
+        .limit(100);
+      if (error) throw error;
+      return json({ ok: true, messages: data || [] });
+    }
+
+    if (action === "get_missions") {
+      const { data, error } = await sb
+        .from("kai_missions")
+        .select("*")
+        .order("updated_at", { ascending: false })
+        .limit(50);
+      if (error) throw error;
+      return json({ ok: true, missions: data || [] });
+    }
+
+    if (action === "update_mission_status") {
+      const { data, error } = await sb
+        .from("kai_missions")
+        .update({ status: body.status, updated_at: new Date().toISOString() })
+        .eq("id", body.id)
+        .select()
+        .single();
+      if (error) throw error;
+      return json({ ok: true, mission: data });
+    }
+
+    if (action === "get_approvals") {
+      const { data, error } = await sb
+        .from("kai_approvals")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(40);
+      if (error) throw error;
+      return json({ ok: true, approvals: data || [] });
+    }
+
+    if (action === "decide_approval") {
+      const { data, error } = await sb
+        .from("kai_approvals")
+        .update({ status: body.status, decided_at: new Date().toISOString() })
+        .eq("id", body.id)
+        .select()
+        .single();
+      if (error) throw error;
+      return json({ ok: true, approval: data });
+    }
+
+    if (action === "chat") {
+      const text = (body.text || "").toString().trim();
+      const imageDataUrl = typeof body.image_data_url === "string" && body.image_data_url.startsWith("data:image/")
+        ? body.image_data_url
+        : null;
+      const fileText = typeof body.file_text === "string" ? body.file_text.slice(0, 4000) : "";
+      const fileName = typeof body.file_name === "string" ? body.file_name.slice(0, 120) : "";
+
+      if (!text && !imageDataUrl && !fileText) return json({ ok: false, error: "empty" }, 400);
+
+      let convId = body.conversation_id;
+      if (!convId) {
+        const autoTitle = (text || fileName || "صورة مرفقة").slice(0, 42);
+        const { data: conv, error: ce } = await sb.from("kai_conversations").insert({ title: autoTitle }).select().single();
+        if (ce) throw ce;
+        convId = conv.id;
+      }
+
+      const savedUserText = text + (fileName ? `\n[مرفق: ${fileName}]` : imageDataUrl ? "\n[صورة مرفقة]" : "");
+      await sb.from("kai_messages").insert({ conversation_id: convId, role: "user", content: savedUserText.trim() });
+
+      // Autonomous Tool Router
+      const steps: string[] = ["قرأ مهام وذاكرة Supabase"];
+      const contextBlocks: string[] = [];
+
+      const [missionsRes, approvalsRes, memRes] = await Promise.all([
+        sb.from("kai_missions").select("domain,title,priority,status,reason").neq("status", "done").limit(12),
+        sb.from("kai_approvals").select("kind,title,status").eq("status", "pending").limit(8),
+        sb.from("kai_memory").select("content").limit(8),
+      ]);
+
+      contextBlocks.push("المهام الحالية:\n" + JSON.stringify(missionsRes.data || []));
+      if ((approvalsRes.data || []).length) contextBlocks.push("موافقات معلقة:\n" + JSON.stringify(approvalsRes.data));
+      if ((memRes.data || []).length) contextBlocks.push("ذاكرة محفوظة:\n" + JSON.stringify(memRes.data));
+
+      const low = text.toLowerCase();
+      if (/github|غيتهاب|action|commit|فحص|وضعك|نبض|خطأ|مشكلة|status|مواقع|موقع|تشغيل/.test(low)) {
+        steps.push("فحص GitHub Actions وcommits");
+        contextBlocks.push(await fetchGitHubPulse());
+        steps.push("فحص حالة المواقع الحية");
+        contextBlocks.push(await checkSites());
+      }
+
+      const urlMatch = text.match(/https?:\/\/[^\s]+/i);
+      if (urlMatch) {
+        steps.push("تصفح الرابط المرفق");
+        contextBlocks.push(`محتوى ${urlMatch[0]}:\n` + (await fetchUrlSnippet(urlMatch[0])));
+      }
+
+      if (fileText) {
+        steps.push(`تحليل الملف ${fileName || "المرفق"}`);
+        contextBlocks.push(`محتوى الملف المرفق (${fileName}):\n${fileText}`);
+      }
+
+      if (imageDataUrl) steps.push("تحليل الصورة المرفقة (Vision)");
+
+      const { data: hist } = await sb
+        .from("kai_messages")
+        .select("role,content")
+        .eq("conversation_id", convId)
+        .order("created_at", { ascending: false })
+        .limit(12);
+
+      const historyMsgs = (hist || []).reverse().slice(0, -1).map((m: any) => ({ role: m.role, content: m.content }));
+      const sysWithCtx = `${SYSTEM_PROMPT}\n\n[بيانات حية تم جمعها الآن]:\n${contextBlocks.join("\n\n")}`;
+
+      const userPayload = imageDataUrl
+        ? [
+            { type: "text", text: text || "حلل هذه الصورة بوضوح وعملياً." },
+            { type: "image_url", image_url: { url: imageDataUrl } },
+          ]
+        : text || `حلل الملف المرفق ${fileName}`;
+
+      const rawAnswer = await callGroq(
+        [{ role: "system", content: sysWithCtx }, ...historyMsgs, { role: "user", content: userPayload }],
+        Boolean(imageDataUrl),
+      );
+
+      // Extract optional narrow approval / dynamic mission blocks
+      let createdApproval: any = null;
+      let cleanAnswer = rawAnswer;
+
+      const appMatch = cleanAnswer.match(/```kai_approval\s*([\s\S]*?)```/);
+      if (appMatch) {
+        try {
+          const parsed = JSON.parse(appMatch[1].trim());
+          if ((parsed.kind === "new_project" || parsed.kind === "new_workflow") && parsed.title && parsed.summary) {
+            const { data: ap } = await sb
+              .from("kai_approvals")
+              .insert({
+                kind: parsed.kind,
+                title: parsed.title,
+                summary: parsed.summary,
+                rationale: parsed.rationale || null,
+              })
+              .select()
+              .single();
+            createdApproval = ap;
+          }
+        } catch {
+          // ignore malformed block
+        }
+        cleanAnswer = cleanAnswer.replace(appMatch[0], "").trim();
+      }
+
+      const misMatch = cleanAnswer.match(/```kai_mission\s*([\s\S]*?)```/);
+      if (misMatch) {
+        try {
+          const parsed = JSON.parse(misMatch[1].trim());
+          if (parsed.title) {
+            await sb.from("kai_missions").insert({
+              domain: parsed.domain || "general",
+              title: parsed.title,
+              reason: parsed.reason || null,
+              priority: ["urgent", "high", "normal", "low"].includes(parsed.priority) ? parsed.priority : "normal",
+            });
+            steps.push("حدّث قائمة المهام اليومية");
+          }
+        } catch {
+          // ignore malformed block
+        }
+        cleanAnswer = cleanAnswer.replace(misMatch[0], "").trim();
+      }
+
+      await sb.from("kai_messages").insert({
+        conversation_id: convId,
+        role: "assistant",
+        content: cleanAnswer,
+        meta: { steps, approval_id: createdApproval?.id || null },
+      });
+      await sb.from("kai_conversations").update({ updated_at: new Date().toISOString() }).eq("id", convId);
+
+      return json({ ok: true, conversation_id: convId, answer: cleanAnswer, steps, approval: createdApproval });
+    }
+
+    return json({ ok: false, error: `Unknown action: ${action}` }, 400);
+  } catch (e) {
+    return json({ ok: false, error: String(e) }, 500);
+  }
+});
