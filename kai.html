@@ -84,6 +84,8 @@ background-image:radial-gradient(circle at 12% 8%,rgba(212,175,55,.12),transpare
   <button class="qchip" data-q="شو أهم 3 مهام اليوم حسب نسق مشاريعنا؟">🎯 مهام اليوم</button>
   <button class="qchip" data-q="اقترح عليي فرصة جديدة عالية العائد اليوم وقدمها ككرت موافقة إذا بتستاهل">🚀 رادار الفرص</button>
   <button class="qchip" data-q="راجع نبض قنوات اليوتيوب وZero Capital">📊 نبض المشاريع</button>
+  <button class="qchip" data-q="اعطني نبض قنوات يوتيوب الآن (RSS)">📺 نبض يوتيوب</button>
+  <button class="qchip" data-q="افحص رادار الفرص والكريبتو الآن">💰 رادار الكريبتو</button>
 </div>
 
 <main class="main">
@@ -113,6 +115,7 @@ background-image:radial-gradient(circle at 12% 8%,rgba(212,175,55,.12),transpare
     <div class="dtabs">
       <button class="active" data-tab="chats">المحادثات</button>
       <button data-tab="missions">المهام</button>
+      <button data-tab="agents">الوكلاء</button>
       <button data-tab="approvals">الموافقات</button>
     </div>
     <div id="tabBody" style="display:flex;flex-direction:column;gap:8px"></div>
@@ -306,6 +309,17 @@ async function loadTab(){
         el.innerHTML = `<div class="item-row"><strong style="cursor:pointer;flex:1">${esc(c.title)}</strong><button class="cbtn" data-del="${c.id}">حذف</button></div>`;
         el.querySelector("strong").onclick = () => loadConversation(c.id);
         el.querySelector("[data-del]").onclick = async () => { await api({action:"delete_conversation", conversation_id:c.id}); if(convId===c.id){ convId=""; localStorage.removeItem("kai_conv_id"); } loadTab(); };
+        box.appendChild(el);
+      });
+    } else if(currentTab === "agents"){
+      const r = await api({action:"list_subagents"});
+      box.innerHTML = "";
+      if(!(r.subagents||[]).length) box.innerHTML = "<small style='color:var(--muted)'>لا يوجد وكلاء مسجلون.</small>";
+      (r.subagents||[]).forEach(a=>{
+        const el = document.createElement("div"); el.className="item";
+        const isOn = a.status === "active";
+        el.innerHTML = `<div class="item-row"><span class="pill">${esc(a.domain)}</span><span class="pill">${esc(a.schedule||"manual")}</span></div><strong>${esc(a.name)}</strong><small style="color:var(--muted)">${esc(a.mission||"")}</small><div class="item-row"><small style="color:${isOn?"var(--ok)":"var(--muted)"}">${isOn?"● فعّال":"○ متوقف"}</small><button class="cbtn" data-tg="${a.id}">${isOn?"إيقاف":"تفعيل"}</button></div>`;
+        el.querySelector("[data-tg]").onclick = async () => { await api({action:"toggle_subagent", id:a.id, status:isOn?"paused":"active"}); loadTab(); };
         box.appendChild(el);
       });
     } else if(currentTab === "missions"){

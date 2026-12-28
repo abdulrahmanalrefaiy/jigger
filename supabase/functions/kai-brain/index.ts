@@ -284,7 +284,8 @@ serve(async (req) => {
         slug: (body.slug || ("agent-" + Date.now())).toString().slice(0, 48),
         name: (body.name || "").toString().slice(0, 80),
         domain: (body.domain || "ops").toString().slice(0, 32),
-        role: (body.role || "").toString().slice(0, 240),
+        mission: (body.mission || body.role || "").toString().slice(0, 240),
+        schedule: (body.schedule || "manual").toString().slice(0, 24),
         status: "active",
       };
       if (!row.name) return json({ ok: false, error: "missing name" }, 400);
