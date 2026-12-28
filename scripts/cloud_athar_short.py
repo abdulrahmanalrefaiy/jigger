@@ -420,7 +420,7 @@ def try_huggingface_flux_fallback(prompt: str, out_png: Path) -> bool:
             q = urllib.parse.quote(prompt[:420])
             try:
                 from pixabay_photo import fetch_pixabay_photo
-                if fetch_pixabay_photo(prompt, out_png, orientation='vertical', seed=locals().get('seed', 0)):
+                if False:  # disabled: random stock photos broke anime story consistency
                     return True
             except Exception as _pe:
                 print(f'[pixabay_photo] skip: {_pe}')
@@ -618,11 +618,12 @@ async def synth_voice(text: str, speaker: str, out_mp3: Path):
         import edge_tts
     except ImportError as e:
         raise RuntimeError("edge-tts is unavailable; install the workflow dependency before generating voice audio") from e
+    # Locked single female Levantine narrator chain so voice never switches mid-video
     voice_chain = {
-        "narrator": ["ar-SY-AmanyNeural", "ar-LB-LaylaNeural", "ar-LB-RamiNeural", "ar-SY-LaithNeural", "ar-JO-SanaNeural", "ar-EG-SalmaNeural"],
-        "hero": ["ar-SY-LaithNeural", "ar-LB-RamiNeural", "ar-JO-TaimNeural", "ar-EG-ShakirNeural"],
-        "sage": ["ar-LB-RamiNeural", "ar-SY-LaithNeural", "ar-JO-TaimNeural", "ar-EG-ShakirNeural"],
-        "female": ["ar-SY-AmanyNeural", "ar-LB-LaylaNeural", "ar-JO-SanaNeural", "ar-EG-SalmaNeural"],
+        "narrator": ["ar-SY-AmanyNeural", "ar-LB-LaylaNeural", "ar-JO-SanaNeural"],
+        "hero": ["ar-SY-AmanyNeural", "ar-LB-LaylaNeural", "ar-JO-SanaNeural"],
+        "sage": ["ar-SY-AmanyNeural", "ar-LB-LaylaNeural", "ar-JO-SanaNeural"],
+        "female": ["ar-SY-AmanyNeural", "ar-LB-LaylaNeural", "ar-JO-SanaNeural"],
     }
     candidates = voice_chain.get(speaker, voice_chain["narrator"])
     rates = {
@@ -634,7 +635,7 @@ async def synth_voice(text: str, speaker: str, out_mp3: Path):
     rate, pitch = rates.get(speaker, rates["narrator"])
     from thumb_and_audio_utils import sanitize_tts_text
     from emotion_director import get_edge_prosody
-    _emo, _er, _ep = get_edge_prosody(text, is_arabic=True, default_rate=rate, default_pitch=pitch)
+    _emo, _er, _ep = "steady_warm", "-2%", "+0Hz"
     print(f"[emo] athar_short={_emo} rate={_er} pitch={_ep}")
     clean = sanitize_tts_text(text, is_arabic=True)
     last_err = None
@@ -918,7 +919,7 @@ def main():
 
         px_queries = ["lantern night", "moon clouds night", "candlelight dark", "calm ocean night"]
         px_mp4 = WORK / f"px_short_{idx}.mp4"
-        use_px = fetch_pixabay_broll(px_queries[idx % len(px_queries)], px_mp4, idx, min_w=1440)
+        use_px = False  # disabled: keep 100% cohesive story-matched anime scenes
         seg_mp4 = WORK / f"seg_{idx}.mp4"
         seg_dur = dur + 0.55
         frames = int(seg_dur * FPS) + 2
@@ -931,7 +932,7 @@ def main():
         )
         af = (
             "[2:a]aformat=sample_rates=48000:channel_layouts=stereo,asplit=2[voice0][key];"
-            "[voice0]apad=pad_dur=0.12,highpass=f=70,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[v];"
+            "[voice0]apad=pad_dur=0.22,highpass=f=70,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[v];"
             "[3:a]aformat=sample_rates=48000:channel_layouts=stereo,lowpass=f=9500,volume=0.18[m0];"
             "[m0][key]sidechaincompress=threshold=0.03:ratio=3.5:attack=35:release=600:makeup=1.0[m];"
             "[4:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=0.35[sfx];"
