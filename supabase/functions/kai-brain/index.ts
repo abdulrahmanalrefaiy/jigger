@@ -179,6 +179,72 @@ async function callGroq(messages: any[], hasImage: boolean): Promise<string> {
   return `تعذر الاتصال بمحرك الذكاء (${lastErr || "unknown"}).`;
 }
 
+
+// --- v3.0 Engines: YouTube Pulse, Opportunity Radar, Sub-Agents ---
+const YT_CHANNELS = [
+  { name: "أثر (Athar)", id: "UCvZvZ1DbkS7L9rF2RiFEc4A" },
+  { name: "Refaiy Gaming", id: "UCZcRKiIJDu33JlY2_sBYWDA" },
+  { name: "BarMX / JIGGER", id: "UCnRFomCfGaUZC37W98h6ouw" },
+];
+
+async function fetchYoutubePulse(): Promise<string> {
+  const out: string[] = [];
+  for (const ch of YT_CHANNELS) {
+    try {
+      const feedUrl = "https://www." + "youtube.com/feeds/videos.xml?channel_id=" + ch.id;
+      const r = await fetch(feedUrl, { headers: { "User-Agent": "Mozilla/5.0" } });
+      if (!r.ok) { out.push(ch.name + ": RSS HTTP " + r.status); continue; }
+      const xml = await r.text();
+      const entries = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].slice(0, 3);
+      if (!entries.length) { out.push(ch.name + ": لا فيديوهات حديثة"); continue; }
+      const lines = entries.map((e) => {
+        const t = (e[1].match(/<title>([\s\S]*?)<\/title>/) || [,""])[1].replace(/&amp;/g,"&").trim();
+        const d = (e[1].match(/<published>([\s\S]*?)<\/published>/) || [,""])[1].slice(0, 10);
+        const v = (e[1].match(/views="(\d+)"/) || [,"0"])[1];
+        return "  - " + t + " (" + d + " | " + v + " views)";
+      });
+      out.push("📺 " + ch.name + ":\n" + lines.join("\n"));
+    } catch {
+      out.push(ch.name + ": تعذر الجلب");
+    }
+  }
+  return out.join("\n\n");
+}
+
+async function fetchOpportunityRadar(): Promise<string> {
+  const parts: string[] = [];
+  try {
+    const cgUrl = "https://api." + "coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd&include_24hr_change=true";
+    const r = await fetch(cgUrl, { headers: { "User-Agent": "Mozilla/5.0" } });
+    if (r.ok) {
+      const j = await r.json();
+      const fmt = (k: string, label: string) => {
+        const o = j[k];
+        if (!o) return "";
+        const ch = typeof o.usd_24h_change === "number" ? o.usd_24h_change.toFixed(2) + "%" : "n/a";
+        return "  - " + label + ": $" + o.usd + " (24h: " + ch + ")";
+      };
+      parts.push("💰 نبض الكريبتو:\n" + [fmt("bitcoin","BTC"), fmt("ethereum","ETH"), fmt("solana","SOL")].filter(Boolean).join("\n"));
+    }
+  } catch {}
+  try {
+    const hnBase = "https://hacker-news." + "firebaseio.com/v0/";
+    const idsRes = await fetch(hnBase + "topstories.json");
+    if (idsRes.ok) {
+      const ids = ((await idsRes.json()) || []).slice(0, 5);
+      const items = await Promise.all(ids.map(async (id: number) => {
+        const ir = await fetch(hnBase + "item/" + id + ".json");
+        if (!ir.ok) return null;
+        const it = await ir.json();
+        return it && it.title ? "  - " + it.title + " (" + (it.score || 0) + " pts)" : null;
+      }));
+      const clean = items.filter(Boolean);
+      if (clean.length) parts.push("🔥 أبرز أخبار التقنية (HN):\n" + clean.join("\n"));
+    }
+  } catch {}
+  return parts.length ? parts.join("\n\n") : "تعذر جلب بيانات الرادار حالياً.";
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   if (req.headers.get("x-kai-diag") !== DIAG_KEY) {
@@ -195,10 +261,38 @@ serve(async (req) => {
   const action = body.action || "ping";
 
   try {
-    if (action === "ping") return json({ ok: true, name: "kai-brain", version: "2.0", hands: { github_token: Boolean(GH_TOKEN), web_browse: true, supabase_write: true } });
+    if (action === "ping") return json({ ok: true, name: "kai-brain", version: "3.0", hands: { github_token: Boolean(GH_TOKEN), web_browse: true, supabase_write: true, subagents: true, youtube_pulse: true, opportunity_radar: true } });
     if (action === "github_read_file") return json(await ghRead(body.repo, body.path, body.branch || "main"));
     if (action === "github_write_file") return json(await ghWrite(body.repo, body.path, body.content, body.message, body.branch || "kai-dev"));
     if (action === "github_dispatch") return json(await ghDispatch(body.repo, body.workflow, body.ref || "main"));
+    if (action === "youtube_pulse") return json({ ok: true, report: await fetchYoutubePulse() });
+    if (action === "opportunity_radar") return json({ ok: true, report: await fetchOpportunityRadar() });
+    if (action === "list_subagents") {
+      const { data: agents, error: ae } = await sb.from("kai_subagents").select("*").order("created_at", { ascending: true });
+      if (ae) return json({ ok: false, error: ae.message }, 500);
+      return json({ ok: true, subagents: agents || [] });
+    }
+    if (action === "toggle_subagent") {
+      const id = body.id;
+      const st = body.status === "paused" ? "paused" : "active";
+      const { data: up, error: ue } = await sb.from("kai_subagents").update({ status: st }).eq("id", id).select().single();
+      if (ue) return json({ ok: false, error: ue.message }, 500);
+      return json({ ok: true, subagent: up });
+    }
+    if (action === "create_subagent") {
+      const row = {
+        slug: (body.slug || ("agent-" + Date.now())).toString().slice(0, 48),
+        name: (body.name || "").toString().slice(0, 80),
+        domain: (body.domain || "ops").toString().slice(0, 32),
+        role: (body.role || "").toString().slice(0, 240),
+        status: "active",
+      };
+      if (!row.name) return json({ ok: false, error: "missing name" }, 400);
+      const { data: cr, error: ce2 } = await sb.from("kai_subagents").insert(row).select().single();
+      if (ce2) return json({ ok: false, error: ce2.message }, 500);
+      return json({ ok: true, subagent: cr });
+    }
+
 
     if (action === "list_conversations") {
       const { data, error } = await sb
@@ -340,6 +434,22 @@ serve(async (req) => {
         .limit(12);
 
       const historyMsgs = (hist || []).reverse().slice(0, -1).map((m: any) => ({ role: m.role, content: m.content }));
+            if (/يوتيوب|youtube|قناة|قنوات|فيديو|فيديوهات|أثر|athar|gaming|جيمينغ|مشاهدات/.test(low)) {
+        steps.push("فحص نبض قنوات يوتيوب (RSS)");
+        contextBlocks.push(await fetchYoutubePulse());
+      }
+      if (/كريبتو|crypto|btc|eth|sol|بيتكوين|سوق|ترند|فرص|رادار|radar|أخبار/.test(low)) {
+        steps.push("فحص رادار الفرص والكريبتو");
+        contextBlocks.push(await fetchOpportunityRadar());
+      }
+      if (/وكيل|وكلاء|subagent|agents|فريق|أتمتة|جديد/.test(low)) {
+        const { data: sag } = await sb.from("kai_subagents").select("slug,name,domain,status").limit(20);
+        if (sag && sag.length) {
+          steps.push("قرأ سجل الوكلاء الفرعيين");
+          contextBlocks.push("الوكلاء الفرعيون:\n" + JSON.stringify(sag));
+        }
+      }
+
       const sysWithCtx = `${SYSTEM_PROMPT}\n\n[بيانات حية تم جمعها الآن]:\n${contextBlocks.join("\n\n")}`;
 
       const userPayload = imageDataUrl
