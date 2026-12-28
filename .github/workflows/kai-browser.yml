@@ -1,0 +1,121 @@
+name: Kai Cloud Browser (Playwright)
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Target URL to open in headless Chromium"
+        required: true
+        type: string
+      task:
+        description: "Optional note or instruction for the report"
+        required: false
+        default: "read"
+        type: string
+
+jobs:
+  browse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Playwright & Chromium
+        run: |
+          pip install --quiet playwright
+          python -m playwright install chromium
+
+      - name: Open page, extract content, screenshot & notify Telegram
+        env:
+          TARGET_URL: ${{ github.event.inputs.url }}
+          BROWSER_TASK: ${{ github.event.inputs.task }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python - << 'PY'
+          import os, re, json, urllib.request, urllib.parse
+          from playwright.sync_api import sync_playwright
+
+          url = (os.environ.get("TARGET_URL") or "").strip()
+          task = (os.environ.get("BROWSER_TASK") or "read").strip()
+          if not re.match(r"^https?://", url, re.I):
+              raise SystemExit("Invalid URL: must start with http:// or https://")
+
+          def redact(s: str) -> str:
+              for pat, rep in [
+                  (r"gh[pousr]_[A-Za-z0-9]{20,}", "[REDACTED]"),
+                  (r"gsk_[A-Za-z0-9]{20,}", "[REDACTED]"),
+                  (r"sk-[A-Za-z0-9]{20,}", "[REDACTED]"),
+                  (r"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}", "[REDACTED_JWT]"),
+              ]:
+                  s = re.sub(pat, rep, s)
+              return s
+
+          os.makedirs("out_browser", exist_ok=True)
+          shot_path = "out_browser/page.png"
+
+          with sync_playwright() as p:
+              browser = p.chromium.launch(headless=True)
+              page = browser.new_page(viewport={"width": 1280, "height": 800})
+              resp = page.goto(url, wait_until="networkidle", timeout=45000)
+              status = resp.status if resp else 0
+              title = (page.title() or "").strip()
+              text = redact(page.evaluate("() => document.body ? document.body.innerText : ''") or "")
+              text = re.sub(r"\s+", " ", text).strip()
+              links = page.evaluate("""() => Array.from(document.querySelectorAll('a[href]'))
+                  .map(a => a.href).filter(h => h.startsWith('http')).slice(0, 10)""")
+              page.screenshot(path=shot_path, full_page=False)
+              browser.close()
+
+          report = (
+              f"🌐 Kai Playwright Report\n"
+              f"URL: {url}\nHTTP: {status}\nTitle: {title}\nTask: {task}\n\n"
+              f"Excerpt:\n{text[:1400]}\n\n"
+              f"Top links:\n" + "\n".join(f"- {l}" for l in links[:6])
+          )
+          with open("out_browser/report.txt", "w", encoding="utf-8") as f:
+              f.write(report)
+          print(report)
+
+          tok = (os.environ.get("TELEGRAM_BOT_TOKEN") or "").strip()
+          chat = (os.environ.get("TELEGRAM_CHAT_ID") or "").split(",")[0].strip()
+          if tok and chat:
+              data = urllib.parse.urlencode({
+                  "chat_id": chat,
+                  "text": report[:3900],
+                  "disable_web_page_preview": "true",
+              }).encode()
+              urllib.request.urlopen(urllib.request.Request(
+                  f"https://api.telegram.org/bot{tok}/sendMessage", data=data, method="POST"
+              ), timeout=20).read()
+              # Send screenshot via multipart/form-data (stdlib only)
+              boundary = "----KaiBoundary7MA4YWxkTrZu0gW"
+              with open(shot_path, "rb") as img:
+                  img_bytes = img.read()
+              body = b"".join([
+                  f"--{boundary}\r\nContent-Disposition: form-data; name=\"chat_id\"\r\n\r\n{chat}\r\n".encode(),
+                  f"--{boundary}\r\nContent-Disposition: form-data; name=\"caption\"\r\n\r\n{title[:160]}\r\n".encode(),
+                  f"--{boundary}\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"page.png\"\r\nContent-Type: image/png\r\n\r\n".encode(),
+                  img_bytes,
+                  f"\r\n--{boundary}--\r\n".encode(),
+              ])
+              req = urllib.request.Request(
+                  f"https://api.telegram.org/bot{tok}/sendPhoto",
+                  data=body,
+                  headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+                  method="POST",
+              )
+              urllib.request.urlopen(req, timeout=30).read()
+          PY
+
+      - name: Upload Playwright Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kai-browser-report
+          path: out_browser/
+          retention-days: 7
