@@ -101,30 +101,33 @@ async function checkSites(): Promise<string> {
 async function callGroq(messages: any[], hasImage: boolean): Promise<string> {
   if (!GROQ_KEY) return "تنبيه: مفتاح GROQ_API_KEY غير مهيأ في Supabase Secrets.";
   const models = hasImage
-    ? ["meta-llama/llama-4-scout-17b-16e-instruct"]
-    : ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"];
-
-  for (const model of models) {
+    ? ["meta-llama/llama-4-scout-17b-16e-instruct", "meta-llama/llama-4-maverick-17b-128e-instruct"]
+    : [Deno.env.get("GROQ_MODEL") || "", "openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.1-8b-instant"].filter(Boolean);
+  let lastErr = "";
+  for (const model of [...new Set(models)]) {
     try {
+      const payload: Record<string, unknown> = { model, messages, temperature: 0.25, max_tokens: 1400 };
+      if (model.startsWith("openai/gpt-oss")) payload.reasoning_effort = "low";
       const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${GROQ_KEY}`,
-          "User-Agent": "KaiSuperAgent/1.0",
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
         },
-        body: JSON.stringify({ model, messages, temperature: 0.25, max_tokens: 1400 }),
+        body: JSON.stringify(payload),
         signal: AbortSignal.timeout(25000),
       });
-      if (!res.ok) continue;
+      if (!res.ok) { lastErr = `${model} HTTP ${res.status}`; continue; }
       const data = await res.json();
       const txt = data?.choices?.[0]?.message?.content;
       if (txt) return txt;
-    } catch {
-      continue;
+      lastErr = `${model} empty`;
+    } catch (e) {
+      lastErr = `${model} ${String(e).slice(0, 80)}`;
     }
   }
-  return "تعذر الاتصال بمحرك الذكاء حالياً — جرّب مرة ثانية بعد لحظة.";
+  return `تعذر الاتصال بمحرك الذكاء (${lastErr || "unknown"}).`;
 }
 
 serve(async (req) => {
