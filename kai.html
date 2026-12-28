@@ -574,6 +574,19 @@ body { padding-bottom: 72px !important; }
     <!-- TAB 6: OPS & SITE AUDIT (Kai 9000 — verified reality only) -->
     <section id="tab-ops" class="tab-panel">
       <div class="card">
+        <div class="row between">
+          <h2>كاي على تيليغرام</h2>
+          <span id="tg-verdict" class="badge">—</span>
+        </div>
+        <p class="sub">فحص حي لربط البوت: الرابط المسجّل عند تيليغرام، آخر خطأ، وحالة العقل. «إصلاح الربط» بيوجّه تيليغرام على دالة كاي نفسها.</p>
+        <div id="tg-rows" style="margin-top:8px;"><p class="sub">سجّل الدخول ثم اضغط «فحص الربط».</p></div>
+        <div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap;">
+          <button class="btn sm" onclick="loadTelegram()">فحص الربط</button>
+          <button class="btn sm secondary" onclick="repairTelegram()">إصلاح الربط</button>
+          <button class="btn sm secondary" onclick="testTelegram()">رسالة اختبار</button>
+        </div>
+      </div>
+      <div class="card">
         <h2>تدقيق حي — الموقع والبايبلاينات</h2>
         <p class="sub">لا ادّعاء بدون قياس: كل رقم هون مقيس فعلياً عبر HTTP ومن سجلات GitHub Actions.</p>
         <div class="row" style="margin-top:8px;">
@@ -1036,7 +1049,7 @@ body { padding-bottom: 72px !important; }
         document.querySelectorAll(".tab-panel").forEach(x => x.classList.remove("active"));
         b.classList.add("active");
         document.getElementById(b.dataset.tab).classList.add("active");
-        if (b.dataset.tab === "tab-ops") loadOpsAudit();
+        if (b.dataset.tab === "tab-ops") { loadOpsAudit(); if (sessionToken) loadTelegram(); }
       };
     });
     document.querySelectorAll(".hat-btn").forEach(b => {
@@ -1048,6 +1061,52 @@ body { padding-bottom: 72px !important; }
         addMsg("kai", HATS[currentHat].intro);
       };
     });
+
+
+    // ---- Kai on Telegram: live link health ----
+    async function loadTelegram() {
+      const rows = document.getElementById("tg-rows");
+      const v = document.getElementById("tg-verdict");
+      if (!sessionToken) { rows.innerHTML = '<p class="sub">سجّل الدخول أولاً (زر فوق) لجلب حالة الربط.</p>'; return; }
+      rows.innerHTML = '<p class="sub">جاري الفحص…</p>';
+      try {
+        const d = await callCC({ action: "telegram_status" });
+        const ok = Boolean(d.ok);
+        v.textContent = ok ? "شغّال" : "خلل";
+        v.style.background = ok ? "var(--teal-bright)" : "#7f1d1d";
+        v.style.color = "#fff";
+        const chats = (d.authorized_chats || []).join("، ") || "—";
+        rows.innerHTML = [
+          opsRow("البوت", "متصل", d.bot_username || "غير معروف", Boolean(d.bot_username)),
+          opsRow("الـwebhook", "دالة كاي", d.webhook_url || "فارغ", Boolean(d.webhook_ok)),
+          opsRow("رسائل معلّقة", "0", String(d.pending_update_count ?? "—"), Number(d.pending_update_count || 0) === 0),
+          opsRow("عقل Groq", "مفتاح محفوظ", d.groq_key_saved ? "محفوظ · " + d.groq_model : "ناقص", Boolean(d.groq_key_saved)),
+          opsRow("شات معتمد", "رقم واحد على الأقل", chats + " (" + (d.authorized_chat_count || 0) + ")", Number(d.authorized_chat_count || 0) > 0),
+        ].join("");
+        if (d.webhook_problem) rows.innerHTML += `<p class="sub" style="color:#f87171;margin-top:8px;">⚠️ ${escHtml(d.webhook_problem)}</p>`;
+        if (d.last_error_message) rows.innerHTML += `<p class="sub" style="color:#f87171;margin-top:4px;">آخر خطأ من تيليغرام: ${escHtml(d.last_error_message)}${d.last_error_date ? " — " + new Date(d.last_error_date).toLocaleString("ar-LB") : ""}</p>`;
+        if (d.bot_error) rows.innerHTML += `<p class="sub" style="color:#f87171;margin-top:4px;">${escHtml(d.bot_error)}</p>`;
+      } catch (e) {
+        v.textContent = "غير متاح";
+        rows.innerHTML = `<p class="sub" style="color:#f87171;">ما قدرت أفحص (${escHtml(e.message)}).</p>`;
+      }
+    }
+
+    async function repairTelegram() {
+      try {
+        toast("عم ثبّت الربط…");
+        const d = await callCC({ action: "telegram_repair" });
+        toast(d.webhook_ok ? "تم — الربط صار على دالة كاي ✅" : "ما زبط، شوف التفاصيل");
+        await loadTelegram();
+      } catch (e) { toast("فشل: " + e.message); }
+    }
+
+    async function testTelegram() {
+      try {
+        const d = await callCC({ action: "telegram_test" });
+        toast("انبعتت رسالة اختبار على تيليغرام (رقم " + d.message_id + ")");
+      } catch (e) { toast("فشل: " + e.message); }
+    }
 
     // ---- Kai 9000: Ops & Site Audit — render measured reality, never memory ----
     function opsRow(label, expected, actual, pass) {
