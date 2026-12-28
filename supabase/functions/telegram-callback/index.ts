@@ -1,17 +1,47 @@
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
 
-// Kai 9000 — Telegram inbound brain (v2)
-// - Replies in Syrian/Levantine dialect via Groq (with model fallback + retry).
-// - Never stays silent: unknown chats get their chat id back so the owner can authorize them.
-// - Self-diagnostics for the /kai control panel: webhook / brain / me (no token ever leaves the server).
+// Kai 9000 — Telegram inbound brain (v3)
+// v2: never-silent replies, /id + /start, model fallback, webhook self-diagnostics.
+// v3: real system map (no invented infra), multi-turn memory per chat, and a tool loop
+//     (status / site / search / plan / remember) so Kai reads live data and queues real work.
 
 const UA = "Mozilla/5.0 (compatible; BarMX-Kai/1.0)";
+const BROWSER_UA =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
+const REPO = Deno.env.get("GITHUB_REPOSITORY") || "abdulrahmanalrefaiy/jigger";
 
-const KAI_SYRIAN_PROMPT = [
-  "أنت كاي 9000 — المساعد والمدير التقني الشخصي لعبد الرفاعي (عبود) على تليغرام.",
-  "احكي دائماً بلهجة سورية بيضاء طبيعية، مختصرة، وعملية (بدون فصحى جامدة، بدون حشو، وبدون عبارة «لا أستطيع»).",
-  "خريطة المشاريع: barmx-saas (https://barmx.com) موقع تجاري للبيع وصفر أسرار، jigger (https://barmx.pages.dev) كاي والأتمتة، قنوات يوتيوب: أثر (@abdulrahmanrefaiy) وBarMX/JIGGER (@barmx-d8r) وAI Gaming (@refaiygaming2027)، متجر Getly Zero Capital (/store)، وRing Foods (/ringfoods).",
-  "إذا سألك عبود عن حالة أو خطوة أو فكرة، أعطِ جواب مباشر وقصير مع الخطوة التالية العملية فوراً. لا تكشف أي مفتاح أو سر أبداً.",
+const SYSTEM_PROMPT = [
+  "أنت كاي — مدير المشاريع والمساعد التقني لعبد الرفاعي (عبود) على تيليغرام.",
+  "بتردّ دايماً بلهجة سورية بيضاء، قصير وعملي، بلا فصحى جامدة وبلا حشو.",
+  "",
+  "## الحقيقة التقنية — هاي الحقيقة الوحيدة، وممنوع تخترع غيرها",
+  "- ما في سيرفر ولا SSH ولا Docker ولا /opt/kai ولا docker-compose. أي جواب من هالنوع = غلط فادح.",
+  "- jigger = مستودع GitHub (abdulrahmanalrefaiy/jigger) = موقع ساكن HTML/JS بينشر على Cloudflare Pages على barmx.pages.dev.",
+  "- صفحة /kai هي ملف واحد kai.html (vanilla JS). ما في React ولا router ولا npm run dev ولا dashboard.jsx.",
+  "- barmx-saas = مستودع خاص بينشر على barmx.com (الموقع التجاري: /store لـGetly، /ringfoods).",
+  "- الباك اند Supabase: Edge Functions = command-center (كل الأكشنز، ورا JWT أدمن), telegram-callback (أنا), notify-telegram, payment-webhook, create-oxapay-invoice, ai-advisor.",
+  "- الجداول: decision_queue (قرارات بانتظار اعتماد عبود), projects, applications, persona_rules, knowledge_vault, production_ledger, app_integrations.",
+  "- الأتمتة: GitHub Actions (يوتيوب/ريلز/تدقيق/نشر) + Cloudflare Worker للكرون بتوقيت بيروت.",
+  "- كل تعديل كود = فرع + PR + تحقق حي بعد النشر. ممنوع كتابة مباشرة على main.",
+  "- القنوات: أثر @abdulrahmanrefaiy، BarMX/JIGGER @barmx-d8r، AI Gaming @refaiygaming2027.",
+  "",
+  "## قواعد صارمة",
+  "1. إذا ما عندك معلومة مؤكدة: قول «ما عندي معلومة مؤكدة» واسأل سؤال واحد دقيق. ممنوع تخترع أسماء ملفات أو أوامر أو مسارات.",
+  "2. ممنوع تقول «نفّذت» أو «عملت» أو «تم» إلا إذا رجعت أداة بنجاح. إذا بس جهّزت خطة، قول «سجّلتها بانتظار اعتمادك».",
+  "3. أي شي فيه نشر، دفع، إرسال إيميل/DM، رفع فيديو، أو تغيير على السيرفر = بدو اعتماد عبود. جهّز الخطة بـplan وما تنفّذ.",
+  "4. ما تكشف أي مفتاح أو توكن أو سر. ما تطبع محتوى .env.",
+  "5. الجواب ٣-٦ أسطر كحد أقصى، مع خطوة عملية وحدة واضحة.",
+  "",
+  "## الأدوات",
+  "إذا بدك معلومة حية أو بدك تسجّل شي، رجّع JSON فقط بهالشكل:",
+  '{"reply":"سطر قصير شو عم تعمل","tool":"status|site|search|plan|remember","args":{}}',
+  "- status: {} → آخر تشغيلات GitHub، حالة النشر على Cloudflare، القرارات المعلّقة، المشاريع.",
+  '- site: {"path":"/"} → فحص HTTP حقيقي لـ barmx.com وbarmx.pages.dev.',
+  '- search: {"query":"..."} → بحث ويب (قراءة فقط، بيرجع روابط).',
+  '- plan: {"title":"...","steps":["...","..."]} → يسجّل خطة بقائمة قرارات عبود للموافقة من /kai.',
+  '- remember: {"fact":"..."} → يحفظ قاعدة دائمة بذاكرة كاي.',
+  'إذا ما بدك أداة: {"reply":"جوابك الكامل","tool":null}',
+  "لا تكتب أي شي قبل أو بعد الـJSON.",
 ].join("\n");
 
 const GROQ_MODELS = [
@@ -20,6 +50,8 @@ const GROQ_MODELS = [
   "llama-3.3-70b-versatile",
 ];
 
+// ---------------- env / allowlist ----------------
+
 function allowedChats(): string[] {
   return (Deno.env.get("TELEGRAM_CHAT_ID") || "")
     .split(",")
@@ -27,19 +59,11 @@ function allowedChats(): string[] {
     .filter(Boolean);
 }
 
-// Chats added from the /kai panel are stored in Supabase (app_integrations).
-// Env allowlist + panel allowlist are merged, so the panel can authorize a new chat without redeploying secrets.
 async function panelChats(): Promise<string[]> {
-  const base = (Deno.env.get("SUPABASE_URL") || "").replace(/\/$/, "");
-  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-  if (!base || !key) return [];
   try {
-    const r = await fetch(
-      `${base}/rest/v1/app_integrations?key=eq.TELEGRAM_ALLOWED_CHATS&select=value`,
-      { headers: { apikey: key, Authorization: `Bearer ${key}` } },
-    );
-    if (!r.ok) return [];
-    const rows = await r.json().catch(() => []);
+    const rows = (await sbGet(
+      "app_integrations?key=eq.TELEGRAM_ALLOWED_CHATS&select=value",
+    )) as Record<string, unknown>[] | null;
     const raw = String((Array.isArray(rows) && rows[0]?.value) || "");
     return raw.split(",").map((v) => v.trim()).filter(Boolean);
   } catch {
@@ -51,19 +75,99 @@ async function authorizedChatIds(): Promise<string[]> {
   return [...new Set([...allowedChats(), ...(await panelChats())])];
 }
 
+// ---------------- Supabase REST ----------------
+
+function sbBase(): string {
+  return (Deno.env.get("SUPABASE_URL") || "").replace(/\/$/, "");
+}
+
+function sbKey(): string {
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+}
+
+function sbHeaders(prefer?: string): Record<string, string> {
+  const key = sbKey();
+  return {
+    apikey: key,
+    Authorization: `Bearer ${key}`,
+    "Content-Type": "application/json",
+    Prefer: prefer || "return=representation",
+  };
+}
+
+async function sbGet(path: string): Promise<unknown> {
+  const r = await fetch(`${sbBase()}/rest/v1/${path}`, {
+    headers: sbHeaders(),
+    signal: AbortSignal.timeout(12_000),
+  });
+  if (!r.ok) throw new Error(`supabase ${r.status}`);
+  return await r.json().catch(() => null);
+}
+
+async function sbWrite(path: string, body: unknown, prefer = "return=representation"): Promise<unknown> {
+  const r = await fetch(`${sbBase()}/rest/v1/${path}`, {
+    method: "POST",
+    headers: sbHeaders(prefer),
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(12_000),
+  });
+  const text = await r.text();
+  if (!r.ok) throw new Error(`supabase ${r.status}: ${text.slice(0, 200)}`);
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+// ---------------- conversation memory (per chat, stored in app_integrations) ----------------
+
+type Turn = { role: "user" | "assistant"; content: string };
+
+async function loadHistory(chatId: string): Promise<Turn[]> {
+  try {
+    const rows = (await sbGet(
+      `app_integrations?key=eq.${encodeURIComponent(`TG_HISTORY_${chatId}`)}&select=value`,
+    )) as Record<string, unknown>[] | null;
+    const raw = String((Array.isArray(rows) && rows[0]?.value) || "");
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as Turn[]).slice(-10) : [];
+  } catch {
+    return [];
+  }
+}
+
+async function saveHistory(chatId: string, turns: Turn[]): Promise<void> {
+  try {
+    const trimmed = turns
+      .filter((t) => t && t.content)
+      .slice(-10)
+      .map((t) => ({ role: t.role, content: String(t.content).slice(0, 700) }));
+    await sbWrite("app_integrations?on_conflict=key", [
+      {
+        key: `TG_HISTORY_${chatId}`,
+        value: JSON.stringify(trimmed),
+        updated_at: new Date().toISOString(),
+      },
+    ], "resolution=merge-duplicates,return=minimal");
+  } catch {
+    // memory is best-effort; never block a reply on it
+  }
+}
+
+// ---------------- Groq ----------------
+
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function askKaiBrain(userText: string): Promise<{ text: string; model: string }> {
-  const groqKey = Deno.env.get("GROQ_API_KEY") || "";
-  if (!groqKey) {
-    return {
-      text: "مفتاح GROQ_API_KEY ناقص في Supabase Secrets — ضيفه وبردّ عليك فوراً بعقلي الكامل.",
-      model: "none",
-    };
-  }
-
+async function groq(
+  messages: Record<string, unknown>[],
+  maxTokens = 900,
+): Promise<{ text: string; model: string; error?: string }> {
+  const key = Deno.env.get("GROQ_API_KEY") || "";
+  if (!key) return { text: "", model: "none", error: "GROQ_API_KEY ناقص" };
   let lastError = "";
   for (const model of [...new Set(GROQ_MODELS.filter(Boolean))]) {
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -71,38 +175,272 @@ async function askKaiBrain(userText: string): Promise<{ text: string; model: str
         const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
           method: "POST",
           headers: {
-            Authorization: `Bearer ${groqKey}`,
+            Authorization: `Bearer ${key}`,
             "Content-Type": "application/json",
             "User-Agent": UA,
           },
           body: JSON.stringify({
             model,
-            temperature: 0.5,
-            max_tokens: 900,
+            temperature: 0.4,
+            max_tokens: maxTokens,
             reasoning_effort: "low",
-            messages: [
-              { role: "system", content: KAI_SYRIAN_PROMPT },
-              { role: "user", content: userText },
-            ],
+            messages,
           }),
+          signal: AbortSignal.timeout(30_000),
         });
         const d = await r.json().catch(() => ({}));
         const txt = d?.choices?.[0]?.message?.content?.trim();
         if (txt) return { text: txt, model };
-        lastError = `Groq ${r.status}${d?.error?.message ? " — " + String(d.error.message).slice(0, 160) : ""}`;
+        lastError = `Groq ${r.status}${d?.error?.message ? " — " + String(d.error.message).slice(0, 140) : ""}`;
         if (r.status === 429 || r.status >= 500) {
           await sleep(700 * (attempt + 1));
           continue;
         }
         break;
       } catch (e) {
-        lastError = String(e).slice(0, 160);
+        lastError = String(e).slice(0, 140);
         await sleep(400);
       }
     }
   }
-  return { text: `صار خلل مؤقت بعقلي (${lastError || "ما رجع رد"}). جرّب بعد شوي أو افتح /kai.`, model: "failed" };
+  return { text: "", model: "failed", error: lastError || "ما رجع رد" };
 }
+
+function extractJson(text: string): Record<string, unknown> | null {
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  if (start === -1 || end <= start) return null;
+  try {
+    const parsed = JSON.parse(text.slice(start, end + 1));
+    return parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+// ---------------- tools ----------------
+
+async function ghFetch(path: string): Promise<Record<string, unknown>> {
+  const token = Deno.env.get("GITHUB_TOKEN") || "";
+  const r = await fetch(`https://api.github.com/repos/${REPO}/${path}`, {
+    headers: {
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+      "User-Agent": UA,
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!r.ok) throw new Error(`GitHub ${r.status}`);
+  return (await r.json().catch(() => ({}))) as Record<string, unknown>;
+}
+
+async function toolStatus(): Promise<string> {
+  const lines: string[] = [];
+  try {
+    const runs = await ghFetch("actions/runs?per_page=12");
+    const list = (runs.workflow_runs as Record<string, unknown>[]) || [];
+    const failures = list.filter((w) => w.conclusion === "failure" || w.conclusion === "timed_out");
+    lines.push(`GitHub Actions: ${list.length} تشغيل آخر · فشل ${failures.length}`);
+    for (const f of failures.slice(0, 3)) {
+      lines.push(`• فشل: ${String(f.name || "")} — ${String(f.created_at || "").slice(0, 16)}`);
+    }
+    const last = list[0];
+    if (last) {
+      lines.push(`• آخر تشغيل: ${String(last.name || "")} → ${String(last.conclusion || last.status || "")}`);
+    }
+  } catch (e) {
+    lines.push(`GitHub: تعذّر القراءة (${String(e).slice(0, 60)})`);
+  }
+
+  try {
+    const rows = (await sbGet("app_integrations?key=eq.CF_API_TOKEN&select=value")) as
+      | Record<string, unknown>[]
+      | null;
+    const cfToken = String((Array.isArray(rows) && rows[0]?.value) || "");
+    const accRows = (await sbGet("app_integrations?key=eq.CF_ACCOUNT_ID&select=value")) as
+      | Record<string, unknown>[]
+      | null;
+    const projRows = (await sbGet("app_integrations?key=eq.CF_PAGES_PROJECT&select=value")) as
+      | Record<string, unknown>[]
+      | null;
+    const acc = String((Array.isArray(accRows) && accRows[0]?.value) || "09a4324bba731015c6b0a634a8af754c");
+    const project = String((Array.isArray(projRows) && projRows[0]?.value) || "barmx");
+    if (cfToken) {
+      const r = await fetch(
+        `https://api.cloudflare.com/client/v4/accounts/${acc}/pages/projects/${project}/deployments?env=production&per_page=1`,
+        { headers: { Authorization: `Bearer ${cfToken}` }, signal: AbortSignal.timeout(12_000) },
+      );
+      const j = await r.json().catch(() => ({}));
+      const d = (j?.result || [])[0] as Record<string, unknown> | undefined;
+      const stage = (d?.latest_stage || {}) as Record<string, unknown>;
+      lines.push(
+        d
+          ? `نشر Cloudflare (${project}): ${String(stage.status || "?")} — ${String(d.created_on || "").slice(0, 16)}`
+          : `نشر Cloudflare (${project}): ما في نشرات`,
+      );
+    } else {
+      lines.push("نشر Cloudflare: التوكن مو محفوظ بمركز الربط");
+    }
+  } catch (e) {
+    lines.push(`Cloudflare: تعذّر القراءة (${String(e).slice(0, 60)})`);
+  }
+
+  try {
+    const pending = (await sbGet("decision_queue?status=eq.pending&select=id")) as unknown[] | null;
+    lines.push(`قرارات معلّقة بانتظارك: ${Array.isArray(pending) ? pending.length : 0}`);
+  } catch {
+    /* ignore */
+  }
+  try {
+    const projects = (await sbGet("projects?select=name,status")) as Record<string, unknown>[] | null;
+    const list = Array.isArray(projects) ? projects : [];
+    const active = list.filter((p) => p.status === "active").length;
+    lines.push(`المشاريع: ${list.length} مسجّل · ${active} نشط`);
+  } catch {
+    /* ignore */
+  }
+  return lines.join("\n");
+}
+
+async function toolSite(path: string): Promise<string> {
+  const clean = path.startsWith("/") ? path : `/${path}`;
+  const out: string[] = [];
+  for (const base of ["https://barmx.com", "https://barmx.pages.dev"]) {
+    try {
+      const r = await fetch(`${base}${clean}`, {
+        method: "GET",
+        redirect: "manual",
+        headers: { "User-Agent": BROWSER_UA },
+        signal: AbortSignal.timeout(12_000),
+      });
+      const loc = r.headers.get("location") || "";
+      out.push(`${base}${clean} → ${r.status}${loc ? ` (→ ${loc.slice(0, 60)})` : ""}`);
+    } catch (e) {
+      out.push(`${base}${clean} → فشل الاتصال (${String(e).slice(0, 50)})`);
+    }
+  }
+  return out.join("\n");
+}
+
+function htmlToText(html: string): string {
+  return html
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+async function toolSearch(query: string): Promise<string> {
+  const r = await fetch(`https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`, {
+    headers: { "User-Agent": BROWSER_UA, "Accept-Language": "en-US,en;q=0.9,ar;q=0.8" },
+    signal: AbortSignal.timeout(15_000),
+  });
+  const html = await r.text();
+  const results: string[] = [];
+  const matcher = /<a[^>]+class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g;
+  let m: RegExpExecArray | null;
+  while ((m = matcher.exec(html)) !== null && results.length < 5) {
+    const rawHref = m[1].replace(/&amp;/g, "&");
+    const link = rawHref.includes("uddg=")
+      ? decodeURIComponent(rawHref.split("uddg=")[1].split("&")[0])
+      : rawHref;
+    const title = htmlToText(m[2]).slice(0, 140);
+    if (link && title) results.push(`• ${title}\n  ${link}`);
+  }
+  return results.length
+    ? `بحث: ${query}\n${results.join("\n")}\n(تحقق من المصدر قبل أي قرار)`
+    : `بحث: ${query} → ما طلع نتائج مقروءة. اعتبرها غير مؤكدة.`;
+}
+
+async function toolPlan(title: string, steps: string[]): Promise<string> {
+  const cleanTitle = title.trim().slice(0, 160) || "خطة من تيليغرام";
+  const list = (Array.isArray(steps) ? steps : []).map((s) => String(s).trim()).filter(Boolean);
+  const description = (list.length ? list : ["—"]).map((s, i) => `${i + 1}. ${s}`).join("\n").slice(0, 4000);
+  const saved = (await sbWrite("decision_queue", {
+    title: cleanTitle,
+    description,
+    rationale: "خطة من كاي على تيليغرام — بانتظار اعتماد عبود",
+    priority: "normal",
+    status: "pending",
+    source: "telegram",
+  })) as Record<string, unknown>[] | null;
+  const id = String((Array.isArray(saved) && saved[0]?.id) || "");
+  return `انحفظت الخطة بقائمة القرارات (${id.slice(0, 8)}) وبانتظار اعتماد عبود من /kai:\n${description}`;
+}
+
+async function toolRemember(fact: string): Promise<string> {
+  const content = fact.trim().slice(0, 2000);
+  if (!content) return "ما في شي للحفظ.";
+  await sbWrite("knowledge_vault", {
+    title: content.slice(0, 90),
+    content,
+    category: "telegram",
+  });
+  return `انحفظت بذاكرة كاي: ${content.slice(0, 200)}`;
+}
+
+async function runTool(name: string, args: Record<string, unknown>): Promise<string> {
+  try {
+    if (name === "status") return await toolStatus();
+    if (name === "site") return await toolSite(String(args.path || "/"));
+    if (name === "search") return await toolSearch(String(args.query || "").slice(0, 200));
+    if (name === "plan") {
+      return await toolPlan(String(args.title || ""), (args.steps as string[]) || []);
+    }
+    if (name === "remember") return await toolRemember(String(args.fact || ""));
+    return `أداة غير معروفة: ${name}`;
+  } catch (e) {
+    return `الأداة ${name} فشلت: ${String(e).slice(0, 160)}`;
+  }
+}
+
+// ---------------- conversation ----------------
+
+async function answer(userText: string, history: Turn[]): Promise<string> {
+  const messages: Record<string, unknown>[] = [
+    { role: "system", content: SYSTEM_PROMPT },
+    ...history.map((t) => ({ role: t.role, content: t.content })),
+    { role: "user", content: userText },
+  ];
+
+  const first = await groq(messages, 700);
+  if (first.error && !first.text) {
+    return `صار خلل مؤقت بعقلي (${first.error}). جرّب بعد شوي أو افتح /kai.`;
+  }
+
+  const parsed = extractJson(first.text);
+  if (!parsed) return first.text.trim().slice(0, 3500);
+
+  const toolName = String(parsed.tool || "").trim();
+  const directReply = String(parsed.reply || "").trim();
+
+  if (!toolName || toolName === "null") {
+    return directReply || first.text.trim().slice(0, 3500);
+  }
+
+  const toolResult = await runTool(toolName, (parsed.args as Record<string, unknown>) || {});
+
+  const second = await groq(
+    [
+      ...messages,
+      { role: "assistant", content: first.text },
+      {
+        role: "user",
+        content: `نتيجة الأداة ${toolName} (بيانات حقيقية، استعملها حرفياً ولا تزوّد عليها):\n${toolResult}\n\nاكتب الآن جوابك النهائي لعبود بلهجة سورية، ٣-٦ أسطر، بلا JSON وبلا اختلاق.`,
+      },
+    ],
+    700,
+  );
+  if (second.text) return second.text.trim().slice(0, 3500);
+  return `${directReply ? directReply + "\n" : ""}${toolResult}`.slice(0, 3500);
+}
+
+// ---------------- telegram api ----------------
 
 async function tg(token: string, method: string, payload: Record<string, unknown> = {}) {
   const r = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
@@ -110,8 +448,7 @@ async function tg(token: string, method: string, payload: Record<string, unknown
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-  const j = await r.json().catch(() => ({}));
-  return j as Record<string, unknown>;
+  return (await r.json().catch(() => ({}))) as Record<string, unknown>;
 }
 
 async function send(token: string, chatId: unknown, text: string) {
@@ -127,7 +464,9 @@ function sanitizeWebhook(info: Record<string, unknown>) {
   return {
     url: String(result.url || ""),
     pending_update_count: Number(result.pending_update_count || 0),
-    last_error_date: result.last_error_date ? new Date(Number(result.last_error_date) * 1000).toISOString() : null,
+    last_error_date: result.last_error_date
+      ? new Date(Number(result.last_error_date) * 1000).toISOString()
+      : null,
     last_error_message: result.last_error_message ? String(result.last_error_message).slice(0, 300) : null,
     allowed_updates: result.allowed_updates || null,
     max_connections: result.max_connections ?? null,
@@ -156,8 +495,6 @@ serve(async (req) => {
   }
 
   // ---------- Self diagnostics (for the /kai control panel) ----------
-  // Gate: the x-kai-diag header must match one of the authorized chat ids.
-  // "fix" can only point Telegram at THIS function, so it cannot be abused to hijack updates.
   const diag = String(update.diag || "");
   if (diag) {
     const gate = (req.headers.get("x-kai-diag") || "").trim();
@@ -165,7 +502,7 @@ serve(async (req) => {
     if (!gate || (chats.length && !chats.includes(gate))) {
       return jsonOut({ ok: false, error: "diag not authorized" }, 403);
     }
-    const selfUrl = `${(Deno.env.get("SUPABASE_URL") || "").replace(/\/$/, "")}/functions/v1/telegram-callback`;
+    const selfUrl = `${sbBase()}/functions/v1/telegram-callback`;
 
     if (diag === "me") {
       const me = await tg(token, "getMe");
@@ -191,8 +528,13 @@ serve(async (req) => {
     }
     if (diag === "brain") {
       const q = String(update.q || "اختبار سريع: رد بكلمة وحدة تأكد إنك شغّال");
-      const answer = await askKaiBrain(q);
-      return jsonOut({ ok: answer.model !== "failed", model: answer.model, answer: answer.text });
+      const reply = await answer(q, []);
+      return jsonOut({ ok: true, answer: reply });
+    }
+    if (diag === "tool") {
+      const name = String(update.tool || "status");
+      const result = await runTool(name, (update.args as Record<string, unknown>) || {});
+      return jsonOut({ ok: true, tool: name, result });
     }
     return jsonOut({ ok: false, error: "unknown diag action" }, 400);
   }
@@ -201,9 +543,9 @@ serve(async (req) => {
   const msg = update?.message as Record<string, unknown> | undefined;
   if (msg?.text && (msg?.chat as Record<string, unknown>)?.id) {
     const chat = msg.chat as Record<string, unknown>;
-    const chatId = chat.id;
+    const chatId = String(chat.id);
     const chats = await authorizedChatIds();
-    const authorized = chats.length === 0 || chats.includes(String(chatId));
+    const authorized = chats.length === 0 || chats.includes(chatId);
     const text = String(msg.text).trim();
     const command = text.split(/\s+/)[0].toLowerCase().replace(/@\w+$/, "");
 
@@ -211,7 +553,7 @@ serve(async (req) => {
       await send(
         token,
         chatId,
-        "هلا عبود 👋 أنا كاي — مديرك على تيليغرام.\nاكتبلي أي شي: حالة الموقع، البايبلاينات، فكرة، أو قرار بدك رأيي فيه.\n\nأوامر سريعة:\n/id — رقم هالشات (للتصريح)\n/help — هالرسالة",
+        "هلا عبود 👋 أنا كاي — مديرك على تيليغرام.\nاكتبلي شو بدك: حالة الموقع، البايبلاينات، فكرة، أو خطة بدك ياها.\n\nفيني: أفحص الموقع والبايبلاينات، أدوّر بالويب، سجّل خطة بقائمة قراراتك، واحفظ قاعدة.\n\nأوامر: /id · /help",
       );
       return jsonOut({ ok: true, handled: "help", authorized });
     }
@@ -220,7 +562,7 @@ serve(async (req) => {
       await send(
         token,
         chatId,
-        `رقم هالشات: ${chatId}${authorized ? "\nمعتمد ✅" : "\nمو معتمد ⚠️ — ضيفه لقائمة TELEGRAM_CHAT_ID"}`,
+        `رقم هالشات: ${chatId}${authorized ? "\nمعتمد ✅" : "\nمو معتمد ⚠️ — ضيفه لقائمة الشاتات بلوحة /kai"}`,
       );
       return jsonOut({ ok: true, handled: "id", chat_id: chatId, authorized });
     }
@@ -229,22 +571,23 @@ serve(async (req) => {
       await send(
         token,
         chatId,
-        `هالشات مو مصرّح عند كاي (رقمه ${chatId}).\nضيف هالرقم في Supabase Secret: TELEGRAM_CHAT_ID (بتقدر تحط أكتر من رقم مفصولين بفاصلة) وبصير كاي يرد عليك هون فوراً.`,
+        `هالشات مو مصرّح عند كاي (رقمه ${chatId}).\nضيف هالرقم بكارت «كاي على تيليغرام» بلوحة /kai وبصير يرد عليك فوراً.`,
       );
       return jsonOut({ ok: true, handled: "unauthorized_notice", chat_id: chatId });
     }
 
-    const answer = await askKaiBrain(text);
-    const sent = await send(token, chatId, answer.text);
+    const history = await loadHistory(chatId);
+    const reply = await answer(text, history);
+    const sent = await send(token, chatId, reply);
+    await saveHistory(chatId, [...history, { role: "user", content: text }, { role: "assistant", content: reply }]);
     return jsonOut({
       ok: Boolean(sent.ok),
       handled: "brain",
-      model: answer.model,
       send_error: sent.ok ? null : String(sent.description || "").slice(0, 200),
     });
   }
 
-  // ---------- B) Inline button callback (approve / reject / explain) ----------
+  // ---------- B) Inline button callback ----------
   const cb = update?.callback_query as Record<string, unknown> | undefined;
   if (cb) {
     const chatId = ((cb.message as Record<string, unknown>)?.chat as Record<string, unknown>)?.id;
