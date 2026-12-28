@@ -151,7 +151,7 @@ async function buildSystemPrompt(): Promise<string> {
 
   try {
     const mem = (await sbGet(
-      "kai_memory?select=project_slug,category,title,content&order=created_at.desc&limit=15",
+      "kai_memory?select=project_slug,category,title,content&order=id.desc&limit=15",
     )) as Record<string, unknown>[] | null;
     if (Array.isArray(mem) && mem.length) {
       extras.push("## ذاكرة كاي النشطة (kai_memory)");
@@ -167,7 +167,7 @@ async function buildSystemPrompt(): Promise<string> {
 
   try {
     const rules = (await sbGet(
-      "persona_rules?select=*&order=created_at.desc&limit=10",
+      "persona_rules?select=*&order=id.desc&limit=10",
     )) as Record<string, unknown>[] | null;
     if (Array.isArray(rules) && rules.length) {
       extras.push("## قواعد شخصية محفوظة (persona_rules)");
@@ -182,7 +182,7 @@ async function buildSystemPrompt(): Promise<string> {
 
   try {
     const kv = (await sbGet(
-      "knowledge_vault?select=title,content&order=created_at.desc&limit=8",
+      "knowledge_vault?select=title,content&order=id.desc&limit=8",
     )) as Record<string, unknown>[] | null;
     if (Array.isArray(kv) && kv.length) {
       extras.push("## ملاحظات سريعة (knowledge_vault)");
@@ -510,7 +510,7 @@ async function toolRemember(args: Record<string, unknown>): Promise<string> {
 
 async function toolMemory(query: string): Promise<string> {
   const rows = (await sbGet(
-    "kai_memory?select=project_slug,category,title,content&order=created_at.desc&limit=25",
+    "kai_memory?select=project_slug,category,title,content&order=id.desc&limit=25",
   )) as Record<string, unknown>[] | null;
   if (!Array.isArray(rows) || !rows.length) return "ذاكرة kai_memory فاضية حالياً.";
   const q = query.trim().toLowerCase();
@@ -533,7 +533,7 @@ async function toolMemory(query: string): Promise<string> {
 
 async function toolDecisions(): Promise<string> {
   const rows = (await sbGet(
-    "decision_queue?status=eq.pending&select=id,title,priority,created_at&order=created_at.desc&limit=10",
+    "decision_queue?status=eq.pending&select=id,title,priority,created_at&order=id.desc&limit=10",
   )) as Record<string, unknown>[] | null;
   if (!Array.isArray(rows) || !rows.length) return "ما في قرارات معلّقة حالياً ✅";
   return rows
