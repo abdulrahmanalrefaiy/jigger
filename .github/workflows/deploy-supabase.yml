@@ -22,3 +22,7 @@ jobs:
         run: npx --yes supabase functions deploy telegram-callback --remote=gwhwevsjfrqewvoeaquz --no-verify-jwt --yes
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.Kai_api }}
+      - name: Deploy kai-brain
+        run: npx --yes supabase functions deploy kai-brain --remote=gwhwevsjfrqewvoeaquz --no-verify-jwt --yes
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.Kai_api }}
