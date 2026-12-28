@@ -685,7 +685,7 @@ async function send(token: string, chatId: unknown, text: string) {
 serve(async (req) => {
   const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-kai-diag", "Access-Control-Allow-Methods": "POST, OPTIONS" };
   const jsonOut = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
-  if (req.method === "OPTIONS") return new Response(null, { status: 204 });
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
 
   const token = Deno.env.get("TELEGRAM_BOT_TOKEN") || "";
   if (!token) return jsonOut({ ok: false, error: "missing TELEGRAM_BOT_TOKEN" }, 500);
