@@ -1,17 +1,17 @@
 {
   "conversion_ideas": [
-    "Launch a \"First 5 Bars Get Free Setup + $10 Credit\" micro‑campaign: run a LinkedIn Sponsored Content carousel targeting bar owners/managers in the US and UK, direct them to a dedicated landing page with a short 2‑minute questionnaire; once they submit, schedule a 15‑minute live demo and automatically apply the credit at checkout, converting the first paying customer within 7 days.",
-    "Create a QR‑code‑driven audit on‑site: print a small QR sticker (e.g., 2\" x 2\") that can be placed on the back‑bar or on supplier invoices. Scanning the code opens a pre‑filled free 2‑drink margin check modal; after the audit result, a one‑click \"Upgrade to Full Audit\" button with embedded Stripe checkout reduces friction to the $29 audit.",
-    "Run a 48‑hour \"POS Integration Sprint\" with a popular small‑bar POS (e.g., Toast or Square). Offer an instant 7‑day trial of JIGGER synced to their sales feed, and after the trial automatically email a personalized waste‑report that includes a \"Buy the Full 24‑Hour Menu Audit for $29\" link, using the trial data to prove ROI and close the sale quickly."
+    "Run a 3‑day email sequence to bar‑owner mailing lists (e.g., BarBiz, Nightlife Daily) that starts with a 1‑minute “Your current pour loss” video, then offers a live 10‑minute 2‑drink margin audit link, and ends with a limited‑time $0 setup + $15 credit for the first sign‑up that completes the audit within 48 hours.",
+    "Partner with a regional beverage distributor (e.g., Southern Spirits) to bundle a QR‑coded flyer inside every invoice that unlocks a “Free 2‑drink margin check” page; when the bar completes the check, automatically generate a pre‑filled Stripe checkout for the $29 24‑Hour Menu Cost Audit and credit the audit cost toward the first month of JIGGER Pro.",
+    "Launch a LinkedIn InMail campaign targeting bar managers with a personalized 30‑second screen‑recorded demo (showing a live pour deduction and margin alert) and a one‑click “Schedule a 15‑min live walkthrough” button; after the call, email a unique $29 audit coupon that expires in 72 hours."
   ],
   "reel_ideas": [
-    "Hook: \"Every 5 ml you over‑pour steals $0.12 – watch JIGGER erase that loss with one tap!\" Show a bartender pouring a drink, the app instantly deducting exact ml, margin gauge jumping from 22% to 28% in a split‑second overlay.",
-    "Hook: \"Your spreadsheet crashes at 2 am, JIGGER stays live – see pour‑cost stay under 24% while the rush hits full swing!\" Fast‑cut bar rush footage, app on a phone flashing green alerts as bottles dip, ending with a profit‑boost animation.",
-    "Hook: \"Zero‑drift math means the last milliliter counts – watch a $20 bottle shrink by 45 ml and profit spike instantly!\" Close‑up of a bottle level dropping exactly 45 ml, JIGGER displaying $1.44 pour cost, then a margin meter leaping upward."
+    "Hook: \"Every 5 ml you over‑pour steals $0.12 – watch JIGGER erase that loss with one tap!\" (Show a bartender pouring, app instantly deducts exact ml, margin gauge jumps.)",
+    "Hook: \"Your spreadsheet crashes at 2 am, JIGGER stays live – see pour‑cost stay under 24% while the rush hits full swing!\" (Fast‑cut bar rush, app flashing green alerts as bottles dip.)",
+    "Hook: \"Zero‑drift math means the last milliliter counts – watch a $20 bottle shrink by 45 ml and profit spike instantly!\" (Close‑up of bottle level, JIGGER displaying $1.44 pour cost, margin meter leaping.)"
   ],
-  "offer_angle": "Get a free 2‑drink margin check in 10 minutes – then unlock the full $29 24‑Hour Menu Cost Audit to slash waste and boost profits.",
-  "next_code_task": "Add a sticky top‑banner on index.html that announces the free 2‑drink margin check with a CTA button; clicking the button opens a modal containing the audit form and pre‑loads the $29 checkout button, using minimal JavaScript to capture email, run the audit, and funnel the user toward purchase.",
+  "offer_angle": "Get a free 2‑drink margin check in 10 minutes and instantly see how a $29 24‑Hour Menu Cost Audit can lock in those savings.",
+  "next_code_task": "Add a sticky top‑banner on index.html that announces the \"Free 2‑Drink Margin Check\" with a prominent CTA button linking to the audit modal; ensure the banner collapses on scroll and is responsive for mobile PWA.",
   "ai_source": "groq:openai/gpt-oss-120b",
-  "updated_at": "2026-12-27T20:15:31.240277+00:00",
+  "updated_at": "2026-12-28T03:38:41.277970+00:00",
   "source_url": "https://barmx.com"
 }
