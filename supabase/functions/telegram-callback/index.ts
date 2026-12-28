@@ -31,6 +31,11 @@ const BASE_SYSTEM_PROMPT = [
   "- Supabase: gwhwevsjfrqewvoeaquz.",
   "- قنوات يوتيوب: أثر (@abdulrahmanrefaiy)، BarMX/JIGGER (@barmx-d8r)، AI Gaming (@refaiygaming2027).",
   "",
+  "## تنسيق تيليغرام والدقة",
+  "- لا تستخدم جداول Markdown (|---|) أبداً؛ اكتب نقاط قصيرة ومرتّبة وبدون حشو.",
+  "- اكتب بعربية سورية طبيعية نضيفة بدون خلط كلمات إنجليزية مالها داعي (إلا أسماء التقنيات/الأكواد/الأنواع).",
+  "- راجع الحقائق العلمية والتقنية والفيزيائية (مثل طحن القهوة: الخشن أسرع، الناعم أبطأ) قبل ما تجاوب.",
+  "",
   "## قواعد الأمان",
   "1. ممنوع تكشف أي سر أو مفتاح أو توكن.",
   "2. ممنوع تقول «تم» إلا بعد ما ترجعلك نتيجة أداة حقيقية.",
@@ -616,6 +621,7 @@ serve(async (req) => {
   if (chatId && Array.isArray(photos) && photos.length) {
     const chats = await authorizedChatIds();
     if (chats.length && !chats.includes(chatId)) { await send(token, chatId, `هالشات مو مصرّح (${chatId}).`); return jsonOut({ ok: true }); }
+    tg(token, "sendChatAction", { chat_id: chatId, action: "typing" }).catch(() => {});
     try { await send(token, chatId, `👁️ ${await analyzeImageWithVision(token, String(photos[photos.length - 1].file_id || ""), String(msg?.caption || ""))}`); return jsonOut({ ok: true, handled: "vision" }); }
     catch (e) { await send(token, chatId, `ما قدرت أحلّل الصورة: ${String(e).slice(0, 180)}`); return jsonOut({ ok: false }); }
   }
@@ -645,6 +651,7 @@ serve(async (req) => {
     if (command === "/workflows") { await send(token, chatId, await toolListWorkflows()); return jsonOut({ ok: true, handled: "workflows" }); }
     if (command === "/memory") { await send(token, chatId, await toolMemory(userText.replace(/^\/memory(@\w+)?/i, "").trim())); return jsonOut({ ok: true, handled: "memory" }); }
 
+    tg(token, "sendChatAction", { chat_id: chatId, action: "typing" }).catch(() => {});
     const history = await loadHistory(chatId);
     const reply = await answer(chatId, userText, history);
     const finalText = voiceObj?.file_id ? `🎙️ «${userText.slice(0, 120)}»\n\n${reply}` : reply;
