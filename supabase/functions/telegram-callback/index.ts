@@ -257,15 +257,17 @@ async function toolStatus(): Promise<string> {
     const rows = (await sbGet("app_integrations?key=eq.CF_API_TOKEN&select=value")) as
       | Record<string, unknown>[]
       | null;
-    const cfToken = String((Array.isArray(rows) && rows[0]?.value) || "");
+    const cfToken = String((Array.isArray(rows) && rows[0]?.value) || "") || (Deno.env.get("CF_API_TOKEN") || "");
     const accRows = (await sbGet("app_integrations?key=eq.CF_ACCOUNT_ID&select=value")) as
       | Record<string, unknown>[]
       | null;
     const projRows = (await sbGet("app_integrations?key=eq.CF_PAGES_PROJECT&select=value")) as
       | Record<string, unknown>[]
       | null;
-    const acc = String((Array.isArray(accRows) && accRows[0]?.value) || "09a4324bba731015c6b0a634a8af754c");
-    const project = String((Array.isArray(projRows) && projRows[0]?.value) || "barmx");
+    const acc = String((Array.isArray(accRows) && accRows[0]?.value) || "") ||
+      Deno.env.get("CF_ACCOUNT_ID") || "09a4324bba731015c6b0a634a8af754c";
+    const project = String((Array.isArray(projRows) && projRows[0]?.value) || "") ||
+      Deno.env.get("CF_PAGES_PROJECT") || "barmx";
     if (cfToken) {
       const r = await fetch(
         `https://api.cloudflare.com/client/v4/accounts/${acc}/pages/projects/${project}/deployments?env=production&per_page=1`,
@@ -280,7 +282,7 @@ async function toolStatus(): Promise<string> {
           : `نشر Cloudflare (${project}): ما في نشرات`,
       );
     } else {
-      lines.push("نشر Cloudflare: التوكن مو محفوظ بمركز الربط");
+      lines.push("نشر Cloudflare: ما في توكن — احفظه من مركز الربط بلوحة /kai");
     }
   } catch (e) {
     lines.push(`Cloudflare: تعذّر القراءة (${String(e).slice(0, 60)})`);
