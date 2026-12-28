@@ -531,6 +531,20 @@ serve(async (req) => {
       const reply = await answer(q, []);
       return jsonOut({ ok: true, answer: reply });
     }
+    if (diag === "schema") {
+      const r = await fetch(`${sbBase()}/rest/v1/`, {
+        headers: { ...sbHeaders(), Accept: "application/openapi+json" },
+        signal: AbortSignal.timeout(15_000),
+      });
+      const spec = (await r.json().catch(() => ({}))) as Record<string, unknown>;
+      const defs = (spec.definitions || spec.components || {}) as Record<string, unknown>;
+      const tables: Record<string, unknown> = {};
+      for (const [name, def] of Object.entries(defs)) {
+        const props = ((def as Record<string, unknown>)?.properties || {}) as Record<string, unknown>;
+        tables[name] = Object.keys(props);
+      }
+      return jsonOut({ ok: r.ok, status: r.status, tables });
+    }
     if (diag === "db") {
       const probes: Record<string, unknown> = {};
       const tables = ["app_integrations", "projects", "decision_queue", "knowledge_vault", "persona_rules"];
