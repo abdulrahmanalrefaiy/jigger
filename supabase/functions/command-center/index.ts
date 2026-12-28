@@ -347,13 +347,40 @@ async function telegramApi(method: string, payload: JsonRecord = {}): Promise<Js
   return body;
 }
 
+async function readPanelChats(): Promise<string[]> {
+  const { data } = await supabaseAdmin
+    .from("app_integrations")
+    .select("value")
+    .eq("key", "TELEGRAM_ALLOWED_CHATS")
+    .maybeSingle();
+  const raw = String((data as JsonRecord | null)?.value || "");
+  return raw.split(",").map((v) => v.trim()).filter(Boolean);
+}
+
+async function writePanelChats(chats: string[]): Promise<string[]> {
+  const unique = [...new Set(chats.map((c) => c.trim()).filter(Boolean))];
+  const { error } = await supabaseAdmin
+    .from("app_integrations")
+    .upsert(
+      [{ key: "TELEGRAM_ALLOWED_CHATS", value: unique.join(","), updated_at: new Date().toISOString() }],
+      { onConflict: "key" },
+    );
+  if (error) throw new Error(error.message);
+  return unique;
+}
+
 async function telegramHealth(): Promise<JsonRecord> {
-  const chats = telegramChats();
+  const envChats = telegramChats();
+  const panel = await readPanelChats().catch(() => []);
+  const chats = [...new Set([...envChats, ...panel])];
   const result: JsonRecord = {
     ok: true,
     expected_webhook: TELEGRAM_CALLBACK_URL,
     authorized_chats: chats.map((c) => (c.length > 4 ? `…${c.slice(-4)}` : c)),
+    authorized_chat_ids: chats,
     authorized_chat_count: chats.length,
+    env_chat_count: envChats.length,
+    panel_chat_count: panel.length,
     token_saved: Boolean(Deno.env.get("TELEGRAM_BOT_TOKEN")),
     groq_key_saved: Boolean(Deno.env.get("GROQ_API_KEY")),
     groq_model: Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-120b",
@@ -632,6 +659,29 @@ async function handleAction(request: Request, body: JsonRecord): Promise<JsonRec
       .upsert(entries, { onConflict: "key" });
     if (error) return jsonResponse({ ok: false, error: error.message }, 500);
     return jsonResponse({ ok: true, saved_keys: entries.map((e) => e.key) });
+  }
+
+  if (action === "telegram_chats") {
+    return {
+      ok: true,
+      env_chats: telegramChats(),
+      panel_chats: await readPanelChats(),
+    };
+  }
+
+  if (action === "telegram_add_chat") {
+    const chatId = String(body.chat_id || "").replace(/[^0-9-]/g, "");
+    if (!chatId || !/^-?\d{5,20}$/.test(chatId)) {
+      throw new Error("رقم الشات غير صالح — ابعت /id للبوت وانسخ الرقم.");
+    }
+    const chats = await writePanelChats([...(await readPanelChats()), chatId]);
+    return { ok: true, env_chats: telegramChats(), panel_chats: chats, note: "الشات صار معتمد فوراً." };
+  }
+
+  if (action === "telegram_remove_chat") {
+    const chatId = String(body.chat_id || "").trim();
+    const chats = await writePanelChats((await readPanelChats()).filter((c) => c !== chatId));
+    return { ok: true, env_chats: telegramChats(), panel_chats: chats };
   }
 
   if (action === "telegram_status") {

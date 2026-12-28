@@ -585,6 +585,15 @@ body { padding-bottom: 72px !important; }
           <button class="btn sm secondary" onclick="repairTelegram()">إصلاح الربط</button>
           <button class="btn sm secondary" onclick="testTelegram()">رسالة اختبار</button>
         </div>
+        <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px;">
+          <p class="sub" style="margin-bottom:6px;">الشاتات المعتمدة (تتعدّل من هون — بدون لمس أي سر):</p>
+          <div id="tg-chat-chips" class="row" style="gap:6px;flex-wrap:wrap;"><span class="sub">—</span></div>
+          <div class="row" style="margin-top:8px;gap:8px;">
+            <input id="tg-chat-id" placeholder="رقم الشات" inputmode="numeric" style="flex:1;" />
+            <button class="btn sm" onclick="addTelegramChat()">أضف</button>
+          </div>
+          <p class="sub" style="margin-top:6px;">ابعت <code>/id</code> للبوت على تيليغرام لتعرف رقم شاتك، وانسخه هون.</p>
+        </div>
       </div>
       <div class="card">
         <h2>تدقيق حي — الموقع والبايبلاينات</h2>
@@ -1086,10 +1095,54 @@ body { padding-bottom: 72px !important; }
         if (d.webhook_problem) rows.innerHTML += `<p class="sub" style="color:#f87171;margin-top:8px;">⚠️ ${escHtml(d.webhook_problem)}</p>`;
         if (d.last_error_message) rows.innerHTML += `<p class="sub" style="color:#f87171;margin-top:4px;">آخر خطأ من تيليغرام: ${escHtml(d.last_error_message)}${d.last_error_date ? " — " + new Date(d.last_error_date).toLocaleString("ar-LB") : ""}</p>`;
         if (d.bot_error) rows.innerHTML += `<p class="sub" style="color:#f87171;margin-top:4px;">${escHtml(d.bot_error)}</p>`;
+        loadTelegramChats();
       } catch (e) {
         v.textContent = "غير متاح";
         rows.innerHTML = `<p class="sub" style="color:#f87171;">ما قدرت أفحص (${escHtml(e.message)}).</p>`;
       }
+    }
+
+
+    function renderTelegramChats(envChats, panelChats) {
+      const box = document.getElementById("tg-chat-chips");
+      const env = envChats || [];
+      const panel = panelChats || [];
+      const chip = (id, removable) => `<span class="badge" style="display:inline-flex;gap:6px;align-items:center;">${escHtml(id)}${removable ? ` <a href="#" onclick="removeTelegramChat('${escHtml(id)}');return false;" style="color:#fca5a5;text-decoration:none;">✕</a>` : ""}</span>`;
+      const html = [
+        ...env.map((c) => chip(c, false)),
+        ...panel.map((c) => chip(c, true)),
+      ].join(" ");
+      box.innerHTML = html || '<span class="sub">ما في شات معتمد — البوت بيرد على الكل حالياً.</span>';
+    }
+
+    async function loadTelegramChats() {
+      try {
+        const d = await callCC({ action: "telegram_chats" });
+        renderTelegramChats(d.env_chats, d.panel_chats);
+      } catch (e) {
+        document.getElementById("tg-chat-chips").innerHTML = `<span class="sub">${escHtml(e.message)}</span>`;
+      }
+    }
+
+    async function addTelegramChat() {
+      const input = document.getElementById("tg-chat-id");
+      const id = (input.value || "").trim();
+      if (!id) { toast("اكتب رقم الشات أولاً"); return; }
+      try {
+        const d = await callCC({ action: "telegram_add_chat", chat_id: id });
+        input.value = "";
+        toast("الشات صار معتمد ✅");
+        renderTelegramChats(d.env_chats, d.panel_chats);
+        await loadTelegram();
+      } catch (e) { toast("فشل: " + e.message); }
+    }
+
+    async function removeTelegramChat(id) {
+      try {
+        const d = await callCC({ action: "telegram_remove_chat", chat_id: id });
+        renderTelegramChats(d.env_chats, d.panel_chats);
+        toast("انشال من القائمة");
+      } catch (e) { toast("فشل: " + e.message); }
     }
 
     async function repairTelegram() {
