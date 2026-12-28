@@ -1,17 +1,17 @@
 {
   "conversion_ideas": [
-    "Run a 3‑day email sequence to bar‑owner mailing lists (e.g., BarBiz, Nightlife Daily) that starts with a 1‑minute “Your current pour loss” video, then offers a live 10‑minute 2‑drink margin audit link, and ends with a limited‑time $0 setup + $15 credit for the first sign‑up that completes the audit within 48 hours.",
-    "Partner with a regional beverage distributor (e.g., Southern Spirits) to bundle a QR‑coded flyer inside every invoice that unlocks a “Free 2‑drink margin check” page; when the bar completes the check, automatically generate a pre‑filled Stripe checkout for the $29 24‑Hour Menu Cost Audit and credit the audit cost toward the first month of JIGGER Pro.",
-    "Launch a LinkedIn InMail campaign targeting bar managers with a personalized 30‑second screen‑recorded demo (showing a live pour deduction and margin alert) and a one‑click “Schedule a 15‑min live walkthrough” button; after the call, email a unique $29 audit coupon that expires in 72 hours."
+    "Create a micro‑landing page with a live “Slide‑to‑Calculate Your Waste” widget that instantly shows the bar’s estimated monthly loss based on 2 input numbers (drinks per day, avg ingredient cost). After the calculation, auto‑populate a Stripe Checkout for the $29 24‑Hour Menu Cost Audit and apply a $10 credit if the payment is completed within 30 minutes, guaranteeing the first paying customer that week.",
+    "Run a 48‑hour “Zero‑Drift Challenge” on Instagram Stories where bars submit a quick photo of their current bottle inventory. The most accurate submission (matched against JIGGER’s integer‑scaled math) wins a free 1‑month Pro subscription; all participants receive a personalized link to the $29 audit, turning curiosity into a low‑friction purchase.",
+    "Integrate a one‑click “Add to WhatsApp Order” button inside the sandbox demo that, after a user completes a sample pour, generates a pre‑filled supplier order CSV and a $29 audit checkout. Offer a $5 discount code visible only after the CSV is downloaded, nudging the demo user to become the first paying customer."
   ],
   "reel_ideas": [
-    "Hook: \"Every 5 ml you over‑pour steals $0.12 – watch JIGGER erase that loss with one tap!\" (Show a bartender pouring, app instantly deducts exact ml, margin gauge jumps.)",
-    "Hook: \"Your spreadsheet crashes at 2 am, JIGGER stays live – see pour‑cost stay under 24% while the rush hits full swing!\" (Fast‑cut bar rush, app flashing green alerts as bottles dip.)",
-    "Hook: \"Zero‑drift math means the last milliliter counts – watch a $20 bottle shrink by 45 ml and profit spike instantly!\" (Close‑up of bottle level, JIGGER displaying $1.44 pour cost, margin meter leaping.)"
+    "Hook: \"Every 5 ml you over‑pour steals $0.12 – watch JIGGER erase that loss with one tap!\" Show a bartender over‑pouring, then the app instantly deducts the exact ml, margin gauge spikes, and a cash‑counter animation adds profit.",
+    "Hook: \"Your spreadsheet crashes at 2 am, JIGGER stays live – see pour‑cost stay under 24% while the rush hits full swing!\" Fast‑cut bar rush, app flashing green alerts as bottles dip, ending with a calm night‑cap profit summary.",
+    "Hook: \"Zero‑drift math means the last milliliter counts – watch a $20 bottle shrink by 45 ml and profit spike instantly!\" Close‑up of bottle level, JIGGER displaying $1.44 pour cost, margin meter leaping, then a quick CTA to the free 2‑drink audit."
   ],
-  "offer_angle": "Get a free 2‑drink margin check in 10 minutes and instantly see how a $29 24‑Hour Menu Cost Audit can lock in those savings.",
-  "next_code_task": "Add a sticky top‑banner on index.html that announces the \"Free 2‑Drink Margin Check\" with a prominent CTA button linking to the audit modal; ensure the banner collapses on scroll and is responsive for mobile PWA.",
+  "offer_angle": "Get a free 2‑drink margin check in 10 minutes – then lock in a $29 24‑Hour Menu Cost Audit that pays for itself on day one.",
+  "next_code_task": "Add a sticky “Free 2‑Drink Margin Check” button to the hero section of index.html that opens a modal with the two‑input waste calculator; on submit, trigger the existing Stripe checkout flow for the $29 audit and display a real‑time discount badge if the user completes payment within 5 minutes.",
   "ai_source": "groq:openai/gpt-oss-120b",
-  "updated_at": "2026-12-28T03:38:41.277970+00:00",
+  "updated_at": "2026-12-28T18:16:27.464902+00:00",
   "source_url": "https://barmx.com"
 }
