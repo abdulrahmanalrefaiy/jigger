@@ -61,6 +61,12 @@ const BASE_SYSTEM_PROMPT = [
   '- remember: {"title":"...","content":"...","project_slug":"global","category":"rule"} → حفظ في kai_memory.',
   '- memory: {"query":"..."} → بحث في kai_memory.',
   "- decisions: {} → القرارات المعلّقة.",
+  "- daily_brief: {} → ملخّص تنفيذي سريع: المواقع + يوتيوب + القرارات + المهام + التذكيرات.",
+  '- remind_me: {"text":"...","when":"مثال: اليوم 6 المسا"} → حفظ تذكير شخصي لعبود.',
+  '- summarize_url: {"url":"https://..."} → تلخيص أي رابط أو مقالة بـ5 نقاط واضحة.',
+  '- draft_email: {"to":"...","goal":"...","tone":"احترافي دافئ"} → كتابة مسودة إيميل جاهزة للنسخ (بدون حشو ولا SaaS buzzwords).',
+  '- supplier_order: {"items":"..."} → تحويل ملاحظات جرد عشوائية لطلبية واتساب مرتّبة للمورد.',
+  "- reminders: {} → عرض التذكيرات المحفوظة.",
 ].join("\n");
 
 const SECRET_PATTERNS: Array<[RegExp, string]> = [
@@ -512,6 +518,79 @@ async function toolDecisions(): Promise<string> {
   return rows.map((r, i) => `${i + 1}. ${String(r.title || "—")} [${String(r.source || "?")}] (${String(r.id || "").slice(0, 8)})`).join("\n");
 }
 
+
+// ---------------- v8 Work-Saver Tools ----------------
+
+type Reminder = { id: string; text: string; when: string; created_at: string };
+
+async function loadReminders(chatId: string): Promise<Reminder[]> {
+  try {
+    const rows = (await sbGet(`app_integrations?key=eq.${encodeURIComponent(`KAI_REMINDERS_${chatId}`)}&select=value`)) as Record<string, unknown>[] | null;
+    const raw = String((Array.isArray(rows) && rows[0]?.value) || "");
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? (parsed as Reminder[]).slice(0, 20) : [];
+  } catch { return []; }
+}
+
+async function saveReminders(chatId: string, list: Reminder[]): Promise<void> {
+  await sbWrite(
+    "app_integrations?on_conflict=key",
+    [{ key: `KAI_REMINDERS_${chatId}`, value: JSON.stringify(list.slice(0, 20)), updated_at: new Date().toISOString() }],
+    "resolution=merge-duplicates,return=minimal",
+  );
+}
+
+function formatReminders(list: Reminder[]): string {
+  if (!list.length) return "ما في تذكيرات حالياً.";
+  return list.slice(0, 12).map((r, i) => `${i + 1}. ${r.text}${r.when ? ` (${r.when})` : ""}`).join("\n");
+}
+
+async function toolSummarizeUrl(url: string): Promise<string> {
+  const raw = await toolBrowse(url);
+  if (raw.startsWith("الرابط") || raw.startsWith("رابط") || raw.startsWith("ممنوع")) return raw;
+  const res = await groq([{
+    role: "user",
+    content: `لخّص هي الصفحة لعبود بلهجة سورية بيضاء بـ5 نقاط واضحة وقصيرة فقط (بدون جداول ولا حشو):\n\n${raw}`,
+  }], 900);
+  return res.text || raw.slice(0, 1200);
+}
+
+async function toolDraftEmail(to: string, goal: string, tone: string): Promise<string> {
+  const res = await groq([{
+    role: "user",
+    content: `اكتب مسودة إيميل وحدة جاهزة للنسخ (العنوان + النص) بدون مقدمات:\nالمستلم: ${to || "غير محدد"}\nالهدف: ${goal}\nالنبرة: ${tone || "احترافية دافئة وطبيعية"}\nشروط: بدون مصطلحات SaaS مبالغ فيها، بدون أسلوب بيع مزعج، واضح ومختصر.`,
+  }], 900);
+  return res.text || "تعذّر تجهيز المسودة.";
+}
+
+async function toolSupplierOrder(items: string): Promise<string> {
+  const res = await groq([{
+    role: "user",
+    content: `رتّب هالنواقص كرسالة طلبية واتساب نظيفة واحترافية للمورد (مقسمة فئات مع كميات واضحة، جاهزة للنسخ بدون أي كلام إضافي):\n${items}`,
+  }], 800);
+  return res.text || "تعذّر ترتيب الطلبية.";
+}
+
+async function toolDailyBrief(chatId: string): Promise<string> {
+  const [st, yt, missions, rems] = await Promise.all([
+    toolStatus(),
+    toolYoutubePulse(),
+    loadMissions(chatId),
+    loadReminders(chatId),
+  ]);
+  const active = missions.filter((m) => m.status === "active");
+  return [
+    "📋 موجز كاي اليومي",
+    "",
+    st,
+    "",
+    `🎯 مهام نشطة: ${active.length}${active[0] ? ` (أول وحدة: ${active[0].title})` : ""}`,
+    `⏰ تذكيرات: ${rems.length}${rems[0] ? ` (أول واحد: ${rems[0].text})` : ""}`,
+    "",
+    yt.slice(0, 1200),
+  ].join("\n");
+}
+
 async function runTool(chatId: string, name: string, args: Record<string, unknown>): Promise<string> {
   try {
     if (name === "start_mission") {
@@ -551,6 +630,19 @@ async function runTool(chatId: string, name: string, args: Record<string, unknow
     if (name === "remember") return await toolRemember(args);
     if (name === "memory") return await toolMemory(String(args.query || ""));
     if (name === "decisions") return await toolDecisions();
+    if (name === "daily_brief") return await toolDailyBrief(chatId);
+    if (name === "summarize_url") return await toolSummarizeUrl(String(args.url || ""));
+    if (name === "draft_email") return await toolDraftEmail(String(args.to || ""), String(args.goal || ""), String(args.tone || ""));
+    if (name === "supplier_order") return await toolSupplierOrder(String(args.items || ""));
+    if (name === "reminders") return formatReminders(await loadReminders(chatId));
+    if (name === "remind_me") {
+      const text = String(args.text || "").trim().slice(0, 220);
+      if (!text) return "ما في نص للتذكير.";
+      const rem: Reminder = { id: `R${Date.now().toString(36).slice(-4)}`, text, when: String(args.when || "").trim().slice(0, 80), created_at: new Date().toISOString() };
+      const all = await loadReminders(chatId);
+      await saveReminders(chatId, [rem, ...all]);
+      return `انحفظ التذكير ✅: ${rem.text}${rem.when ? ` (${rem.when})` : ""}`;
+    }
     return `أداة غير معروفة: ${name}`;
   } catch (e) { return `الأداة ${name} فشلت: ${String(e).slice(0, 160)}`; }
 }
@@ -645,6 +737,8 @@ serve(async (req) => {
     if (!authorized) { await send(token, chatId, `هالشات مو مصرّح (${chatId}).`); return jsonOut({ ok: true }); }
     if (command === "/clear") { await saveHistory(chatId, []); await send(token, chatId, "نضّفت سجل المحادثة ✅ (المهام وkai_memory محفوظين)."); return jsonOut({ ok: true }); }
     if (command === "/tasks") { await send(token, chatId, formatMissions(await loadMissions(chatId))); return jsonOut({ ok: true, handled: "tasks" }); }
+    if (command === "/brief") { tg(token, "sendChatAction", { chat_id: chatId, action: "typing" }).catch(() => {}); await send(token, chatId, await toolDailyBrief(chatId)); return jsonOut({ ok: true, handled: "brief" }); }
+    if (command === "/reminders") { await send(token, chatId, formatReminders(await loadReminders(chatId))); return jsonOut({ ok: true, handled: "reminders" }); }
     if (command === "/yt") { await send(token, chatId, await toolYoutubePulse()); return jsonOut({ ok: true, handled: "yt" }); }
     if (command === "/status") { await send(token, chatId, await toolStatus()); return jsonOut({ ok: true, handled: "status" }); }
     if (command === "/decisions") { await send(token, chatId, await toolDecisions()); return jsonOut({ ok: true, handled: "decisions" }); }
