@@ -1,1539 +1,235 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b1120" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="manifest" href="/kai-manifest.json" />
-  <title>Kai 9000 — المدير الشخصي</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+  <title>كاي — مساعدك الشخصي</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0b1120;
-      --surface: #111827;
-      --surface2: #1e293b;
-      --border: rgba(255,255,255,0.09);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --amber: #f59e0b;
-      --amber-soft: rgba(245,158,11,0.14);
-      --teal: #0f766e;
-      --teal-bright: #14b8a6;
-      --danger: #ef4444;
+      --bg:#090b10; --panel:#11151d; --panel2:#171c26; --line:rgba(255,255,255,.08);
+      --gold:#c9a227; --text:#eef1f6; --muted:#9aa3b2; --ok:#22c55e; --bad:#ef4444;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Cairo", Tahoma, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding-bottom: 84px;
-      line-height: 1.55;
-    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    html,body { height:100%; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+    body { display:flex; flex-direction:column; max-width:760px; margin:0 auto; }
     header {
-      position: sticky; top: 0; z-index: 40;
-      background: rgba(11,17,32,0.92);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      padding:12px 14px; border-bottom:1px solid var(--line); background:rgba(9,11,16,.92);
+      position:sticky; top:0; z-index:5; backdrop-filter:blur(10px);
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .orb {
-      width: 34px; height: 34px; border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #fbbf24, #d97706 55%, #0f766e);
-      box-shadow: 0 0 18px rgba(245,158,11,0.35);
-      flex-shrink: 0;
+    .brand { display:flex; align-items:center; gap:9px; font-weight:700; font-size:16px; }
+    .dot { width:8px; height:8px; border-radius:50%; background:var(--ok); box-shadow:0 0 8px var(--ok); }
+    .hdr-actions { display:flex; align-items:center; gap:6px; }
+    button.icon {
+      background:var(--panel2); color:var(--text); border:1px solid var(--line);
+      border-radius:10px; padding:7px 10px; font-size:13px; cursor:pointer;
     }
-    .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: 0.2px; }
-    .brand span { display: block; font-size: 11px; color: var(--muted); }
-    .status-pill {
-      font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--surface);
-      color: var(--muted); cursor: pointer;
+    button.icon.active { border-color:var(--gold); color:var(--gold); }
+    button.icon.danger { color:#fca5a5; border-color:rgba(239,68,68,.35); }
+    #loginView {
+      flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+      gap:16px; padding:24px; text-align:center;
     }
-    .status-pill.online { color: var(--teal-bright); border-color: rgba(20,184,166,0.4); }
-    main { max-width: 720px; margin: 0 auto; padding: 14px; }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-    .hats {
-      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px;
-      scrollbar-width: none;
+    #loginView h1 { font-size:26px; font-weight:800; }
+    #loginView p { color:var(--muted); max-width:340px; line-height:1.6; font-size:14px; }
+    #btnGoogle {
+      background:var(--gold); color:#090b10; border:0; border-radius:12px;
+      padding:13px 26px; font-weight:800; font-size:15px; cursor:pointer;
     }
-    .hats::-webkit-scrollbar { display: none; }
-    .hat-btn {
-      flex-shrink: 0; border: 1px solid var(--border); background: var(--surface);
-      color: var(--muted); border-radius: 999px; padding: 7px 12px; font-size: 12px;
-      font-weight: 700; cursor: pointer;
-    }
-    .hat-btn.active { background: var(--amber-soft); color: var(--amber); border-color: rgba(245,158,11,0.5); }
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 14px; margin-bottom: 12px;
-    }
-    .card h2 { font-size: 14px; font-weight: 800; margin-bottom: 8px; color: var(--amber); }
-    .card p.sub { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
-    .chat-box {
-      display: flex; flex-direction: column; gap: 10px;
-      max-height: 44vh; overflow-y: auto; padding: 4px 2px 10px;
+    #chatView { flex:1; display:none; flex-direction:column; min-height:0; }
+    #messages {
+      flex:1; overflow-y:auto; padding:16px 14px; display:flex; flex-direction:column; gap:12px;
     }
     .msg {
-      padding: 11px 13px; border-radius: 14px; font-size: 14px; max-width: 92%;
-      white-space: pre-wrap; word-wrap: break-word;
+      max-width:86%; padding:11px 14px; border-radius:16px; line-height:1.65;
+      font-size:14.5px; white-space:pre-wrap; word-break:break-word;
     }
-    .msg.kai { background: var(--surface2); border: 1px solid var(--border); align-self: flex-start; }
-    .msg.user { background: var(--teal); color: #fff; align-self: flex-end; }
-    .msg-actions { display: flex; gap: 8px; margin-top: 8px; }
-    .mini-btn {
-      font-size: 11px; padding: 4px 9px; border-radius: 8px; border: 1px solid var(--border);
-      background: rgba(255,255,255,0.05); color: var(--text); cursor: pointer;
+    .msg.user { align-self:flex-start; background:#1e2636; border:1px solid rgba(201,162,39,.25); }
+    .msg.kai { align-self:flex-end; background:var(--panel); border:1px solid var(--line); }
+    .msg.sys { align-self:center; font-size:12px; color:var(--muted); background:transparent; padding:4px; }
+    .chips {
+      display:flex; gap:7px; overflow-x:auto; padding:8px 14px 4px;
+      scrollbar-width:none; border-top:1px solid var(--line); background:var(--bg);
     }
-    .composer { display: flex; gap: 8px; align-items: flex-end; margin-top: 10px; }
-    textarea, input, select {
-      width: 100%; background: var(--bg); color: var(--text);
-      border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
-      font-family: inherit; font-size: 14px;
+    .chips::-webkit-scrollbar { display:none; }
+    .chip {
+      flex:0 0 auto; background:var(--panel); color:var(--text); border:1px solid var(--line);
+      border-radius:999px; padding:7px 12px; font-size:12.5px; cursor:pointer;
     }
-    .btn {
-      background: var(--amber); color: #0b1120; border: none; border-radius: 12px;
-      padding: 10px 14px; font-weight: 800; font-size: 13px; cursor: pointer;
+    .chip:active { border-color:var(--gold); color:var(--gold); }
+    footer {
+      display:flex; gap:8px; padding:10px 14px 14px; background:var(--bg); align-items:flex-end;
     }
-    .btn.secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
-    .btn.teal { background: var(--teal); color: #fff; }
-    .btn.danger { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
-    .icon-btn {
-      width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--surface2); color: var(--text); font-size: 18px; flex-shrink: 0; cursor: pointer;
+    textarea {
+      flex:1; background:var(--panel); color:var(--text); border:1px solid var(--line);
+      border-radius:14px; padding:11px 13px; font-size:15px; resize:none; max-height:120px;
+      min-height:46px; font-family:inherit; outline:none;
     }
-    .icon-btn.listening { border-color: var(--danger); background: rgba(239,68,68,0.2); }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .wf-card {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
-      padding: 11px; display: flex; flex-direction: column; gap: 6px;
+    textarea:focus { border-color:rgba(201,162,39,.6); }
+    #btnSend {
+      background:var(--gold); color:#090b10; border:0; border-radius:14px;
+      padding:0 18px; height:46px; font-weight:800; font-size:14px; cursor:pointer;
     }
-    .wf-card strong { font-size: 13px; }
-    .wf-card small { font-size: 11px; color: var(--muted); }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .between { justify-content: space-between; }
-    pre.code {
-      background: #060a14; border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px; font-size: 11.5px; color: #cbd5e1; overflow-x: auto;
-      direction: ltr; text-align: left; white-space: pre-wrap; margin-top: 8px;
-    }
-    .list-item {
-      border-top: 1px solid var(--border); padding: 10px 0;
-      display: flex; flex-direction: column; gap: 6px;
-    }
-    .list-item:first-child { border-top: none; padding-top: 2px; }
-    nav.bottom {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
-      background: rgba(11,17,32,0.96); backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(5, 1fr);
-      padding: 6px 4px calc(8px + env(safe-area-inset-bottom));
-    }
-    nav.bottom button {
-      background: none; border: none; color: var(--muted); font-size: 10.5px;
-      font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 2px;
-      padding: 6px 2px; cursor: pointer;
-    }
-    nav.bottom button.active { color: var(--amber); }
-    nav.bottom button .ico { font-size: 17px; }
-    .toast {
-      position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
-      background: #0f766e; color: #fff; padding: 8px 14px; border-radius: 999px;
-      font-size: 12px; font-weight: 700; z-index: 100; display: none;
-    }
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 90;
-      display: none; align-items: center; justify-content: center; padding: 18px;
-    }
-    .modal {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
-      padding: 18px; width: 100%; max-width: 420px;
-    }
-    .badge {
-      display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 8px;
-      border-radius: 999px; background: var(--amber-soft); color: var(--amber);
-    }
+    #btnSend:disabled { opacity:.5; cursor:default; }
+    .hidden { display:none !important; }
   </style>
-<style>
-/* KAI_VIP_THEME_V2 */
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
-
-:root {
-  --vip-bg: #07080d;
-  --vip-bg2: #0d1018;
-  --vip-card: rgba(16, 20, 30, 0.78);
-  --vip-border: rgba(212, 175, 55, 0.22);
-  --vip-border-soft: rgba(255, 255, 255, 0.08);
-  --vip-gold: #d4af37;
-  --vip-gold2: #f5d061;
-  --vip-text: #f5f7fb;
-  --vip-muted: #9aa3b2;
-  --vip-ok: #22c55e;
-  --vip-warn: #f59e0b;
-  --vip-bad: #ef4444;
-  --vip-radius: 16px;
-}
-
-html, body {
-  font-family: 'Cairo', system-ui, -apple-system, sans-serif !important;
-  background:
-    radial-gradient(900px 500px at 85% -10%, rgba(212,175,55,0.14), transparent 60%),
-    radial-gradient(700px 450px at 10% 10%, rgba(56,189,248,0.08), transparent 60%),
-    var(--vip-bg) !important;
-  color: var(--vip-text) !important;
-}
-
-/* Smooth glass cards */
-.card, .panel, .box, .modal-card, [class*="card"] {
-  background: var(--vip-card) !important;
-  border: 1px solid var(--vip-border-soft) !important;
-  border-radius: var(--vip-radius) !important;
-  backdrop-filter: blur(14px) !important;
-  -webkit-backdrop-filter: blur(14px) !important;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35) !important;
-}
-
-/* Compact VIP navigation tabs */
-[data-tab] {
-  transition: all 0.2s ease !important;
-  border-radius: 12px !important;
-  font-weight: 700 !important;
-}
-[data-tab]:hover {
-  border-color: var(--vip-border) !important;
-  background: rgba(212, 175, 55, 0.10) !important;
-  transform: translateY(-1px);
-}
-[data-tab].active {
-  background: linear-gradient(135deg, rgba(212,175,55,0.24), rgba(245,208,97,0.12)) !important;
-  border: 1px solid rgba(212,175,55,0.55) !important;
-  color: var(--vip-gold2) !important;
-  box-shadow: 0 6px 20px rgba(212,175,55,0.18) !important;
-}
-
-/* Primary buttons */
-button, .btn {
-  font-family: 'Cairo', sans-serif !important;
-  border-radius: 12px !important;
-  transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease !important;
-}
-button:active, .btn:active {
-  transform: scale(0.98) !important;
-}
-button.primary, .btn.primary {
-  background: linear-gradient(135deg, var(--vip-gold), var(--vip-gold2)) !important;
-  color: #0b0d12 !important;
-  font-weight: 800 !important;
-  border: none !important;
-  box-shadow: 0 8px 22px rgba(212,175,55,0.25) !important;
-}
-
-/* Inputs */
-input, textarea, select {
-  font-family: 'Cairo', sans-serif !important;
-  background: rgba(8, 10, 16, 0.85) !important;
-  border: 1px solid rgba(255,255,255,0.12) !important;
-  color: var(--vip-text) !important;
-  border-radius: 12px !important;
-}
-input:focus, textarea:focus, select:focus {
-  outline: none !important;
-  border-color: var(--vip-gold) !important;
-  box-shadow: 0 0 0 3px rgba(212,175,55,0.16) !important;
-}
-
-/* VIP Floating Voice & Quick-Hub Bar */
-#kai-vip-dock {
-  position: fixed;
-  left: 14px;
-  bottom: 14px;
-  z-index: 9999;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border-radius: 999px;
-  background: rgba(11, 14, 22, 0.90);
-  border: 1px solid var(--vip-border);
-  backdrop-filter: blur(14px);
-  box-shadow: 0 12px 30px rgba(0,0,0,0.45);
-}
-#kai-vip-dock button {
-  padding: 6px 10px !important;
-  font-size: 12px !important;
-  font-weight: 700 !important;
-  border: 1px solid rgba(255,255,255,0.12) !important;
-  background: rgba(255,255,255,0.05) !important;
-  color: var(--vip-text) !important;
-  cursor: pointer;
-}
-#kai-vip-dock button.on {
-  border-color: rgba(212,175,55,0.6) !important;
-  color: var(--vip-gold2) !important;
-  background: rgba(212,175,55,0.14) !important;
-}
-</style>
-<style>
-/* KAI_OBSIDIAN_LOUNGE_PRO_V3 */
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
-
-:root {
-  --ol-bg: #090b10;
-  --ol-card: linear-gradient(155deg, rgba(25, 31, 48, 0.88), rgba(11, 14, 22, 0.94));
-  --ol-accent: #c9a227;
-  --ol-accent-soft: rgba(201, 162, 39, 0.14);
-  --ol-accent-border: rgba(201, 162, 39, 0.44);
-  --ol-ok: #22c55e;
-  --ol-warn: #f59e0b;
-  --ol-text: #f3f5f9;
-  --ol-muted: #8f9ab0;
-}
-
-html, body {
-  font-family: 'Cairo', system-ui, -apple-system, sans-serif !important;
-  background: var(--ol-bg) !important;
-  color: var(--ol-text) !important;
-}
-
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  background-image:
-    radial-gradient(650px 340px at 90% 8%, rgba(201,162,39,0.13), transparent 65%),
-    radial-gradient(520px 320px at 12% 85%, rgba(56,189,248,0.09), transparent 65%),
-    radial-gradient(420px 260px at 50% 42%, rgba(168,85,247,0.06), transparent 70%);
-}
-
-body > * { position: relative; z-index: 1; }
-
-.card, .panel, .box, .modal-card, [class*="card"] {
-  background: var(--ol-card) !important;
-  border: 1px solid rgba(255, 255, 255, 0.09) !important;
-  border-radius: 16px !important;
-  box-shadow: 0 14px 36px -14px rgba(0,0,0,0.72), inset 0 1px 0 rgba(255,255,255,0.07) !important;
-  backdrop-filter: blur(12px) !important;
-}
-
-[data-tab] {
-  border-radius: 12px !important;
-  font-weight: 700 !important;
-  transition: all 0.16s ease !important;
-}
-[data-tab].active {
-  background: var(--ol-accent-soft) !important;
-  border: 1px solid var(--ol-accent-border) !important;
-  color: var(--ol-accent) !important;
-}
-
-button, .btn {
-  font-family: 'Cairo', sans-serif !important;
-  border-radius: 12px !important;
-}
-button.primary, .btn.primary {
-  background: var(--ol-accent) !important;
-  color: #090b10 !important;
-  font-weight: 800 !important;
-  border: none !important;
-}
-
-.ol-top-loader {
-  position: fixed;
-  top: 0; left: 0; right: 0;
-  height: 3px;
-  z-index: 10000;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-  background: linear-gradient(90deg, transparent, #c9a227, #38bdf8, #a855f7, transparent);
-  background-size: 200% 100%;
-  animation: olShimmer 1.1s linear infinite;
-}
-.ol-top-loader.active { opacity: 1; }
-@keyframes olShimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
-
-#kai-live-bar {
-  position: fixed;
-  left: 12px;
-  right: 12px;
-  bottom: 12px;
-  z-index: 9998;
-  max-width: 680px;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px;
-  border-radius: 16px;
-  background: rgba(11, 14, 22, 0.92);
-  border: 1px solid rgba(201, 162, 39, 0.34);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(14px);
-}
-#kai-live-talk {
-  flex: 1;
-  height: 40px;
-  border: 1px solid rgba(255,255,255,0.12);
-  background: linear-gradient(90deg, rgba(201,162,39,0.22), rgba(168,85,247,0.16), rgba(56,189,248,0.16));
-  color: #f3f5f9;
-  font-weight: 800;
-  font-size: 13px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  cursor: pointer;
-}
-#kai-live-stop, #kai-live-mute {
-  height: 40px;
-  width: 40px;
-  border: 1px solid rgba(255,255,255,0.12);
-  background: rgba(255,255,255,0.06);
-  color: #f3f5f9;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.ol-eq { display: inline-flex; align-items: center; gap: 3px; height: 16px; }
-.ol-eq span { width: 3px; height: 6px; border-radius: 999px; background: #c9a227; }
-.ol-eq-on .ol-eq span { animation: olEq 0.72s ease-in-out infinite; }
-.ol-eq-on .ol-eq span:nth-child(2) { animation-delay: 0.12s; }
-.ol-eq-on .ol-eq span:nth-child(3) { animation-delay: 0.24s; }
-.ol-eq-on .ol-eq span:nth-child(4) { animation-delay: 0.36s; }
-@keyframes olEq {
-  0%, 100% { height: 5px; opacity: 0.6; }
-  50% { height: 16px; opacity: 1; }
-}
-body { padding-bottom: 72px !important; }
-</style>
 </head>
 <body>
   <header>
-    <div class="brand">
-      <div class="orb"></div>
-      <div>
-        <h1>Kai 9000</h1>
-        <span id="hat-label">المدير التنفيذي • وضع الجاهزية</span>
-      </div>
+    <div class="brand"><span class="dot"></span><span>كاي</span></div>
+    <div class="hdr-actions">
+      <button id="btnStopVoice" class="icon danger hidden" title="إيقاف الصوت">■ وقف</button>
+      <button id="btnVoiceToggle" class="icon" title="الصوت مطفي افتراضياً">🔇 صامت</button>
+      <button id="btnLogout" class="icon hidden">خروج</button>
     </div>
-    <button id="auth-pill" class="status-pill" onclick="openAuthModal()">تسجيل الدخول</button>
   </header>
 
-  <div id="toast" class="toast"></div>
+  <section id="loginView">
+    <h1>كاي</h1>
+    <p>مساعدك الشخصي البسيط — شات مباشر مع ذاكرتك ومشاريعك، بدون تعقيد ولا أزرار زايدة.</p>
+    <button id="btnGoogle">الدخول بحساب Google</button>
+    <div id="loginErr" style="color:#fca5a5;font-size:13px;"></div>
+  </section>
 
-  <main>
-    <!-- TAB 1: CHAT & VOICE -->
-    <section id="tab-chat" class="tab-panel active">
-      <div class="hats" id="hat-bar">
-        <button class="hat-btn active" data-hat="ceo">المدير التنفيذي</button>
-        <button class="hat-btn" data-hat="youtube">خبير يوتيوب</button>
-        <button class="hat-btn" data-hat="sales">المسوّق والبيع</button>
-        <button class="hat-btn" data-hat="cfo">المحلل المالي</button>
-        <button class="hat-btn" data-hat="builder">المطوّر والأدوات</button>
-      </div>
-
-      <div class="card">
-        <div class="chat-box" id="chat-box"></div>
-        <div class="composer">
-          <button id="mic-btn" class="icon-btn" title="تحدّث بالصوت" onclick="toggleVoice()">🎙️</button>
-          <textarea id="chat-input" rows="2" placeholder="احكي أو اكتب لكاي... مثلاً: خطة لبيع BarMX اليوم أو فحص قنوات اليوتيوب"></textarea>
-          <button class="btn" onclick="sendChat()">إرسال</button>
-        </div>
-        <div class="row between" style="margin-top:8px;">
-          <label style="font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px;">
-            <input type="checkbox" id="auto-speak" style="width:auto;" checked /> ردّ صوتي تلقائي
-          </label>
-          <button class="mini-btn" onclick="runBrief()">ملخّص الحالة الآن</button>
-        </div>
-      </div>
-
-      <div class="card" id="decisions-card">
-        <div class="row between">
-          <h2>صندوق القرارات (بانتظار موافقتك)</h2>
-          <button class="mini-btn" onclick="refreshBrain()">تحديث</button>
-        </div>
-        <div id="decisions-list"><p class="sub">سجّل دخولك لجلب القرارات الحية من Supabase.</p></div>
-      </div>
-    </section>
-
-    <!-- TAB 2: YOUTUBE & AUTOMATION -->
-    <section id="tab-yt" class="tab-panel">
-      <div class="card">
-        <h2>تحكّم مباشر بقنوات اليوتيوب (6 مسارات)</h2>
-        <p class="sub">كل تشغيل بيطلب تأكيدك قبل الإرسال إلى GitHub Actions.</p>
-        <div class="grid-2" id="wf-grid"></div>
-      </div>
-      <div class="card">
-        <div class="row between">
-          <h2>المراقبة الحية (Cloudflare + GitHub + التنبيهات)</h2>
-          <button class="mini-btn" onclick="loadLiveOps()">فحص حي</button>
-        </div>
-        <div id="live-ops-cf"><p class="sub">اضغط «فحص حي» لجلب حالة النشر على barmx.pages.dev.</p></div>
-        <div id="live-ops-alerts" style="margin-top:8px;"></div>
-        <div id="live-ops-runs" style="margin-top:8px;"></div>
-      </div>
-      <div class="card">
-        <div class="row between">
-          <h2>مركز الربط (محفوظ بأمان في Supabase)</h2>
-          <button class="mini-btn" onclick="loadIntegrations()">تحديث الحالة</button>
-        </div>
-        <p class="sub" id="int-status">اضغط «تحديث الحالة» لفحص الربط الحالي.</p>
-        <div style="display:grid;gap:8px;margin-top:8px;">
-          <input id="int-cf-acc" placeholder="Cloudflare Account ID" value="09a4324bba731015c6b0a634a8af754c" />
-          <input id="int-cf-proj" placeholder="Pages Project" value="barmx" />
-          <input id="int-cf-tok" type="password" placeholder="Cloudflare API Token (يُحفظ في Supabase فقط)" />
-          <input id="int-gh-tok" type="password" placeholder="GitHub Token (اختياري)" />
-          <button class="mini-btn" onclick="saveIntegrations()">حفظ وربط في Supabase</button>
-        </div>
-      </div>
-      <div class="card">
-        <h2>معيار الجودة الموحّد (Checklist)</h2>
-        <div class="list-item"><small>✅ الفيديو: <strong>CRF 17 / preset medium / 192k / loudnorm</strong></small></div>
-        <div class="list-item"><small>✅ أثر: صوت <strong>ar-EG-ShakirNeural</strong> + موسيقى <strong>athar_signature</strong> (FluidSynth + 8 مودات)</small></div>
-        <div class="list-item"><small>✅ العناوين: أقل من 40 حرف للموبايل + هوك مصغّرة ≤ 4 كلمات</small></div>
-        <div class="list-item"><small>✅ منع التكرار: dedup JSONs + 6 سلاسل أسبوعية متغيرة</small></div>
-      </div>
-    </section>
-
-    <!-- TAB 3: SALES, BARMX & EMAIL -->
-    <section id="tab-sales" class="tab-panel">
-      <div class="card">
-        <h2>حاسبة الصفقة و ROI (Zero-Capital)</h2>
-        <div class="grid-2">
-          <div><label class="sub">سعر العرض ($)</label><input id="roi-price" type="number" value="49" oninput="calcRoi()" /></div>
-          <div><label class="sub">عدد العملاء</label><input id="roi-qty" type="number" value="10" oninput="calcRoi()" /></div>
-          <div><label class="sub">ساعات الشغل</label><input id="roi-hrs" type="number" value="4" oninput="calcRoi()" /></div>
-          <div><label class="sub">تكلفة إعلانات ($)</label><input id="roi-cost" type="number" value="0" oninput="calcRoi()" /></div>
-        </div>
-        <div id="roi-out" style="margin-top:10px;font-size:13px;color:var(--teal-bright);font-weight:700;"></div>
-      </div>
-
-      <div class="card">
-        <h2>مولّد رسالة بيع / إيميل / إغلاق صفقة</h2>
-        <select id="pitch-type" onchange="genPitch()" style="margin-bottom:8px;">
-          <option value="barmx_en">عرض BarMX لمطعم/كافيه (EN)</option>
-          <option value="barmx_close">إغلاق صفقة بعد اهتمام عميل (EN)</option>
-          <option value="getly_ar">عرض منتج رقمي على Getly (AR)</option>
-        </select>
-        <input id="pitch-client" placeholder="اسم المطعم أو العميل (اختياري)" oninput="genPitch()" />
-        <pre class="code" id="pitch-out"></pre>
-        <div class="row" style="margin-top:8px;">
-          <button class="btn teal" onclick="copyText('pitch-out')">نسخ الرسالة</button>
-          <button class="btn secondary" onclick="speakText(document.getElementById('pitch-out').textContent)">اسمعها</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 4: MEMORY & RULES -->
-    <section id="tab-mem" class="tab-panel">
-      <div class="card">
-        <h2>علّم كاي قاعدة جديدة (تتحفظ للأبد)</h2>
-        <textarea id="rule-text" rows="2" placeholder="مثلاً: دايماً ركّز على الحلول المجانية قبل المدفوعة..."></textarea>
-        <button class="btn" style="margin-top:8px;width:100%;" onclick="addRule()">حفظ القاعدة في عقل كاي</button>
-      </div>
-      <div class="card">
-        <div class="row between">
-          <h2>القواعد والمعرفة المحفوظة</h2>
-          <button class="mini-btn" onclick="refreshBrain()">تحديث</button>
-        </div>
-        <div id="rules-list"><p class="sub">سجّل دخولك لعرض قواعد كاي الحية.</p></div>
-      </div>
-    </section>
-
-    <!-- TAB 5: LAB (BLENDER / FFMPEG / PROJECT A-Z / TERMUX) -->
-    <section id="tab-lab" class="tab-panel">
-      <div class="card">
-        <h2>بناء مشروع من الألف للياء + أدوات مجانية</h2>
-        <select id="lab-tool" onchange="genLab()" style="margin-bottom:8px;">
-          <option value="blender">Blender Python (.py) — مشهد استوديو 3D</option>
-          <option value="ffmpeg_hq">FFmpeg — ترقية جودة فيديو + Loudnorm + Fade</option>
-          <option value="project_az">قالب خطة مشروع 7 أيام (Zero-Capital)</option>
-          <option value="termux_snap">أمر فحص Termux آمن (بدون أسرار)</option>
-        </select>
-        <input id="lab-arg" placeholder="اسم المشروع أو الملف (اختياري)" oninput="genLab()" />
-        <pre class="code" id="lab-out"></pre>
-        <div class="row" style="margin-top:8px;">
-          <button class="btn" onclick="copyText('lab-out')">نسخ الكود</button>
-        </div>
-      </div>
-      <div class="card">
-        <h2>السجل الحي للنظام</h2>
-        <div id="ledger-list"><p class="sub">اضغط تحديث بعد تسجيل الدخول لجلب السجل.</p></div>
-      </div>
-    </section>
-
-    <!-- TAB 6: OPS & SITE AUDIT (Kai 9000 — verified reality only) -->
-    <section id="tab-ops" class="tab-panel">
-      <div class="card">
-        <div class="row between">
-          <h2>كاي على تيليغرام</h2>
-          <span id="tg-verdict" class="badge">—</span>
-        </div>
-        <p class="sub">فحص حي لربط البوت: الرابط المسجّل عند تيليغرام، آخر خطأ، وحالة العقل. «إصلاح الربط» بيوجّه تيليغرام على دالة كاي نفسها.</p>
-        <div id="tg-rows" style="margin-top:8px;"><p class="sub">سجّل الدخول ثم اضغط «فحص الربط».</p></div>
-        <div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap;">
-          <button class="btn sm" onclick="loadTelegram()">فحص الربط</button>
-          <button class="btn sm secondary" onclick="repairTelegram()">إصلاح الربط</button>
-          <button class="btn sm secondary" onclick="testTelegram()">رسالة اختبار</button>
-        </div>
-        <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px;">
-          <p class="sub" style="margin-bottom:6px;">الشاتات المعتمدة (تتعدّل من هون — بدون لمس أي سر):</p>
-          <div id="tg-chat-chips" class="row" style="gap:6px;flex-wrap:wrap;"><span class="sub">—</span></div>
-          <div class="row" style="margin-top:8px;gap:8px;">
-            <input id="tg-chat-id" placeholder="رقم الشات" inputmode="numeric" style="flex:1;" />
-            <button class="btn sm" onclick="addTelegramChat()">أضف</button>
-          </div>
-          <p class="sub" style="margin-top:6px;">ابعت <code>/id</code> للبوت على تيليغرام لتعرف رقم شاتك، وانسخه هون.</p>
-        </div>
-        <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px;">
-          <div class="row between">
-            <p class="sub" style="margin:0;">آخر محادثة كاي على تيليغرام (الذاكرة اللي بيبني عليها ردوده):</p>
-            <button class="mini-btn" onclick="forgetTelegram()">امسح الذاكرة</button>
-          </div>
-          <div id="tg-history" style="margin-top:6px;"><p class="sub">—</p></div>
-        </div>
-      </div>
-      <div class="card">
-        <h2>تدقيق حي — الموقع والبايبلاينات</h2>
-        <p class="sub">لا ادّعاء بدون قياس: كل رقم هون مقيس فعلياً عبر HTTP ومن سجلات GitHub Actions.</p>
-        <div class="row" style="margin-top:8px;">
-          <button class="btn" onclick="loadOpsAudit()">تحديث التدقيق</button>
-          <span id="ops-verdict" class="badge">—</span>
-        </div>
-        <p class="sub" id="ops-stamp" style="margin-top:8px;">—</p>
-        <div id="ops-blockers" style="margin-top:8px;"></div>
-      </div>
-      <div class="card">
-        <h2>عقد الموقع — barmx.com</h2>
-        <div id="ops-routes"><p class="sub">جاري التحميل…</p></div>
-      </div>
-      <div class="card">
-        <h2>آخر تشغيل للبايبلاينات</h2>
-        <div id="ops-pipelines"><p class="sub">جاري التحميل…</p></div>
-      </div>
-    </section>
-
-    <!-- TAB 7: PROJECTS HUB -->
-    <section id="tab-projects" class="tab-panel">
-      <div class="card">
-        <h2>مركز المشاريع</h2>
-        <p class="sub">كل مشروع مسجّل مع مستودعه ورابطه ونموذج ربحيته وحالته. الإضافة والتعديل يتطلبان تسجيل دخول الأدمن.</p>
-        <div class="row" style="margin-top:8px;">
-          <button class="btn" onclick="loadProjects()">تحديث</button>
-          <span id="projects-count" class="badge">—</span>
-        </div>
-      </div>
-      <div class="card">
-        <h2>المشاريع المسجّلة</h2>
-        <div id="projects-list"><p class="sub">سجّل الدخول ثم اضغط تحديث.</p></div>
-      </div>
-      <div class="card">
-        <h2>إضافة مشروع</h2>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <input id="pj-name" placeholder="اسم المشروع" />
-          <input id="pj-repo" placeholder="owner/repo (اختياري)" />
-          <input id="pj-url" placeholder="https://..." />
-          <input id="pj-money" placeholder="نموذج الربح" />
-          <input id="pj-milestone" placeholder="المرحلة الجاية" />
-          <input id="pj-workflows" placeholder="workflows مفصولة بفاصلة" />
-        </div>
-        <div class="row" style="margin-top:8px;">
-          <button class="btn" onclick="createProject()">حفظ المشروع</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 8: RESEARCH & OPPORTUNITIES -->
-    <section id="tab-research" class="tab-panel">
-      <div class="card">
-        <h2>البحث والفرص</h2>
-        <p class="sub">بحث حي بالويب (قراءة فقط) + طابور الفرص والطلبات. ولا شي بينرسل قبل اعتمادك.</p>
-        <div class="row" style="margin-top:8px;">
-          <input id="rs-query" placeholder="مثال: Cloudflare Pages _redirects 404" style="flex:1;" />
-          <button class="btn" onclick="runWebSearch()">بحث</button>
-        </div>
-        <div id="rs-results" style="margin-top:10px;"><p class="sub">اكتب كلمة واضغط بحث.</p></div>
-      </div>
-      <div class="card">
-        <h2>طابور الفرص والطلبات</h2>
-        <div class="row" style="gap:8px;align-items:center;">
-          <button class="btn sm" onclick="loadApplications()">تحديث</button>
-          <span id="rs-count" class="badge">—</span>
-        </div>
-        <div id="rs-apps" style="margin-top:8px;"><p class="sub">سجّل الدخول ثم اضغط تحديث.</p></div>
-      </div>
-    </section>
-  </main>
-
-  <nav class="bottom">
-    <button class="active" data-tab="tab-chat"><span class="ico">🧠</span>كاي</button>
-    <button data-tab="tab-yt"><span class="ico">🎬</span>يوتيوب</button>
-    <button data-tab="tab-sales"><span class="ico">💰</span>البيع</button>
-    <button data-tab="tab-mem"><span class="ico">📚</span>الذاكرة</button>
-    <button data-tab="tab-lab"><span class="ico">🛠️</span>المختبر</button>
-    <button data-tab="tab-projects"><span class="ico">🗂️</span>المشاريع</button>
-    <button data-tab="tab-research"><span class="ico">🔎</span>الفرص</button>
-    <button data-tab="tab-ops"><span class="ico">🛡️</span>العمليات</button>
-  </nav>
-
-  <!-- AUTH MODAL (JWT ONLY — NO GITHUB PAT / NO SECRETS IN LOCALSTORAGE) -->
-  <div id="auth-modal" class="modal-bg">
-    <div class="modal">
-      <h2 style="color:var(--amber);margin-bottom:8px;">ربط كاي بعقلك السحابي</h2>
-      <p class="sub" style="color:var(--muted);font-size:12px;margin-bottom:10px;">
-        الرابط الرسمي: <code>gwhwevsjfrqewvoeaquz.supabase.co</code><br/>
-        سجّل دخول بحساب Google المعتمد للتحكم المباشر بـ <code>command-center</code>.
-      </p>
-      <div class="row" style="flex-direction:column;gap:8px;align-items:stretch;">
-      <form onsubmit="passwordSignIn(event)" style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px">
-        <input id="login-user" name="username" autocomplete="username" placeholder="الاسم" required autocapitalize="none" style="padding:10px;font-size:16px" />
-        <input id="login-pass" name="password" type="password" autocomplete="current-password" placeholder="الباسورد" required style="padding:10px;font-size:16px" />
-        <button class="btn" type="submit">دخول</button>
-      </form>
-        <button class="btn" onclick="googleSignIn()">دخول آمن عبر Google OAuth</button>
-        <button class="btn secondary" onclick="closeAuthModal()">المتابعة بوضع الأدوات المحلية</button>
-      </div>
+  <section id="chatView">
+    <div id="messages">
+      <div class="msg kai">هلا عبود 👋 أنا كاي. احكيلي شو بدك مباشرة — شغل، فكرة، بحث، أو أي سؤال عادي.</div>
     </div>
-  </div>
+    <div class="chips">
+      <button class="chip" data-q="اعطيني موجز اليوم باختصار">📋 موجز اليوم</button>
+      <button class="chip" data-q="اعمل فحص سريع لقنوات اليوتيوب الـ3">📺 رادار يوتيوب</button>
+      <button class="chip" data-q="شو المهام النشطة حالياً؟">🎯 مهامي</button>
+      <button class="chip" data-q="شو التذكيرات المحفوظة؟">⏰ تذكيراتي</button>
+      <button class="chip" data-q="افحص مواقع barmx.com و barmx.pages.dev">🌐 فحص المواقع</button>
+    </div>
+    <footer>
+      <textarea id="input" rows="1" placeholder="اكتب رسالتك لكاي..."></textarea>
+      <button id="btnSend">إرسال</button>
+    </footer>
+  </section>
 
   <script>
-    const SUPABASE_URL = "https://gwhwevsjfrqewvoeaquz.supabase.co";
-    const CC_URL = SUPABASE_URL + "/functions/v1/command-center";
-    let sessionToken = sessionStorage.getItem("kai_jwt") || "";
-    let currentHat = "ceo";
-    let brainState = null;
+    const SB_URL = "https://gwhwevsjfrqewvoeaquz.supabase.co";
+    const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd3aHdldnNqZnJxZXd2b2VhcXV6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMTU1NjMsImV4cCI6MjExMjY5MTU2M30.z4OD5mPZ_EN0Zn9jVMFXaWODeFMIJRrw28MhSsIkeiU";
+    const sb = window.supabase.createClient(SB_URL, SB_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    });
 
-    const HATS = {
-      ceo: { label: "المدير التنفيذي", intro: "أنا كاي، مديرك الشخصي. بعطيك أولوية وحدة واضحة بتجيب أثر ودخل بأقل وقت." },
-      youtube: { label: "خبير يوتيوب", intro: "وضع استوديو اليوتيوب شغّال: بنراقب المسارات الستة، جودة CRF 17، وموسيقى أثر السينمائية." },
-      sales: { label: "المسوّق وإغلاق الصفقات", intro: "وضع المبيع شغّال: جاهز أصيغ لك عرض بيع، رد على اعتراض عميل، أو إغلاق صفقة لـ BarMX أو Getly." },
-      cfo: { label: "المحلل المالي", intro: "وضع Zero-Capital: قبل أي فكرة بنقيس الوقت، التكلفة (0$)، وأسرع طريق لأول دولار." },
-      builder: { label: "المطوّر والأدوات", intro: "وضع الهندسة: بجهزلك أوامر Termux مختبرة، سكريبتات Blender، وقوالب FFmpeg." },
-    };
-
-    const WORKFLOWS = [
-      { id: "athar-daily-story.yml", title: "أثر — قصة يومية طويلة", desc: "سرد وثائقي علمي + موسيقى athar_signature" },
-      { id: "athar-shorts.yml", title: "أثر — شورتس (3× يومياً)", desc: "مواضيع غموض واكتشاف مع فيد ناعم" },
-      { id: "barmx-jigger-reels.yml", title: "BarMX — ريلز ضيافة (2×)", desc: "مشاهد Pixabay متطابقة مع السكربت" },
-      { id: "latte-art-shorts.yml", title: "BarMX — لاتي آرت (2×)", desc: "بلا وجوه + بيانو Nocturne واقعي" },
-      { id: "viral-gaming-shorts.yml", title: "Gaming — شورتس يومي", desc: "محتوى غيمينغ سريع ومحسّن للموبايل" },
-      { id: "gaming-longform.yml", title: "Gaming — فيديو طويل", desc: "كل يومين بسلسلة أسبوعية متجددة" },
-    ];
-
-    function toast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg; t.style.display = "block";
-      setTimeout(() => t.style.display = "none", 2600);
+    // Voice is STRICTLY OFF by default — never auto-speaks unless user explicitly enables it.
+    let voiceOn = false;
+    const btnVoice = document.getElementById("btnVoiceToggle");
+    const btnStop = document.getElementById("btnStopVoice");
+    function stopSpeaking() {
+      try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch {}
+      btnStop.classList.add("hidden");
     }
-
-    function openAuthModal() { document.getElementById("auth-modal").style.display = "flex"; }
-    function closeAuthModal() { document.getElementById("auth-modal").style.display = "none"; }
-
-    async function passwordSignIn(ev) {
-      ev.preventDefault();
-      const user = document.getElementById("login-user").value.trim().toLowerCase();
-      const pass = document.getElementById("login-pass");
-      try {
-        const r = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", apikey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd3aHdldnNqZnJxZXd2b2VhcXV6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMTU1NjMsImV4cCI6MjExMjY5MTU2M30.z4OD5mPZ_EN0Zn9jVMFXaWODeFMIJRrw28MhSsIkeiU" },
-          body: JSON.stringify({ email: user === "abed" ? "abedrefaiy5@gmail.com" : user, password: pass.value }),
-        });
-        const d = await r.json().catch(() => ({}));
-        if (!r.ok || !d.access_token) throw new Error(d.error_description || d.msg || "HTTP " + r.status);
-        sessionToken = d.access_token;
-        sessionStorage.setItem("kai_jwt", sessionToken);
-        pass.value = "";
-        async function loadLiveOps() {
-      const cfEl = document.getElementById("live-ops-cf");
-      const alEl = document.getElementById("live-ops-alerts");
-      const rnEl = document.getElementById("live-ops-runs");
-      cfEl.innerHTML = '<p class="sub">جاري الفحص...</p>';
-      try {
-        const [cf, runs, alerts] = await Promise.all([
-          callCC({ action: "cf_status" }).catch(e => ({ error: e.message })),
-          callCC({ action: "gh_runs" }).catch(e => ({ error: e.message })),
-          callCC({ action: "gh_alerts" }).catch(e => ({ error: e.message })),
-        ]);
-        if (cf.deployments && cf.deployments.length) {
-          const d = cf.deployments[0];
-          cfEl.innerHTML = `<div class="list-item"><strong>☁️ Cloudflare (${cf.project}): ${d.status}</strong><small style="color:var(--muted)">commit ${d.commit} — ${d.message || ""}</small></div>`;
-        } else {
-          cfEl.innerHTML = `<p class="sub">Cloudflare: ${cf.error || "أضف CF_API_TOKEN في Supabase Secrets"}</p>`;
-        }
-        if (alerts.alerts && alerts.alerts.length) {
-          alEl.innerHTML = `<strong style="font-size:12px;color:#fca5a5;">🚨 تنبيهات kai-alert (${alerts.alerts.length}):</strong>` +
-            alerts.alerts.slice(0, 5).map(a => `<div class="list-item"><a href="${a.url}" target="_blank" style="color:var(--amber);font-size:12px;text-decoration:none;">#${a.number} ${a.title}</a></div>`).join("");
-        } else {
-          alEl.innerHTML = alerts.error ? "" : '<p class="sub" style="color:var(--teal-bright);">✅ لا توجد تنبيهات أخطاء مفتوحة</p>';
-        }
-        if (runs.runs && runs.runs.length) {
-          rnEl.innerHTML = `<strong style="font-size:12px;color:var(--amber);">⚙️ آخر تشغيلات GitHub Actions:</strong>` +
-            runs.runs.slice(0, 8).map(r => `<div class="list-item"><a href="${r.url}" target="_blank" style="color:var(--text);font-size:12px;text-decoration:none;">${r.conclusion === "success" ? "✅" : r.conclusion === "failure" ? "❌" : "⏳"} ${r.name}</a></div>`).join("");
-        } else {
-          rnEl.innerHTML = runs.error ? `<p class="sub">GitHub: ${runs.error}</p>` : "";
-        }
-        toast("تم الفحص الحي ✅");
-      } catch (e) {
-        cfEl.innerHTML = `<p class="sub">خطأ: ${e.message}</p>`;
-      }
-    }
-
-    captureOAuthHash();
-        closeAuthModal();
-        toast("تم تسجيل الدخول");
-      } catch (e) {
-        toast("فشل الدخول: " + e.message);
-      }
-    }
-
-    function googleSignIn() {
-      const redirect = encodeURIComponent(window.location.origin + window.location.pathname);
-      window.location.href = `${SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${redirect}`;
-    }
-
-    function captureOAuthHash() {
-      if (window.location.hash.includes("access_token=")) {
-        const params = new URLSearchParams(window.location.hash.slice(1));
-        const tok = params.get("access_token");
-        if (tok) {
-          sessionToken = tok;
-          sessionStorage.setItem("kai_jwt", tok);
-          history.replaceState(null, "", window.location.pathname);
-          toast("تم تسجيل الدخول بنجاح");
-        }
-      }
-      const pill = document.getElementById("auth-pill");
-      if (sessionToken) { pill.textContent = "متصل ✅"; pill.classList.add("online"); }
-    }
-
-    async function callCC(payload) {
-      if (!sessionToken) { openAuthModal(); throw new Error("يرجى تسجيل الدخول أولاً"); }
-      const res = await fetch(CC_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer " + sessionToken,
-        },
-        body: JSON.stringify(payload),
-      });
-      if (res.status === 401) { sessionToken = ""; sessionStorage.removeItem("kai_jwt"); openAuthModal(); }
-      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `HTTP ${res.status}`);
-      return await res.json();
-    }
-
-    function addMsg(role, text) {
-      const box = document.getElementById("chat-box");
-      const el = document.createElement("div");
-      el.className = "msg " + role;
-      el.textContent = text;
-      if (role === "kai") {
-        const act = document.createElement("div");
-        act.className = "msg-actions";
-        const spk = document.createElement("button");
-        spk.className = "mini-btn"; spk.textContent = "🔊 اسمع";
-        spk.onclick = () => speakText(text);
-        const cp = document.createElement("button");
-        cp.className = "mini-btn"; cp.textContent = "📋 نسخ";
-        cp.onclick = () => { navigator.clipboard.writeText(text); toast("تم النسخ"); };
-        act.append(spk, cp);
-        el.appendChild(act);
-      }
-      box.appendChild(el);
-      box.scrollTop = box.scrollHeight;
-      if (role === "kai" && document.getElementById("auto-speak").checked) speakText(text);
-    }
-
-    function speakText(text) {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const clean = (text || "").replace(/[*_`#]/g, "").slice(0, 600);
+    btnStop.addEventListener("click", stopSpeaking);
+    btnVoice.addEventListener("click", () => {
+      voiceOn = !voiceOn;
+      btnVoice.classList.toggle("active", voiceOn);
+      btnVoice.textContent = voiceOn ? "🔊 صوت" : "🔇 صامت";
+      if (!voiceOn) stopSpeaking();
+    });
+    function speak(text) {
+      if (!voiceOn || !("speechSynthesis" in window)) return;
+      stopSpeaking();
+      const clean = String(text || "").replace(/[#*`_|>]/g, " ").trim().slice(0, 260);
+      if (!clean) return;
       const u = new SpeechSynthesisUtterance(clean);
-      const voices = window.speechSynthesis.getVoices();
-      const ar = voices.find(v => /ar-(LB|EG|SA)/i.test(v.lang)) || voices.find(v => v.lang.startsWith("ar"));
-      if (ar) u.voice = ar;
-      u.lang = ar ? ar.lang : "ar-SA";
-      u.rate = 0.96; u.pitch = 1.0;
+      u.lang = "ar";
+      u.rate = 0.98;
+      u.onstart = () => btnStop.classList.remove("hidden");
+      u.onend = () => btnStop.classList.add("hidden");
+      u.onerror = () => btnStop.classList.add("hidden");
       window.speechSynthesis.speak(u);
     }
 
-    let recog = null;
-    function toggleVoice() {
-      const btn = document.getElementById("mic-btn");
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { toast("المتصفح لا يدعم الإدخال الصوتي"); return; }
-      if (recog) { recog.stop(); recog = null; btn.classList.remove("listening"); return; }
-      recog = new SR();
-      recog.lang = "ar-LB";
-      recog.interimResults = false;
-      btn.classList.add("listening");
-      recog.onresult = (e) => {
-        const t = e.results[0][0].transcript;
-        document.getElementById("chat-input").value = t;
-        btn.classList.remove("listening");
-        recog = null;
-        sendChat();
-      };
-      recog.onerror = () => { btn.classList.remove("listening"); recog = null; };
-      recog.onend = () => { btn.classList.remove("listening"); recog = null; };
-      recog.start();
+    const loginView = document.getElementById("loginView");
+    const chatView = document.getElementById("chatView");
+    const btnLogout = document.getElementById("btnLogout");
+    const msgs = document.getElementById("messages");
+    const input = document.getElementById("input");
+    const btnSend = document.getElementById("btnSend");
+    let currentSession = null;
+
+    function addMsg(text, who) {
+      const el = document.createElement("div");
+      el.className = "msg " + who;
+      el.textContent = text;
+      msgs.appendChild(el);
+      msgs.scrollTop = msgs.scrollHeight;
+      return el;
     }
 
-    const chatHistory = [];
-    const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-
-    async function sendChat() {
-      const inp = document.getElementById("chat-input");
-      const text = inp.value.trim();
-      if (!text) return;
-      inp.value = "";
-      addMsg("user", text);
-
-      if (sessionToken) {
-        try {
-          const d = await callCC({ command: `[MODE:${currentHat}] ${text}`, history: chatHistory });
-          chatHistory.push({ role: "user", text }, { role: "kai", text: d.reply });
-          addMsg("kai", d.reply);
-        } catch (e) {
-          addMsg("kai", "ما قدرت رد: " + e.message);
-        }
-        return;
-      }
-      addMsg("kai", `[${HATS[currentHat].label}] استلمت طلبك: "${text}".\nلتفعيل الرد الحي من السيرفر اضغط "تسجيل الدخول" فوق. حالياً تقدر تستخدم تابات اليوتيوب، البيع، والمختبر فوراً!`);
+    function showSession(session) {
+      currentSession = session;
+      const logged = Boolean(session && session.user);
+      loginView.style.display = logged ? "none" : "flex";
+      chatView.style.display = logged ? "flex" : "none";
+      btnLogout.classList.toggle("hidden", !logged);
     }
 
-    async function runBrief() {
-      if (!sessionToken) { openAuthModal(); return; }
-      try {
-        const data = await callCC({ action: "get_brain_state" });
-        brainState = data;
-        const dq = (data.decisions || []).filter((d) => d.status === "pending").length;
-        const rl = (data.rules || []).length;
-        addMsg("kai", `تقرير سريع: عندك ${dq} قرار بانتظار موافقتك و${rl} قاعدة محفوظة في عقلي. شيك على صندوق القرارات بالأسفل.`);
-        const u = await callCC({ action: "list_users" });
-        addMsg("kai", `الحسابات المسجّلة: ${u.count} (مع حساباتك، ومش كلها زباين دافعين).`);
-        renderBrain(data);
-      } catch (e) {
-        toast("تعذّر جلب الحالة: " + e.message);
-      }
-    }
-
-    async function refreshBrain() {
-      try {
-        const data = await callCC({ action: "get_brain_state" });
-        brainState = data;
-        renderBrain(data);
-        toast("تم التحديث");
-      } catch (e) {
-        toast("خطأ بالتحديث: " + e.message);
-      }
-    }
-
-    function renderBrain(data) {
-      const decEl = document.getElementById("decisions-list");
-      const decisions = (data.decisions || []).filter((d) => d.status === "pending");
-      decEl.innerHTML = decisions.length ? "" : '<p class="sub">ما في قرارات معلّقة حالياً ✅</p>';
-      decisions.slice(0, 10).forEach(d => {
-        const item = document.createElement("div");
-        item.className = "list-item";
-        item.innerHTML = `<strong>${esc(d.title || "قرار")}</strong><small style="color:var(--muted)">${esc(d.rationale || d.description || "")}</small>`;
-        const row = document.createElement("div"); row.className = "row";
-        const ok = document.createElement("button"); ok.className = "btn teal"; ok.textContent = "موافق ✅";
-        ok.onclick = () => resolveDec(d.id, "approved");
-        const no = document.createElement("button"); no.className = "btn danger"; no.textContent = "رفض";
-        no.onclick = () => resolveDec(d.id, "rejected");
-        row.append(ok, no); item.appendChild(row); decEl.appendChild(item);
+    document.getElementById("btnGoogle").addEventListener("click", async () => {
+      const { error } = await sb.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: window.location.origin + "/kai" }
       });
-
-      const rulesEl = document.getElementById("rules-list");
-      const rules = data.rules || [];
-      rulesEl.innerHTML = rules.length ? "" : '<p class="sub">لا توجد قواعد محفوظة بعد.</p>';
-      rules.forEach(r => {
-        const item = document.createElement("div");
-        item.className = "list-item";
-        item.innerHTML = `<strong>${esc(r.rule || "")}</strong><small style="color:var(--muted)">${r.enabled === false ? "معطّلة" : "مفعّلة ✅"}</small>`;
-        rulesEl.appendChild(item);
-      });
-
-      const ledEl = document.getElementById("ledger-list");
-      const ledger = data.ledger || data.production_ledger || [];
-      ledEl.innerHTML = ledger.length ? "" : '<p class="sub">السجل فارغ حالياً.</p>';
-      ledger.slice(0, 8).forEach(x => {
-        const item = document.createElement("div");
-        item.className = "list-item";
-        item.innerHTML = `<span class="badge">${x.channel || x.status || "run"}</span> <small>${x.title || x.summary || JSON.stringify(x).slice(0, 90)}</small>`;
-        ledEl.appendChild(item);
-      });
-    }
-
-    async function resolveDec(id, decision) {
-      let note = "";
-      if (decision === "rejected") {
-        note = (prompt("ليش رفضت؟") || "").trim();
-        if (!note) return;
-      }
-      try {
-        await callCC({ action: "resolve_decision", id, resolution: decision, note });
-        toast(decision === "approved" ? "تم الاعتماد ✅" : "تم الرفض");
-        refreshBrain();
-      } catch (e) { toast("خطأ: " + e.message); }
-    }
-
-    async function addRule() {
-      const txt = document.getElementById("rule-text").value.trim();
-      if (!txt) return;
-      try {
-        await callCC({ action: "save_rule", rule: txt, enabled: true });
-        document.getElementById("rule-text").value = "";
-        toast("انحفظت القاعدة ✅");
-        refreshBrain();
-      } catch (e) { toast("خطأ: " + e.message); }
-    }
-
-    async function dispatchWf(wfId, title) {
-      if (!confirm(`متأكد بدك تشغّل "${title}" الآن؟`)) return;
-      try {
-        await callCC({ action: "dispatch_workflow", workflow: wfId });
-        toast(`انبعت أمر تشغيل ${title} ✅`);
-      } catch (e) { toast("خطأ بالتشغيل: " + e.message); }
-    }
-
-    function renderWorkflows() {
-      const grid = document.getElementById("wf-grid");
-      grid.innerHTML = "";
-      WORKFLOWS.forEach(w => {
-        const c = document.createElement("div"); c.className = "wf-card";
-        c.innerHTML = `<strong>${w.title}</strong><small>${w.desc}</small>`;
-        const b = document.createElement("button"); b.className = "btn"; b.style.marginTop = "4px";
-        b.textContent = "تشغيل الآن";
-        b.onclick = () => dispatchWf(w.id, w.title);
-        c.appendChild(b); grid.appendChild(c);
-      });
-    }
-
-    function calcRoi() {
-      const p = Number(document.getElementById("roi-price").value || 0);
-      const q = Number(document.getElementById("roi-qty").value || 0);
-      const h = Math.max(0.5, Number(document.getElementById("roi-hrs").value || 1));
-      const c = Number(document.getElementById("roi-cost").value || 0);
-      const net = p * q - c;
-      const perHr = net / h;
-      document.getElementById("roi-out").textContent = `الصافي: $${net.toFixed(2)} • العائد بالساعة: $${perHr.toFixed(2)}/س`;
-    }
-
-    function genPitch() {
-      const t = document.getElementById("pitch-type").value;
-      const name = (document.getElementById("pitch-client").value || "your team").trim();
-      const map = {
-        barmx_en: `Hi ${name},\n\nWe built BarMX to help restaurants, cafes & bars track inventory, cut pour/prep waste, and cost every dish in minutes — no messy spreadsheets.\n\nYou can test our free Food Cost Calculator & 10 international menus here: https://barmx.com/menus\n\nWould a quick 5-minute walkthrough this week be useful?\nBest,\nAbed — BarMX`,
-        barmx_close: `Hi ${name},\n\nGlad you liked what BarMX offers. We can get your team live today with your menu items and cost sheets imported cleanly.\n\nShould we start with your top 20 dishes/drinks first so you see immediate savings this week?\nBest,\nAbed`,
-        getly_ar: `مرحباً ${name}،\nجهّزتلك حزمة عملية جاهزة للتطبيق مباشرة على مطعمك/مقهى لتنظيم التكاليف والجرد بأقل مجهود.\nبتقدر تطّلع عليها من متجر Zero Capital وإذا بتحب بساعدك تخصصها لاحتياجك خلال 10 دقائق.`,
-      };
-      document.getElementById("pitch-out").textContent = map[t];
-    }
-
-    function genLab() {
-      const t = document.getElementById("lab-tool").value;
-      const a = (document.getElementById("lab-arg").value || "my_project").trim();
-      const map = {
-        blender: `# Run: blender --background --python ${a}.py\nimport bpy\nbpy.ops.wm.read_factory_settings(use_empty=True)\nbpy.ops.mesh.primitive_cylinder_add(radius=1, depth=2, location=(0,0,1))\nobj = bpy.context.active_object\nobj.name = "${a}_hero"\nmat = bpy.data.materials.new("AmberStudio")\nmat.use_nodes = True\nbsdf = mat.node_tree.nodes["Principled BSDF"]\nbsdf.inputs["Base Color"].default_value = (0.96, 0.62, 0.04, 1)\nbsdf.inputs["Metallic"].default_value = 0.7\nobj.data.materials.append(mat)\nbpy.ops.object.light_add(type="AREA", location=(4,-4,5))\nbpy.ops.object.camera_add(location=(5,-5,3.2), rotation=(1.15,0,0.78))\nbpy.context.scene.camera = bpy.context.active_object\nbpy.context.scene.render.filepath = "//${a}.png"\nbpy.ops.render.render(write_still=True)`,
-        ffmpeg_hq: `ffmpeg -y -i input.mp4 -vf "fade=t=in:st=0:d=0.25" -c:v libx264 -preset medium -crf 17 -pix_fmt yuv420p -af "loudnorm=I=-16:TP=-1.5:LRA=11" -c:a aac -b:a 192k ${a}_hq.mp4`,
-        project_az: `# مشروع: ${a} (Zero-Capital • 7 أيام)\n- اليوم 1: تحديد العميل + أول عرض مجاني جذاب\n- اليوم 2: بناء النسخة الأولى (MVP) على Cloudflare Pages ($0)\n- اليوم 3: ربط WhatsApp / Lead capture / صفحة دفع\n- اليوم 4: 3 فيديوهات/منشورات تسويقية بخطاف <40 حرف\n- اليوم 5: التواصل المباشر مع 15 عميل مستهدف\n- اليوم 6: معالجة الاعتراضات وإغلاق أول بيعة\n- اليوم 7: مراجعة الأرقام وتكرار القناة الأنجح فقط`,
-        termux_snap: `cd ~/jigger && git status -sb && git log --oneline -n 6 && ls -1 scripts/*.py .github/workflows/*.yml`,
-      };
-      document.getElementById("lab-out").textContent = map[t];
-    }
-
-    function copyText(id) {
-      const txt = document.getElementById(id).textContent;
-      navigator.clipboard.writeText(txt).then(() => toast("تم النسخ ✅"));
-    }
-
-    // Wire tabs & hats
-    document.querySelectorAll("nav.bottom button").forEach(b => {
-      b.onclick = () => {
-        document.querySelectorAll("nav.bottom button").forEach(x => x.classList.remove("active"));
-        document.querySelectorAll(".tab-panel").forEach(x => x.classList.remove("active"));
-        b.classList.add("active");
-        document.getElementById(b.dataset.tab).classList.add("active");
-        if (b.dataset.tab === "tab-ops") { loadOpsAudit(); if (sessionToken) loadTelegram(); }
-      };
-    });
-    document.querySelectorAll(".hat-btn").forEach(b => {
-      b.onclick = () => {
-        document.querySelectorAll(".hat-btn").forEach(x => x.classList.remove("active"));
-        b.classList.add("active");
-        currentHat = b.dataset.hat;
-        document.getElementById("hat-label").textContent = HATS[currentHat].label + " • وضع الجاهزية";
-        addMsg("kai", HATS[currentHat].intro);
-      };
+      if (error) document.getElementById("loginErr").textContent = error.message;
     });
 
+    btnLogout.addEventListener("click", async () => {
+      stopSpeaking();
+      await sb.auth.signOut();
+      showSession(null);
+    });
 
-    // ---- Kai on Telegram: live link health ----
-    async function loadTelegram() {
-      const rows = document.getElementById("tg-rows");
-      const v = document.getElementById("tg-verdict");
-      if (!sessionToken) { rows.innerHTML = '<p class="sub">سجّل الدخول أولاً (زر فوق) لجلب حالة الربط.</p>'; return; }
-      rows.innerHTML = '<p class="sub">جاري الفحص…</p>';
+    async function sendMessage(rawText) {
+      const text = String(rawText || input.value || "").trim();
+      if (!text || !currentSession) return;
+      input.value = "";
+      input.style.height = "46px";
+      addMsg(text, "user");
+      const wait = addMsg("عم يفكّر...", "sys");
+      btnSend.disabled = true;
       try {
-        const d = await callCC({ action: "telegram_status" });
-        const ok = Boolean(d.ok);
-        v.textContent = ok ? "شغّال" : "خلل";
-        v.style.background = ok ? "var(--teal-bright)" : "#7f1d1d";
-        v.style.color = "#fff";
-        const chats = (d.authorized_chats || []).join("، ") || "—";
-        rows.innerHTML = [
-          opsRow("البوت", "متصل", d.bot_username || "غير معروف", Boolean(d.bot_username)),
-          opsRow("الـwebhook", "دالة كاي", d.webhook_url || "فارغ", Boolean(d.webhook_ok)),
-          opsRow("رسائل معلّقة", "0", String(d.pending_update_count ?? "—"), Number(d.pending_update_count || 0) === 0),
-          opsRow("عقل Groq", "مفتاح محفوظ", d.groq_key_saved ? "محفوظ · " + d.groq_model : "ناقص", Boolean(d.groq_key_saved)),
-          opsRow("شات معتمد", "رقم واحد على الأقل", chats + " (" + (d.authorized_chat_count || 0) + ")", Number(d.authorized_chat_count || 0) > 0),
-        ].join("");
-        if (d.webhook_problem) rows.innerHTML += `<p class="sub" style="color:#f87171;margin-top:8px;">⚠️ ${escHtml(d.webhook_problem)}</p>`;
-        if (d.last_error_message) rows.innerHTML += `<p class="sub" style="color:#f87171;margin-top:4px;">آخر خطأ من تيليغرام: ${escHtml(d.last_error_message)}${d.last_error_date ? " — " + new Date(d.last_error_date).toLocaleString("ar-LB") : ""}</p>`;
-        if (d.bot_error) rows.innerHTML += `<p class="sub" style="color:#f87171;margin-top:4px;">${escHtml(d.bot_error)}</p>`;
-        loadTelegramChats();
-        loadTelegramHistory();
+        const res = await fetch(`${SB_URL}/functions/v1/command-center`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SB_KEY,
+            "Authorization": `Bearer ${currentSession.access_token}`
+          },
+          body: JSON.stringify({ action: "chat", message: text })
+        });
+        const d = await res.json().catch(() => ({}));
+        wait.remove();
+        const reply = d.reply || d.answer || d.message || d.error || "ما رجع رد — جرّب كمان مرة.";
+        addMsg(reply, "kai");
+        speak(reply);
       } catch (e) {
-        v.textContent = "غير متاح";
-        rows.innerHTML = `<p class="sub" style="color:#f87171;">ما قدرت أفحص (${escHtml(e.message)}).</p>`;
+        wait.remove();
+        addMsg("صار خطأ بالاتصال: " + (e.message || e), "sys");
+      } finally {
+        btnSend.disabled = false;
+        input.focus();
       }
     }
 
+    btnSend.addEventListener("click", () => sendMessage());
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+    });
+    input.addEventListener("input", () => {
+      input.style.height = "46px";
+      input.style.height = Math.min(input.scrollHeight, 120) + "px";
+    });
+    document.querySelectorAll(".chip").forEach((c) => {
+      c.addEventListener("click", () => sendMessage(c.dataset.q));
+    });
 
-    function renderTelegramChats(envChats, panelChats) {
-      const box = document.getElementById("tg-chat-chips");
-      const env = envChats || [];
-      const panel = panelChats || [];
-      const chip = (id, removable) => `<span class="badge" style="display:inline-flex;gap:6px;align-items:center;">${escHtml(id)}${removable ? ` <a href="#" onclick="removeTelegramChat('${escHtml(id)}');return false;" style="color:#fca5a5;text-decoration:none;">✕</a>` : ""}</span>`;
-      const html = [
-        ...env.map((c) => chip(c, false)),
-        ...panel.map((c) => chip(c, true)),
-      ].join(" ");
-      box.innerHTML = html || '<span class="sub">ما في شات معتمد — البوت بيرد على الكل حالياً.</span>';
-    }
-
-    async function loadTelegramChats() {
-      try {
-        const d = await callCC({ action: "telegram_chats" });
-        renderTelegramChats(d.env_chats, d.panel_chats);
-      } catch (e) {
-        document.getElementById("tg-chat-chips").innerHTML = `<span class="sub">${escHtml(e.message)}</span>`;
-      }
-    }
-
-    async function addTelegramChat() {
-      const input = document.getElementById("tg-chat-id");
-      const id = (input.value || "").trim();
-      if (!id) { toast("اكتب رقم الشات أولاً"); return; }
-      try {
-        const d = await callCC({ action: "telegram_add_chat", chat_id: id });
-        input.value = "";
-        toast("الشات صار معتمد ✅");
-        renderTelegramChats(d.env_chats, d.panel_chats);
-        await loadTelegram();
-      } catch (e) { toast("فشل: " + e.message); }
-    }
-
-    async function removeTelegramChat(id) {
-      try {
-        const d = await callCC({ action: "telegram_remove_chat", chat_id: id });
-        renderTelegramChats(d.env_chats, d.panel_chats);
-        toast("انشال من القائمة");
-      } catch (e) { toast("فشل: " + e.message); }
-    }
-
-
-    async function loadTelegramHistory() {
-      const box = document.getElementById("tg-history");
-      try {
-        const d = await callCC({ action: "telegram_history" });
-        const turns = d.turns || [];
-        box.innerHTML = turns.length
-          ? turns.slice(-6).map(t => `<p class="sub" style="margin:3px 0;"><b style="color:${t.role === "user" ? "var(--amber)" : "var(--teal-bright)"};">${t.role === "user" ? "عبود" : "كاي"}:</b> ${escHtml(String(t.content || "").slice(0, 220))}</p>`).join("")
-          : '<p class="sub">ما في محادثة محفوظة بعد.</p>';
-      } catch (e) {
-        box.innerHTML = `<p class="sub">${escHtml(e.message)}</p>`;
-      }
-    }
-
-    async function forgetTelegram() {
-      try {
-        await callCC({ action: "telegram_forget" });
-        toast("انمسحت ذاكرة المحادثة");
-        loadTelegramHistory();
-      } catch (e) { toast("فشل: " + e.message); }
-    }
-
-    async function repairTelegram() {
-      try {
-        toast("عم ثبّت الربط…");
-        const d = await callCC({ action: "telegram_repair" });
-        toast(d.webhook_ok ? "تم — الربط صار على دالة كاي ✅" : "ما زبط، شوف التفاصيل");
-        await loadTelegram();
-      } catch (e) { toast("فشل: " + e.message); }
-    }
-
-    async function testTelegram() {
-      try {
-        const d = await callCC({ action: "telegram_test" });
-        toast("انبعتت رسالة اختبار على تيليغرام (رقم " + d.message_id + ")");
-      } catch (e) { toast("فشل: " + e.message); }
-    }
-
-    // ---- Kai 9000: Ops & Site Audit — render measured reality, never memory ----
-    function opsRow(label, expected, actual, pass) {
-      const color = pass ? "var(--teal-bright)" : "#f87171";
-      return `<div style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px;">
-        <span style="flex:1;min-width:0;overflow-wrap:anywhere;">${label}</span>
-        <span style="color:var(--muted);text-align:left;">${expected}</span>
-        <span style="color:${color};font-weight:700;text-align:left;">${actual}</span>
-        <span style="color:${color};font-weight:700;min-width:38px;text-align:left;">${pass ? "PASS" : "FAIL"}</span>
-      </div>`;
-    }
-
-    async function loadOpsAudit() {
-      const routesEl = document.getElementById("ops-routes");
-      const pipeEl = document.getElementById("ops-pipelines");
-      const vEl = document.getElementById("ops-verdict");
-      const sEl = document.getElementById("ops-stamp");
-      const bEl = document.getElementById("ops-blockers");
-      try {
-        const r = await fetch("ops/last-audit.json?t=" + Date.now(), { cache: "no-store" });
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        const d = await r.json();
-        const pass = d.verdict === "pass";
-        vEl.textContent = pass ? "سليم" : "خلل";
-        vEl.style.background = pass ? "var(--teal-bright)" : "#7f1d1d";
-        vEl.style.color = "#fff";
-        sEl.textContent = "آخر تدقيق: " + new Date(d.generated_at).toLocaleString("ar-LB");
-        bEl.innerHTML = (d.blockers || []).length
-          ? d.blockers.map(x => `<p class="sub" style="color:#f87171;margin:4px 0;">• ${x}</p>`).join("")
-          : `<p class="sub" style="color:var(--teal-bright);margin:4px 0;">ما في عوائق — كل الفحوصات ناجحة.</p>`;
-        routesEl.innerHTML = (d.site && d.site.routes || []).map(x => opsRow(
-          x.path + " — " + x.label,
-          "متوقع " + x.expected_status + (x.expected_host ? " → " + x.expected_host : ""),
-          "فعلي " + x.actual_status + (x.actual_host ? " → " + x.actual_host : ""),
-          x.pass)).join("") || '<p class="sub">ما في بيانات.</p>';
-        pipeEl.innerHTML = (d.automation && d.automation.pipelines || []).map(x => {
-          const sig = (x.signals || []).map(y => y.meaning).join("، ");
-          const when = x.created_at ? new Date(x.created_at).toLocaleString("ar-LB") : "—";
-          return opsRow(x.name, when, x.conclusion + (sig ? " — " + sig : ""), x.pass);
-        }).join("") || '<p class="sub">ما في بيانات.</p>';
-      } catch (e) {
-        vEl.textContent = "غير متاح";
-        sEl.textContent = "ما قدرت أقرأ التقرير (" + e.message + "). شغّل «Kai 9000 — Ops & Site Audit» من GitHub Actions.";
-      }
-    }
-
-
-    // ---- Projects Hub (Kai 9000) ----
-    const PJ_STATUS = { active: "شغّال", paused: "موقوف", archived: "مؤرشف" };
-    function escHtml(t) {
-      return String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    }
-    async function loadProjects() {
-      const list = document.getElementById("projects-list");
-      const cnt = document.getElementById("projects-count");
-      list.innerHTML = '<p class="sub">جاري التحميل…</p>';
-      try {
-        const d = await callCC({ action: "list_projects" });
-        const items = d.projects || [];
-        cnt.textContent = items.length + " مشروع";
-        list.innerHTML = items.map(p => `
-          <div style="padding:8px 0;border-bottom:1px solid var(--border);">
-            <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
-              <strong style="font-size:13px;">${escHtml(p.name)}</strong>
-              <span class="badge">${PJ_STATUS[p.status] || escHtml(p.status)}</span>
-            </div>
-            <div class="sub" style="font-size:11.5px;margin-top:3px;">${p.repo ? escHtml(p.repo) + " · " : ""}${p.url ? escHtml(p.url) : ""}</div>
-            <div class="sub" style="font-size:11.5px;">${escHtml(p.monetization || "")}</div>
-            <div class="sub" style="font-size:11.5px;">التالي: ${escHtml(p.next_milestone || "—")}</div>
-            <div class="row" style="margin-top:6px;gap:6px;">
-              ${p.status !== "paused"
-                ? `<button class="btn sm" onclick="setProjectStatus('${p.id}','paused')">إيقاف</button>`
-                : `<button class="btn sm" onclick="setProjectStatus('${p.id}','active')">تفعيل</button>`}
-              ${p.status !== "archived"
-                ? `<button class="btn sm" onclick="setProjectStatus('${p.id}','archived')">أرشفة</button>`
-                : ""}
-            </div>
-          </div>`).join("") || '<p class="sub">ما في مشاريع بعد.</p>';
-      } catch (e) {
-        list.innerHTML = '<p class="sub" style="color:#f87171;">' + escHtml(e.message) + '</p>';
-        cnt.textContent = "—";
-      }
-    }
-    async function setProjectStatus(id, status) {
-      try { await callCC({ action: "set_project_status", id, status }); toast("تم التحديث"); loadProjects(); }
-      catch (e) { toast("فشل: " + e.message); }
-    }
-    async function createProject() {
-      const v = id => document.getElementById(id).value.trim();
-      const payload = {
-        action: "save_project",
-        name: v("pj-name"), repo: v("pj-repo"), url: v("pj-url"),
-        monetization: v("pj-money"), next_milestone: v("pj-milestone"),
-        connected_workflows: v("pj-workflows") ? v("pj-workflows").split(",").map(x => x.trim()).filter(Boolean) : []
-      };
-      if (!payload.name) return toast("اسم المشروع مطلوب");
-      try {
-        await callCC(payload);
-        ["pj-name", "pj-repo", "pj-url", "pj-money", "pj-milestone", "pj-workflows"]
-          .forEach(i => document.getElementById(i).value = "");
-        toast("تم حفظ المشروع");
-        loadProjects();
-      } catch (e) { toast("فشل: " + e.message); }
-    }
-    document.querySelector('nav.bottom button[data-tab="tab-projects"]')
-      ?.addEventListener("click", loadProjects);
-
-
-    // ---- Research & Opportunities ----
-    const APP_STATUS = { draft: "مسودة", ready: "جاهز", approved: "معتمد", submitted: "مُرسل", rejected: "مرفوض", archived: "مؤرشف" };
-
-    async function runWebSearch() {
-      const q = document.getElementById("rs-query").value.trim();
-      const box = document.getElementById("rs-results");
-      if (!q) return toast("اكتب كلمة بحث");
-      box.innerHTML = `<p class="sub">جاري البحث…</p>`;
-      try {
-        const d = await callCC({ action: "web_search", query: q });
-        const items = d.results || [];
-        box.innerHTML = `<p class="sub">${d.count || 0} نتيجة · ${new Date(d.checked_at).toLocaleString("ar-LB")}</p>` +
-          (items.map(r => `<div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:12px;">
-            <a href="${esc(r.url)}" target="_blank" rel="noopener" style="color:var(--amber);">${esc(r.title)}</a>
-            <div class="sub" style="font-size:10.5px;overflow-wrap:anywhere;">${esc(r.url)}</div></div>`).join("")
-           || `<p class="sub">ما في نتائج — افتح المصدر الرسمي مباشرة.</p>`);
-      } catch (e) { box.innerHTML = `<p class="sub" style="color:#f87171;">${esc(e.message)}</p>`; }
-    }
-
-    async function loadApplications() {
-      const box = document.getElementById("rs-apps"), cnt = document.getElementById("rs-count");
-      box.innerHTML = `<p class="sub">جاري التحميل…</p>`;
-      try {
-        const d = await callCC({ action: "list_applications" });
-        const items = d.items || [];
-        cnt.textContent = items.length + " عنصر";
-        box.innerHTML = items.map(a => `<div style="padding:8px 0;border-bottom:1px solid var(--border);">
-          <div style="display:flex;justify-content:space-between;gap:8px;"><strong style="font-size:12.5px;">${esc(a.title)}</strong><span class="badge">${APP_STATUS[a.status] || esc(a.status)}</span></div>
-          <div class="sub" style="font-size:11px;">${esc(a.kind)}${a.source_url ? " · " + esc(a.source_url) : ""}</div>
-          ${a.deadline ? `<div class="sub" style="font-size:11px;">الموعد: ${esc(a.deadline)}</div>` : ""}
-          <div class="row" style="margin-top:6px;gap:6px;">
-            ${a.status === "draft" ? `<button class="btn sm" onclick="setAppStatus('${a.id}','ready')">جهّزه</button>` : ""}
-            ${a.status === "ready" ? `<button class="btn sm" onclick="setAppStatus('${a.id}','approved')">اعتماد</button>` : ""}
-            ${a.status !== "archived" ? `<button class="btn sm" onclick="setAppStatus('${a.id}','archived')">أرشفة</button>` : ""}
-          </div></div>`).join("") || `<p class="sub">الطابور فاضي.</p>`;
-      } catch (e) { box.innerHTML = `<p class="sub" style="color:#f87171;">${esc(e.message)}</p>`; cnt.textContent = "—"; }
-    }
-
-    async function setAppStatus(id, status) {
-      try { await callCC({ action: "set_application_status", id, status }); toast("تم التحديث"); loadApplications(); }
-      catch (e) { toast("فشل: " + e.message); }
-    }
-
-    captureOAuthHash();
-    renderWorkflows();
-    document.querySelector('nav.bottom button[data-tab="tab-research"]')?.addEventListener("click", () => { loadApplications(); });
-    calcRoi();
-    genPitch();
-    genLab();
-    addMsg("kai", HATS.ceo.intro + "\nاضغط المايك 🎙️ لتحكي معي مباشرة، أو بدّل القبعة من فوق.");
-      if ("serviceWorker" in navigator) navigator.serviceWorker.register("/kai-sw.js").catch(() => {});
-  
-async function loadIntegrations() {
-  const el = document.getElementById("int-status");
-  if (!el) return;
-  el.textContent = "جاري الفحص...";
-  try {
-    const r = await apiCall("get_integrations");
-    const acc = document.getElementById("int-cf-acc");
-    const proj = document.getElementById("int-cf-proj");
-    if (acc && r.cf_account_id) acc.value = r.cf_account_id;
-    if (proj && r.cf_project) proj.value = r.cf_project;
-    el.textContent = `Cloudflare: ${r.cf_token_saved ? "متصل" : "غير مربوط"} | GitHub Token: ${r.gh_token_saved ? "متصل" : "اختياري"}`;
-  } catch (e) {
-    el.textContent = "تعذر الفحص: " + (e.message || e);
-  }
-}
-
-async function saveIntegrations() {
-  const el = document.getElementById("int-status");
-  const payload = {
-    CF_ACCOUNT_ID: (document.getElementById("int-cf-acc")?.value || "").trim(),
-    CF_PAGES_PROJECT: (document.getElementById("int-cf-proj")?.value || "").trim(),
-    CF_API_TOKEN: (document.getElementById("int-cf-tok")?.value || "").trim(),
-    GH_TOKEN: (document.getElementById("int-gh-tok")?.value || "").trim(),
-  };
-  try {
-    const r = await apiCall("save_integration", payload);
-    if (!r.ok) throw new Error(r.error || "فشل الحفظ");
-    document.getElementById("int-cf-tok").value = "";
-    document.getElementById("int-gh-tok").value = "";
-    if (el) el.textContent = "تم الحفظ بأمان في Supabase: " + (r.saved_keys || []).join(", ");
-    loadIntegrations();
-  } catch (e) {
-    if (el) el.textContent = "خطأ أثناء الحفظ: " + (e.message || e);
-  }
-}
-
-</script>
-
-
-
-
-<!-- KAI_OBSIDIAN_LIVE_V3 -->
-<div id="olTopLoader" class="ol-top-loader"></div>
-<div id="kai-live-bar" dir="rtl" aria-label="Kai Live Voice">
-  <button id="kai-live-talk" type="button">
-    <span class="ol-eq"><span></span><span></span><span></span><span></span></span>
-    <span id="kai-live-label">احكي مع كاي لايف (صوت سوري أنثوي)</span>
-  </button>
-  <button id="kai-live-mute" type="button" title="تشغيل/كتم الصوت">🔊</button>
-  <button id="kai-live-stop" type="button" title="إيقاف الصوت فوراً">⏹️</button>
-</div>
-<script>
-(function(){
-  const VKEY = 'kai_vip_voice_enabled';
-  if (localStorage.getItem(VKEY) === null) localStorage.setItem(VKEY, '1');
-
-  const loader = document.getElementById('olTopLoader');
-  window.kaiFlashLoader = function(ms = 900) {
-    if (!loader) return;
-    loader.classList.add('active');
-    clearTimeout(loader._t);
-    loader._t = setTimeout(() => loader.classList.remove('active'), ms);
-  };
-
-  // Show shimmer loader automatically on any command-center call
-  if (typeof window.callCC === 'function' && !window.callCC._wrappedOL) {
-    const _origCC = window.callCC;
-    window.callCC = async function(payload) {
-      window.kaiFlashLoader(2200);
-      try { return await _origCC(payload); }
-      finally { if (loader) loader.classList.remove('active'); }
-    };
-    window.callCC._wrappedOL = true;
-  }
-
-  function cleanSpoken(txt) {
-    return String(txt || '')
-      .replace(/```[\s\S]*?```/g, ' ')
-      .replace(/https?:\/\/\S+/g, ' ')
-      .replace(/[*_`#>~|]/g, ' ')
-      .replace(/[\u{1F300}-\u{1FAFF}]/gu, '')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .split(/(?<=[.!؟،])\s+/)
-      .slice(0, 2)
-      .join(' ')
-      .slice(0, 220);
-  }
-
-  function pickSyrianFemaleVoice() {
-    if (!('speechSynthesis' in window)) return null;
-    const ar = (window.speechSynthesis.getVoices() || []).filter(v => (v.lang || '').toLowerCase().startsWith('ar'));
-    return (
-      ar.find(v => /amany|أماني|سوري/i.test(v.name) || (v.lang || '').toLowerCase() === 'ar-sy') ||
-      ar.find(v => /layla|ليلى/i.test(v.name) || (v.lang || '').toLowerCase() === 'ar-lb') ||
-      ar.find(v => /salma|سلمى|fatima|فاطمة|zariyah|hoda|rana|sana/i.test(v.name)) ||
-      ar.find(v => (v.lang || '').toLowerCase() === 'ar-jo') ||
-      ar[0] ||
-      null
-    );
-  }
-
-  const origSpeak = window.speakText;
-  window.speakText = function(text) {
-    if (localStorage.getItem(VKEY) !== '1') return;
-    if (!('speechSynthesis' in window)) return origSpeak ? origSpeak(text) : undefined;
-    const shortTxt = cleanSpoken(text);
-    if (!shortTxt) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(shortTxt);
-    const v = pickSyrianFemaleVoice();
-    if (v) u.voice = v;
-    u.lang = v ? v.lang : 'ar-SY';
-    u.rate = 0.98;
-    u.pitch = 1.06;
-    window.speechSynthesis.speak(u);
-  };
-
-  const muteBtn = document.getElementById('kai-live-mute');
-  const stopBtn = document.getElementById('kai-live-stop');
-  const talkBtn = document.getElementById('kai-live-talk');
-  const talkLbl = document.getElementById('kai-live-label');
-
-  function syncMute() {
-    const on = localStorage.getItem(VKEY) === '1';
-    muteBtn.textContent = on ? '🔊' : '🔇';
-  }
-  syncMute();
-
-  muteBtn.addEventListener('click', () => {
-    const next = localStorage.getItem(VKEY) === '1' ? '0' : '1';
-    localStorage.setItem(VKEY, next);
-    if (next === '0' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
-    syncMute();
-    if (typeof toast === 'function') toast(next === '1' ? '🔊 الصوت السوري الأنثوي مفعّل' : '🔇 تم كتم الصوت');
-  });
-
-  stopBtn.addEventListener('click', () => {
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    if (typeof toast === 'function') toast('تم إيقاف الصوت');
-  });
-
-  let listening = false, recog = null;
-  talkBtn.addEventListener('click', () => {
-    if (listening && recog) { try { recog.stop(); } catch {} return; }
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) {
-      if (typeof toast === 'function') toast('المتصفح ما بيدعم المايك المباشر — استخدم الكتابة');
-      return;
-    }
-    try {
-      recog = new SR();
-      recog.lang = 'ar-SY';
-      recog.interimResults = false;
-      recog.maxAlternatives = 1;
-      recog.onstart = () => {
-        listening = true;
-        talkBtn.classList.add('ol-eq-on');
-        talkLbl.textContent = 'عم أسمعك عبود… اضغط للإيقاف';
-      };
-      recog.onresult = (ev) => {
-        const txt = ev.results?.[0]?.[0]?.transcript || '';
-        const inp = document.querySelector('#chat-input, #msgInput, textarea, input[type="text"]');
-        if (txt && inp) {
-          inp.value = txt;
-          window.kaiFlashLoader(1500);
-          if (typeof sendChat === 'function') sendChat();
-        }
-      };
-      recog.onend = () => {
-        listening = false;
-        talkBtn.classList.remove('ol-eq-on');
-        talkLbl.textContent = 'احكي مع كاي لايف (صوت سوري أنثوي)';
-      };
-      recog.onerror = () => {
-        listening = false;
-        talkBtn.classList.remove('ol-eq-on');
-        talkLbl.textContent = 'احكي مع كاي لايف (صوت سوري أنثوي)';
-      };
-      recog.start();
-    } catch {}
-  });
-})();
-</script>
-
+    sb.auth.getSession().then(({ data }) => showSession(data.session));
+    sb.auth.onAuthStateChange((_ev, session) => showSession(session));
+  </script>
 </body>
 </html>
