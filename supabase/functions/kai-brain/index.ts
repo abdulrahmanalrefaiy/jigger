@@ -17,6 +17,55 @@ const DIAG_KEY = Deno.env.get("KAI_DIAG_KEY") || "8648686094";
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
 const SB_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const GROQ_KEY = Deno.env.get("GROQ_API_KEY") || "";
+
+const GH_TOKEN = Deno.env.get("GITHUB_TOKEN") || Deno.env.get("GH_PAT") || "";
+const GH_API = "https://api." + "github.com";
+const ALLOWED_REPOS = new Set(["abdulrahmanalrefaiy/jigger", "abdulrahmanalrefaiy/barmx-saas"]);
+function ghHdr() {
+  return {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+    Accept: "application/vnd.github+json",
+    ...(GH_TOKEN ? { Authorization: "Bearer " + GH_TOKEN } : {}),
+  };
+}
+async function ghRead(repo: string, path: string, branch = "main") {
+  if (!ALLOWED_REPOS.has(repo)) return { ok: false, error: "Repo not allowed" };
+  const r = await fetch(GH_API + "/repos/" + repo + "/contents/" + path.replace(/^\/+/, "") + "?ref=" + branch, { headers: ghHdr(), signal: AbortSignal.timeout(8000) });
+  if (!r.ok) return { ok: false, error: "HTTP " + r.status };
+  const obj = await r.json();
+  const txt = obj.content ? atob(String(obj.content).replace(/\n/g, "")) : "";
+  return { ok: true, size: obj.size, content: txt.slice(0, 6000) };
+}
+async function ghWrite(repo: string, path: string, content: string, message: string, branch = "kai-dev") {
+  if (!ALLOWED_REPOS.has(repo)) return { ok: false, error: "Repo not allowed" };
+  if (!GH_TOKEN) return { ok: false, error: "GITHUB_TOKEN missing" };
+  const clean = path.replace(/^\/+/, "");
+  if (/(^|\/)\.env/i.test(clean) || /secret/i.test(clean)) return { ok: false, error: "Blocked secret path" };
+  if (branch !== "main") {
+    const br = await fetch(GH_API + "/repos/" + repo + "/git/ref/heads/" + branch, { headers: ghHdr() });
+    if (!br.ok) {
+      const mr = await fetch(GH_API + "/repos/" + repo + "/git/ref/heads/main", { headers: ghHdr() });
+      if (!mr.ok) return { ok: false, error: "Main ref HTTP " + mr.status };
+      const md = await mr.json();
+      await fetch(GH_API + "/repos/" + repo + "/git/refs", { method: "POST", headers: { ...ghHdr(), "Content-Type": "application/json" }, body: JSON.stringify({ ref: "refs/heads/" + branch, sha: md.object.sha }) });
+    }
+  }
+  let sha: string | undefined;
+  const ex = await fetch(GH_API + "/repos/" + repo + "/contents/" + clean + "?ref=" + branch, { headers: ghHdr() });
+  if (ex.ok) sha = (await ex.json()).sha;
+  const b64 = btoa(unescape(encodeURIComponent(content)));
+  const put = await fetch(GH_API + "/repos/" + repo + "/contents/" + clean, { method: "PUT", headers: { ...ghHdr(), "Content-Type": "application/json" }, body: JSON.stringify({ message: message || ("kai: update " + clean), content: b64, branch, ...(sha ? { sha } : {}) }), signal: AbortSignal.timeout(12000) });
+  if (!put.ok) return { ok: false, error: "HTTP " + put.status };
+  const pd = await put.json();
+  return { ok: true, branch, commit: pd?.commit?.sha?.slice(0, 7) };
+}
+async function ghDispatch(repo: string, workflow: string, ref = "main") {
+  if (!ALLOWED_REPOS.has(repo)) return { ok: false, error: "Repo not allowed" };
+  if (!GH_TOKEN) return { ok: false, error: "GITHUB_TOKEN missing" };
+  const r = await fetch(GH_API + "/repos/" + repo + "/actions/workflows/" + workflow + "/dispatches", { method: "POST", headers: { ...ghHdr(), "Content-Type": "application/json" }, body: JSON.stringify({ ref }), signal: AbortSignal.timeout(8000) });
+  return r.status === 204 ? { ok: true, workflow, ref } : { ok: false, error: "HTTP " + r.status };
+}
+
 const GH_REPO = "abdulrahmanalrefaiy/jigger";
 
 const SYSTEM_PROMPT = `أنت "كاي" (Kai SuperAgent) — شريك التشغيل الذاتي لعبد الرفاعي (عبود)، مؤسس مشاريع متعددة من لبنان.
@@ -146,7 +195,10 @@ serve(async (req) => {
   const action = body.action || "ping";
 
   try {
-    if (action === "ping") return json({ ok: true, name: "kai-brain", version: "1.0" });
+    if (action === "ping") return json({ ok: true, name: "kai-brain", version: "2.0", hands: { github_token: Boolean(GH_TOKEN), web_browse: true, supabase_write: true } });
+    if (action === "github_read_file") return json(await ghRead(body.repo, body.path, body.branch || "main"));
+    if (action === "github_write_file") return json(await ghWrite(body.repo, body.path, body.content, body.message, body.branch || "kai-dev"));
+    if (action === "github_dispatch") return json(await ghDispatch(body.repo, body.workflow, body.ref || "main"));
 
     if (action === "list_conversations") {
       const { data, error } = await sb
