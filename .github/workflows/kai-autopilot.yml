@@ -1,0 +1,106 @@
+name: Kai Background Autopilot
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+jobs:
+  autopilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run background checks & send brief to Telegram
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python - << 'PY'
+          import os, re, json, urllib.request, urllib.parse, urllib.error
+
+          UA = "BarMX-Kai-Autopilot/1.0"
+          BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36"
+
+          # 1) Check sites
+          sites = ["https://barmx.com/", "https://barmx.com/store", "https://barmx.pages.dev/kai"]
+          site_lines = []
+          class NoRedir(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl): return None
+          opener = urllib.request.build_opener(NoRedir)
+          for u in sites:
+              try:
+                  with opener.open(urllib.request.Request(u, headers={"User-Agent": BROWSER_UA}), timeout=12) as r:
+                      site_lines.append(f"✅ {r.status} {u}")
+              except urllib.error.HTTPError as e:
+                  icon = "✅" if e.code in (301, 302, 307, 308) else "⚠️"
+                  site_lines.append(f"{icon} {e.code} {u}")
+              except Exception as e:
+                  site_lines.append(f"❌ {u}")
+
+          # 2) Pending decisions + active memory count
+          sb_url = (os.environ.get("SUPABASE_URL") or "https://gwhwevsjfrqewvoeaquz.supabase.co").rstrip("/")
+          sb_key = (os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or "").strip()
+          pending_n = "?"
+          mem_n = "?"
+          if sb_key:
+              headers = {"apikey": sb_key, "User-Agent": UA}
+              if sb_key.startswith("eyJ"):
+                  headers["Authorization"] = f"Bearer {sb_key}"
+              for table, q, label in [
+                  ("decision_queue", "status=eq.pending&select=id", "p"),
+                  ("kai_memory", "select=id", "m"),
+              ]:
+                  try:
+                      req = urllib.request.Request(f"{sb_url}/rest/v1/{table}?{q}", headers=headers)
+                      rows = json.loads(urllib.request.urlopen(req, timeout=12).read().decode())
+                      if label == "p": pending_n = len(rows)
+                      else: mem_n = len(rows)
+                  except Exception:
+                      pass
+
+          # 3) YouTube RSS check (Athar + BarMX)
+          yt_lines = []
+          for name, cid in [("أثر", "UCvZvZ1DbkS7L9rF2RiFEc4A"), ("BarMX", "UCnRFomCfGaUZC37W98h6ouw")]:
+              try:
+                  xml = urllib.request.urlopen(urllib.request.Request(
+                      f"https://www.youtube.com/feeds/videos.xml?channel_id={cid}",
+                      headers={"User-Agent": BROWSER_UA},
+                  ), timeout=12).read().decode("utf-8", "replace")
+                  entries = re.findall(r"<entry>([\s\S]*?)</entry>", xml)[:4]
+                  titles = [re.search(r"<title>([\s\S]*?)</title>", e).group(1).strip().lower() for e in entries if re.search(r"<title>", e)]
+                  dup = " ⚠️ مكرر!" if len(titles) != len(set(titles)) else ""
+                  latest = ""
+                  if entries:
+                      m = re.search(r"<published>([^<]+)</published>", entries[0])
+                      latest = m.group(1)[:16].replace("T", " ") if m else ""
+                  yt_lines.append(f"• {name}: آخر نشر {latest or '?'}{dup}")
+              except Exception:
+                  yt_lines.append(f"• {name}: RSS مؤقتاً غير متاح")
+
+          brief = (
+              "🤖 تقرير كاي بالخلفية\n\n"
+              + "\n".join(site_lines) + "\n\n"
+              + "\n".join(yt_lines) + "\n\n"
+              + f"📋 قرارات معلّقة: {pending_n} | 🧠 ذاكرة kai_memory: {mem_n}"
+          )
+          print(brief)
+
+          tok = (os.environ.get("TELEGRAM_BOT_TOKEN") or "").strip()
+          chat = (os.environ.get("TELEGRAM_CHAT_ID") or "").split(",")[0].strip()
+          if tok and chat:
+              data = urllib.parse.urlencode({
+                  "chat_id": chat,
+                  "text": brief[:3900],
+                  "disable_web_page_preview": "true",
+              }).encode()
+              urllib.request.urlopen(urllib.request.Request(
+                  f"https://api.telegram.org/bot{tok}/sendMessage", data=data, method="POST"
+              ), timeout=15).read()
+          PY
