@@ -27,6 +27,30 @@ function allowedChats(): string[] {
     .filter(Boolean);
 }
 
+// Chats added from the /kai panel are stored in Supabase (app_integrations).
+// Env allowlist + panel allowlist are merged, so the panel can authorize a new chat without redeploying secrets.
+async function panelChats(): Promise<string[]> {
+  const base = (Deno.env.get("SUPABASE_URL") || "").replace(/\/$/, "");
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+  if (!base || !key) return [];
+  try {
+    const r = await fetch(
+      `${base}/rest/v1/app_integrations?key=eq.TELEGRAM_ALLOWED_CHATS&select=value`,
+      { headers: { apikey: key, Authorization: `Bearer ${key}` } },
+    );
+    if (!r.ok) return [];
+    const rows = await r.json().catch(() => []);
+    const raw = String((Array.isArray(rows) && rows[0]?.value) || "");
+    return raw.split(",").map((v) => v.trim()).filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
+async function authorizedChatIds(): Promise<string[]> {
+  return [...new Set([...allowedChats(), ...(await panelChats())])];
+}
+
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -178,7 +202,7 @@ serve(async (req) => {
   if (msg?.text && (msg?.chat as Record<string, unknown>)?.id) {
     const chat = msg.chat as Record<string, unknown>;
     const chatId = chat.id;
-    const chats = allowedChats();
+    const chats = await authorizedChatIds();
     const authorized = chats.length === 0 || chats.includes(String(chatId));
     const text = String(msg.text).trim();
     const command = text.split(/\s+/)[0].toLowerCase().replace(/@\w+$/, "");
