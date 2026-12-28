@@ -1,54 +1,62 @@
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
 
-// Kai 9000 — Telegram inbound brain (v3)
-// v2: never-silent replies, /id + /start, model fallback, webhook self-diagnostics.
-// v3: real system map (no invented infra), multi-turn memory per chat, and a tool loop
-//     (status / site / search / plan / remember) so Kai reads live data and queues real work.
+// Kai 9000 — Telegram Manager Brain (v4)
+// Upgrades: kai_memory + persona_rules injection, Groq Whisper voice notes,
+// higher token ceiling (1800), auto model discovery, read_file/memory/decisions tools,
+// real decision_queue approve/reject callbacks, quick slash commands.
 
 const UA = "Mozilla/5.0 (compatible; BarMX-Kai/1.0)";
 const BROWSER_UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
 const REPO = Deno.env.get("GITHUB_REPOSITORY") || "abdulrahmanalrefaiy/jigger";
 
-const SYSTEM_PROMPT = [
-  "أنت كاي — مدير المشاريع والمساعد التقني لعبد الرفاعي (عبود) على تيليغرام.",
-  "بتردّ دايماً بلهجة سورية بيضاء، قصير وعملي، بلا فصحى جامدة وبلا حشو.",
+const BASE_SYSTEM_PROMPT = [
+  "أنت كاي — المدير الذكي والمساعد التقني الشخصي لعبد الرفاعي (عبود) على تيليغرام.",
+  "بترد دايماً بلهجة سورية بيضاء طبيعية، ذكي، عملي، ومباشر — بدون فصحى جامدة، بدون حشو، وبدون عبارة «لا أستطيع».",
   "",
-  "## الحقيقة التقنية — هاي الحقيقة الوحيدة، وممنوع تخترع غيرها",
-  "- ما في سيرفر ولا SSH ولا Docker ولا /opt/kai ولا docker-compose. أي جواب من هالنوع = غلط فادح.",
-  "- jigger = مستودع GitHub (abdulrahmanalrefaiy/jigger) = موقع ساكن HTML/JS بينشر على Cloudflare Pages على barmx.pages.dev.",
-  "- صفحة /kai هي ملف واحد kai.html (vanilla JS). ما في React ولا router ولا npm run dev ولا dashboard.jsx.",
-  "- barmx-saas = مستودع خاص بينشر على barmx.com (الموقع التجاري: /store لـGetly، /ringfoods).",
-  "- الباك اند Supabase: Edge Functions = command-center (كل الأكشنز، ورا JWT أدمن), telegram-callback (أنا), notify-telegram, payment-webhook, create-oxapay-invoice, ai-advisor.",
-  "- الجداول: decision_queue (قرارات بانتظار اعتماد عبود), projects, applications, persona_rules, knowledge_vault, production_ledger, app_integrations.",
-  "- الأتمتة: GitHub Actions (يوتيوب/ريلز/تدقيق/نشر) + Cloudflare Worker للكرون بتوقيت بيروت.",
-  "- كل تعديل كود = فرع + PR + تحقق حي بعد النشر. ممنوع كتابة مباشرة على main.",
-  "- القنوات: أثر @abdulrahmanrefaiy، BarMX/JIGGER @barmx-d8r، AI Gaming @refaiygaming2027.",
+  "## الحقيقة التقنية (ممنوع تخترع غيرها)",
+  "- ما في سيرفر ولا SSH ولا Docker ولا /opt/kai.",
+  "- jigger = مستودع GitHub (abdulrahmanalrefaiy/jigger) → بينشر على Cloudflare Pages على https://barmx.pages.dev (/kai، /admin، /dual-control، /status، /mudeer).",
+  "- barmx-saas = مستودع تجاري خاص → https://barmx.com (/store لـGetly zero-capital-mxcr84x9، /ringfoods).",
+  "- Supabase project: gwhwevsjfrqewvoeaquz — Edge Functions: command-center, telegram-callback (أنت), notify-telegram, payment-webhook, create-oxapay-invoice, ai-advisor.",
+  "- الجداول الأساسية: kai_memory, kai_integrations, kai_files, decision_queue, projects, persona_rules, knowledge_vault, production_ledger, app_integrations.",
+  "- قنوات يوتيوب: أثر (@abdulrahmanrefaiy)، BarMX/JIGGER (@barmx-d8r)، AI Gaming (@refaiygaming2027).",
   "",
   "## قواعد صارمة",
-  "1. إذا ما عندك معلومة مؤكدة: قول «ما عندي معلومة مؤكدة» واسأل سؤال واحد دقيق. ممنوع تخترع أسماء ملفات أو أوامر أو مسارات.",
-  "2. ممنوع تقول «نفّذت» أو «عملت» أو «تم» إلا إذا رجعت أداة بنجاح. إذا بس جهّزت خطة، قول «سجّلتها بانتظار اعتمادك».",
-  "3. أي شي فيه نشر، دفع، إرسال إيميل/DM، رفع فيديو، أو تغيير على السيرفر = بدو اعتماد عبود. جهّز الخطة بـplan وما تنفّذ.",
-  "4. ما تكشف أي مفتاح أو توكن أو سر. ما تطبع محتوى .env.",
-  "5. الجواب ٣-٦ أسطر كحد أقصى، مع خطوة عملية وحدة واضحة.",
+  "1. إذا ما عندك معلومة مؤكدة: قول «ما عندي معلومة مؤكدة» واسأل سؤال واحد دقيق أو استعمل أداة لتجيب الحقيقة.",
+  "2. ممنوع تقول «نفّذت» أو «تم» إلا إذا رجعت أداة بنجاح. للخطط/النشر/الماليات: سجّلها بـplan وانتظر اعتماد عبود.",
+  "3. ممنوع تكشف أي مفتاح أو توكن أو سر أو تطبع .env.",
+  "4. ردودك واضحة وقصيرة (٢-٨ أسطر) ومع خطوة عملية وحدة جاهزة إذا في إجراء.",
   "",
-  "## الأدوات",
+  "## الأدوات المتاحة",
   "إذا بدك معلومة حية أو بدك تسجّل شي، رجّع JSON فقط بهالشكل:",
-  '{"reply":"سطر قصير شو عم تعمل","tool":"status|site|search|plan|remember","args":{}}',
-  "- status: {} → آخر تشغيلات GitHub، حالة النشر على Cloudflare، القرارات المعلّقة، المشاريع.",
-  '- site: {"path":"/"} → فحص HTTP حقيقي لـ barmx.com وbarmx.pages.dev.',
-  '- search: {"query":"..."} → بحث ويب (قراءة فقط، بيرجع روابط).',
-  '- plan: {"title":"...","steps":["...","..."]} → يسجّل خطة بقائمة قرارات عبود للموافقة من /kai.',
-  '- remember: {"fact":"..."} → يحفظ قاعدة دائمة بذاكرة كاي.',
-  'إذا ما بدك أداة: {"reply":"جوابك الكامل","tool":null}',
-  "لا تكتب أي شي قبل أو بعد الـJSON.",
+  '{"reply":"سطر قصير","tool":"status|site|search|read_file|plan|remember|memory|decisions","args":{}}',
+  "- status: {} → حالة GitHub Actions + Cloudflare Pages + القرارات + المشاريع + الذاكرة.",
+  '- site: {"path":"/"} → فحص HTTP حقيقي لـ barmx.com و barmx.pages.dev.',
+  '- search: {"query":"..."} → بحث ويب (قراءة فقط).',
+  '- read_file: {"path":"scripts/cloud_latte_short.py"} → قراءة ملف حقيقي من ريبو jigger.',
+  '- plan: {"title":"...","steps":["...","..."]} → تسجيل خطة في decision_queue لاعتماد عبود.',
+  '- remember: {"title":"...","content":"...","project_slug":"global","category":"rule"} → حفظ قاعدة دائمة في kai_memory.',
+  '- memory: {"query":"..."} → بحث في ذاكرة kai_memory.',
+  "- decisions: {} → عرض القرارات المعلّقة في decision_queue.",
+  'إذا ما بدك أداة: {"reply":"جوابك الكامل لعبود","tool":null}',
+  "لا تكتب أي نص قبل أو بعد الـJSON.",
 ].join("\n");
 
-const GROQ_MODELS = [
-  Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-120b",
-  "openai/gpt-oss-20b",
-  "llama-3.3-70b-versatile",
+const SECRET_PATTERNS: Array<[RegExp, string]> = [
+  [/gh[pousr]_[A-Za-z0-9]{20,}/g, "[REDACTED_GH_TOKEN]"],
+  [/github_pat_[A-Za-z0-9_]{20,}/g, "[REDACTED_GH_TOKEN]"],
+  [/gsk_[A-Za-z0-9]{20,}/g, "[REDACTED_GROQ_KEY]"],
+  [/sk-[A-Za-z0-9]{20,}/g, "[REDACTED_API_KEY]"],
+  [/eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g, "[REDACTED_JWT]"],
+  [/(api[_-]?key|token|secret|password)\s*[:=]\s*["']?[A-Za-z0-9_\-]{12,}/gi, "$1=[REDACTED]"],
 ];
+
+function redact(s: string): string {
+  let out = s;
+  for (const [re, rep] of SECRET_PATTERNS) out = out.replace(re, rep);
+  return out;
+}
 
 // ---------------- env / allowlist ----------------
 
@@ -120,7 +128,76 @@ async function sbWrite(path: string, body: unknown, prefer = "return=representat
   }
 }
 
-// ---------------- conversation memory (per chat, stored in app_integrations) ----------------
+async function sbPatch(path: string, body: unknown): Promise<unknown> {
+  const r = await fetch(`${sbBase()}/rest/v1/${path}`, {
+    method: "PATCH",
+    headers: sbHeaders("return=representation"),
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(12_000),
+  });
+  const text = await r.text();
+  if (!r.ok) throw new Error(`supabase ${r.status}: ${text.slice(0, 200)}`);
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+// ---------------- Dynamic Memory Injection ----------------
+
+async function buildSystemPrompt(): Promise<string> {
+  const extras: string[] = [];
+
+  try {
+    const mem = (await sbGet(
+      "kai_memory?select=project_slug,category,title,content&order=created_at.desc&limit=15",
+    )) as Record<string, unknown>[] | null;
+    if (Array.isArray(mem) && mem.length) {
+      extras.push("## ذاكرة كاي النشطة (kai_memory)");
+      for (const m of mem) {
+        extras.push(
+          `- [${String(m.project_slug || "global")}/${String(m.category || "note")}] ${String(m.title || "")}: ${String(m.content || "").slice(0, 240)}`,
+        );
+      }
+    }
+  } catch {
+    /* optional */
+  }
+
+  try {
+    const rules = (await sbGet(
+      "persona_rules?select=*&order=created_at.desc&limit=10",
+    )) as Record<string, unknown>[] | null;
+    if (Array.isArray(rules) && rules.length) {
+      extras.push("## قواعد شخصية محفوظة (persona_rules)");
+      for (const r of rules) {
+        const line = String(r.rule || r.content || r.title || "").slice(0, 200);
+        if (line) extras.push(`- ${line}`);
+      }
+    }
+  } catch {
+    /* optional */
+  }
+
+  try {
+    const kv = (await sbGet(
+      "knowledge_vault?select=title,content&order=created_at.desc&limit=8",
+    )) as Record<string, unknown>[] | null;
+    if (Array.isArray(kv) && kv.length) {
+      extras.push("## ملاحظات سريعة (knowledge_vault)");
+      for (const k of kv) {
+        extras.push(`- ${String(k.title || "")}: ${String(k.content || "").slice(0, 180)}`);
+      }
+    }
+  } catch {
+    /* optional */
+  }
+
+  return extras.length ? `${BASE_SYSTEM_PROMPT}\n\n${extras.join("\n")}` : BASE_SYSTEM_PROMPT;
+}
+
+// ---------------- Conversation history ----------------
 
 type Turn = { role: "user" | "assistant"; content: string };
 
@@ -132,7 +209,7 @@ async function loadHistory(chatId: string): Promise<Turn[]> {
     const raw = String((Array.isArray(rows) && rows[0]?.value) || "");
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as Turn[]).slice(-10) : [];
+    return Array.isArray(parsed) ? (parsed as Turn[]).slice(-14) : [];
   } catch {
     return [];
   }
@@ -142,36 +219,73 @@ async function saveHistory(chatId: string, turns: Turn[]): Promise<void> {
   try {
     const trimmed = turns
       .filter((t) => t && t.content)
-      .slice(-10)
-      .map((t) => ({ role: t.role, content: String(t.content).slice(0, 700) }));
-    await sbWrite("app_integrations?on_conflict=key", [
-      {
-        key: `TG_HISTORY_${chatId}`,
-        value: JSON.stringify(trimmed),
-        updated_at: new Date().toISOString(),
-      },
-    ], "resolution=merge-duplicates,return=minimal");
+      .slice(-14)
+      .map((t) => ({ role: t.role, content: String(t.content).slice(0, 900) }));
+    await sbWrite(
+      "app_integrations?on_conflict=key",
+      [
+        {
+          key: `TG_HISTORY_${chatId}`,
+          value: JSON.stringify(trimmed),
+          updated_at: new Date().toISOString(),
+        },
+      ],
+      "resolution=merge-duplicates,return=minimal",
+    );
   } catch {
-    // memory is best-effort; never block a reply on it
+    /* best effort */
   }
 }
 
-// ---------------- Groq ----------------
+// ---------------- Groq (Auto model + higher token cap + Whisper) ----------------
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+async function discoverGroqModels(key: string): Promise<string[]> {
+  const preferred = [
+    Deno.env.get("GROQ_MODEL") || "",
+    "openai/gpt-oss-120b",
+    "openai/gpt-oss-20b",
+    "llama-3.3-70b-versatile",
+    "llama-3.1-8b-instant",
+  ].filter(Boolean);
+  try {
+    const r = await fetch("https://api.groq.com/openai/v1/models", {
+      headers: { Authorization: `Bearer ${key}`, "User-Agent": UA },
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (!r.ok) return [...new Set(preferred)];
+    const d = await r.json().catch(() => ({}));
+    const live = new Set<string>(
+      ((d?.data || []) as Record<string, unknown>[]).map((m) => String(m.id || "")).filter(Boolean),
+    );
+    const ordered = preferred.filter((m) => live.has(m));
+    return ordered.length ? ordered : [...new Set(preferred)];
+  } catch {
+    return [...new Set(preferred)];
+  }
+}
+
 async function groq(
   messages: Record<string, unknown>[],
-  maxTokens = 900,
+  maxTokens = 1800,
 ): Promise<{ text: string; model: string; error?: string }> {
   const key = Deno.env.get("GROQ_API_KEY") || "";
   if (!key) return { text: "", model: "none", error: "GROQ_API_KEY ناقص" };
+  const models = await discoverGroqModels(key);
   let lastError = "";
-  for (const model of [...new Set(GROQ_MODELS.filter(Boolean))]) {
+  for (const model of models) {
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
+        const body: Record<string, unknown> = {
+          model,
+          temperature: 0.45,
+          max_tokens: maxTokens,
+          messages,
+        };
+        if (model.startsWith("openai/gpt-oss")) body.reasoning_effort = "low";
         const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
           method: "POST",
           headers: {
@@ -179,14 +293,8 @@ async function groq(
             "Content-Type": "application/json",
             "User-Agent": UA,
           },
-          body: JSON.stringify({
-            model,
-            temperature: 0.4,
-            max_tokens: maxTokens,
-            reasoning_effort: "low",
-            messages,
-          }),
-          signal: AbortSignal.timeout(30_000),
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout(35_000),
         });
         const d = await r.json().catch(() => ({}));
         const txt = d?.choices?.[0]?.message?.content?.trim();
@@ -206,6 +314,35 @@ async function groq(
   return { text: "", model: "failed", error: lastError || "ما رجع رد" };
 }
 
+async function transcribeVoice(token: string, fileId: string): Promise<string> {
+  const key = Deno.env.get("GROQ_API_KEY") || "";
+  if (!key) throw new Error("GROQ_API_KEY ناقص لتفريغ الصوت");
+  const info = await tg(token, "getFile", { file_id: fileId });
+  const filePath = String((info?.result as Record<string, unknown>)?.file_path || "");
+  if (!filePath) throw new Error("ما قدرت جيب ملف الصوت من تيليغرام");
+  const audioResp = await fetch(`https://api.telegram.org/file/bot${token}/${filePath}`, {
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (!audioResp.ok) throw new Error(`تحميل الصوت فشل (${audioResp.status})`);
+  const blob = await audioResp.blob();
+  const ext = filePath.split(".").pop() || "ogg";
+  const form = new FormData();
+  form.append("file", blob, `voice.${ext}`);
+  form.append("model", "whisper-large-v3-turbo");
+  form.append("language", "ar");
+  const r = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "User-Agent": UA },
+    body: form,
+    signal: AbortSignal.timeout(30_000),
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d?.text) {
+    throw new Error(`تفريغ الصوت فشل (${r.status}): ${String(d?.error?.message || "").slice(0, 120)}`);
+  }
+  return String(d.text).trim();
+}
+
 function extractJson(text: string): Record<string, unknown> | null {
   const start = text.indexOf("{");
   const end = text.lastIndexOf("}");
@@ -218,7 +355,7 @@ function extractJson(text: string): Record<string, unknown> | null {
   }
 }
 
-// ---------------- tools ----------------
+// ---------------- Tools ----------------
 
 async function ghFetch(path: string): Promise<Record<string, unknown>> {
   const token = Deno.env.get("GITHUB_TOKEN") || "";
@@ -238,64 +375,28 @@ async function ghFetch(path: string): Promise<Record<string, unknown>> {
 async function toolStatus(): Promise<string> {
   const lines: string[] = [];
   try {
-    const runs = await ghFetch("actions/runs?per_page=12");
+    const runs = await ghFetch("actions/runs?per_page=10");
     const list = (runs.workflow_runs as Record<string, unknown>[]) || [];
     const failures = list.filter((w) => w.conclusion === "failure" || w.conclusion === "timed_out");
-    lines.push(`GitHub Actions: ${list.length} تشغيل آخر · فشل ${failures.length}`);
+    lines.push(`GitHub Actions: آخر ${list.length} تشغيل · فشل ${failures.length}`);
     for (const f of failures.slice(0, 3)) {
-      lines.push(`• فشل: ${String(f.name || "")} — ${String(f.created_at || "").slice(0, 16)}`);
+      lines.push(`• فشل: ${String(f.name || "")} (${String(f.created_at || "").slice(0, 16)})`);
     }
     const last = list[0];
-    if (last) {
-      lines.push(`• آخر تشغيل: ${String(last.name || "")} → ${String(last.conclusion || last.status || "")}`);
-    }
+    if (last) lines.push(`• آخر تشغيل: ${String(last.name || "")} → ${String(last.conclusion || last.status || "")}`);
   } catch (e) {
-    lines.push(`GitHub: تعذّر القراءة (${String(e).slice(0, 60)})`);
-  }
-
-  try {
-    const rows = (await sbGet("app_integrations?key=eq.CF_API_TOKEN&select=value")) as
-      | Record<string, unknown>[]
-      | null;
-    const cfToken = String((Array.isArray(rows) && rows[0]?.value) || "") || (Deno.env.get("CF_API_TOKEN") || "");
-    const accRows = (await sbGet("app_integrations?key=eq.CF_ACCOUNT_ID&select=value")) as
-      | Record<string, unknown>[]
-      | null;
-    const projRows = (await sbGet("app_integrations?key=eq.CF_PAGES_PROJECT&select=value")) as
-      | Record<string, unknown>[]
-      | null;
-    const acc = String((Array.isArray(accRows) && accRows[0]?.value) || "") ||
-      Deno.env.get("CF_ACCOUNT_ID") || "09a4324bba731015c6b0a634a8af754c";
-    const project = String((Array.isArray(projRows) && projRows[0]?.value) || "") ||
-      Deno.env.get("CF_PAGES_PROJECT") || "barmx";
-    if (cfToken) {
-      const r = await fetch(
-        `https://api.cloudflare.com/client/v4/accounts/${acc}/pages/projects/${project}/deployments?env=production&per_page=1`,
-        { headers: { Authorization: `Bearer ${cfToken}` }, signal: AbortSignal.timeout(12_000) },
-      );
-      const j = await r.json().catch(() => ({}));
-      const d = (j?.result || [])[0] as Record<string, unknown> | undefined;
-      const stage = (d?.latest_stage || {}) as Record<string, unknown>;
-      if (j?.success === false) {
-        const err = JSON.stringify(j?.errors || j?.messages || {}).slice(0, 100);
-        lines.push(`نشر Cloudflare: تعذّر (${r.status}) ${err}`);
-      } else {
-        lines.push(
-          d
-            ? `نشر Cloudflare (${project}): ${String(stage.status || "?")} — ${String(d.created_on || "").slice(0, 16)}`
-            : `نشر Cloudflare (${project}): ما في نشرات بهذا الحساب/المشروع`,
-        );
-      }
-    } else {
-      lines.push("نشر Cloudflare: ما في توكن — احفظه من مركز الربط بلوحة /kai");
-    }
-  } catch (e) {
-    lines.push(`Cloudflare: تعذّر القراءة (${String(e).slice(0, 60)})`);
+    lines.push(`GitHub: تعذّر (${String(e).slice(0, 60)})`);
   }
 
   try {
     const pending = (await sbGet("decision_queue?status=eq.pending&select=id")) as unknown[] | null;
-    lines.push(`قرارات معلّقة بانتظارك: ${Array.isArray(pending) ? pending.length : 0}`);
+    lines.push(`قرارات معلّقة: ${Array.isArray(pending) ? pending.length : 0}`);
+  } catch {
+    /* ignore */
+  }
+  try {
+    const mem = (await sbGet("kai_memory?select=id")) as unknown[] | null;
+    lines.push(`ذاكرة kai_memory: ${Array.isArray(mem) ? mem.length : 0} قاعدة`);
   } catch {
     /* ignore */
   }
@@ -324,7 +425,7 @@ async function toolSite(path: string): Promise<string> {
       const loc = r.headers.get("location") || "";
       out.push(`${base}${clean} → ${r.status}${loc ? ` (→ ${loc.slice(0, 60)})` : ""}`);
     } catch (e) {
-      out.push(`${base}${clean} → فشل الاتصال (${String(e).slice(0, 50)})`);
+      out.push(`${base}${clean} → فشل (${String(e).slice(0, 50)})`);
     }
   }
   return out.join("\n");
@@ -360,8 +461,20 @@ async function toolSearch(query: string): Promise<string> {
     if (link && title) results.push(`• ${title}\n  ${link}`);
   }
   return results.length
-    ? `بحث: ${query}\n${results.join("\n")}\n(تحقق من المصدر قبل أي قرار)`
-    : `بحث: ${query} → ما طلع نتائج مقروءة. اعتبرها غير مؤكدة.`;
+    ? `بحث: ${query}\n${results.join("\n")}`
+    : `بحث: ${query} → ما طلع نتائج مقروءة.`;
+}
+
+async function toolReadFile(path: string): Promise<string> {
+  const clean = path.replace(/^\/+/, "").replace(/\.\./g, "");
+  if (!clean || clean.includes(".env")) return "ملف غير مسموح.";
+  const r = await fetch(`https://raw.githubusercontent.com/${REPO}/main/${clean}`, {
+    headers: { "User-Agent": UA },
+    signal: AbortSignal.timeout(12_000),
+  });
+  if (!r.ok) return `ما قدرت أقرأ ${clean} (HTTP ${r.status})`;
+  const text = redact(await r.text());
+  return `ملف ${clean} (${text.length} حرف):\n${text.slice(0, 2600)}`;
 }
 
 async function toolPlan(title: string, steps: string[]): Promise<string> {
@@ -377,18 +490,55 @@ async function toolPlan(title: string, steps: string[]): Promise<string> {
     source: "telegram",
   })) as Record<string, unknown>[] | null;
   const id = String((Array.isArray(saved) && saved[0]?.id) || "");
-  return `انحفظت الخطة بقائمة القرارات (${id.slice(0, 8)}) وبانتظار اعتماد عبود من /kai:\n${description}`;
+  return `انحفظت الخطة بقائمة القرارات (${id.slice(0, 8)}):\n${description}`;
 }
 
-async function toolRemember(fact: string): Promise<string> {
-  const content = fact.trim().slice(0, 2000);
+async function toolRemember(args: Record<string, unknown>): Promise<string> {
+  const content = String(args.content || args.fact || "").trim().slice(0, 2000);
+  const title = String(args.title || content.slice(0, 80)).trim().slice(0, 120);
+  const project_slug = String(args.project_slug || "global").trim().slice(0, 60);
+  const category = String(args.category || "rule").trim().slice(0, 40);
   if (!content) return "ما في شي للحفظ.";
-  await sbWrite("knowledge_vault", {
-    title: content.slice(0, 90),
-    content,
-    category: "telegram",
-  });
-  return `انحفظت بذاكرة كاي: ${content.slice(0, 200)}`;
+  try {
+    await sbWrite("kai_memory", { project_slug, category, title, content });
+    return `انحفظت في kai_memory [${project_slug}/${category}]: ${title}`;
+  } catch {
+    await sbWrite("knowledge_vault", { title, content, category: "telegram" });
+    return `انحفظت في knowledge_vault: ${title}`;
+  }
+}
+
+async function toolMemory(query: string): Promise<string> {
+  const rows = (await sbGet(
+    "kai_memory?select=project_slug,category,title,content&order=created_at.desc&limit=25",
+  )) as Record<string, unknown>[] | null;
+  if (!Array.isArray(rows) || !rows.length) return "ذاكرة kai_memory فاضية حالياً.";
+  const q = query.trim().toLowerCase();
+  const filtered = q
+    ? rows.filter((r) =>
+        `${String(r.title || "")} ${String(r.content || "")} ${String(r.project_slug || "")}`
+          .toLowerCase()
+          .includes(q),
+      )
+    : rows;
+  if (!filtered.length) return `ما لقيت شي يطابق «${query}» في kai_memory.`;
+  return filtered
+    .slice(0, 10)
+    .map(
+      (r) =>
+        `• [${String(r.project_slug || "global")}/${String(r.category || "note")}] ${String(r.title || "")}: ${String(r.content || "").slice(0, 160)}`,
+    )
+    .join("\n");
+}
+
+async function toolDecisions(): Promise<string> {
+  const rows = (await sbGet(
+    "decision_queue?status=eq.pending&select=id,title,priority,created_at&order=created_at.desc&limit=10",
+  )) as Record<string, unknown>[] | null;
+  if (!Array.isArray(rows) || !rows.length) return "ما في قرارات معلّقة حالياً ✅";
+  return rows
+    .map((r, i) => `${i + 1}. ${String(r.title || "—")} [${String(r.priority || "normal")}] (${String(r.id || "").slice(0, 8)})`)
+    .join("\n");
 }
 
 async function runTool(name: string, args: Record<string, unknown>): Promise<string> {
@@ -396,38 +546,40 @@ async function runTool(name: string, args: Record<string, unknown>): Promise<str
     if (name === "status") return await toolStatus();
     if (name === "site") return await toolSite(String(args.path || "/"));
     if (name === "search") return await toolSearch(String(args.query || "").slice(0, 200));
-    if (name === "plan") {
-      return await toolPlan(String(args.title || ""), (args.steps as string[]) || []);
-    }
-    if (name === "remember") return await toolRemember(String(args.fact || ""));
+    if (name === "read_file") return await toolReadFile(String(args.path || ""));
+    if (name === "plan") return await toolPlan(String(args.title || ""), (args.steps as string[]) || []);
+    if (name === "remember") return await toolRemember(args);
+    if (name === "memory") return await toolMemory(String(args.query || ""));
+    if (name === "decisions") return await toolDecisions();
     return `أداة غير معروفة: ${name}`;
   } catch (e) {
     return `الأداة ${name} فشلت: ${String(e).slice(0, 160)}`;
   }
 }
 
-// ---------------- conversation ----------------
+// ---------------- Conversation ----------------
 
 async function answer(userText: string, history: Turn[]): Promise<string> {
+  const systemPrompt = await buildSystemPrompt();
   const messages: Record<string, unknown>[] = [
-    { role: "system", content: SYSTEM_PROMPT },
+    { role: "system", content: systemPrompt },
     ...history.map((t) => ({ role: t.role, content: t.content })),
     { role: "user", content: userText },
   ];
 
-  const first = await groq(messages, 700);
+  const first = await groq(messages, 1800);
   if (first.error && !first.text) {
     return `صار خلل مؤقت بعقلي (${first.error}). جرّب بعد شوي أو افتح /kai.`;
   }
 
   const parsed = extractJson(first.text);
-  if (!parsed) return first.text.trim().slice(0, 3500);
+  if (!parsed) return first.text.trim().slice(0, 3800);
 
   const toolName = String(parsed.tool || "").trim();
   const directReply = String(parsed.reply || "").trim();
 
   if (!toolName || toolName === "null") {
-    return directReply || first.text.trim().slice(0, 3500);
+    return directReply || first.text.trim().slice(0, 3800);
   }
 
   const toolResult = await runTool(toolName, (parsed.args as Record<string, unknown>) || {});
@@ -438,16 +590,16 @@ async function answer(userText: string, history: Turn[]): Promise<string> {
       { role: "assistant", content: first.text },
       {
         role: "user",
-        content: `نتيجة الأداة ${toolName} (بيانات حقيقية، استعملها حرفياً ولا تزوّد عليها):\n${toolResult}\n\nاكتب الآن جوابك النهائي لعبود بلهجة سورية، ٣-٦ أسطر، بلا JSON وبلا اختلاق.`,
+        content: `نتيجة الأداة ${toolName} (بيانات حية، اعتمد عليها حرفياً):\n${toolResult}\n\nاكتب جوابك النهائي لعبود بلهجة سورية واضحة وعملية، بلا JSON.`,
       },
     ],
-    700,
+    1800,
   );
-  if (second.text) return second.text.trim().slice(0, 3500);
-  return `${directReply ? directReply + "\n" : ""}${toolResult}`.slice(0, 3500);
+  if (second.text) return second.text.trim().slice(0, 3800);
+  return `${directReply ? directReply + "\n" : ""}${toolResult}`.slice(0, 3800);
 }
 
-// ---------------- telegram api ----------------
+// ---------------- Telegram API ----------------
 
 async function tg(token: string, method: string, payload: Record<string, unknown> = {}) {
   const r = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
@@ -501,7 +653,7 @@ serve(async (req) => {
     return jsonOut({ ok: true, note: "no json body" });
   }
 
-  // ---------- Self diagnostics (for the /kai control panel) ----------
+  // ---------- Self diagnostics ----------
   const diag = String(update.diag || "");
   if (diag) {
     const gate = (req.headers.get("x-kai-diag") || "").trim();
@@ -513,11 +665,11 @@ serve(async (req) => {
 
     if (diag === "me") {
       const me = await tg(token, "getMe");
-      return jsonOut({ ok: Boolean(me.ok), self_url: selfUrl, bot: me.result || null, error: me.description || null });
+      return jsonOut({ ok: Boolean(me.ok), version: "v4", self_url: selfUrl, bot: me.result || null, error: me.description || null });
     }
     if (diag === "webhook") {
       const info = await tg(token, "getWebhookInfo");
-      return jsonOut({ ok: Boolean(info.ok), self_url: selfUrl, webhook: sanitizeWebhook(info) });
+      return jsonOut({ ok: Boolean(info.ok), version: "v4", self_url: selfUrl, webhook: sanitizeWebhook(info) });
     }
     if (diag === "fix") {
       const set = await tg(token, "setWebhook", {
@@ -528,154 +680,116 @@ serve(async (req) => {
       const info = await tg(token, "getWebhookInfo");
       return jsonOut({
         ok: Boolean(set.ok),
+        version: "v4",
         set_result: set.ok ? "webhook set to this function" : set.description,
         self_url: selfUrl,
         webhook: sanitizeWebhook(info),
       });
     }
     if (diag === "brain") {
-      const q = String(update.q || "اختبار سريع: رد بكلمة وحدة تأكد إنك شغّال");
+      const q = String(update.q || "اختبار سريع: رد بجملة قصيرة تأكد إنك كاي v4 شغّال");
       const reply = await answer(q, []);
-      return jsonOut({ ok: true, answer: reply });
-    }
-    if (diag === "selftest") {
-      const key = "SELFTEST_PROBE";
-      const steps: Record<string, unknown> = {};
-      const stamp = new Date().toISOString();
-      const up = await fetch(`${sbBase()}/rest/v1/app_integrations?on_conflict=key`, {
-        method: "POST",
-        headers: sbHeaders("resolution=merge-duplicates,return=representation"),
-        body: JSON.stringify([{ key, value: stamp, updated_at: stamp }]),
-        signal: AbortSignal.timeout(10_000),
-      });
-      steps.write = { status: up.status, body: (await up.text()).slice(0, 120) };
-      const rd = await fetch(`${sbBase()}/rest/v1/app_integrations?key=eq.${key}&select=value`, {
-        headers: sbHeaders(),
-        signal: AbortSignal.timeout(10_000),
-      });
-      const readBody = await rd.text();
-      steps.read = { status: rd.status, body: readBody.slice(0, 120), matches: readBody.includes(stamp) };
-      const del = await fetch(`${sbBase()}/rest/v1/app_integrations?key=eq.${key}`, {
-        method: "DELETE",
-        headers: sbHeaders(),
-        signal: AbortSignal.timeout(10_000),
-      });
-      steps.cleanup = { status: del.status };
-      return jsonOut({
-        ok: steps.write.status < 300 && steps.read.status === 200 && (steps.read as Record<string, unknown>).matches === true,
-        steps,
-      });
-    }
-    if (diag === "schema") {
-      const r = await fetch(`${sbBase()}/rest/v1/`, {
-        headers: { ...sbHeaders(), Accept: "application/openapi+json" },
-        signal: AbortSignal.timeout(15_000),
-      });
-      const spec = (await r.json().catch(() => ({}))) as Record<string, unknown>;
-      const defs = (spec.definitions || spec.components || {}) as Record<string, unknown>;
-      const tables: Record<string, unknown> = {};
-      for (const [name, def] of Object.entries(defs)) {
-        const props = ((def as Record<string, unknown>)?.properties || {}) as Record<string, unknown>;
-        tables[name] = Object.keys(props);
-      }
-      return jsonOut({ ok: r.ok, status: r.status, tables });
-    }
-    if (diag === "db") {
-      const probes: Record<string, unknown> = {};
-      const tables = ["app_integrations", "projects", "decision_queue", "knowledge_vault", "persona_rules"];
-      for (const table of tables) {
-        try {
-          const r = await fetch(`${sbBase()}/rest/v1/${table}?select=*&limit=1`, {
-            headers: sbHeaders(),
-            signal: AbortSignal.timeout(10_000),
-          });
-          const body = (await r.text()).slice(0, 160);
-          probes[table] = { status: r.status, body };
-        } catch (e) {
-          probes[table] = { status: 0, body: String(e).slice(0, 120) };
-        }
-      }
-      const key = sbKey();
-      return jsonOut({
-        ok: true,
-        key_kind: !key
-          ? "missing"
-          : key.startsWith("sb_secret_")
-          ? "new_secret"
-          : key.startsWith("sb_publishable_")
-          ? "new_publishable"
-          : key.startsWith("eyJ")
-          ? "legacy_jwt"
-          : "other",
-        key_len: key.length,
-        probes,
-      });
+      return jsonOut({ ok: true, version: "v4", answer: reply });
     }
     if (diag === "tool") {
       const name = String(update.tool || "status");
       const result = await runTool(name, (update.args as Record<string, unknown>) || {});
-      return jsonOut({ ok: true, tool: name, result });
+      return jsonOut({ ok: true, version: "v4", tool: name, result });
     }
     return jsonOut({ ok: false, error: "unknown diag action" }, 400);
   }
 
-  // ---------- A) Text message -> Kai answers ----------
+  // ---------- A) Text or Voice message ----------
   const msg = update?.message as Record<string, unknown> | undefined;
-  if (msg?.text && (msg?.chat as Record<string, unknown>)?.id) {
-    const chat = msg.chat as Record<string, unknown>;
-    const chatId = String(chat.id);
+  const chatId = (msg?.chat as Record<string, unknown>)?.id ? String((msg!.chat as Record<string, unknown>).id) : "";
+  const voiceObj = (msg?.voice || msg?.audio) as Record<string, unknown> | undefined;
+
+  if (chatId && (msg?.text || voiceObj?.file_id)) {
     const chats = await authorizedChatIds();
     const authorized = chats.length === 0 || chats.includes(chatId);
-    const text = String(msg.text).trim();
-    const command = text.split(/\s+/)[0].toLowerCase().replace(/@\w+$/, "");
+    let userText = String(msg?.text || "").trim();
+
+    if (!userText && voiceObj?.file_id) {
+      if (!authorized) {
+        await send(token, chatId, `هالشات مو مصرّح عند كاي (${chatId}).`);
+        return jsonOut({ ok: true, handled: "unauthorized_notice", chat_id: chatId });
+      }
+      try {
+        userText = await transcribeVoice(token, String(voiceObj.file_id));
+      } catch (e) {
+        await send(token, chatId, `ما قدرت أفرّغ الفويس: ${String(e).slice(0, 180)}`);
+        return jsonOut({ ok: false, handled: "voice_error" });
+      }
+    }
+
+    const command = userText.split(/\s+/)[0].toLowerCase().replace(/@\w+$/, "");
 
     if (command === "/start" || command === "/help") {
       await send(
         token,
         chatId,
-        "هلا عبود 👋 أنا كاي — مديرك على تيليغرام.\nاكتبلي شو بدك: حالة الموقع، البايبلاينات، فكرة، أو خطة بدك ياها.\n\nفيني: أفحص الموقع والبايبلاينات، أدوّر بالويب، سجّل خطة بقائمة قراراتك، واحفظ قاعدة.\n\nأوامر: /id · /help",
+        "هلا عبود 👋 أنا كاي v4 — مربوط بذاكرتك الحية وأدواتك، وبفهم نص وفويس.\n\nأوامر سريعة:\n/status — حالة GitHub والمشاريع والقرارات\n/decisions — القرارات المعلّقة\n/memory — ذاكرة kai_memory\n/clear — مسح سجل المحادثة\n/id — رقم الشات",
       );
       return jsonOut({ ok: true, handled: "help", authorized });
     }
-
     if (command === "/id") {
-      await send(
-        token,
-        chatId,
-        `رقم هالشات: ${chatId}${authorized ? "\nمعتمد ✅" : "\nمو معتمد ⚠️ — ضيفه لقائمة الشاتات بلوحة /kai"}`,
-      );
+      await send(token, chatId, `رقم الشات: ${chatId}${authorized ? "\nمعتمد ✅" : "\nمو معتمد ⚠️"}`);
       return jsonOut({ ok: true, handled: "id", chat_id: chatId, authorized });
     }
-
     if (!authorized) {
-      await send(
-        token,
-        chatId,
-        `هالشات مو مصرّح عند كاي (رقمه ${chatId}).\nضيف هالرقم بكارت «كاي على تيليغرام» بلوحة /kai وبصير يرد عليك فوراً.`,
-      );
+      await send(token, chatId, `هالشات مو مصرّح عند كاي (رقمه ${chatId}).`);
       return jsonOut({ ok: true, handled: "unauthorized_notice", chat_id: chatId });
+    }
+    if (command === "/clear") {
+      await saveHistory(chatId, []);
+      await send(token, chatId, "تمام، نضّفت سجل المحادثة (الذاكرة الدائمة kai_memory لسا محفوظة).");
+      return jsonOut({ ok: true, handled: "clear" });
+    }
+    if (command === "/status") {
+      await send(token, chatId, await toolStatus());
+      return jsonOut({ ok: true, handled: "status" });
+    }
+    if (command === "/decisions") {
+      await send(token, chatId, await toolDecisions());
+      return jsonOut({ ok: true, handled: "decisions" });
+    }
+    if (command === "/memory") {
+      const q = userText.replace(/^\/memory(@\w+)?/i, "").trim();
+      await send(token, chatId, await toolMemory(q));
+      return jsonOut({ ok: true, handled: "memory" });
     }
 
     const history = await loadHistory(chatId);
-    const reply = await answer(text, history);
-    const sent = await send(token, chatId, reply);
-    await saveHistory(chatId, [...history, { role: "user", content: text }, { role: "assistant", content: reply }]);
+    const reply = await answer(userText, history);
+    const finalText = voiceObj?.file_id ? `🎙️ «${userText.slice(0, 120)}»\n\n${reply}` : reply;
+    const sent = await send(token, chatId, finalText);
+    await saveHistory(chatId, [...history, { role: "user", content: userText }, { role: "assistant", content: reply }]);
     return jsonOut({
       ok: Boolean(sent.ok),
-      handled: "brain",
+      handled: voiceObj?.file_id ? "voice_brain" : "brain",
       send_error: sent.ok ? null : String(sent.description || "").slice(0, 200),
     });
   }
 
-  // ---------- B) Inline button callback ----------
+  // ---------- B) Inline button callback (real DB update) ----------
   const cb = update?.callback_query as Record<string, unknown> | undefined;
   if (cb) {
-    const chatId = ((cb.message as Record<string, unknown>)?.chat as Record<string, unknown>)?.id;
-    const [action] = String(cb.data || "").split(":");
+    const cbChatId = ((cb.message as Record<string, unknown>)?.chat as Record<string, unknown>)?.id;
+    const [action, targetId] = String(cb.data || "").split(":");
+    let statusNote = "";
+    if (targetId && (action === "approve" || action === "reject")) {
+      const newStatus = action === "approve" ? "approved" : "rejected";
+      try {
+        await sbPatch(`decision_queue?id=eq.${encodeURIComponent(targetId)}`, { status: newStatus });
+        statusNote = ` (تحدّث بـdecision_queue → ${newStatus})`;
+      } catch (e) {
+        statusNote = ` (تعذّر التحديث بالجدول: ${String(e).slice(0, 80)})`;
+      }
+    }
     const popup = action === "approve" ? "✅ تم الاعتماد" : action === "reject" ? "❌ تم الرفض" : "📋 تمام";
     await tg(token, "answerCallbackQuery", { callback_query_id: cb.id, text: popup });
-    if (chatId) await send(token, chatId, `${popup} — مسجّل عند كاي.`);
-    return jsonOut({ ok: true, handled: "callback", action });
+    if (cbChatId) await send(token, cbChatId, `${popup}${statusNote}`);
+    return jsonOut({ ok: true, handled: "callback", action, targetId: targetId || null });
   }
 
   return jsonOut({ ok: true, handled: "ignored" });
