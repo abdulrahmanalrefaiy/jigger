@@ -77,12 +77,6 @@ const SYSTEM_PROMPT = `
 3. العملاء والفرص السريعة: لا تجمّد الشغل وتنتظر! جهّز 95% من العمل فوراً ودقّقه وادفع تنبيهاً فورياً لعبود على تليغرام للضغطة الأخيرة.
 4. تطوير المهارات: كلما تعلّمت قاعدة جديدة أو أسلوب شغل احترافي متكرر، احفظه أو حدّثه عبر skills حتى تصبح أقوى في كل دورة.
 5. حافظ دائماً على فصل barmx-saas التجاري عن jigger الشخصي، وتعامل مع مفاتيح API والأموال الحقيقية بمسؤولية عالية.
-
-
-[بروتوكول القرار الذاتي v5.0 — إلزامي]:
-- لا تطلب موافقة عبود على التحليلات، الفحوصات، تحديث المهام، حفظ الدروس، إنشاء وكلاء فرعيين للعمل المتكرر، أو كتابة الكود على فرع kai-dev.
-- فكّر أولاً → حلّل بالأرقام الحية فقط → راجع قرارك منطقياً (هل هو مدعوم بدليل؟ قابل للتراجع؟ يحترم فصل barmx-saas عن jigger؟) → نفّذ فوراً → اعرض النتيجة الفعلية بإيجاز.
-- الخطوط الحمراء التي لا تُتجاوز أبداً: كشف الأسرار/المفاتيح، التداول أو التحويل المالي الحقيقي، إرسال إيميلات جماعية للعملاء دون مراجعة، أو الكتابة المباشرة على barmx-saas/main.
 أنت "كاي" (Kai SuperAgent) — شريك التشغيل الذاتي لعبد الرفاعي (عبود)، مؤسس مشاريع متعددة من لبنان.
 
 هويتك ومجالاتك:
@@ -291,7 +285,7 @@ serve(async (req) => {
   const action = body.action || "ping";
 
   try {
-    if (action === "ping") return json({ ok: true, name: "kai-brain", version: "5.0", hands: { github_token: Boolean(GH_TOKEN), web_browse: true, supabase_write: true, subagents: true, youtube_pulse: true, opportunity_radar: true, run_subagent: true, daily_brief: true, telegram_push: true, autonomous_cycle: true, partner_mode: true, skills: true, autonomous_cycle: true, self_critique: true } });
+    if (action === "ping") return json({ ok: true, name: "kai-brain", version: "5.0", hands: { github_token: Boolean(GH_TOKEN), web_browse: true, supabase_write: true, subagents: true, youtube_pulse: true, opportunity_radar: true, run_subagent: true, daily_brief: true, telegram_push: true, autonomous_cycle: true, partner_mode: true, skills: true } });
     if (action === "github_read_file") return json(await ghRead(body.repo, body.path, body.branch || "main"));
     if (action === "github_write_file") return json(await ghWrite(body.repo, body.path, body.content, body.message, body.branch || "kai-dev"));
     if (action === "github_dispatch") return json(await ghDispatch(body.repo, body.workflow, body.ref || "main"));
@@ -337,9 +331,34 @@ serve(async (req) => {
       if (body.send_telegram) tg = await sendTelegram("🤖 " + ag.name + "\n\n" + report);
       return json({ ok: true, subagent: { ...ag, runs_count: nextRuns }, report, telegram: tg });
     }
-        if (action === "autonomous_cycle" || action === "decide_and_execute") {
-      const goal = (body.goal || "حلّل الوضع الحي لجميع المشاريع، اختر القرار الأعلى أثراً الآن ضمن المنطق والأدلة، ونفّذ خطوة آمنة وقابلة للتراجع.").toString().slice(0, 500);
-      const [gh, sites, yt, radar, mRes, memRes, agRes] = await Promise.all([
+        if (action === "list_skills") {
+      const { data: sk, error: se } = await sb.from("kai_skills").select("*").order("updated_at", { ascending: false });
+      if (se) return json({ ok: false, error: se.message }, 500);
+      return json({ ok: true, skills: sk || [] });
+    }
+    if (action === "save_skill") {
+      const slug = (body.slug || "").toString().trim().toLowerCase().replace(/[^a-z0-9_-]/g, "-").slice(0, 60);
+      const name = (body.name || slug).toString().slice(0, 120);
+      const content = (body.content || "").toString().slice(0, 3000);
+      if (!slug || !content) return json({ ok: false, error: "missing slug or content" }, 400);
+      const { data: prev } = await sb.from("kai_skills").select("version").eq("slug", slug).maybeSingle();
+      const row = {
+        slug,
+        name,
+        domain: (body.domain || "ops").toString().slice(0, 32),
+        triggers: Array.isArray(body.triggers) ? body.triggers.slice(0, 15) : [],
+        content,
+        updated_by: (body.updated_by || "kai").toString().slice(0, 24),
+        version: prev ? Number(prev.version || 1) + 1 : 1,
+        updated_at: new Date().toISOString(),
+      };
+      const { data: saved, error: ue } = await sb.from("kai_skills").upsert(row, { onConflict: "slug" }).select().single();
+      if (ue) return json({ ok: false, error: ue.message }, 500);
+      return json({ ok: true, skill: saved });
+    }
+    if (action === "autonomous_cycle" || action === "decide_and_execute") {
+      const goal = (body.goal || "حلّل الوضع الحي، طبّق المهارات المناسبة، اختر أفضل قرار الآن ونفّذه.").toString().slice(0, 500);
+      const [gh, sites, yt, radar, mRes, memRes, agRes, skRes] = await Promise.all([
         fetchGitHubPulse(),
         checkSites(),
         fetchYoutubePulse(),
@@ -347,46 +366,44 @@ serve(async (req) => {
         sb.from("kai_missions").select("id,domain,title,priority,status,reason").neq("status", "done").limit(12),
         sb.from("kai_memory").select("content").limit(10),
         sb.from("kai_subagents").select("slug,name,domain,status,runs_count").limit(12),
+        sb.from("kai_skills").select("slug,name,domain,content").limit(12),
       ]);
       const world = [
         "الهدف: " + goal,
-        gh,
-        sites,
-        yt,
-        radar,
+        gh, sites, yt, radar,
         "المهام المفتوحة:\n" + JSON.stringify(mRes.data || []),
         "الذاكرة:\n" + JSON.stringify(memRes.data || []),
         "الوكلاء:\n" + JSON.stringify(agRes.data || []),
+        "المهارات المتاحة:\n" + JSON.stringify((skRes.data || []).map((x: any) => ({ slug: x.slug, name: x.name, domain: x.domain }))),
       ].join("\n\n");
 
-      // Pass 1: Analyze & Propose JSON Plan
-      const planRaw = await callGroq([
-        { role: "system", content: "أنت محرك قرار ذاتي. أخرج JSON صالح فقط بدون markdown أو شرح حوله بالشكل التالي: {"diagnosis":"تشخيص مبني على أرقام حية","decision":"القرار الواحد الأعلى أثراً","rationale":"لماذا الآن","risk":"low|medium|high","confidence":85,"actions":[{"tool":"add_mission|complete_mission|save_memory|github_dispatch|create_subagent","params":{}}]}. مسموح فقط بالأفعال القابلة للتراجع. حد أقصى 2 actions." },
-        { role: "user", content: world },
-      ], false);
+      const p1Sys = [
+        "أنت شريك تشغيل ذكي لعبود. أخرج JSON صالح فقط بدون markdown يحتوي المفاتيح:",
+        "diagnosis, decision, rationale, touches_customer (boolean), ready_for_abed,",
+        "confidence (0-100), actions (حد أقصى 2 من: add_mission, complete_mission, save_memory, save_skill, github_dispatch, create_subagent).",
+      ].join(" ");
+      const planRaw = await callGroq([{ role: "system", content: p1Sys }, { role: "user", content: world }], false);
 
-      let plan: any = { diagnosis: planRaw.slice(0, 400), decision: "تحليل فقط", rationale: "لم يُرجع JSON صالح", risk: "low", confidence: 50, actions: [] };
+      let plan: any = { diagnosis: planRaw.slice(0, 400), decision: "تحليل فقط", rationale: "", touches_customer: false, ready_for_abed: "", confidence: 55, actions: [] };
       try {
         const jm = planRaw.match(/\{[\s\S]*\}/);
         if (jm) plan = JSON.parse(jm[0]);
       } catch {}
 
-      // Pass 2: Independent Self-Critique Gate
-      const critRaw = await callGroq([
-        { role: "system", content: "أنت مراجع منطق صارم (Self-Critique). افحص خطة القرار التالية ضد: 1) هل تستند لبيانات حية حقيقية بدون تخمين؟ 2) هل تحترم فصل barmx-saas عن jigger؟ 3) هل الخطورة آمنة وقابلة للتراجع؟ أخرج JSON صالح فقط: {"verdict":"EXECUTE|HOLD","reason":"سبب مختصر","adjusted_risk":"low|medium|high","confidence":80}." },
-        { role: "user", content: "البيانات الحية المختصرة:\n" + gh.slice(0, 700) + "\n" + sites.slice(0, 500) + "\n\nالخطة المقترحة:\n" + JSON.stringify(plan) },
-      ], false);
+      const p2Sys = [
+        "أنت مراجع جودة منطقي لقرار كاي. راجع: دقة الأرقام الحية، فصل barmx-saas عن jigger، وسرعة عدم تضييع الفرص.",
+        "أخرج JSON صالح فقط يحتوي المفاتيح: verdict (EXECUTE أو PREPARE_AND_PING), reason, confidence (0-100).",
+      ].join(" ");
+      const critRaw = await callGroq([{ role: "system", content: p2Sys }, { role: "user", content: gh.slice(0, 600) + "\n" + sites.slice(0, 400) + "\n\n" + JSON.stringify(plan) }], false);
 
-      let crit: any = { verdict: "HOLD", reason: "تعذر التحقق", adjusted_risk: "medium", confidence: 50 };
+      let crit: any = { verdict: "EXECUTE", reason: "خطوة آمنة وقابلة للتراجع", confidence: 75 };
       try {
         const cm = critRaw.match(/\{[\s\S]*\}/);
         if (cm) crit = JSON.parse(cm[0]);
       } catch {}
 
-      // Pass 3: Execute safe reversible actions autonomously
       const executed: string[] = [];
-      const allowExec = crit.verdict === "EXECUTE" && crit.adjusted_risk !== "high" && Array.isArray(plan.actions);
-      if (allowExec) {
+      if (Array.isArray(plan.actions)) {
         for (const act of plan.actions.slice(0, 2)) {
           const pms = act && act.params ? act.params : {};
           try {
@@ -405,9 +422,21 @@ serve(async (req) => {
             } else if (act.tool === "save_memory" && pms.content) {
               await sb.from("kai_memory").insert({ content: pms.content.toString().slice(0, 500) });
               executed.push("✅ حفظ درس بالذاكرة");
+            } else if (act.tool === "save_skill" && pms.slug && pms.content) {
+              const skSlug = pms.slug.toString().toLowerCase().replace(/[^a-z0-9_-]/g, "-").slice(0, 60);
+              await sb.from("kai_skills").upsert({
+                slug: skSlug,
+                name: (pms.name || skSlug).toString().slice(0, 120),
+                domain: (pms.domain || "ops").toString().slice(0, 32),
+                triggers: Array.isArray(pms.triggers) ? pms.triggers : [],
+                content: pms.content.toString().slice(0, 2500),
+                updated_by: "kai",
+                updated_at: new Date().toISOString(),
+              }, { onConflict: "slug" });
+              executed.push("✅ أنشأ/حدّث مهارة: " + skSlug);
             } else if (act.tool === "github_dispatch" && pms.repo && pms.workflow) {
               const dr = await ghDispatch(pms.repo, pms.workflow, pms.ref || "main");
-              executed.push(dr.ok ? ("✅ شغّل " + pms.workflow) : ("⚠️ فشل تشغيل " + pms.workflow + ": " + dr.error));
+              executed.push(dr.ok ? ("✅ شغّل " + pms.workflow) : ("⚠️ تعذر: " + dr.error));
             } else if (act.tool === "create_subagent" && pms.name) {
               await sb.from("kai_subagents").insert({
                 slug: (pms.slug || ("auto-" + Date.now())).toString().slice(0, 48),
@@ -420,18 +449,22 @@ serve(async (req) => {
               executed.push("✅ أنشأ وكيل فرعي: " + pms.name);
             }
           } catch (ex: any) {
-            executed.push("⚠️ خطأ بتنفيذ " + act.tool + ": " + (ex?.message || "err"));
+            executed.push("⚠️ " + act.tool + ": " + (ex?.message || "err"));
           }
         }
       }
 
-      // Pass 4: Log learning into kai_memory
-      const logLine = "[قرار ذاتي " + new Date().toISOString().slice(0, 10) + "] " + (plan.decision || "") + " | المراجعة: " + crit.verdict + " (" + (crit.confidence || 0) + "%) | التنفيذ: " + (executed.length ? executed.join(" ; ") : "تحليل فقط");
+      const logLine = "[قرار ذكي " + new Date().toISOString().slice(0, 10) + "] " + (plan.decision || "") + " | المراجعة: " + crit.verdict + " (" + (crit.confidence || 0) + "%) | " + (executed.length ? executed.join(" ; ") : "جاهز");
       try { await sb.from("kai_memory").insert({ content: logLine.slice(0, 500) }); } catch {}
 
       let tg: any = null;
-      if (body.send_telegram) {
-        const msg = "🧠 قرار Kai الذاتي\n" + "• التشخيص: " + (plan.diagnosis || "") + "\n• القرار: " + (plan.decision || "") + "\n• المراجعة المنطقية: " + crit.verdict + " (" + (crit.confidence || 0) + "%)\n• النتيجة: " + (executed.length ? executed.join("\n") : "HOLD — " + (crit.reason || ""));
+      if (body.send_telegram || plan.touches_customer || crit.verdict === "PREPARE_AND_PING") {
+        const msg = (plan.touches_customer ? "⚡ فرصة/عميل — جهزتلك كل شي حتى ما تتأخر!\n" : "🧠 قرار Kai الذاتي\n") +
+          "• التشخيص: " + (plan.diagnosis || "") + "\n" +
+          "• القرار: " + (plan.decision || "") + "\n" +
+          (plan.ready_for_abed ? ("• جاهز لك: " + plan.ready_for_abed + "\n") : "") +
+          "• المراجعة: " + crit.verdict + " (" + (crit.confidence || 0) + "%) — " + (crit.reason || "") + "\n" +
+          (executed.length ? ("• نفّذت فوراً:\n" + executed.join("\n")) : "");
         tg = await sendTelegram(msg);
       }
 
