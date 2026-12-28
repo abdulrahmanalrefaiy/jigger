@@ -68,7 +68,13 @@ async function ghDispatch(repo: string, workflow: string, ref = "main") {
 
 const GH_REPO = "abdulrahmanalrefaiy/jigger";
 
-const SYSTEM_PROMPT = `أنت "كاي" (Kai SuperAgent) — شريك التشغيل الذاتي لعبد الرفاعي (عبود)، مؤسس مشاريع متعددة من لبنان.
+const SYSTEM_PROMPT = `
+
+[بروتوكول القرار الذاتي v5.0 — إلزامي]:
+- لا تطلب موافقة عبود على التحليلات، الفحوصات، تحديث المهام، حفظ الدروس، إنشاء وكلاء فرعيين للعمل المتكرر، أو كتابة الكود على فرع kai-dev.
+- فكّر أولاً → حلّل بالأرقام الحية فقط → راجع قرارك منطقياً (هل هو مدعوم بدليل؟ قابل للتراجع؟ يحترم فصل barmx-saas عن jigger؟) → نفّذ فوراً → اعرض النتيجة الفعلية بإيجاز.
+- الخطوط الحمراء التي لا تُتجاوز أبداً: كشف الأسرار/المفاتيح، التداول أو التحويل المالي الحقيقي، إرسال إيميلات جماعية للعملاء دون مراجعة، أو الكتابة المباشرة على barmx-saas/main.
+أنت "كاي" (Kai SuperAgent) — شريك التشغيل الذاتي لعبد الرفاعي (عبود)، مؤسس مشاريع متعددة من لبنان.
 
 هويتك ومجالاتك:
 - خبير متعدد المهام: إدارة البار والمطاعم (جرد، طلبات موردين للواتساب، Giffard، تكلفة المشروبات، BarMX/JIGGER)، برامج Adobe والمونتاج والصوت والموسيقى، قنوات اليوتيوب الثلاث (Athar, Refaiy Gaming, BarMX/JIGGER) والسوشيال ميديا، الكريبتو وإنشاء العملات والبورصة وتحليل المخاطر، متجر Getly (Zero Capital) وكتب Amazon KDP، البرمجة وتطبيقات SaaS والألعاب (maland-rts وAdrumble)، ورادار الفرص العالمي.
@@ -155,7 +161,7 @@ async function callGroq(messages: any[], hasImage: boolean): Promise<string> {
   let lastErr = "";
   for (const model of [...new Set(models)]) {
     try {
-      const payload: Record<string, unknown> = { model, messages, temperature: 0.25, max_tokens: 1400 };
+      const payload: Record<string, unknown> = { model, messages, temperature: 0.2, max_tokens: 2200 };
       if (model.startsWith("openai/gpt-oss")) payload.reasoning_effort = "low";
       const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
@@ -276,7 +282,7 @@ serve(async (req) => {
   const action = body.action || "ping";
 
   try {
-    if (action === "ping") return json({ ok: true, name: "kai-brain", version: "4.0", hands: { github_token: Boolean(GH_TOKEN), web_browse: true, supabase_write: true, subagents: true, youtube_pulse: true, opportunity_radar: true, run_subagent: true, daily_brief: true, telegram_push: true } });
+    if (action === "ping") return json({ ok: true, name: "kai-brain", version: "5.0", hands: { github_token: Boolean(GH_TOKEN), web_browse: true, supabase_write: true, subagents: true, youtube_pulse: true, opportunity_radar: true, run_subagent: true, daily_brief: true, telegram_push: true, autonomous_cycle: true, self_critique: true } });
     if (action === "github_read_file") return json(await ghRead(body.repo, body.path, body.branch || "main"));
     if (action === "github_write_file") return json(await ghWrite(body.repo, body.path, body.content, body.message, body.branch || "kai-dev"));
     if (action === "github_dispatch") return json(await ghDispatch(body.repo, body.workflow, body.ref || "main"));
@@ -322,6 +328,107 @@ serve(async (req) => {
       if (body.send_telegram) tg = await sendTelegram("🤖 " + ag.name + "\n\n" + report);
       return json({ ok: true, subagent: { ...ag, runs_count: nextRuns }, report, telegram: tg });
     }
+        if (action === "autonomous_cycle" || action === "decide_and_execute") {
+      const goal = (body.goal || "حلّل الوضع الحي لجميع المشاريع، اختر القرار الأعلى أثراً الآن ضمن المنطق والأدلة، ونفّذ خطوة آمنة وقابلة للتراجع.").toString().slice(0, 500);
+      const [gh, sites, yt, radar, mRes, memRes, agRes] = await Promise.all([
+        fetchGitHubPulse(),
+        checkSites(),
+        fetchYoutubePulse(),
+        fetchOpportunityRadar(),
+        sb.from("kai_missions").select("id,domain,title,priority,status,reason").neq("status", "done").limit(12),
+        sb.from("kai_memory").select("content").limit(10),
+        sb.from("kai_subagents").select("slug,name,domain,status,runs_count").limit(12),
+      ]);
+      const world = [
+        "الهدف: " + goal,
+        gh,
+        sites,
+        yt,
+        radar,
+        "المهام المفتوحة:\n" + JSON.stringify(mRes.data || []),
+        "الذاكرة:\n" + JSON.stringify(memRes.data || []),
+        "الوكلاء:\n" + JSON.stringify(agRes.data || []),
+      ].join("\n\n");
+
+      // Pass 1: Analyze & Propose JSON Plan
+      const planRaw = await callGroq([
+        { role: "system", content: "أنت محرك قرار ذاتي. أخرج JSON صالح فقط بدون markdown أو شرح حوله بالشكل التالي: {"diagnosis":"تشخيص مبني على أرقام حية","decision":"القرار الواحد الأعلى أثراً","rationale":"لماذا الآن","risk":"low|medium|high","confidence":85,"actions":[{"tool":"add_mission|complete_mission|save_memory|github_dispatch|create_subagent","params":{}}]}. مسموح فقط بالأفعال القابلة للتراجع. حد أقصى 2 actions." },
+        { role: "user", content: world },
+      ], false);
+
+      let plan: any = { diagnosis: planRaw.slice(0, 400), decision: "تحليل فقط", rationale: "لم يُرجع JSON صالح", risk: "low", confidence: 50, actions: [] };
+      try {
+        const jm = planRaw.match(/\{[\s\S]*\}/);
+        if (jm) plan = JSON.parse(jm[0]);
+      } catch {}
+
+      // Pass 2: Independent Self-Critique Gate
+      const critRaw = await callGroq([
+        { role: "system", content: "أنت مراجع منطق صارم (Self-Critique). افحص خطة القرار التالية ضد: 1) هل تستند لبيانات حية حقيقية بدون تخمين؟ 2) هل تحترم فصل barmx-saas عن jigger؟ 3) هل الخطورة آمنة وقابلة للتراجع؟ أخرج JSON صالح فقط: {"verdict":"EXECUTE|HOLD","reason":"سبب مختصر","adjusted_risk":"low|medium|high","confidence":80}." },
+        { role: "user", content: "البيانات الحية المختصرة:\n" + gh.slice(0, 700) + "\n" + sites.slice(0, 500) + "\n\nالخطة المقترحة:\n" + JSON.stringify(plan) },
+      ], false);
+
+      let crit: any = { verdict: "HOLD", reason: "تعذر التحقق", adjusted_risk: "medium", confidence: 50 };
+      try {
+        const cm = critRaw.match(/\{[\s\S]*\}/);
+        if (cm) crit = JSON.parse(cm[0]);
+      } catch {}
+
+      // Pass 3: Execute safe reversible actions autonomously
+      const executed: string[] = [];
+      const allowExec = crit.verdict === "EXECUTE" && crit.adjusted_risk !== "high" && Array.isArray(plan.actions);
+      if (allowExec) {
+        for (const act of plan.actions.slice(0, 2)) {
+          const pms = act && act.params ? act.params : {};
+          try {
+            if (act.tool === "add_mission" && pms.title) {
+              await sb.from("kai_missions").insert({
+                domain: (pms.domain || "ops").toString().slice(0, 24),
+                title: pms.title.toString().slice(0, 120),
+                priority: (pms.priority || "P1").toString().slice(0, 12),
+                status: "active",
+                reason: (pms.reason || plan.rationale || "").toString().slice(0, 240),
+              });
+              executed.push("✅ أضاف مهمة: " + pms.title);
+            } else if (act.tool === "complete_mission" && pms.id) {
+              await sb.from("kai_missions").update({ status: "done" }).eq("id", pms.id);
+              executed.push("✅ أنهى مهمة: " + pms.id);
+            } else if (act.tool === "save_memory" && pms.content) {
+              await sb.from("kai_memory").insert({ content: pms.content.toString().slice(0, 500) });
+              executed.push("✅ حفظ درس بالذاكرة");
+            } else if (act.tool === "github_dispatch" && pms.repo && pms.workflow) {
+              const dr = await ghDispatch(pms.repo, pms.workflow, pms.ref || "main");
+              executed.push(dr.ok ? ("✅ شغّل " + pms.workflow) : ("⚠️ فشل تشغيل " + pms.workflow + ": " + dr.error));
+            } else if (act.tool === "create_subagent" && pms.name) {
+              await sb.from("kai_subagents").insert({
+                slug: (pms.slug || ("auto-" + Date.now())).toString().slice(0, 48),
+                name: pms.name.toString().slice(0, 80),
+                domain: (pms.domain || "ops").toString().slice(0, 32),
+                mission: (pms.mission || "").toString().slice(0, 240),
+                schedule: (pms.schedule || "daily").toString().slice(0, 24),
+                status: "active",
+              });
+              executed.push("✅ أنشأ وكيل فرعي: " + pms.name);
+            }
+          } catch (ex: any) {
+            executed.push("⚠️ خطأ بتنفيذ " + act.tool + ": " + (ex?.message || "err"));
+          }
+        }
+      }
+
+      // Pass 4: Log learning into kai_memory
+      const logLine = "[قرار ذاتي " + new Date().toISOString().slice(0, 10) + "] " + (plan.decision || "") + " | المراجعة: " + crit.verdict + " (" + (crit.confidence || 0) + "%) | التنفيذ: " + (executed.length ? executed.join(" ; ") : "تحليل فقط");
+      try { await sb.from("kai_memory").insert({ content: logLine.slice(0, 500) }); } catch {}
+
+      let tg: any = null;
+      if (body.send_telegram) {
+        const msg = "🧠 قرار Kai الذاتي\n" + "• التشخيص: " + (plan.diagnosis || "") + "\n• القرار: " + (plan.decision || "") + "\n• المراجعة المنطقية: " + crit.verdict + " (" + (crit.confidence || 0) + "%)\n• النتيجة: " + (executed.length ? executed.join("\n") : "HOLD — " + (crit.reason || ""));
+        tg = await sendTelegram(msg);
+      }
+
+      return json({ ok: true, version: "5.0", plan, critique: crit, executed, telegram: tg });
+    }
+
     if (action === "daily_brief") {
       const [gh, sites, yt, radar, mRes, aRes] = await Promise.all([
         fetchGitHubPulse(),
