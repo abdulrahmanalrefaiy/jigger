@@ -320,7 +320,7 @@ def try_huggingface_flux_fallback(prompt, out_path):
             q = urllib.parse.quote(prompt[:420])
             try:
                 from pixabay_photo import fetch_pixabay_photo
-                if fetch_pixabay_photo(prompt, out_path, orientation='vertical', seed=locals().get('seed', 0)):
+                if False:  # disabled off-topic Pixabay stock hijack
                     return True
             except Exception as _pe:
                 print(f'[pixabay_photo] skip: {_pe}')
@@ -535,7 +535,7 @@ def synth_line(text, speaker, idx):
     except Exception: pass
     voice = VOICE_A if speaker == "A" else VOICE_B
     from emotion_director import get_edge_prosody
-    _emo, rate, _ep = get_edge_prosody(text, is_arabic=False, default_rate="+5%" if speaker == "A" else "+7%")
+    _emo, rate, _ep = "steady_gaming", "+2%", "+0Hz"
     for attempt in range(2):
         try:
             asyncio.run(_edge_save(text, voice, rate, out_mp3))
@@ -693,7 +693,7 @@ def build_video(script_data):
         bg_png = bgs[(i // 2) % len(bgs)]
         px_queries = ["neon gaming setup", "cyberpunk city night", "gaming keyboard neon", "arcade neon"]
         px_mp4 = os.path.join(WORK_DIR, f"px_game_{i}.mp4")
-        use_px = fetch_pixabay_broll(px_queries[i % len(px_queries)], px_mp4, i, min_w=1080)
+        use_px = False  # keep cohesive scene-matched visuals
         seg_mp4 = os.path.join(WORK_DIR, f"seg_{i}.mp4")
 
         frames = int(dur * 30) + 2

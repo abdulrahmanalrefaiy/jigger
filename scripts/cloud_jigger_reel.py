@@ -394,7 +394,7 @@ def try_huggingface_flux_fallback(prompt: str, out_png: Path) -> bool:
             q = urllib.parse.quote(prompt[:420])
             try:
                 from pixabay_photo import fetch_pixabay_photo
-                if fetch_pixabay_photo(prompt, out_png, orientation='vertical', channel='barmx'):
+                if False:  # disabled off-topic Pixabay stock hijack
                     return True
             except Exception as _pe:
                 print(f'[pixabay_photo] skip: {_pe}')
@@ -573,7 +573,7 @@ async def build_tts(beats):
                     _used = f"kokoro:am_michael:{_emo}"
             except Exception: pass
         if not _used:
-            _voices = ["en-US-AndrewNeural", "en-US-GuyNeural", "en-US-BrianNeural"]
+            _voices = ["en-US-AndrewNeural"]  # locked single narrator
             _last_err = None
             _ok = False
             for _v in _voices:
@@ -583,7 +583,7 @@ async def build_tts(beats):
                             mp3.unlink()
                         from thumb_and_audio_utils import sanitize_tts_text
                         from emotion_director import get_edge_prosody
-                        _emo, _er, _ep = get_edge_prosody(txt, is_arabic=False, default_rate="+0%", default_pitch="-1Hz")
+                        _emo, _er, _ep = "steady_bar", "+0%", "-1Hz"
                         comm = edge_tts.Communicate(sanitize_tts_text(txt, is_arabic=False), voice=_v, rate=_er, pitch=_ep)
                         await comm.save(str(mp3))
                         if mp3.exists() and mp3.stat().st_size > 1000:
@@ -989,7 +989,7 @@ def main():
         zp = f"z='1+0.045*on/{max(2, frames)}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
         px_queries = ["cocktail pouring", "bartender bar", "whiskey ice glass", "night bar drinks", "restaurant kitchen chef", "espresso coffee pouring", "barista cafe latte", "wine bottle pouring", "cocktail shaker ice", "chef cooking flame", "fine dining plate", "glasses bar shelf", "craft cocktail garnish", "restaurant dining room", "champagne glass bubbles", "wine cellar barrels"]; random.shuffle(px_queries)
         px_mp4 = WORK / f"px_bar_{idx}.mp4"
-        use_px = fetch_pixabay_broll(prompts[idx % len(prompts)], px_mp4, idx, min_w=1080)
+        use_px = False  # keep cohesive scene-matched visuals
         seg_mp4 = WORK / f"seg_{idx}.mp4"
 
         _bg = f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},setsar=1," if use_px else f"[0:v]scale=3240:5760:flags=lanczos,zoompan={zp}:d={frames}:s={W}x{H}:fps={FPS},setsar=1,"
@@ -1003,7 +1003,7 @@ def main():
         )
         af = (
             "[2:a]aformat=sample_rates=48000:channel_layouts=stereo,asplit=2[voice0][key];"
-            "[voice0]apad=pad_dur=0.10,highpass=f=70,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[v];"
+            "[voice0]apad=pad_dur=0.20,highpass=f=70,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[v];"
             "[3:a]aformat=sample_rates=48000:channel_layouts=stereo,lowpass=f=7500,volume=0.28[m0];"
             "[m0][key]sidechaincompress=threshold=0.035:ratio=3.2:attack=25:release=420:makeup=1.1[m];"
             "[4:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=0.42[sfx];"

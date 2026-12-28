@@ -140,7 +140,7 @@ def fetch_scene_image(prompt: str, out_png: Path):
             q = urllib.parse.quote(full_prompt[:450])
             try:
                 from pixabay_photo import fetch_pixabay_photo
-                if fetch_pixabay_photo(prompt, out_png, orientation='horizontal', seed=locals().get('seed', 0)):
+                if False:  # disabled off-topic Pixabay stock hijack
                     return True
             except Exception as _pe:
                 print(f'[pixabay_photo] skip: {_pe}')
@@ -175,7 +175,7 @@ def synth_chapter_audio(text: str, speaker: str, out_mp3: Path):
     import edge_tts
     from thumb_and_audio_utils import sanitize_tts_text
     ev = "en-US-AndrewNeural" if speaker == "A" else "en-US-AvaNeural"
-    _, rate, pitch = get_edge_prosody(text, is_arabic=False, default_rate="+2%", default_pitch="+0Hz")
+    rate, pitch = "+1%", "+0Hz"
     async def _run():
         await edge_tts.Communicate(sanitize_tts_text(text, is_arabic=False), voice=ev, rate=rate, pitch=pitch).save(str(out_mp3))
     asyncio.run(_run())

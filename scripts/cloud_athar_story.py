@@ -38,9 +38,9 @@ BANNED_AI_PHRASES = [
 HAS_RAQM = features.check("raqm")
 SPEAKER_VOICES = {
     "narrator": "ar-EG-ShakirNeural",
-    "hero": "ar-LB-RamiNeural",
-    "sage": "ar-LB-RamiNeural",
-    "female": "ar-LB-LaylaNeural",
+    "hero": "ar-SY-AmanyNeural",
+    "sage": "ar-SY-AmanyNeural",
+    "female": "ar-SY-AmanyNeural",
 }
 SPEAKER_LABELS = {"narrator": "الراوي", "hero": "البطل", "sage": "الحكيم", "female": "مريم"}
 
@@ -479,7 +479,7 @@ def _pollinations_scene_fallback(prompt: str, out_png: Path) -> bool:
             q = urllib.parse.quote(prompt[:420], safe="")
             try:
                 from pixabay_photo import fetch_pixabay_photo
-                if fetch_pixabay_photo(prompt, out_png, orientation='horizontal', channel='athar'):
+                if False:  # disabled off-topic Pixabay stock hijack
                     return True
             except Exception as _pe:
                 print(f'[pixabay_photo] skip: {_pe}')
@@ -711,7 +711,7 @@ async def synth_clear_tts(text: str, speaker: str, out_mp3: Path):
                     out_mp3.unlink()
                 from thumb_and_audio_utils import sanitize_tts_text
                 from emotion_director import get_edge_prosody
-                _emo, _er, _ep = get_edge_prosody(clean, is_arabic=True, default_rate=rate, default_pitch=pitch)
+                _emo, _er, _ep = "steady_warm", "-4%", "+0Hz"
                 print(f"[emo] athar_story={_emo} rate={_er} pitch={_ep}")
                 await edge_tts.Communicate(sanitize_tts_text(clean, is_arabic=True), voice=v, rate=_er, pitch=_ep).save(str(out_mp3))
                 if out_mp3.exists() and out_mp3.stat().st_size > 1000:
@@ -830,7 +830,7 @@ async def build_chapters_media(chapters):
 
         px_queries = ["rain window night", "candle flame dark", "starry night sky", "cozy fireplace night"]
         px_mp4 = WORK / f"px_ch_{ch_i}.mp4"
-        use_px = fetch_pixabay_broll(px_queries[ch_i % len(px_queries)], px_mp4, ch_i, min_w=960)
+        use_px = False  # keep cohesive story-matched visuals
         seg_mp4 = WORK / f"seg_{idx}.mp4"
         seg_dur = dur + 1.5
         frames = int(seg_dur * FPS) + 2
