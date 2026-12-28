@@ -276,11 +276,16 @@ async function toolStatus(): Promise<string> {
       const j = await r.json().catch(() => ({}));
       const d = (j?.result || [])[0] as Record<string, unknown> | undefined;
       const stage = (d?.latest_stage || {}) as Record<string, unknown>;
-      lines.push(
-        d
-          ? `نشر Cloudflare (${project}): ${String(stage.status || "?")} — ${String(d.created_on || "").slice(0, 16)}`
-          : `نشر Cloudflare (${project}): ما في نشرات`,
-      );
+      if (j?.success === false) {
+        const err = JSON.stringify(j?.errors || j?.messages || {}).slice(0, 100);
+        lines.push(`نشر Cloudflare: تعذّر (${r.status}) ${err}`);
+      } else {
+        lines.push(
+          d
+            ? `نشر Cloudflare (${project}): ${String(stage.status || "?")} — ${String(d.created_on || "").slice(0, 16)}`
+            : `نشر Cloudflare (${project}): ما في نشرات بهذا الحساب/المشروع`,
+        );
+      }
     } else {
       lines.push("نشر Cloudflare: ما في توكن — احفظه من مركز الربط بلوحة /kai");
     }
