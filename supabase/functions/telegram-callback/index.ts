@@ -531,6 +531,37 @@ serve(async (req) => {
       const reply = await answer(q, []);
       return jsonOut({ ok: true, answer: reply });
     }
+    if (diag === "db") {
+      const probes: Record<string, unknown> = {};
+      const tables = ["app_integrations", "projects", "decision_queue", "knowledge_vault", "persona_rules"];
+      for (const table of tables) {
+        try {
+          const r = await fetch(`${sbBase()}/rest/v1/${table}?select=*&limit=1`, {
+            headers: sbHeaders(),
+            signal: AbortSignal.timeout(10_000),
+          });
+          const body = (await r.text()).slice(0, 160);
+          probes[table] = { status: r.status, body };
+        } catch (e) {
+          probes[table] = { status: 0, body: String(e).slice(0, 120) };
+        }
+      }
+      const key = sbKey();
+      return jsonOut({
+        ok: true,
+        key_kind: !key
+          ? "missing"
+          : key.startsWith("sb_secret_")
+          ? "new_secret"
+          : key.startsWith("sb_publishable_")
+          ? "new_publishable"
+          : key.startsWith("eyJ")
+          ? "legacy_jwt"
+          : "other",
+        key_len: key.length,
+        probes,
+      });
+    }
     if (diag === "tool") {
       const name = String(update.tool || "status");
       const result = await runTool(name, (update.args as Record<string, unknown>) || {});
