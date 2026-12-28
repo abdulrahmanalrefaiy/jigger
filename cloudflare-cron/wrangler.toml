@@ -1,0 +1,12 @@
+name = "barmx-kai-cron"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+[triggers]
+crons = [
+  "0 6 * * *",
+  "0 9 * * *",
+  "0 13 * * *",
+  "0 17 * * *",
+  "0 19 * * *"
+]

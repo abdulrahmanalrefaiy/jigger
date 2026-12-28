@@ -736,6 +736,26 @@ def upload_youtube(mp4: Path, title: str, description: str):
     _ch_title = _ch_items[0]["snippet"].get("title", "?") if _ch_items else "NONE"
     if _ch_id != "UCnRFomCfGaUZC37W98h6ouw":
         raise RuntimeError(f"WRONG CHANNEL: expected UCnRFomCfGaUZC37W98h6ouw, got {_ch_title} ({_ch_id})")
+    # Live YouTube RSS duplicate-title guard (blocks race-condition duplicates)
+    try:
+        import xml.etree.ElementTree as _ET
+        _rss_req = urllib.request.Request(
+            "https://www.youtube.com/feeds/videos.xml?channel_id=UCnRFomCfGaUZC37W98h6ouw",
+            headers={"User-Agent": "Mozilla/5.0 (compatible; BarMX-Kai/1.0)"},
+        )
+        _rss_xml = urllib.request.urlopen(_rss_req, timeout=12).read()
+        _root = _ET.fromstring(_rss_xml)
+        _ns = {"a": "http://www.w3.org/2005/Atom"}
+        _norm = " ".join(title.lower().split())
+        for _entry in _root.findall("a:entry", _ns)[:10]:
+            _t = (_entry.findtext("a:title", "", _ns) or "").strip()
+            if " ".join(_t.lower().split()) == _norm:
+                raise RuntimeError(f"ABORT DUPLICATE UPLOAD: title already live on YouTube RSS: {_t}")
+    except RuntimeError:
+        raise
+    except Exception as _re:
+        print(f"[rss-guard] skipped: {_re}")
+
     meta = {
         "snippet": {
             "title": title[:98],
