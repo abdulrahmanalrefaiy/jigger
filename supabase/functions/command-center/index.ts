@@ -443,7 +443,10 @@ async function runAutonomousCycle(): Promise<JsonRecord> {
   ].join("\n");
   const userPrompt = JSON.stringify({
     task: "Review the current workflows and production ledger. Propose 1-3 useful decisions requiring the owner's approval.",
-    persona_rules: context.rules.filter((rule) => rule.enabled !== false).map((rule) => rule.rule),
+    persona_rules: context.rules
+      .filter((rule) => rule.enabled !== false && rule.active !== false)
+      .map((rule) => rule.rule || rule.rule_text)
+      .filter(Boolean),
     knowledge: context.knowledge.map((item) => ({
       title: item.title,
       content: String(item.content || "").slice(0, 2000),
@@ -509,11 +512,19 @@ async function handleAction(request: Request, body: JsonRecord): Promise<JsonRec
   if (action === "save_rule") {
     const rule = String(body.rule || "").trim();
     if (!rule) throw new Error("rule is required");
+    // The live persona_rules table has both the legacy shape (rule_text / active / department)
+    // and the panel shape (rule / enabled). Write both so either reader stays correct.
+    const ruleText = rule.slice(0, 2000);
     const record: JsonRecord = {
-      rule: rule.slice(0, 2000),
+      rule: ruleText,
+      rule_text: ruleText,
+      department: String(body.department || "general").slice(0, 60),
     };
     const id = body.id ? String(body.id) : "";
-    if (body.enabled !== undefined) record.enabled = Boolean(body.enabled);
+    if (body.enabled !== undefined) {
+      record.enabled = Boolean(body.enabled);
+      record.active = Boolean(body.enabled);
+    }
     if (body.source !== undefined || !id) {
       record.source = String(body.source || "user").slice(0, 40);
     }
@@ -537,7 +548,7 @@ async function handleAction(request: Request, body: JsonRecord): Promise<JsonRec
     }
     const saved = await supabaseRequest(`persona_rules?id=eq.${encodeURIComponent(id)}`, {
       method: "PATCH",
-      body: JSON.stringify({ enabled: body.enabled }),
+      body: JSON.stringify({ enabled: body.enabled, active: body.enabled }),
     });
     return { ok: true, rule: saved };
   }
