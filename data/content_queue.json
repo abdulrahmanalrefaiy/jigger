@@ -1,8 +1,28 @@
 {
-  "updated_at": "2026-12-27 22:13 UTC",
-  "blocked_duplicates_total": 62,
-  "new_today": 1,
+  "updated_at": "2026-12-28 06:18 UTC",
+  "blocked_duplicates_total": 64,
+  "new_today": 2,
   "items": [
+    {
+      "id": "barmx_2026-12-28_1_5fc1ad",
+      "hash": "5fc1ad623da43d15",
+      "channel": "barmx",
+      "channel_label": "BarMX / JIGGER",
+      "source": "google_trends",
+      "title": "isaiah likely",
+      "schedule_utc": "2026-12-28 08:00",
+      "status": "planned"
+    },
+    {
+      "id": "gaming_2026-12-28_1_c97573",
+      "hash": "c975733efb774319",
+      "channel": "gaming",
+      "channel_label": "AI Gaming",
+      "source": "google_trends",
+      "title": "isaiah likely",
+      "schedule_utc": "2026-12-28 08:00",
+      "status": "planned"
+    },
     {
       "id": "barmx_2026-12-27_1_a29882",
       "hash": "a29882ec4ea15638",
