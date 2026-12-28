@@ -35,7 +35,7 @@ const BASE_SYSTEM_PROMPT = [
   "2. ممنوع تقول «تم» إلا بعد ما ترجعلك نتيجة أداة حقيقية.",
   "3. الشغلات المالية أو النشر أو الإيميلات الخارجية = سجّلها بـplan وانتظر اعتماد عبود.",
   "",
-  "## الأدوات (ارجع JSON فقط بدون أي نص خارجه)",
+  "## الأدوات (ممنوع استخدام native function/tool calling — ارجع نص JSON فقط بدون أي نص خارجه)",
   '{"reply":"سطر قصير","tool":"اسم_الأداة","args":{}}  أو  {"reply":"جوابك النهائي لعبود","tool":null}',
   '- start_mission: {"title":"...","steps":["...","..."]} → بدء مهمة وحفظ خطواتها.',
   '- next_step: {"id":"اختياري","note":"ملخّص ما تم"} → إنهاء الخطوة الحالية والانتقال للتالية.',
@@ -241,6 +241,9 @@ async function groq(messages: Record<string, unknown>[], maxTokens = 1800): Prom
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         const body: Record<string, unknown> = { model, temperature: 0.4, max_tokens: maxTokens, messages };
+        if (messages.some((m) => String(m.content || "").includes("ارجع نص JSON فقط"))) {
+          body.response_format = { type: "json_object" };
+        }
         if (model.startsWith("openai/gpt-oss")) body.reasoning_effort = "low";
         const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
           method: "POST",
@@ -253,6 +256,7 @@ async function groq(messages: Record<string, unknown>[], maxTokens = 1800): Prom
         if (txt) return { text: txt, model };
         lastError = `Groq ${r.status}${d?.error?.message ? " — " + String(d.error.message).slice(0, 140) : ""}`;
         if (r.status === 429 || r.status >= 500) { await sleep(700 * (attempt + 1)); continue; }
+        if (r.status === 400 && lastError.toLowerCase().includes("tool")) { continue; }
         break;
       } catch (e) { lastError = String(e).slice(0, 140); await sleep(400); }
     }
