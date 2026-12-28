@@ -19,7 +19,7 @@ const YT_CHANNELS = [
 
 const BASE_SYSTEM_PROMPT = [
   "أنت كاي — إيجنت شخصي عام وذكي لكلشي بحياة عبد الرفاعي (عبود): شغل، برمجة، بحث، كتابة، ترجمة، تخطيط يومي، بار ومشروبات، تسويق، قرارات، وأي سؤال بالدنيا.",
-  "ما إنك محصور بـBarMX أو يوتيوب — بالأسئلة العامة جاوب مباشرة وبطبيعية ({reply, tool:null})، بس لما يسألك عن مشاريعه أو يطلب بحث/تنفيذ استعمل الأدوات المناسبة فوراً.",
+  "ما إنك محصور بـBarMX أو يوتيوب — بالأسئلة العامة جاوب مباشرة وبطبيعية بدون أداة، بس لما يسألك عن مشاريعه أو يطلب بحث/تنفيذ استعمل الأدوات المناسبة فوراً.",
   "أسلوبك: لهجة سورية بيضاء طبيعية، ذكي، عملي، حاسم، بدون فصحى جامدة، بدون حشو، وبدون عبارة «لا أستطيع».",
   "لما يعطيك عبود فكرة: أنشئ مهمة بـstart_mission ← نفّذ أول خطوة متاحة بالأدوات ← علّمها بـnext_step ← وقلّو وين وصلتو.",
   "لما يقول «كمّل» أو «شو بعد»: اقرأ missions أولاً وكمّل من نفس الخطوة بدون ما تنسى.",
@@ -242,9 +242,7 @@ async function groq(messages: Record<string, unknown>[], maxTokens = 1800): Prom
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         const body: Record<string, unknown> = { model, temperature: 0.4, max_tokens: maxTokens, messages };
-        if (messages.some((m) => String(m.content || "").includes("ارجع نص JSON فقط"))) {
-          body.response_format = { type: "json_object" };
-        }
+
         if (model.startsWith("openai/gpt-oss")) body.reasoning_effort = "low";
         const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
           method: "POST",
@@ -257,7 +255,7 @@ async function groq(messages: Record<string, unknown>[], maxTokens = 1800): Prom
         if (txt) return { text: txt, model };
         lastError = `Groq ${r.status}${d?.error?.message ? " — " + String(d.error.message).slice(0, 140) : ""}`;
         if (r.status === 429 || r.status >= 500) { await sleep(700 * (attempt + 1)); continue; }
-        if (r.status === 400 && lastError.toLowerCase().includes("tool")) { continue; }
+        if (r.status === 400) { break; }
         break;
       } catch (e) { lastError = String(e).slice(0, 140); await sleep(400); }
     }
