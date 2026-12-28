@@ -43,7 +43,7 @@ SECRET_PATTERNS = [
     (r"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}", "[REDACTED_JWT]"),
 ]
 
-UA = "Mozilla/5.0 (compatible; BarMX-Kai/1.0)"
+UA = "BarMX-Kai-Worker/1.0"
 
 
 def redact(text: str) -> str:
@@ -88,7 +88,7 @@ def sb_req(path: str, method: str = "GET", body=None):
         method=method,
         headers={
             "apikey": key,
-            "Authorization": f"Bearer {key}",
+            **({"Authorization": f"Bearer {key}"} if key.startswith("eyJ") else {}),
             "Content-Type": "application/json",
             "Prefer": "return=representation",
             "User-Agent": UA,
