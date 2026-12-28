@@ -348,24 +348,22 @@ async function telegramApi(method: string, payload: JsonRecord = {}): Promise<Js
 }
 
 async function readPanelChats(): Promise<string[]> {
-  const { data } = await supabaseAdmin
-    .from("app_integrations")
-    .select("value")
-    .eq("key", "TELEGRAM_ALLOWED_CHATS")
-    .maybeSingle();
-  const raw = String((data as JsonRecord | null)?.value || "");
+  const rows = (await supabaseRequest(
+    "app_integrations?key=eq.TELEGRAM_ALLOWED_CHATS&select=value",
+  )) as JsonRecord[] | null;
+  const raw = String((Array.isArray(rows) && rows[0]?.value) || "");
   return raw.split(",").map((v) => v.trim()).filter(Boolean);
 }
 
 async function writePanelChats(chats: string[]): Promise<string[]> {
   const unique = [...new Set(chats.map((c) => c.trim()).filter(Boolean))];
-  const { error } = await supabaseAdmin
-    .from("app_integrations")
-    .upsert(
-      [{ key: "TELEGRAM_ALLOWED_CHATS", value: unique.join(","), updated_at: new Date().toISOString() }],
-      { onConflict: "key" },
-    );
-  if (error) throw new Error(error.message);
+  await supabaseRequest("app_integrations?on_conflict=key", {
+    method: "POST",
+    headers: { Prefer: "resolution=merge-duplicates,return=representation" },
+    body: JSON.stringify([
+      { key: "TELEGRAM_ALLOWED_CHATS", value: unique.join(","), updated_at: new Date().toISOString() },
+    ]),
+  });
   return unique;
 }
 
@@ -613,23 +611,19 @@ async function handleAction(request: Request, body: JsonRecord): Promise<JsonRec
     const fromEnv = envFallback ? (Deno.env.get(envFallback) || "") : "";
     if (fromEnv) return fromEnv;
     try {
-      const { data } = await supabaseAdmin
-        .from("app_integrations")
-        .select("value")
-        .eq("key", k)
-        .maybeSingle();
-      return String(data?.value || "");
+      const rows = (await supabaseRequest(
+        `app_integrations?key=eq.${encodeURIComponent(k)}&select=value`,
+      )) as JsonRecord[] | null;
+      return String((Array.isArray(rows) && rows[0]?.value) || "");
     } catch {
       return "";
     }
   };
 
   if (action === "get_integrations") {
-    const { data } = await supabaseAdmin
-      .from("app_integrations")
-      .select("key, updated_at");
+    const rows = (await supabaseRequest("app_integrations?select=key,updated_at")) as JsonRecord[] | null;
     const map: Record<string, string> = {};
-    for (const row of data || []) {
+    for (const row of rows || []) {
       map[String(row.key)] = String(row.updated_at || "");
     }
     const cfSet = Boolean(Deno.env.get("CF_API_TOKEN") || map["CF_API_TOKEN"]);
@@ -654,10 +648,11 @@ async function handleAction(request: Request, body: JsonRecord): Promise<JsonRec
     if (!entries.length) {
       return jsonResponse({ ok: false, error: "لا توجد قيم جديدة للحفظ." }, 400);
     }
-    const { error } = await supabaseAdmin
-      .from("app_integrations")
-      .upsert(entries, { onConflict: "key" });
-    if (error) return jsonResponse({ ok: false, error: error.message }, 500);
+    await supabaseRequest("app_integrations?on_conflict=key", {
+      method: "POST",
+      headers: { Prefer: "resolution=merge-duplicates,return=representation" },
+      body: JSON.stringify(entries),
+    });
     return jsonResponse({ ok: true, saved_keys: entries.map((e) => e.key) });
   }
 
