@@ -35,6 +35,7 @@ const BASE_SYSTEM_PROMPT = [
   "- لا تستخدم جداول Markdown (|---|) أبداً؛ اكتب نقاط قصيرة ومرتّبة وبدون حشو.",
   "- اكتب بعربية سورية طبيعية نضيفة بدون خلط كلمات إنجليزية مالها داعي (إلا أسماء التقنيات/الأكواد/الأنواع).",
   "- راجع الحقائق العلمية والتقنية والفيزيائية (مثل طحن القهوة: الخشن أسرع، الناعم أبطأ) قبل ما تجاوب.",
+  "- قواعد الأرقام الصارمة: ممنوع تأليف أرقام أو أوزان أو نسب. تأكد من منطقية الوحدة (مثلاً حبة الفستق ~0.7g فمستحيل فيها 3g دهون!). إذا مو متأكد من رقم دقيق، قول «تقريباً/مو متأكد من الرقم الدقيق» بدل ما تخترعه.",
   "",
   "## قواعد الأمان",
   "1. ممنوع تكشف أي سر أو مفتاح أو توكن.",
@@ -252,7 +253,7 @@ async function groq(messages: Record<string, unknown>[], maxTokens = 1800): Prom
   for (const model of list) {
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const body: Record<string, unknown> = { model, temperature: 0.4, max_tokens: maxTokens, messages };
+        const body: Record<string, unknown> = { model, temperature: 0.25, max_tokens: maxTokens, messages };
 
         if (model.startsWith("openai/gpt-oss")) body.reasoning_effort = "low";
         const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
