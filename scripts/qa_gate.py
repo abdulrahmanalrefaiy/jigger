@@ -55,7 +55,42 @@ def _check_audio_volume(mp4: str, issues: list):
     if mean_db < -45.0:
         issues.append(f"audio nearly silent (mean_volume={mean_db:.1f} dB)")
 
-def enforce_qa_gate(mp4_path, title: str, channel: str, min_dur: float = 15.0, min_w: int = 720, min_h: int = 720):
+
+def auto_heal_video(mp4: str, issues: list) -> bool:
+    """Best-effort FFmpeg auto-heal for quiet audio, A/V mismatch, or slightly dark frames."""
+    if not os.path.exists(mp4) or not issues:
+        return False
+    need_audio = any("audio nearly silent" in x or "could not measure audio" in x for x in issues)
+    need_sync = any("A/V duration mismatch" in x for x in issues)
+    need_bright = any("dark/blank frame" in x for x in issues)
+    if not (need_audio or need_sync or need_bright):
+        return False
+    healed = mp4 + ".healed.mp4"
+    cmd = ["ffmpeg", "-y", "-i", mp4]
+    if need_bright:
+        cmd += ["-vf", "eq=brightness=0.08:gamma=1.25:contrast=1.08"]
+    else:
+        cmd += ["-c:v", "copy"]
+    if need_audio:
+        cmd += ["-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k"]
+    else:
+        cmd += ["-c:a", "copy"]
+    if need_sync:
+        cmd += ["-shortest"]
+    cmd += ["-movflags", "+faststart", healed]
+    res = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if res.returncode == 0 and os.path.exists(healed) and os.path.getsize(healed) > 200 * 1024:
+        os.replace(healed, mp4)
+        print(f"[AUTO-HEAL] applied fixes (audio={need_audio}, sync={need_sync}, bright={need_bright}) to {Path(mp4).name}")
+        return True
+    if os.path.exists(healed):
+        try:
+            os.remove(healed)
+        except Exception:
+            pass
+    return False
+
+def enforce_qa_gate(mp4_path, title: str, channel: str, min_dur: float = 15.0, min_w: int = 720, min_h: int = 720, _healed: bool = False):
     mp4 = str(mp4_path)
     issues = []
     if not os.path.exists(mp4):
@@ -95,6 +130,12 @@ def enforce_qa_gate(mp4_path, title: str, channel: str, min_dur: float = 15.0, m
         except Exception as e:
             issues.append(f"probe error: {type(e).__name__}: {e}")
 
+    if issues and not _healed:
+        if auto_heal_video(mp4, issues):
+            ok = enforce_qa_gate(mp4, title, channel, min_dur=min_dur, min_w=min_w, min_h=min_h, _healed=True)
+            if ok:
+                _alert_tg(f"🛠️ AUTO-HEALED [{channel}]\nTitle: {title}\nFixed: " + ", ".join(issues))
+            return ok
     if issues:
         msg = f"🛑 QA GATE BLOCKED [{channel}]\nTitle: {title}\nReasons:\n- " + "\n- ".join(issues)
         print(msg)
