@@ -1,43 +1,50 @@
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
 
-// Kai 9000 — Super Agent, Manager & Assistant (v5)
-// Features: 3-step ReAct tool loop, live kai_memory (order=id.desc), Groq Whisper voice,
-// live webpage browser (browse), GitHub Actions terminal bridge (run_workflow),
-// Termux command queue (queue_termux), read_file, search, site, plan, remember, memory, decisions.
+// Kai 9000 — Super Agent v6
+// Adds: browser_shot (Playwright dispatch w/ url+task), youtube_pulse (3-channel RSS + dup guard),
+//       vision (Telegram photo analysis via Groq Vision), /yt quick command.
 
 const UA = "Mozilla/5.0 (compatible; BarMX-Kai/1.0)";
 const BROWSER_UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
 const REPO = Deno.env.get("GITHUB_REPOSITORY") || "abdulrahmanalrefaiy/jigger";
 
+const YT_CHANNELS = [
+  { name: "أثر (@abdulrahmanrefaiy)", id: "UCvZvZ1DbkS7L9rF2RiFEc4A", handle: "@abdulrahmanrefaiy" },
+  { name: "BarMX/JIGGER (@barmx-d8r)", id: "UCnRFomCfGaUZC37W98h6ouw", handle: "@barmx-d8r" },
+  { name: "AI Gaming (@refaiygaming2027)", id: "", handle: "@refaiygaming2027" },
+];
+
 const BASE_SYSTEM_PROMPT = [
-  "أنت كاي v5 — سوبر إيجنت، مدير مشاريع، ومساعد تقني شخصي لعبد الرفاعي (عبود).",
+  "أنت كاي v6 — سوبر إيجنت، مدير مشاريع، ومساعد تقني شخصي لعبد الرفاعي (عبود).",
   "أسلوبك: لهجة سورية بيضاء طبيعية، ذكي، عملي، حاسم، بدون فصحى جامدة، بدون حشو، وبدون عبارة «لا أستطيع».",
-  "طريقة شغلك: خطّط ← نفّذ بالأدوات ← تحقّق من النتيجة ← أعطِ التقرير المختصر مع خطوة عملية وحدة.",
+  "طريقة شغلك: خطّط ← نفّذ بالأدوات ← تحقّق ← أعطِ التقرير المختصر مع خطوة عملية وحدة.",
   "",
   "## الحقيقة التقنية (ممنوع تخترع غيرها)",
   "- ما في سيرفر SSH ولا Docker ولا /opt/kai.",
   "- jigger = abdulrahmanalrefaiy/jigger → https://barmx.pages.dev (/kai، /admin، /dual-control، /status، /mudeer).",
   "- barmx-saas = المستودع التجاري الخاص → https://barmx.com (/store لـGetly، /ringfoods).",
-  "- Supabase: gwhwevsjfrqewvoeaquz (Edge Functions + الجداول: kai_memory، kai_integrations، kai_files، decision_queue، projects، persona_rules، knowledge_vault).",
+  "- Supabase: gwhwevsjfrqewvoeaquz (kai_memory، kai_integrations، kai_files، decision_queue، projects، persona_rules، knowledge_vault).",
   "- قنوات يوتيوب: أثر (@abdulrahmanrefaiy)، BarMX/JIGGER (@barmx-d8r)، AI Gaming (@refaiygaming2027).",
   "",
   "## قواعد الأمان",
   "1. ممنوع تكشف أي سر أو مفتاح أو توكن.",
-  "2. ممنوع تقول «تم» أو «نفّذت» إلا بعد ما ترجعلك نتيجة أداة حقيقية.",
-  "3. الشغلات المالية أو النشر أو إرسال إيميلات خارجية = سجّلها بـplan وانتظر اعتماد عبود.",
+  "2. ممنوع تقول «تم» إلا بعد ما ترجعلك نتيجة أداة حقيقية.",
+  "3. الشغلات المالية أو النشر أو الإيميلات الخارجية = سجّلها بـplan وانتظر اعتماد عبود.",
   "",
   "## الأدوات (ارجع JSON فقط بدون أي نص خارجه)",
-  '{"reply":"سطر قصير","tool":"اسم_الأداة","args":{}}  أو  {"reply":"جوابك النهائي الكامل لعبود","tool":null}',
+  '{"reply":"سطر قصير","tool":"اسم_الأداة","args":{}}  أو  {"reply":"جوابك النهائي لعبود","tool":null}',
   "- status: {} → حالة GitHub Actions + القرارات + kai_memory + المشاريع.",
   '- site: {"path":"/"} → فحص HTTP حقيقي لـ barmx.com و barmx.pages.dev.',
   '- search: {"query":"..."} → بحث ويب.',
-  '- browse: {"url":"https://..."} → متصفح: فتح رابط حقيقي وقراءة محتواه.',
+  '- browse: {"url":"https://..."} → متصفح خفيف: فتح رابط وقراءة نصه.',
+  '- browser_shot: {"url":"https://...","task":"read"} → متصفح Playwright سحابي: يفتح الصفحة بـChromium ويبعت سكرين شوت + تقرير على تيليغرام.',
+  "- youtube_pulse: {} → رادار RSS قنواتك الـ3 + كشف العناوين المكررة.",
   '- read_file: {"path":"scripts/kai_runner.py"} → قراءة ملف حقيقي من ريبو jigger.',
-  '- list_workflows: {} → عرض ملفات GitHub Actions المتاحة للتشغيل.',
-  '- run_workflow: {"workflow":"...yml"} → طرفية سحابية: تشغيل Workflow على GitHub Actions.',
-  '- queue_termux: {"title":"...","command":"..."} → طرفية Termux: تسجيل أمر لقائمة التنفيذ على جهاز عبود.',
-  '- plan: {"title":"...","steps":["..."]} → تسجيل خطة في decision_queue لاعتماد عبود.',
+  "- list_workflows: {} → عرض ملفات GitHub Actions.",
+  '- run_workflow: {"workflow":"...yml"} → تشغيل Workflow على GitHub Actions.',
+  '- queue_termux: {"title":"...","command":"..."} → إرسال أمر لطابور Termux على جهاز عبود.',
+  '- plan: {"title":"...","steps":["..."]} → تسجيل خطة في decision_queue.',
   '- remember: {"title":"...","content":"...","project_slug":"global","category":"rule"} → حفظ قاعدة في kai_memory.',
   '- memory: {"query":"..."} → بحث في ذاكرة kai_memory.',
   "- decisions: {} → عرض القرارات المعلّقة.",
@@ -58,7 +65,16 @@ function redact(s: string): string {
   return out;
 }
 
-// ---------------- Auth / Allowlist ----------------
+function uint8ToBase64(bytes: Uint8Array): string {
+  let bin = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+
+// ---------------- Auth ----------------
 
 function allowedChats(): string[] {
   return (Deno.env.get("TELEGRAM_CHAT_ID") || "").split(",").map((v) => v.trim()).filter(Boolean);
@@ -69,9 +85,7 @@ async function panelChats(): Promise<string[]> {
     const rows = (await sbGet("app_integrations?key=eq.TELEGRAM_ALLOWED_CHATS&select=value")) as Record<string, unknown>[] | null;
     const raw = String((Array.isArray(rows) && rows[0]?.value) || "");
     return raw.split(",").map((v) => v.trim()).filter(Boolean);
-  } catch {
-    return [];
-  }
+  } catch { return []; }
 }
 
 async function authorizedChatIds(): Promise<string[]> {
@@ -80,52 +94,33 @@ async function authorizedChatIds(): Promise<string[]> {
 
 // ---------------- Supabase REST ----------------
 
-function sbBase(): string {
-  return (Deno.env.get("SUPABASE_URL") || "").replace(/\/$/, "");
-}
-
-function sbKey(): string {
-  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-}
-
+function sbBase(): string { return (Deno.env.get("SUPABASE_URL") || "").replace(/\/$/, ""); }
+function sbKey(): string { return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || ""; }
 function sbHeaders(prefer?: string): Record<string, string> {
   const key = sbKey();
   return {
     apikey: key,
-    Authorization: `Bearer ${key}`,
+    ...(key.startsWith("eyJ") ? { Authorization: `Bearer ${key}` } : {}),
     "Content-Type": "application/json",
     Prefer: prefer || "return=representation",
   };
 }
 
 async function sbGet(path: string): Promise<unknown> {
-  const r = await fetch(`${sbBase()}/rest/v1/${path}`, {
-    headers: sbHeaders(),
-    signal: AbortSignal.timeout(12_000),
-  });
+  const r = await fetch(`${sbBase()}/rest/v1/${path}`, { headers: sbHeaders(), signal: AbortSignal.timeout(12_000) });
   if (!r.ok) throw new Error(`supabase ${r.status}`);
   return await r.json().catch(() => null);
 }
 
 async function sbWrite(path: string, body: unknown, prefer = "return=representation"): Promise<unknown> {
-  const r = await fetch(`${sbBase()}/rest/v1/${path}`, {
-    method: "POST",
-    headers: sbHeaders(prefer),
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(12_000),
-  });
+  const r = await fetch(`${sbBase()}/rest/v1/${path}`, { method: "POST", headers: sbHeaders(prefer), body: JSON.stringify(body), signal: AbortSignal.timeout(12_000) });
   const text = await r.text();
   if (!r.ok) throw new Error(`supabase ${r.status}: ${text.slice(0, 200)}`);
   try { return JSON.parse(text); } catch { return null; }
 }
 
 async function sbPatch(path: string, body: unknown): Promise<unknown> {
-  const r = await fetch(`${sbBase()}/rest/v1/${path}`, {
-    method: "PATCH",
-    headers: sbHeaders("return=representation"),
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(12_000),
-  });
+  const r = await fetch(`${sbBase()}/rest/v1/${path}`, { method: "PATCH", headers: sbHeaders("return=representation"), body: JSON.stringify(body), signal: AbortSignal.timeout(12_000) });
   const text = await r.text();
   if (!r.ok) throw new Error(`supabase ${r.status}: ${text.slice(0, 200)}`);
   try { return JSON.parse(text); } catch { return null; }
@@ -139,26 +134,14 @@ async function buildSystemPrompt(): Promise<string> {
     const mem = (await sbGet("kai_memory?select=project_slug,category,title,content&order=id.desc&limit=18")) as Record<string, unknown>[] | null;
     if (Array.isArray(mem) && mem.length) {
       extras.push("## ذاكرة كاي النشطة (kai_memory)");
-      for (const m of mem) {
-        extras.push(`- [${String(m.project_slug || "global")}/${String(m.category || "note")}] ${String(m.title || "")}: ${String(m.content || "").slice(0, 240)}`);
-      }
+      for (const m of mem) extras.push(`- [${String(m.project_slug || "global")}/${String(m.category || "note")}] ${String(m.title || "")}: ${String(m.content || "").slice(0, 240)}`);
     }
   } catch { /* optional */ }
   try {
     const rules = (await sbGet("persona_rules?select=*&order=id.desc&limit=10")) as Record<string, unknown>[] | null;
     if (Array.isArray(rules) && rules.length) {
       extras.push("## قواعد شخصية (persona_rules)");
-      for (const r of rules) {
-        const line = String(r.rule || r.content || r.title || "").slice(0, 200);
-        if (line) extras.push(`- ${line}`);
-      }
-    }
-  } catch { /* optional */ }
-  try {
-    const kv = (await sbGet("knowledge_vault?select=title,content&order=id.desc&limit=6")) as Record<string, unknown>[] | null;
-    if (Array.isArray(kv) && kv.length) {
-      extras.push("## ملاحظات (knowledge_vault)");
-      for (const k of kv) extras.push(`- ${String(k.title || "")}: ${String(k.content || "").slice(0, 180)}`);
+      for (const r of rules) { const line = String(r.rule || r.content || r.title || "").slice(0, 200); if (line) extras.push(`- ${line}`); }
     }
   } catch { /* optional */ }
   return extras.length ? `${BASE_SYSTEM_PROMPT}\n\n${extras.join("\n")}` : BASE_SYSTEM_PROMPT;
@@ -180,41 +163,32 @@ async function loadHistory(chatId: string): Promise<Turn[]> {
 async function saveHistory(chatId: string, turns: Turn[]): Promise<void> {
   try {
     const trimmed = turns.filter((t) => t?.content).slice(-14).map((t) => ({ role: t.role, content: String(t.content).slice(0, 900) }));
-    await sbWrite(
-      "app_integrations?on_conflict=key",
-      [{ key: `TG_HISTORY_${chatId}`, value: JSON.stringify(trimmed), updated_at: new Date().toISOString() }],
-      "resolution=merge-duplicates,return=minimal",
-    );
+    await sbWrite("app_integrations?on_conflict=key", [{ key: `TG_HISTORY_${chatId}`, value: JSON.stringify(trimmed), updated_at: new Date().toISOString() }], "resolution=merge-duplicates,return=minimal");
   } catch { /* best effort */ }
 }
 
-// ---------------- Groq + Whisper ----------------
+// ---------------- Groq (Text + Whisper + Vision) ----------------
 
-function sleep(ms: number): Promise<void> {
-  return new Promise((r) => setTimeout(r, ms));
-}
+function sleep(ms: number): Promise<void> { return new Promise((r) => setTimeout(r, ms)); }
 
-async function discoverGroqModels(key: string): Promise<string[]> {
-  const preferred = [Deno.env.get("GROQ_MODEL") || "", "openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.1-8b-instant"].filter(Boolean);
+async function getLiveGroqModels(key: string): Promise<string[]> {
   try {
-    const r = await fetch("https://api.groq.com/openai/v1/models", {
-      headers: { Authorization: `Bearer ${key}`, "User-Agent": UA },
-      signal: AbortSignal.timeout(8_000),
-    });
-    if (!r.ok) return [...new Set(preferred)];
+    const r = await fetch("https://api.groq.com/openai/v1/models", { headers: { Authorization: `Bearer ${key}`, "User-Agent": UA }, signal: AbortSignal.timeout(8_000) });
+    if (!r.ok) return [];
     const d = await r.json().catch(() => ({}));
-    const live = new Set<string>(((d?.data || []) as Record<string, unknown>[]).map((m) => String(m.id || "")).filter(Boolean));
-    const ordered = preferred.filter((m) => live.has(m));
-    return ordered.length ? ordered : [...new Set(preferred)];
-  } catch { return [...new Set(preferred)]; }
+    return ((d?.data || []) as Record<string, unknown>[]).map((m) => String(m.id || "")).filter(Boolean);
+  } catch { return []; }
 }
 
 async function groq(messages: Record<string, unknown>[], maxTokens = 1800): Promise<{ text: string; model: string; error?: string }> {
   const key = Deno.env.get("GROQ_API_KEY") || "";
   if (!key) return { text: "", model: "none", error: "GROQ_API_KEY ناقص" };
-  const models = await discoverGroqModels(key);
+  const live = new Set(await getLiveGroqModels(key));
+  const preferred = [Deno.env.get("GROQ_MODEL") || "", "openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.1-8b-instant"].filter(Boolean);
+  const models = live.size ? preferred.filter((m) => live.has(m)) : [...new Set(preferred)];
+  const list = models.length ? models : [...new Set(preferred)];
   let lastError = "";
-  for (const model of models) {
+  for (const model of list) {
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         const body: Record<string, unknown> = { model, temperature: 0.4, max_tokens: maxTokens, messages };
@@ -237,6 +211,60 @@ async function groq(messages: Record<string, unknown>[], maxTokens = 1800): Prom
   return { text: "", model: "failed", error: lastError || "ما رجع رد" };
 }
 
+async function analyzeImageWithVision(token: string, fileId: string, caption: string): Promise<string> {
+  const key = Deno.env.get("GROQ_API_KEY") || "";
+  if (!key) throw new Error("GROQ_API_KEY ناقص لتحليل الصور");
+  const info = await tg(token, "getFile", { file_id: fileId });
+  const filePath = String((info?.result as Record<string, unknown>)?.file_path || "");
+  if (!filePath) throw new Error("ما قدرت جيب الصورة من تيليغرام");
+  const imgResp = await fetch(`https://api.telegram.org/file/bot${token}/${filePath}`, { signal: AbortSignal.timeout(20_000) });
+  if (!imgResp.ok) throw new Error(`تحميل الصورة فشل (${imgResp.status})`);
+  const bytes = new Uint8Array(await imgResp.arrayBuffer());
+  const mime = filePath.toLowerCase().endsWith(".png") ? "image/png" : "image/jpeg";
+  const dataUrl = `data:${mime};base64,${uint8ToBase64(bytes)}`;
+
+  const live = new Set(await getLiveGroqModels(key));
+  const candidates = [
+    "meta-llama/llama-4-scout-17b-16e-instruct",
+    "meta-llama/llama-4-maverick-17b-128e-instruct",
+    "llama-3.2-90b-vision-preview",
+    "llama-3.2-11b-vision-preview",
+  ];
+  const models = live.size ? candidates.filter((m) => live.has(m)) : candidates;
+  if (!models.length) {
+    for (const m of live) if (m.toLowerCase().includes("vision") || m.toLowerCase().includes("llama-4")) models.push(m);
+  }
+  const promptText = caption.trim()
+    ? `أنت كاي، مساعد عبود بلهجة سورية بيضاء واضحة ومختصرة. حلّل هي الصورة وجاوب على طلبه:\n${caption.trim()}`
+    : "أنت كاي، مساعد عبود بلهجة سورية بيضاء واضحة ومختصرة. اشرح شو شايف بهالصورة وإذا فيها خطأ تقني أعطِ الحل العملي فوراً.";
+
+  let lastErr = "";
+  for (const model of models.length ? models : candidates) {
+    const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "User-Agent": UA },
+      body: JSON.stringify({
+        model,
+        temperature: 0.3,
+        max_tokens: 1000,
+        messages: [{
+          role: "user",
+          content: [
+            { type: "text", text: promptText },
+            { type: "image_url", image_url: { url: dataUrl } },
+          ],
+        }],
+      }),
+      signal: AbortSignal.timeout(35_000),
+    });
+    const d = await r.json().catch(() => ({}));
+    const txt = d?.choices?.[0]?.message?.content?.trim();
+    if (txt) return txt.slice(0, 3500);
+    lastErr = `Vision ${model} HTTP ${r.status}: ${String(d?.error?.message || "").slice(0, 120)}`;
+  }
+  throw new Error(lastErr || "ما لقيت موديل Vision شغّال على Groq");
+}
+
 async function transcribeVoice(token: string, fileId: string): Promise<string> {
   const key = Deno.env.get("GROQ_API_KEY") || "";
   if (!key) throw new Error("GROQ_API_KEY ناقص");
@@ -249,12 +277,7 @@ async function transcribeVoice(token: string, fileId: string): Promise<string> {
   form.append("file", await audioResp.blob(), `voice.${filePath.split(".").pop() || "ogg"}`);
   form.append("model", "whisper-large-v3-turbo");
   form.append("language", "ar");
-  const r = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "User-Agent": UA },
-    body: form,
-    signal: AbortSignal.timeout(30_000),
-  });
+  const r = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", { method: "POST", headers: { Authorization: `Bearer ${key}`, "User-Agent": UA }, body: form, signal: AbortSignal.timeout(30_000) });
   const d = await r.json().catch(() => ({}));
   if (!r.ok || !d?.text) throw new Error(`تفريغ الصوت فشل (${r.status})`);
   return String(d.text).trim();
@@ -271,15 +294,7 @@ function extractJson(text: string): Record<string, unknown> | null {
 }
 
 function htmlToText(html: string): string {
-  return html
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, '"')
-    .replace(/\s+/g, " ")
-    .trim();
+  return html.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
 }
 
 // ---------------- Tools ----------------
@@ -288,13 +303,7 @@ async function ghFetch(path: string, init: RequestInit = {}): Promise<Response> 
   const token = Deno.env.get("GITHUB_TOKEN") || "";
   return await fetch(`https://api.github.com/repos/${REPO}/${path}`, {
     ...init,
-    headers: {
-      Accept: "application/vnd.github+json",
-      "X-GitHub-Api-Version": "2022-11-28",
-      "User-Agent": UA,
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(init.headers || {}),
-    },
+    headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": UA, ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(init.headers || {}) },
     signal: AbortSignal.timeout(15_000),
   });
 }
@@ -312,20 +321,60 @@ async function toolStatus(): Promise<string> {
       if (list[0]) lines.push(`• آخر تشغيل: ${String(list[0].name || "")} → ${String(list[0].conclusion || list[0].status || "")}`);
     } else lines.push(`GitHub: HTTP ${r.status}`);
   } catch (e) { lines.push(`GitHub: تعذّر (${String(e).slice(0, 60)})`); }
-  try {
-    const pending = (await sbGet("decision_queue?status=eq.pending&select=id")) as unknown[] | null;
-    lines.push(`قرارات معلّقة: ${Array.isArray(pending) ? pending.length : 0}`);
-  } catch { /* ignore */ }
-  try {
-    const mem = (await sbGet("kai_memory?select=id")) as unknown[] | null;
-    lines.push(`ذاكرة kai_memory: ${Array.isArray(mem) ? mem.length : 0} قاعدة`);
-  } catch { /* ignore */ }
-  try {
-    const projects = (await sbGet("projects?select=name,status")) as Record<string, unknown>[] | null;
-    const list = Array.isArray(projects) ? projects : [];
-    lines.push(`المشاريع: ${list.length} مسجّل · ${list.filter((p) => p.status === "active").length} نشط`);
-  } catch { /* ignore */ }
+  try { const p = (await sbGet("decision_queue?status=eq.pending&select=id")) as unknown[] | null; lines.push(`قرارات معلّقة: ${Array.isArray(p) ? p.length : 0}`); } catch { /* ignore */ }
+  try { const m = (await sbGet("kai_memory?select=id")) as unknown[] | null; lines.push(`ذاكرة kai_memory: ${Array.isArray(m) ? m.length : 0} قاعدة`); } catch { /* ignore */ }
+  try { const pr = (await sbGet("projects?select=name,status")) as Record<string, unknown>[] | null; const l = Array.isArray(pr) ? pr : []; lines.push(`المشاريع: ${l.length} مسجّل · ${l.filter((x) => x.status === "active").length} نشط`); } catch { /* ignore */ }
   return lines.join("\n");
+}
+
+async function toolYoutubePulse(): Promise<string> {
+  const out: string[] = ["📺 رادار يوتيوب (RSS مباشر):"];
+  for (const ch of YT_CHANNELS) {
+    try {
+      let cid = ch.id;
+      if (!cid && ch.handle) {
+        const page = await fetch(`https://www.youtube.com/${ch.handle}`, { headers: { "User-Agent": BROWSER_UA }, signal: AbortSignal.timeout(10_000) });
+        const html = await page.text();
+        const m = html.match(/"channelId":"(UC[A-Za-z0-9_-]{20,})"/) || html.match(/channel_id=(UC[A-Za-z0-9_-]{20,})/);
+        cid = m ? m[1] : "";
+      }
+      if (!cid) { out.push(`\n• ${ch.name}: ما قدرت أحدد channel_id.`); continue; }
+      const rss = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${cid}`, { headers: { "User-Agent": BROWSER_UA }, signal: AbortSignal.timeout(10_000) });
+      if (!rss.ok) { out.push(`\n• ${ch.name}: RSS HTTP ${rss.status}`); continue; }
+      const xml = await rss.text();
+      const entries = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].slice(0, 4);
+      const titles: string[] = [];
+      const lines: string[] = [];
+      for (const e of entries) {
+        const body = e[1];
+        const title = (body.match(/<title>([\s\S]*?)<\/title>/)?.[1] || "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').trim();
+        const vid = (body.match(/<yt:videoId>([^<]+)<\/yt:videoId>/)?.[1] || "").trim();
+        const pub = (body.match(/<published>([^<]+)<\/published>/)?.[1] || "").slice(0, 16).replace("T", " ");
+        titles.push(title.toLowerCase());
+        lines.push(`  - ${pub} | ${title.slice(0, 70)} (youtu.be/${vid})`);
+      }
+      const dup = titles.length !== new Set(titles).size ? " ⚠️ عنوان مكرر!" : "";
+      out.push(`\n• ${ch.name}${dup}`);
+      out.push(lines.length ? lines.join("\n") : "  (ما في فيديوهات بالـRSS)");
+    } catch (e) {
+      out.push(`\n• ${ch.name}: خطأ (${String(e).slice(0, 60)})`);
+    }
+  }
+  return out.join("\n");
+}
+
+async function toolBrowserShot(url: string, task = "read"): Promise<string> {
+  const clean = url.trim();
+  if (!/^https?:\/\//i.test(clean)) return "الرابط لازم يبدأ بـ http:// أو https://";
+  if (!Deno.env.get("GITHUB_TOKEN")) return "GITHUB_TOKEN ناقص بأسرار Supabase — ضيفه لتشغيل Playwright مباشرة.";
+  const r = await ghFetch("actions/workflows/kai-browser.yml/dispatches", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ref: "main", inputs: { url: clean, task: (task || "read").slice(0, 180) } }),
+  });
+  return r.status === 204
+    ? `تم تشغيل متصفح Playwright السحابي لـ ${clean} ✅\nخلال ~45 ثانية بيوصلك التقرير + السكرين شوت هون على تيليغرام.`
+    : `فشل تشغيل Playwright: HTTP ${r.status}`;
 }
 
 async function toolSite(path: string): Promise<string> {
@@ -342,10 +391,7 @@ async function toolSite(path: string): Promise<string> {
 }
 
 async function toolSearch(query: string): Promise<string> {
-  const r = await fetch(`https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`, {
-    headers: { "User-Agent": BROWSER_UA, "Accept-Language": "en-US,en;q=0.9,ar;q=0.8" },
-    signal: AbortSignal.timeout(15_000),
-  });
+  const r = await fetch(`https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`, { headers: { "User-Agent": BROWSER_UA, "Accept-Language": "en-US,en;q=0.9,ar;q=0.8" }, signal: AbortSignal.timeout(15_000) });
   const html = await r.text();
   const results: string[] = [];
   const matcher = /<a[^>]+class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g;
@@ -365,15 +411,12 @@ async function toolBrowse(url: string): Promise<string> {
   let parsed: URL;
   try { parsed = new URL(clean); } catch { return "رابط غير صالح."; }
   const host = parsed.hostname.toLowerCase();
-  if (host === "localhost" || host.startsWith("127.") || host.startsWith("10.") || host.startsWith("192.168.") || host.startsWith("169.254.") || host.endsWith(".local")) {
-    return "ممنوع فتح روابط داخلية.";
-  }
+  if (host === "localhost" || host.startsWith("127.") || host.startsWith("10.") || host.startsWith("192.168.") || host.startsWith("169.254.") || host.endsWith(".local")) return "ممنوع فتح روابط داخلية.";
   const r = await fetch(clean, { headers: { "User-Agent": BROWSER_UA, "Accept-Language": "ar,en;q=0.8" }, signal: AbortSignal.timeout(15_000) });
   const raw = await r.text();
   const titleMatch = raw.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
   const title = titleMatch ? htmlToText(titleMatch[1]).slice(0, 120) : "";
-  const text = redact(htmlToText(raw)).slice(0, 2800);
-  return `متصفح: ${clean}\nHTTP: ${r.status}${title ? `\nالعنوان: ${title}` : ""}\nالمحتوى:\n${text}`;
+  return `متصفح: ${clean}\nHTTP: ${r.status}${title ? `\nالعنوان: ${title}` : ""}\nالمحتوى:\n${redact(htmlToText(raw)).slice(0, 2800)}`;
 }
 
 async function toolReadFile(path: string): Promise<string> {
@@ -390,36 +433,22 @@ async function toolListWorkflows(): Promise<string> {
   if (!r.ok) return `GitHub workflows HTTP ${r.status}`;
   const d = await r.json();
   const wfs = (d.workflows as Record<string, unknown>[]) || [];
-  if (!wfs.length) return "ما في Workflows.";
-  return wfs.map((w) => `• ${String(w.name || "")} → ${String(w.path || "").split("/").pop()} (${String(w.state || "")})`).join("\n");
+  return wfs.length ? wfs.map((w) => `• ${String(w.name || "")} → ${String(w.path || "").split("/").pop()} (${String(w.state || "")})`).join("\n") : "ما في Workflows.";
 }
 
 async function toolRunWorkflow(workflow: string): Promise<string> {
   const wf = workflow.trim().split("/").pop() || "";
   if (!/^[A-Za-z0-9._-]+\.(yml|yaml)$/.test(wf)) return "اسم ملف Workflow غير صالح.";
-  if (!Deno.env.get("GITHUB_TOKEN")) return "GITHUB_TOKEN ناقص بأسرار Supabase — ضيفه لتشتغل الطرفية السحابية.";
-  const r = await ghFetch(`actions/workflows/${encodeURIComponent(wf)}/dispatches`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ref: "main" }),
-  });
-  return r.status === 204
-    ? `تم تشغيل الطرفية السحابية: ${wf} على main ✅ (تحقّق بعد دقيقة بـ/status)`
-    : `فشل تشغيل ${wf}: HTTP ${r.status}`;
+  if (!Deno.env.get("GITHUB_TOKEN")) return "GITHUB_TOKEN ناقص بأسرار Supabase.";
+  const r = await ghFetch(`actions/workflows/${encodeURIComponent(wf)}/dispatches`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ref: "main" }) });
+  return r.status === 204 ? `تم تشغيل الطرفية السحابية: ${wf} على main ✅` : `فشل تشغيل ${wf}: HTTP ${r.status}`;
 }
 
 async function toolQueueTermux(title: string, command: string): Promise<string> {
   const cleanTitle = title.trim().slice(0, 140) || "أمر Termux من كاي";
   const cleanCmd = command.trim().slice(0, 1000);
   if (!cleanCmd) return "ما في أمر.";
-  const saved = (await sbWrite("decision_queue", {
-    title: cleanTitle,
-    description: cleanCmd,
-    rationale: "أمر طرفية Termux من كاي v5",
-    priority: "normal",
-    status: "pending",
-    source: "kai_termux",
-  })) as Record<string, unknown>[] | null;
+  const saved = (await sbWrite("decision_queue", { title: cleanTitle, description: cleanCmd, rationale: "أمر طرفية Termux من كاي v6", priority: "normal", status: "pending", source: "kai_termux" })) as Record<string, unknown>[] | null;
   const id = String((Array.isArray(saved) && saved[0]?.id) || "").slice(0, 8);
   return `انحطّ الأمر بطابور Termux (${id}):\n${cleanCmd}`;
 }
@@ -428,16 +457,8 @@ async function toolPlan(title: string, steps: string[]): Promise<string> {
   const cleanTitle = title.trim().slice(0, 160) || "خطة من كاي";
   const list = (Array.isArray(steps) ? steps : []).map((s) => String(s).trim()).filter(Boolean);
   const description = (list.length ? list : ["—"]).map((s, i) => `${i + 1}. ${s}`).join("\n").slice(0, 4000);
-  const saved = (await sbWrite("decision_queue", {
-    title: cleanTitle,
-    description,
-    rationale: "خطة من كاي v5 — بانتظار اعتماد عبود",
-    priority: "normal",
-    status: "pending",
-    source: "telegram",
-  })) as Record<string, unknown>[] | null;
-  const id = String((Array.isArray(saved) && saved[0]?.id) || "").slice(0, 8);
-  return `انحفظت الخطة (${id}):\n${description}`;
+  const saved = (await sbWrite("decision_queue", { title: cleanTitle, description, rationale: "خطة من كاي v6 — بانتظار اعتماد عبود", priority: "normal", status: "pending", source: "telegram" })) as Record<string, unknown>[] | null;
+  return `انحفظت الخطة (${String((Array.isArray(saved) && saved[0]?.id) || "").slice(0, 8)}):\n${description}`;
 }
 
 async function toolRemember(args: Record<string, unknown>): Promise<string> {
@@ -446,13 +467,8 @@ async function toolRemember(args: Record<string, unknown>): Promise<string> {
   const project_slug = String(args.project_slug || "global").trim().slice(0, 60);
   const category = String(args.category || "rule").trim().slice(0, 40);
   if (!content) return "ما في شي للحفظ.";
-  try {
-    await sbWrite("kai_memory", { project_slug, category, title, content });
-    return `انحفظت في kai_memory [${project_slug}/${category}]: ${title}`;
-  } catch {
-    await sbWrite("knowledge_vault", { title, content, category: "telegram" });
-    return `انحفظت في knowledge_vault: ${title}`;
-  }
+  try { await sbWrite("kai_memory", { project_slug, category, title, content }); return `انحفظت في kai_memory [${project_slug}/${category}]: ${title}`; }
+  catch { await sbWrite("knowledge_vault", { title, content, category: "telegram" }); return `انحفظت في knowledge_vault: ${title}`; }
 }
 
 async function toolMemory(query: string): Promise<string> {
@@ -460,8 +476,7 @@ async function toolMemory(query: string): Promise<string> {
   if (!Array.isArray(rows) || !rows.length) return "ذاكرة kai_memory فاضية حالياً.";
   const q = query.trim().toLowerCase();
   const filtered = q ? rows.filter((r) => `${String(r.title || "")} ${String(r.content || "")} ${String(r.project_slug || "")}`.toLowerCase().includes(q)) : rows;
-  if (!filtered.length) return `ما لقيت شي يطابق «${query}».`;
-  return filtered.slice(0, 12).map((r) => `• [${String(r.project_slug || "global")}/${String(r.category || "note")}] ${String(r.title || "")}: ${String(r.content || "").slice(0, 180)}`).join("\n");
+  return filtered.length ? filtered.slice(0, 12).map((r) => `• [${String(r.project_slug || "global")}/${String(r.category || "note")}] ${String(r.title || "")}: ${String(r.content || "").slice(0, 180)}`).join("\n") : `ما لقيت شي يطابق «${query}».`;
 }
 
 async function toolDecisions(): Promise<string> {
@@ -476,6 +491,8 @@ async function runTool(name: string, args: Record<string, unknown>): Promise<str
     if (name === "site") return await toolSite(String(args.path || "/"));
     if (name === "search") return await toolSearch(String(args.query || "").slice(0, 200));
     if (name === "browse") return await toolBrowse(String(args.url || ""));
+    if (name === "browser_shot") return await toolBrowserShot(String(args.url || ""), String(args.task || "read"));
+    if (name === "youtube_pulse") return await toolYoutubePulse();
     if (name === "read_file") return await toolReadFile(String(args.path || ""));
     if (name === "list_workflows") return await toolListWorkflows();
     if (name === "run_workflow") return await toolRunWorkflow(String(args.workflow || ""));
@@ -485,12 +502,10 @@ async function runTool(name: string, args: Record<string, unknown>): Promise<str
     if (name === "memory") return await toolMemory(String(args.query || ""));
     if (name === "decisions") return await toolDecisions();
     return `أداة غير معروفة: ${name}`;
-  } catch (e) {
-    return `الأداة ${name} فشلت: ${String(e).slice(0, 160)}`;
-  }
+  } catch (e) { return `الأداة ${name} فشلت: ${String(e).slice(0, 160)}`; }
 }
 
-// ---------------- Multi-step ReAct Agent Loop (up to 3 steps) ----------------
+// ---------------- ReAct Loop ----------------
 
 async function answer(userText: string, history: Turn[]): Promise<string> {
   const systemPrompt = await buildSystemPrompt();
@@ -499,32 +514,20 @@ async function answer(userText: string, history: Turn[]): Promise<string> {
     ...history.map((t) => ({ role: t.role, content: t.content })),
     { role: "user", content: userText },
   ];
-
   let lastReply = "";
   for (let step = 0; step < 3; step++) {
     const res = await groq(messages, 1800);
-    if (res.error && !res.text) {
-      return lastReply || `صار خلل مؤقت (${res.error}).`;
-    }
+    if (res.error && !res.text) return lastReply || `صار خلل مؤقت (${res.error}).`;
     const parsed = extractJson(res.text);
     if (!parsed) return res.text.trim().slice(0, 3800);
-
     const toolName = String(parsed.tool || "").trim();
     const reply = String(parsed.reply || "").trim();
     if (reply) lastReply = reply;
-
-    if (!toolName || toolName === "null") {
-      return reply || res.text.trim().slice(0, 3800);
-    }
-
+    if (!toolName || toolName === "null") return reply || res.text.trim().slice(0, 3800);
     const toolResult = await runTool(toolName, (parsed.args as Record<string, unknown>) || {});
     messages.push({ role: "assistant", content: res.text });
-    messages.push({
-      role: "user",
-      content: `نتيجة الأداة ${toolName} (بيانات حية):\n${toolResult}\n\nإذا لسا بدك أداة تانية كمّل بـJSON، وإلا أعطِ جوابك النهائي لعبود بصيغة {"reply":"...","tool":null}.`,
-    });
+    messages.push({ role: "user", content: `نتيجة الأداة ${toolName} (بيانات حية):\n${toolResult}\n\nإذا لسا بدك أداة تانية كمّل بـJSON، وإلا أعطِ جوابك النهائي لعبود بصيغة {"reply":"...","tool":null}.` });
   }
-
   const finalRes = await groq(messages, 1800);
   const finalParsed = extractJson(finalRes.text);
   return (String(finalParsed?.reply || "").trim() || finalRes.text.trim() || lastReply || "خلصت الخطوات.").slice(0, 3800);
@@ -533,11 +536,7 @@ async function answer(userText: string, history: Turn[]): Promise<string> {
 // ---------------- Telegram API ----------------
 
 async function tg(token: string, method: string, payload: Record<string, unknown> = {}) {
-  const r = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
+  const r = await fetch(`https://api.telegram.org/bot${token}/${method}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
   return (await r.json().catch(() => ({}))) as Record<string, unknown>;
 }
 
@@ -546,14 +545,8 @@ async function send(token: string, chatId: unknown, text: string) {
 }
 
 serve(async (req) => {
-  const cors = {
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-kai-diag",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-  };
-  const jsonOut = (body: unknown, status = 200) =>
-    new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
-
+  const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-kai-diag", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+  const jsonOut = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
   if (req.method === "OPTIONS") return new Response(null, { status: 204 });
 
   const token = Deno.env.get("TELEGRAM_BOT_TOKEN") || "";
@@ -569,58 +562,54 @@ serve(async (req) => {
     const chats = allowedChats();
     if (!gate || (chats.length && !chats.includes(gate))) return jsonOut({ ok: false, error: "diag not authorized" }, 403);
     const selfUrl = `${sbBase()}/functions/v1/telegram-callback`;
-    if (diag === "me") {
-      const me = await tg(token, "getMe");
-      return jsonOut({ ok: Boolean(me.ok), version: "v5", self_url: selfUrl, bot: me.result || null, error: me.description || null });
-    }
-    if (diag === "webhook") {
-      const info = await tg(token, "getWebhookInfo");
-      return jsonOut({ ok: Boolean(info.ok), version: "v5", self_url: selfUrl, webhook: info.result || null });
-    }
-    if (diag === "fix") {
-      const set = await tg(token, "setWebhook", { url: selfUrl, allowed_updates: ["message", "callback_query"], drop_pending_updates: false });
-      return jsonOut({ ok: Boolean(set.ok), version: "v5", set_result: set.ok ? "ok" : set.description, self_url: selfUrl });
-    }
-    if (diag === "brain") {
-      return jsonOut({ ok: true, version: "v5", answer: await answer(String(update.q || "اختبار سريع"), []) });
-    }
-    if (diag === "tool") {
-      const name = String(update.tool || "status");
-      return jsonOut({ ok: true, version: "v5", tool: name, result: await runTool(name, (update.args as Record<string, unknown>) || {}) });
-    }
+    if (diag === "me") { const me = await tg(token, "getMe"); return jsonOut({ ok: Boolean(me.ok), version: "v6", self_url: selfUrl, bot: me.result || null }); }
+    if (diag === "webhook") { const info = await tg(token, "getWebhookInfo"); return jsonOut({ ok: Boolean(info.ok), version: "v6", webhook: info.result || null }); }
+    if (diag === "fix") { const set = await tg(token, "setWebhook", { url: selfUrl, allowed_updates: ["message", "callback_query"], drop_pending_updates: false }); return jsonOut({ ok: Boolean(set.ok), version: "v6", set_result: set.ok ? "ok" : set.description }); }
+    if (diag === "brain") { return jsonOut({ ok: true, version: "v6", answer: await answer(String(update.q || "اختبار سريع"), []) }); }
+    if (diag === "tool") { const name = String(update.tool || "status"); return jsonOut({ ok: true, version: "v6", tool: name, result: await runTool(name, (update.args as Record<string, unknown>) || {}) }); }
     return jsonOut({ ok: false, error: "unknown diag action" }, 400);
   }
 
-  // ---------- Text / Voice ----------
+  // ---------- Photo (Vision) ----------
   const msg = update?.message as Record<string, unknown> | undefined;
   const chatId = (msg?.chat as Record<string, unknown>)?.id ? String((msg!.chat as Record<string, unknown>).id) : "";
-  const voiceObj = (msg?.voice || msg?.audio) as Record<string, unknown> | undefined;
+  const photos = msg?.photo as Record<string, unknown>[] | undefined;
 
+  if (chatId && Array.isArray(photos) && photos.length) {
+    const chats = await authorizedChatIds();
+    if (chats.length && !chats.includes(chatId)) { await send(token, chatId, `هالشات مو مصرّح (${chatId}).`); return jsonOut({ ok: true, handled: "unauthorized_notice" }); }
+    const largest = photos[photos.length - 1];
+    const caption = String(msg?.caption || "");
+    try {
+      const analysis = await analyzeImageWithVision(token, String(largest.file_id || ""), caption);
+      await send(token, chatId, `👁️ ${analysis}`);
+      return jsonOut({ ok: true, handled: "vision" });
+    } catch (e) {
+      await send(token, chatId, `ما قدرت أحلّل الصورة: ${String(e).slice(0, 180)}`);
+      return jsonOut({ ok: false, handled: "vision_error" });
+    }
+  }
+
+  // ---------- Text / Voice ----------
+  const voiceObj = (msg?.voice || msg?.audio) as Record<string, unknown> | undefined;
   if (chatId && (msg?.text || voiceObj?.file_id)) {
     const chats = await authorizedChatIds();
     const authorized = chats.length === 0 || chats.includes(chatId);
     let userText = String(msg?.text || "").trim();
-
     if (!userText && voiceObj?.file_id) {
-      if (!authorized) {
-        await send(token, chatId, `هالشات مو مصرّح (${chatId}).`);
-        return jsonOut({ ok: true, handled: "unauthorized_notice" });
-      }
+      if (!authorized) { await send(token, chatId, `هالشات مو مصرّح (${chatId}).`); return jsonOut({ ok: true, handled: "unauthorized_notice" }); }
       try { userText = await transcribeVoice(token, String(voiceObj.file_id)); }
-      catch (e) {
-        await send(token, chatId, `ما قدرت أفرّغ الفويس: ${String(e).slice(0, 180)}`);
-        return jsonOut({ ok: false, handled: "voice_error" });
-      }
+      catch (e) { await send(token, chatId, `ما قدرت أفرّغ الفويس: ${String(e).slice(0, 180)}`); return jsonOut({ ok: false, handled: "voice_error" }); }
     }
-
     const command = userText.split(/\s+/)[0].toLowerCase().replace(/@\w+$/, "");
     if (command === "/start" || command === "/help") {
-      await send(token, chatId, "هلا عبود 👋 أنا كاي v5 — سوبر إيجنت ومدير ومساعد:\n• ذاكرة حية (kai_memory)\n• متصفح (browse) + بحث ويب\n• طرفية سحابية (GitHub Actions) + طابور Termux\n• نص وفويس\n\nأوامر: /status · /decisions · /memory · /workflows · /clear · /id");
+      await send(token, chatId, "هلا عبود 👋 أنا كاي v6:\n• نص + فويس + صور (Vision)\n• رادار يوتيوب (/yt)\n• متصفح Playwright (سكرين شوت)\n• طرفية GitHub Actions + طابور Termux\n• ذاكرة kai_memory\n\nأوامر: /yt · /status · /decisions · /memory · /workflows · /clear · /id");
       return jsonOut({ ok: true, handled: "help" });
     }
     if (command === "/id") { await send(token, chatId, `رقم الشات: ${chatId}${authorized ? "\nمعتمد ✅" : "\nمو معتمد ⚠️"}`); return jsonOut({ ok: true, handled: "id" }); }
     if (!authorized) { await send(token, chatId, `هالشات مو مصرّح (${chatId}).`); return jsonOut({ ok: true, handled: "unauthorized_notice" }); }
     if (command === "/clear") { await saveHistory(chatId, []); await send(token, chatId, "نضّفت سجل المحادثة ✅ (kai_memory محفوظة)."); return jsonOut({ ok: true, handled: "clear" }); }
+    if (command === "/yt") { await send(token, chatId, await toolYoutubePulse()); return jsonOut({ ok: true, handled: "yt" }); }
     if (command === "/status") { await send(token, chatId, await toolStatus()); return jsonOut({ ok: true, handled: "status" }); }
     if (command === "/decisions") { await send(token, chatId, await toolDecisions()); return jsonOut({ ok: true, handled: "decisions" }); }
     if (command === "/workflows") { await send(token, chatId, await toolListWorkflows()); return jsonOut({ ok: true, handled: "workflows" }); }
