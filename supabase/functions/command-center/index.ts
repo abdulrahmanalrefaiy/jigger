@@ -321,6 +321,76 @@ async function notifyTelegram(text: string): Promise<void> {
   }
 }
 
+// ---------- Telegram control (Kai on Telegram) ----------
+const TELEGRAM_CALLBACK_URL = `${(Deno.env.get("SUPABASE_URL") || "").replace(/\/$/, "")}/functions/v1/telegram-callback`;
+
+function telegramChats(): string[] {
+  return (Deno.env.get("TELEGRAM_CHAT_ID") || "")
+    .split(",")
+    .map((v) => v.trim())
+    .filter(Boolean);
+}
+
+async function telegramApi(method: string, payload: JsonRecord = {}): Promise<JsonRecord> {
+  const token = Deno.env.get("TELEGRAM_BOT_TOKEN") || "";
+  if (!token) throw new Error("TELEGRAM_BOT_TOKEN غير محفوظ في Supabase Secrets");
+  const response = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(15_000),
+  });
+  const body = await responseJson(response);
+  if (!body.ok) {
+    throw new Error(`Telegram ${method} failed (${response.status}): ${String(body.description || "unknown")}`);
+  }
+  return body;
+}
+
+async function telegramHealth(): Promise<JsonRecord> {
+  const chats = telegramChats();
+  const result: JsonRecord = {
+    ok: true,
+    expected_webhook: TELEGRAM_CALLBACK_URL,
+    authorized_chats: chats.map((c) => (c.length > 4 ? `…${c.slice(-4)}` : c)),
+    authorized_chat_count: chats.length,
+    token_saved: Boolean(Deno.env.get("TELEGRAM_BOT_TOKEN")),
+    groq_key_saved: Boolean(Deno.env.get("GROQ_API_KEY")),
+    groq_model: Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-120b",
+  };
+
+  try {
+    const me = await telegramApi("getMe");
+    const bot = (me.result || {}) as JsonRecord;
+    result.bot_username = bot.username ? `@${bot.username}` : "";
+    result.bot_name = String(bot.first_name || "");
+  } catch (error) {
+    result.bot_username = "";
+    result.bot_error = errorText(error);
+  }
+
+  try {
+    const info = await telegramApi("getWebhookInfo");
+    const hook = (info.result || {}) as JsonRecord;
+    const url = String(hook.url || "");
+    result.webhook_url = url;
+    result.webhook_ok = url === TELEGRAM_CALLBACK_URL;
+    result.pending_update_count = Number(hook.pending_update_count || 0);
+    result.last_error_message = hook.last_error_message ? String(hook.last_error_message).slice(0, 300) : null;
+    result.last_error_date = hook.last_error_date
+      ? new Date(Number(hook.last_error_date) * 1000).toISOString()
+      : null;
+    if (!url) result.webhook_problem = "ما في webhook مسجّل — تيليغرام ما بيبعت رسائل كاي للدالة أصلاً.";
+    else if (!result.webhook_ok) result.webhook_problem = `الـwebhook مسجّل على رابط غلط: ${url}`;
+  } catch (error) {
+    result.webhook_ok = false;
+    result.webhook_problem = errorText(error);
+  }
+
+  result.ok = Boolean(result.webhook_ok && result.bot_username);
+  return result;
+}
+
 async function runAutonomousCycle(): Promise<JsonRecord> {
   const context = await readOperationalContext();
   const failedWorkflows = context.workflows.filter((workflow) =>
@@ -562,6 +632,31 @@ async function handleAction(request: Request, body: JsonRecord): Promise<JsonRec
       .upsert(entries, { onConflict: "key" });
     if (error) return jsonResponse({ ok: false, error: error.message }, 500);
     return jsonResponse({ ok: true, saved_keys: entries.map((e) => e.key) });
+  }
+
+  if (action === "telegram_status") {
+    return await telegramHealth();
+  }
+
+  if (action === "telegram_repair") {
+    await telegramApi("setWebhook", {
+      url: TELEGRAM_CALLBACK_URL,
+      allowed_updates: ["message", "callback_query"],
+      drop_pending_updates: false,
+    });
+    return { ok: true, repaired: true, ...(await telegramHealth()) };
+  }
+
+  if (action === "telegram_test") {
+    const chats = telegramChats();
+    if (!chats.length) throw new Error("ما في TELEGRAM_CHAT_ID محفوظ — أضف رقم شاتك أولاً.");
+    const sent = await telegramApi("sendMessage", {
+      chat_id: chats[0],
+      text: "🔔 اختبار من لوحة كاي — الربط شغّال. اكتبلي أي شي وبردّ عليك.",
+      disable_web_page_preview: true,
+    });
+    const messageId = Number(((sent.result || {}) as JsonRecord).message_id || 0);
+    return { ok: true, sent_to: `…${chats[0].slice(-4)}`, message_id: messageId };
   }
 
   if (action === "cf_status") {
