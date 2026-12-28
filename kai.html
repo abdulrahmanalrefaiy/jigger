@@ -87,6 +87,7 @@ background-image:radial-gradient(circle at 12% 8%,rgba(212,175,55,.12),transpare
   <button class="qchip" data-q="اعطني نبض قنوات يوتيوب الآن (RSS)">📺 نبض يوتيوب</button>
   <button class="qchip" data-q="افحص رادار الفرص والكريبتو الآن">💰 رادار الكريبتو</button>
   <button class="qchip" id="dailyBtn">📨 تقرير يومي → تليغرام</button>
+  <button class="qchip" id="autoBtn">🧠 دورة قرار</button>
 </div>
 
 <main class="main">
@@ -117,6 +118,7 @@ background-image:radial-gradient(circle at 12% 8%,rgba(212,175,55,.12),transpare
       <button class="active" data-tab="chats">المحادثات</button>
       <button data-tab="missions">المهام</button>
       <button data-tab="agents">الوكلاء</button>
+      <button data-tab="skills">المهارات</button>
       <button data-tab="approvals">الموافقات</button>
     </div>
     <div id="tabBody" style="display:flex;flex-direction:column;gap:8px"></div>
@@ -302,6 +304,7 @@ async function loadTab(){
   const box = $("tabBody"); box.innerHTML = "<small style='color:var(--muted)'>جاري التحميل...</small>";
   try {
     if(currentTab === "chats"){
+      const sbox = document.createElement("input"); sbox.id="chatSearch"; sbox.placeholder="🔍 ابحث بالمحادثات..."; sbox.style.cssText="width:100%;padding:7px 10px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text);margin-bottom:4px;font-size:13px"; sbox.oninput = () => { const q=sbox.value.toLowerCase(); box.querySelectorAll(".item").forEach(it=>{ it.style.display = it.textContent.toLowerCase().includes(q) ? "" : "none"; }); };
       const r = await api({action:"list_conversations"});
       box.innerHTML = `<button class="ibtn active" id="newChat">+ محادثة جديدة</button>`;
       $("newChat").onclick = () => { convId=""; localStorage.removeItem("kai_conv_id"); $("msgs").innerHTML=""; addMsg("assistant","هلا عبود 👋 محادثة جديدة جاهزة. احكيلي شو بدك."); $("drawer").classList.remove("open"); };
@@ -310,6 +313,37 @@ async function loadTab(){
         el.innerHTML = `<div class="item-row"><strong style="cursor:pointer;flex:1">${esc(c.title)}</strong><button class="cbtn" data-del="${c.id}">حذف</button></div>`;
         el.querySelector("strong").onclick = () => loadConversation(c.id);
         el.querySelector("[data-del]").onclick = async () => { await api({action:"delete_conversation", conversation_id:c.id}); if(convId===c.id){ convId=""; localStorage.removeItem("kai_conv_id"); } loadTab(); };
+        box.appendChild(el);
+      });
+    } else if(currentTab === "skills"){
+      const r = await api({action:"list_skills"});
+      box.innerHTML = "";
+      const addBtn = document.createElement("button");
+      addBtn.className = "cbtn";
+      addBtn.style.marginBottom = "4px";
+      addBtn.textContent = "+ إضافة / تحديث مهارة";
+      addBtn.onclick = async () => {
+        const slug = prompt("المعرّف بالإنجليزي (مثال: my-skill):");
+        if(!slug) return;
+        const name = prompt("اسم المهارة:");
+        const content = prompt("القواعد والتعليمات الاحترافية للمهارة:");
+        if(!content) return;
+        const tr = (prompt("كلمات التفعيل مفصولة بفاصلة:")||"").split(",").map(x=>x.trim()).filter(Boolean);
+        await api({action:"save_skill", slug, name: name||slug, content, triggers: tr, updated_by:"abed"});
+        toast("تم حفظ المهارة ✓");
+        loadTab();
+      };
+      box.appendChild(addBtn);
+      (r.skills||[]).forEach(sk=>{
+        const el = document.createElement("div"); el.className="item";
+        el.innerHTML = `<div class="item-row"><span class="pill">${esc(sk.domain)}</span><span class="pill">v${sk.version||1}</span></div><strong>${esc(sk.name)}</strong><small style="color:var(--muted)">${esc((sk.content||"").slice(0,140))}...</small><div class="item-row"><small style="color:var(--muted)">${esc((sk.triggers||[]).slice(0,4).join("، "))}</small><button class="cbtn" data-ed="${esc(sk.slug)}">تحديث</button></div>`;
+        el.querySelector("[data-ed]").onclick = async () => {
+          const nc = prompt("عدّل محتوى المهارة ("+sk.name+"):", sk.content||"");
+          if(!nc) return;
+          await api({action:"save_skill", slug:sk.slug, name:sk.name, domain:sk.domain, triggers:sk.triggers||[], content:nc, updated_by:"abed"});
+          toast("تم التحديث ✓");
+          loadTab();
+        };
         box.appendChild(el);
       });
     } else if(currentTab === "agents"){
@@ -356,6 +390,7 @@ async function refreshBadge(){
 }
 
 if($("dailyBtn")) $("dailyBtn").onclick = async () => { toast("جاري تجهيز التقرير وإرساله لتليغرام..."); try { const r = await api({action:"daily_brief", send_telegram:true}); addMsg("assistant", "**☀️ تقرير Kai اليومي:**\n\n"+(r.brief||r.error)+"\n\n"+(r.telegram&&r.telegram.ok?"✅ تم الإرسال إلى تليغرام":"⚠️ تليغرام: "+(r.telegram?.error||"غير مرسل"))); } catch(e){ toast("فشل التقرير"); } };
+if($("autoBtn")) $("autoBtn").onclick = async () => { toast("جاري التحليل والمراجعة الذاتية..."); try { const r = await api({action:"autonomous_cycle", send_telegram:true}); const p = r.plan||{}; const c = r.critique||{}; const ex = (r.executed||[]).join("\n"); addMsg("assistant", "**🧠 دورة القرار الذاتي:**\n\n• **التشخيص:** "+(p.diagnosis||"")+"\n• **القرار:** "+(p.decision||"")+"\n• **المراجعة:** "+(c.verdict||"")+" ("+(c.confidence||0)+"%) — "+(c.reason||"")+(ex?"\n\n**نُفّذ فوراً:**\n"+ex:"")); } catch(e){ toast("فشل تشغيل الدورة"); } };
 $("btnDrawer").onclick = () => { $("drawer").classList.add("open"); loadTab(); };
 $("closeDrawer").onclick = () => $("drawer").classList.remove("open");
 $("drawer").onclick = e => { if(e.target===$("drawer")) $("drawer").classList.remove("open"); };

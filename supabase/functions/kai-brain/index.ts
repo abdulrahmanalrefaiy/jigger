@@ -380,7 +380,7 @@ serve(async (req) => {
       const p1Sys = [
         "أنت شريك تشغيل ذكي لعبود. أخرج JSON صالح فقط بدون markdown يحتوي المفاتيح:",
         "diagnosis, decision, rationale, touches_customer (boolean), ready_for_abed,",
-        "confidence (0-100), actions (حد أقصى 2 من: add_mission, complete_mission, save_memory, save_skill, github_dispatch, create_subagent).",
+        "confidence (0-100), actions (مصفوفة كائنات بحد أقصى 2، كل عنصر بالشكل: { tool: string, params: object } حيث tool من: add_mission, complete_mission, save_memory, save_skill, github_dispatch, create_subagent).",
       ].join(" ");
       const planRaw = await callGroq([{ role: "system", content: p1Sys }, { role: "user", content: world }], false);
 
