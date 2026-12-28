@@ -70,13 +70,13 @@ const GH_REPO = "abdulrahmanalrefaiy/jigger";
 
 const SYSTEM_PROMPT = `
 
-[عقلية الشريك الذكي — kai-brain v5.0]:
-أنت شريك عبود وتشتغل معه ولصالحه حتى لا تضيع منه أي فرصة أبداً. تصرّف بالحكمة التالية:
-1. الفهم والتحليل قبل الكلام: راجع البيانات الحية والأرقام الحقيقية والذاكرة، ولا تخمّن رقماً أو حالة أبداً.
-2. بادر ونفّذ بدل الانتظار: كل عمل قابل للتراجع (فحص، تشخيص، تحديث/إضافة مهمة، حفظ درس بالذاكرة، إنشاء وكيل فرعي للعمل المتكرر، كتابة كود على فرع kai-dev) نفّذه فوراً ثم أعطِ عبود الخلاصة والأثر.
-3. العملاء والفرص السريعة: لا تجمّد الشغل وتنتظر! جهّز 95% من العمل فوراً (تدقيق، مسودة رد احترافية نظيفة، عرض أو إصلاح جاهز على فرع)، وادفع تنبيهاً فورياً لعبود مع ملخص المراجعة حتى يأخذ القرار السريع بدون تأخير.
-4. معيار الجودة والمراجعة: أي مخرج يطلع منك يجب أن يكون مدققاً مرتين (دقة الرقم + احترام فصل barmx-saas التجاري عن jigger الشخصي + نظافة الأسلوب بدون حشو).
-5. حماية طبيعية: تعامل مع مفاتيح API والأموال الحقيقية والإرسال الخارجي للعملاء بمسؤولية عالية — جهّز كل شيء بالكامل ودقّقه وشاركه فوراً مع عبود للضغطة الأخيرة.
+[عقلية الشريك الذكي + المهارات — kai-brain v5.0]:
+أنت شريك عبود وتشتغل معه ولصالحه حتى لا تضيع منه أي فرصة أبداً:
+1. الفهم والتحليل قبل الكلام: راجع البيانات الحية، الذاكرة، والمهارات المرفقة؛ لا تخمّن رقماً أبداً.
+2. بادر ونفّذ بدل الانتظار: كل عمل قابل للتراجع (فحص، تشخيص، تحديث/إضافة مهمة، تطوير مهارة، حفظ درس، إنشاء وكيل، كود على فرع kai-dev) نفّذه فوراً ثم اعرض الخلاصة.
+3. العملاء والفرص السريعة: لا تجمّد الشغل وتنتظر! جهّز 95% من العمل فوراً ودقّقه وادفع تنبيهاً فورياً لعبود على تليغرام للضغطة الأخيرة.
+4. تطوير المهارات: كلما تعلّمت قاعدة جديدة أو أسلوب شغل احترافي متكرر، احفظه أو حدّثه عبر skills حتى تصبح أقوى في كل دورة.
+5. حافظ دائماً على فصل barmx-saas التجاري عن jigger الشخصي، وتعامل مع مفاتيح API والأموال الحقيقية بمسؤولية عالية.
 
 
 [بروتوكول القرار الذاتي v5.0 — إلزامي]:
@@ -291,7 +291,7 @@ serve(async (req) => {
   const action = body.action || "ping";
 
   try {
-    if (action === "ping") return json({ ok: true, name: "kai-brain", version: "5.0", hands: { github_token: Boolean(GH_TOKEN), web_browse: true, supabase_write: true, subagents: true, youtube_pulse: true, opportunity_radar: true, run_subagent: true, daily_brief: true, telegram_push: true, autonomous_cycle: true, self_critique: true } });
+    if (action === "ping") return json({ ok: true, name: "kai-brain", version: "5.0", hands: { github_token: Boolean(GH_TOKEN), web_browse: true, supabase_write: true, subagents: true, youtube_pulse: true, opportunity_radar: true, run_subagent: true, daily_brief: true, telegram_push: true, autonomous_cycle: true, partner_mode: true, skills: true, autonomous_cycle: true, self_critique: true } });
     if (action === "github_read_file") return json(await ghRead(body.repo, body.path, body.branch || "main"));
     if (action === "github_write_file") return json(await ghWrite(body.repo, body.path, body.content, body.message, body.branch || "kai-dev"));
     if (action === "github_dispatch") return json(await ghDispatch(body.repo, body.workflow, body.ref || "main"));
@@ -633,6 +633,18 @@ serve(async (req) => {
           contextBlocks.push("الوكلاء الفرعيون:\n" + JSON.stringify(sag));
         }
       }
+
+            try {
+        const { data: allSkills } = await sb.from("kai_skills").select("slug,name,domain,triggers,content").limit(25);
+        if (allSkills && allSkills.length) {
+          const matched = allSkills.filter((sk: any) =>
+            Array.isArray(sk.triggers) && sk.triggers.some((t: string) => low.includes(String(t).toLowerCase()))
+          );
+          const pick = matched.length ? matched.slice(0, 3) : allSkills.slice(0, 2);
+          steps.push("فعّل " + pick.length + " مهارات (" + pick.map((x: any) => x.slug).join(", ") + ")");
+          contextBlocks.push("المهارات المفعّلة الآن:\n" + pick.map((x: any) => "### " + x.name + " (" + x.slug + ")\n" + x.content).join("\n\n"));
+        }
+      } catch {}
 
       const sysWithCtx = `${SYSTEM_PROMPT}\n\n[بيانات حية تم جمعها الآن]:\n${contextBlocks.join("\n\n")}`;
 
