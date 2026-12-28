@@ -594,6 +594,13 @@ body { padding-bottom: 72px !important; }
           </div>
           <p class="sub" style="margin-top:6px;">ابعت <code>/id</code> للبوت على تيليغرام لتعرف رقم شاتك، وانسخه هون.</p>
         </div>
+        <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px;">
+          <div class="row between">
+            <p class="sub" style="margin:0;">آخر محادثة كاي على تيليغرام (الذاكرة اللي بيبني عليها ردوده):</p>
+            <button class="mini-btn" onclick="forgetTelegram()">امسح الذاكرة</button>
+          </div>
+          <div id="tg-history" style="margin-top:6px;"><p class="sub">—</p></div>
+        </div>
       </div>
       <div class="card">
         <h2>تدقيق حي — الموقع والبايبلاينات</h2>
@@ -1096,6 +1103,7 @@ body { padding-bottom: 72px !important; }
         if (d.last_error_message) rows.innerHTML += `<p class="sub" style="color:#f87171;margin-top:4px;">آخر خطأ من تيليغرام: ${escHtml(d.last_error_message)}${d.last_error_date ? " — " + new Date(d.last_error_date).toLocaleString("ar-LB") : ""}</p>`;
         if (d.bot_error) rows.innerHTML += `<p class="sub" style="color:#f87171;margin-top:4px;">${escHtml(d.bot_error)}</p>`;
         loadTelegramChats();
+        loadTelegramHistory();
       } catch (e) {
         v.textContent = "غير متاح";
         rows.innerHTML = `<p class="sub" style="color:#f87171;">ما قدرت أفحص (${escHtml(e.message)}).</p>`;
@@ -1142,6 +1150,28 @@ body { padding-bottom: 72px !important; }
         const d = await callCC({ action: "telegram_remove_chat", chat_id: id });
         renderTelegramChats(d.env_chats, d.panel_chats);
         toast("انشال من القائمة");
+      } catch (e) { toast("فشل: " + e.message); }
+    }
+
+
+    async function loadTelegramHistory() {
+      const box = document.getElementById("tg-history");
+      try {
+        const d = await callCC({ action: "telegram_history" });
+        const turns = d.turns || [];
+        box.innerHTML = turns.length
+          ? turns.slice(-6).map(t => `<p class="sub" style="margin:3px 0;"><b style="color:${t.role === "user" ? "var(--amber)" : "var(--teal-bright)"};">${t.role === "user" ? "عبود" : "كاي"}:</b> ${escHtml(String(t.content || "").slice(0, 220))}</p>`).join("")
+          : '<p class="sub">ما في محادثة محفوظة بعد.</p>';
+      } catch (e) {
+        box.innerHTML = `<p class="sub">${escHtml(e.message)}</p>`;
+      }
+    }
+
+    async function forgetTelegram() {
+      try {
+        await callCC({ action: "telegram_forget" });
+        toast("انمسحت ذاكرة المحادثة");
+        loadTelegramHistory();
       } catch (e) { toast("فشل: " + e.message); }
     }
 

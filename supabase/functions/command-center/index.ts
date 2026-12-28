@@ -679,6 +679,39 @@ async function handleAction(request: Request, body: JsonRecord): Promise<JsonRec
     return { ok: true, env_chats: telegramChats(), panel_chats: chats };
   }
 
+  if (action === "telegram_history") {
+    const chatId = String(body.chat_id || telegramChats()[0] || "").trim();
+    if (!chatId) throw new Error("ما في شات معتمد.");
+    const rows = (await supabaseRequest(
+      `app_integrations?key=eq.${encodeURIComponent(`TG_HISTORY_${chatId}`)}&select=value,updated_at`,
+    )) as JsonRecord[] | null;
+    const raw = String((Array.isArray(rows) && rows[0]?.value) || "");
+    let turns: JsonRecord[] = [];
+    try {
+      const parsed = raw ? JSON.parse(raw) : [];
+      turns = Array.isArray(parsed) ? parsed : [];
+    } catch {
+      turns = [];
+    }
+    return {
+      ok: true,
+      chat_id: chatId,
+      updated_at: (Array.isArray(rows) && rows[0]?.updated_at) || null,
+      count: turns.length,
+      turns,
+    };
+  }
+
+  if (action === "telegram_forget") {
+    const chatId = String(body.chat_id || telegramChats()[0] || "").trim();
+    if (!chatId) throw new Error("ما في شات معتمد.");
+    await supabaseRequest(
+      `app_integrations?key=eq.${encodeURIComponent(`TG_HISTORY_${chatId}`)}`,
+      { method: "DELETE" },
+    );
+    return { ok: true, cleared: chatId };
+  }
+
   if (action === "telegram_status") {
     return await telegramHealth();
   }
