@@ -3,53 +3,103 @@
   "title": "Daily Gaming IQ Quiz",
   "questions": [
     {
-      "q": "In Valorant, what is the standard formula for eDPI?",
-      "options": ["Mouse DPI + Sens", "Mouse DPI × In-Game Sens", "Polling Rate ÷ DPI", "Sens ÷ Monitor Hz"],
+      "q": "What does 'TTL' or high ping mainly hurt in online FPS?",
+      "options": [
+        "Texture quality",
+        "Hit registration timing",
+        "Speaker volume",
+        "Mouse RGB"
+      ],
       "answer": 1
     },
     {
-      "q": "Which yaw value does CS2 use for mouse sensitivity?",
-      "options": ["0.07", "0.022", "0.0066", "0.015"],
-      "answer": 1
-    },
-    {
-      "q": "What is considered a strong average human visual reaction time for gamers?",
-      "options": ["50–80 ms", "180–230 ms", "450–600 ms", "900 ms"],
-      "answer": 1
-    },
-    {
-      "q": "Which mouse polling rate sends updates 1,000 times per second?",
-      "options": ["125 Hz", "500 Hz", "1000 Hz", "60 Hz"],
+      "q": "Which polling rate sends updates 1,000 times per second?",
+      "options": [
+        "125 Hz",
+        "500 Hz",
+        "1000 Hz",
+        "60 Hz"
+      ],
       "answer": 2
     },
     {
-      "q": "If you double your DPI and halve your in-game sensitivity, what happens to your eDPI?",
-      "options": ["It doubles", "It cuts in half", "It stays the exact same", "It becomes zero"],
+      "q": "Which cable supports 240Hz at 1440p reliably?",
+      "options": [
+        "VGA",
+        "Composite",
+        "DisplayPort 1.4",
+        "Micro-USB"
+      ],
       "answer": 2
     },
     {
-      "q": "In most FPS games, what does 'cm/360' measure?",
-      "options": ["Monitor width", "Mousepad distance for a full 360° turn", "Frame render time", "Network ping"],
+      "q": "Which DPI range do most Valorant pros actually use?",
+      "options": [
+        "100–200",
+        "400–1600",
+        "6400–12000",
+        "20000+"
+      ],
       "answer": 1
     },
     {
-      "q": "Which refresh rate gives the lowest frame-to-frame motion blur?",
-      "options": ["60 Hz", "120 Hz", "144 Hz", "240 Hz"],
-      "answer": 3
-    },
-    {
-      "q": "What does 'CPS' stand for in click-speed challenges?",
-      "options": ["Clicks Per Second", "CPU Power Score", "Core Ping Speed", "Crosshair Pixel Size"],
+      "q": "Higher server tickrate (e.g., 128 tick vs 64 tick) means:",
+      "options": [
+        "More frequent state updates",
+        "Larger download size",
+        "Brighter lighting",
+        "Lower audio bitrate"
+      ],
       "answer": 0
     },
     {
-      "q": "Which genre typically favors LOWER sensitivity for precision?",
-      "options": ["Tactical shooters (CS2/Valorant)", "Flight simulators", "Turn-based RPGs", "Card games"],
+      "q": "Which screen panel type is known for ultra-fast pixel response?",
+      "options": [
+        "OLED",
+        "Old CRT only",
+        "E-Ink",
+        "Projector canvas"
+      ],
       "answer": 0
     },
     {
-      "q": "What setting reduces input lag by avoiding queued frames?",
-      "options": ["Motion Blur ON", "V-Sync Triple Buffer", "NVIDIA Reflex / Low Latency Mode", "Film Grain ON"],
+      "q": "Which metric shows 1% slowest frames for smoothness?",
+      "options": [
+        "1% Low FPS",
+        "Avg Ping",
+        "VRAM Size",
+        "DPI"
+      ],
+      "answer": 0
+    },
+    {
+      "q": "In Overwatch 2, what is the mouse yaw value?",
+      "options": [
+        "0.022",
+        "0.07",
+        "0.0066",
+        "0.05"
+      ],
+      "answer": 2
+    },
+    {
+      "q": "If you double DPI and halve in-game sens, your eDPI:",
+      "options": [
+        "Doubles",
+        "Halves",
+        "Stays the same",
+        "Becomes zero"
+      ],
+      "answer": 2
+    },
+    {
+      "q": "Which setting reduces input lag by avoiding queued frames?",
+      "options": [
+        "Motion Blur ON",
+        "Triple-Buffered V-Sync",
+        "NVIDIA Reflex / Low Latency",
+        "Film Grain ON"
+      ],
       "answer": 2
     }
   ]
