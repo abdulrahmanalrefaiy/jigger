@@ -279,12 +279,28 @@ async function generateText(systemPrompt: string, userPrompt: string): Promise<{
 }
 
 function parseDecisionSuggestions(text: string): JsonRecord[] {
-  const normalized = text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
+  const normalized = text.replace(/```(?:json)?/gi, "").replace(/```/g, "").trim();
+  let parsed: unknown = null;
   const start = normalized.indexOf("[");
   const end = normalized.lastIndexOf("]");
-  if (start < 0 || end <= start) throw new Error("AI response did not contain a JSON decision array");
-  const parsed = JSON.parse(normalized.slice(start, end + 1));
-  if (!Array.isArray(parsed)) throw new Error("AI decision response must be an array");
+  if (start >= 0 && end > start) {
+    try { parsed = JSON.parse(normalized.slice(start, end + 1)); } catch { parsed = null; }
+  }
+  if (!Array.isArray(parsed)) {
+    const oStart = normalized.indexOf("{");
+    const oEnd = normalized.lastIndexOf("}");
+    if (oStart >= 0 && oEnd > oStart) {
+      try {
+        const obj = JSON.parse(normalized.slice(oStart, oEnd + 1)) as JsonRecord;
+        if (Array.isArray(obj.decisions)) parsed = obj.decisions;
+        else if (obj.title && obj.description) parsed = [obj];
+      } catch { parsed = null; }
+    }
+  }
+  if (!Array.isArray(parsed)) {
+    console.warn("AI response lacked valid JSON decision array; returning empty list.");
+    return [];
+  }
   return parsed.slice(0, 3).map((item) => {
     if (!item || typeof item !== "object") throw new Error("AI returned an invalid decision");
     const decision = item as JsonRecord;
