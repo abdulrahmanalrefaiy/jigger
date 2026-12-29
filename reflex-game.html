@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Neon Aim & CPS Test — Free Reflex Mini-Game</title>
+  <meta name="description" content="Test your gaming aim, reaction speed in ms, and clicks per second (CPS). Instant free browser challenge — no signup required.">
+  <!-- Monetag Multitag (OnClick, Push, In-Page Push & Vignette) -->
+  <script src="https://quge5.com/88/tag.min.js" data-zone="329227" async data-cfasync="false"></script>
+  <!-- Keep standalone Push tag commented while Multitag is active:
+  <script src="https://5gvci.com/act/files/tag.min.js?z=12597172" data-cfasync="false" async></script>
+  -->
+  <style>
+    :root {
+      --bg: #070a14;
+      --panel: #10172a;
+      --border: #1f2b47;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #22d3ee;
+      --pink: #f43f5e;
+      --lime: #4ade80;
+      --grad: linear-gradient(135deg, #06b6d4, #6366f1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #111c3a 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 12px 40px;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 14px; }
+    header h1 { font-size: 1.55rem; font-weight: 900; letter-spacing: -0.02em; }
+    header h1 span { color: var(--cyan); }
+    header p { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .tab {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 700;
+      padding: 11px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .tab.active { color: #fff; border-color: var(--cyan); background: #14223e; box-shadow: 0 0 18px rgba(34,211,238,0.18); }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .hud { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat {
+      background: #0a1020;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .stat small { display: block; font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat strong { font-size: 1.15rem; color: var(--cyan); }
+    .stat.good strong { color: var(--lime); }
+    #arena {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      background: #050811;
+      border: 2px solid #1e2d52;
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: crosshair;
+      touch-action: manipulation;
+      user-select: none;
+    }
+    .grid-bg {
+      position: absolute; inset: 0; opacity: 0.16; pointer-events: none;
+      background-image: linear-gradient(to right, #22d3ee 1px, transparent 1px), linear-gradient(to bottom, #22d3ee 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+    .target {
+      position: absolute;
+      width: 54px; height: 54px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%) scale(1);
+      background: radial-gradient(circle, #fff 0%, #22d3ee 32%, #f43f5e 70%, transparent 100%);
+      box-shadow: 0 0 22px rgba(34,211,238,0.85), 0 0 40px rgba(244,63,94,0.45);
+      border: 2px solid #fff;
+      cursor: pointer;
+    }
+    .overlay {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 20px; background: rgba(5,8,17,0.82); backdrop-filter: blur(3px);
+    }
+    .overlay h2 { font-size: 1.4rem; margin-bottom: 6px; }
+    .overlay p { color: var(--muted); font-size: 0.92rem; margin-bottom: 14px; }
+    .rank { font-size: 1.15rem; font-weight: 800; color: var(--lime); margin-bottom: 10px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 0; border-radius: 12px; padding: 12px 20px;
+      font-weight: 800; font-size: 0.95rem; color: #fff;
+      background: var(--grad); cursor: pointer; text-decoration: none;
+      transition: transform 0.1s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-full { width: 100%; margin-top: 10px; }
+    .btn-pink { background: linear-gradient(135deg, #f43f5e, #a855f7); }
+    .btn-dark { background: #17233d; border: 1px solid var(--border); }
+    .cps-pad {
+      height: 220px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #0d1b38, #191336);
+      border: 2px dashed var(--cyan);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer; user-select: none; touch-action: manipulation;
+      font-weight: 800; font-size: 1.35rem; text-align: center;
+      transition: transform 0.05s ease, border-color 0.1s ease;
+    }
+    .cps-pad:active { transform: scale(0.98); border-color: var(--lime); }
+    .cps-sub { font-size: 0.88rem; font-weight: 500; color: var(--muted); margin-top: 6px; }
+    .dur-row { display: flex; gap: 8px; justify-content: center; margin-bottom: 12px; }
+    .pill {
+      padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: #0a1020; color: var(--muted); font-weight: 700; font-size: 0.82rem; cursor: pointer;
+    }
+    .pill.active { color: #fff; border-color: var(--cyan); background: #14223e; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    footer { text-align: center; margin-top: 18px; font-size: 0.82rem; color: var(--muted); }
+    footer a { color: var(--cyan); text-decoration: none; }
+    .hidden { display: none !important; }
+    @media (max-width: 480px) { #arena { height: 320px; } .actions { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>NEON <span>AIM &amp; CPS</span></h1>
+      <p>Can you beat 250ms reaction time? Play free — no signup.</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab active" id="tabAim" type="button">🎯 Aim &amp; Reflex (30s)</button>
+      <button class="tab" id="tabCps" type="button">⚡ CPS Speed Test</button>
+    </div>
+
+    <section class="card" id="aimSection">
+      <div class="hud">
+        <div class="stat"><small>Time</small><strong id="aimTime">30.0</strong></div>
+        <div class="stat"><small>Hits</small><strong id="aimHits">0</strong></div>
+        <div class="stat"><small>Avg ms</small><strong id="aimMs">—</strong></div>
+        <div class="stat good"><small>Best</small><strong id="aimBest">0</strong></div>
+      </div>
+      <div id="arena">
+        <div class="grid-bg"></div>
+        <div class="overlay" id="aimOverlay">
+          <h2 id="aimTitle">30-Second Aim Challenge</h2>
+          <div class="rank hidden" id="aimRank"></div>
+          <p id="aimDesc">Tap the glowing target as fast as you can. Every miss counts against your accuracy.</p>
+          <button class="btn" id="aimStart" type="button">START CHALLENGE</button>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-pink" href="https://uplcm.com/4/12592003" target="_blank" rel="noopener noreferrer">Unlock Pro Aim Settings Pack</a>
+        <a class="btn btn-dark" href="/gaming-tools">eDPI Converter &amp; Names</a>
+      </div>
+    </section>
+
+    <section class="card hidden" id="cpsSection">
+      <div class="dur-row">
+        <button class="pill active" data-sec="5" type="button">5 Seconds</button>
+        <button class="pill" data-sec="10" type="button">10 Seconds</button>
+      </div>
+      <div class="hud">
+        <div class="stat"><small>Time</small><strong id="cpsTime">5.0</strong></div>
+        <div class="stat"><small>Clicks</small><strong id="cpsClicks">0</strong></div>
+        <div class="stat"><small>CPS</small><strong id="cpsRate">0.0</strong></div>
+        <div class="stat good"><small>Best CPS</small><strong id="cpsBest">0.0</strong></div>
+      </div>
+      <div class="cps-pad" id="cpsPad">
+        <span id="cpsMainText">TAP HERE TO START</span>
+        <span class="cps-sub" id="cpsSubText">Tap as fast as possible until time runs out</span>
+      </div>
+      <div class="actions">
+        <button class="btn" id="cpsReset" type="button">RESET &amp; RETRY</button>
+        <a class="btn btn-pink" href="https://uplcm.com/4/12592003" target="_blank" rel="noopener noreferrer">Claim Bonus Gaming Drop</a>
+      </div>
+    </section>
+
+    <footer>
+      <p>Made by <a href="https://youtube.com/@refaiygaming2027" target="_blank" rel="noopener noreferrer">@refaiygaming2027</a> • <a href="/gaming-tools">More Free Tools</a></p>
+    </footer>
+  </div>
+
+  <script>
+    const tabAim = document.getElementById('tabAim');
+    const tabCps = document.getElementById('tabCps');
+    const aimSection = document.getElementById('aimSection');
+    const cpsSection = document.getElementById('cpsSection');
+
+    tabAim.onclick = () => {
+      tabAim.classList.add('active'); tabCps.classList.remove('active');
+      aimSection.classList.remove('hidden'); cpsSection.classList.add('hidden');
+    };
+    tabCps.onclick = () => {
+      tabCps.classList.add('active'); tabAim.classList.remove('active');
+      cpsSection.classList.remove('hidden'); aimSection.classList.add('hidden');
+    };
+
+    // Aim & Reflex Game
+    const arena = document.getElementById('arena');
+    const aimOverlay = document.getElementById('aimOverlay');
+    const aimTitle = document.getElementById('aimTitle');
+    const aimRank = document.getElementById('aimRank');
+    const aimDesc = document.getElementById('aimDesc');
+    const aimTimeEl = document.getElementById('aimTime');
+    const aimHitsEl = document.getElementById('aimHits');
+    const aimMsEl = document.getElementById('aimMs');
+    const aimBestEl = document.getElementById('aimBest');
+
+    let aimBest = Number(localStorage.getItem('refaiy_aim_best') || 0);
+    aimBestEl.textContent = aimBest;
+
+    let aimRunning = false, aimHits = 0, aimMisses = 0, aimTimes = [], targetSpawnedAt = 0, aimEndAt = 0, aimTimer = null, activeTarget = null;
+
+    function spawnTarget() {
+      if (activeTarget) activeTarget.remove();
+      const pad = 34;
+      const w = arena.clientWidth - pad * 2;
+      const h = arena.clientHeight - pad * 2;
+      const el = document.createElement('div');
+      el.className = 'target';
+      el.style.left = (pad + Math.random() * Math.max(40, w)) + 'px';
+      el.style.top = (pad + Math.random() * Math.max(40, h)) + 'px';
+      el.onpointerdown = (e) => {
+        e.stopPropagation();
+        if (!aimRunning) return;
+        const rt = Math.round(performance.now() - targetSpawnedAt);
+        aimTimes.push(rt);
+        aimHits++;
+        const avg = Math.round(aimTimes.reduce((a, b) => a + b, 0) / aimTimes.length);
+        aimHitsEl.textContent = aimHits;
+        aimMsEl.textContent = avg + 'ms';
+        spawnTarget();
+      };
+      targetSpawnedAt = performance.now();
+      activeTarget = el;
+      arena.appendChild(el);
+    }
+
+    arena.onpointerdown = () => { if (aimRunning) aimMisses++; };
+
+    function rankLabel(hits) {
+      if (hits >= 48) return 'RANK: RADIANT / AIMBOT 🔥';
+      if (hits >= 36) return 'RANK: PRO PLAYER ⚡';
+      if (hits >= 24) return 'RANK: SHARP SHOOTER 🎯';
+      return 'RANK: WARM-UP MODE';
+    }
+
+    function endAim() {
+      aimRunning = false;
+      clearInterval(aimTimer);
+      if (activeTarget) { activeTarget.remove(); activeTarget = null; }
+      const total = aimHits + aimMisses;
+      const acc = total ? Math.round((aimHits / total) * 100) : 0;
+      const avg = aimTimes.length ? Math.round(aimTimes.reduce((a, b) => a + b, 0) / aimTimes.length) : 0;
+      if (aimHits > aimBest) {
+        aimBest = aimHits;
+        localStorage.setItem('refaiy_aim_best', aimBest);
+        aimBestEl.textContent = aimBest;
+      }
+      aimTitle.textContent = `Score: ${aimHits} Hits`;
+      aimRank.textContent = rankLabel(aimHits);
+      aimRank.classList.remove('hidden');
+      aimDesc.textContent = `Avg reaction: ${avg}ms • Accuracy: ${acc}% • Record your run & beat your friends!`;
+      document.getElementById('aimStart').textContent = 'PLAY AGAIN';
+      aimOverlay.classList.remove('hidden');
+    }
+
+    document.getElementById('aimStart').onclick = () => {
+      aimHits = 0; aimMisses = 0; aimTimes = []; aimRunning = true;
+      aimHitsEl.textContent = '0'; aimMsEl.textContent = '—'; aimTimeEl.textContent = '30.0';
+      aimOverlay.classList.add('hidden');
+      aimEndAt = performance.now() + 30000;
+      spawnTarget();
+      clearInterval(aimTimer);
+      aimTimer = setInterval(() => {
+        const left = Math.max(0, (aimEndAt - performance.now()) / 1000);
+        aimTimeEl.textContent = left.toFixed(1);
+        if (left <= 0) endAim();
+      }, 60);
+    };
+
+    // CPS Speed Challenge
+    let cpsDur = 5, cpsClicks = 0, cpsState = 'idle', cpsStartAt = 0, cpsTimer = null;
+    let cpsBest = Number(localStorage.getItem('refaiy_cps_best') || 0);
+    const cpsTimeEl = document.getElementById('cpsTime');
+    const cpsClicksEl = document.getElementById('cpsClicks');
+    const cpsRateEl = document.getElementById('cpsRate');
+    const cpsBestEl = document.getElementById('cpsBest');
+    const cpsMain = document.getElementById('cpsMainText');
+    const cpsSub = document.getElementById('cpsSubText');
+    cpsBestEl.textContent = cpsBest.toFixed(1);
+
+    function resetCps() {
+      clearInterval(cpsTimer);
+      cpsState = 'idle'; cpsClicks = 0;
+      cpsTimeEl.textContent = cpsDur.toFixed(1);
+      cpsClicksEl.textContent = '0';
+      cpsRateEl.textContent = '0.0';
+      cpsMain.textContent = 'TAP HERE TO START';
+      cpsSub.textContent = 'Tap as fast as possible until time runs out';
+    }
+
+    document.querySelectorAll('.pill').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        cpsDur = Number(btn.dataset.sec);
+        resetCps();
+      };
+    });
+
+    document.getElementById('cpsReset').onclick = resetCps;
+
+    document.getElementById('cpsPad').onpointerdown = () => {
+      if (cpsState === 'done') return;
+      if (cpsState === 'idle') {
+        cpsState = 'running';
+        cpsStartAt = performance.now();
+        cpsMain.textContent = 'GO! TAP FAST!';
+        cpsTimer = setInterval(() => {
+          const elapsed = (performance.now() - cpsStartAt) / 1000;
+          const left = Math.max(0, cpsDur - elapsed);
+          cpsTimeEl.textContent = left.toFixed(1);
+          const rate = elapsed > 0 ? cpsClicks / elapsed : 0;
+          cpsRateEl.textContent = rate.toFixed(1);
+          if (left <= 0) {
+            clearInterval(cpsTimer);
+            cpsState = 'done';
+            const finalRate = cpsClicks / cpsDur;
+            cpsRateEl.textContent = finalRate.toFixed(1);
+            if (finalRate > cpsBest) {
+              cpsBest = finalRate;
+              localStorage.setItem('refaiy_cps_best', cpsBest.toFixed(1));
+              cpsBestEl.textContent = cpsBest.toFixed(1);
+            }
+            cpsMain.textContent = `DONE: ${finalRate.toFixed(1)} CPS`;
+            cpsSub.textContent = finalRate >= 10 ? 'PRO SPEED 🔥 Hit Reset to beat it!' : 'Good run! Hit Reset to try again.';
+          }
+        }, 50);
+      }
+      cpsClicks++;
+      cpsClicksEl.textContent = cpsClicks;
+    };
+  </script>
+</body>
+</html>
