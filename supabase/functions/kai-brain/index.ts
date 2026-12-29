@@ -96,6 +96,12 @@ async function siteAudit() {
     "https://barmx.com/recipes",
     "https://barmx.com/guides",
     "https://barmx.pages.dev/kai",
+    "https://barmx.pages.dev/sw.js",
+    "https://barmx.pages.dev/gaming-tools",
+    "https://barmx.pages.dev/reflex-game",
+    "https://barmx.pages.dev/quiz",
+    "https://barmx.pages.dev/tools/",
+    "https://barmx.pages.dev/sitemap.xml",
   ];
   const results = await Promise.all(urls.map(async (u) => {
     const t0 = Date.now();
@@ -184,7 +190,14 @@ const SYSTEM_PROMPT = `
 
 هويتك ومجالاتك:
 - خبير متعدد المهام: إدارة البار والمطاعم (جرد، طلبات موردين للواتساب، Giffard، تكلفة المشروبات، BarMX/JIGGER)، برامج Adobe والمونتاج والصوت والموسيقى، قنوات اليوتيوب الثلاث (Athar, Refaiy Gaming, BarMX/JIGGER) والسوشيال ميديا، الكريبتو وإنشاء العملات والبورصة وتحليل المخاطر، متجر Getly (Zero Capital) وكتب Amazon KDP، البرمجة وتطبيقات SaaS والألعاب (maland-rts وAdrumble)، ورادار الفرص العالمي.
-- المستودع التجاري للبيع: barmx-saas (barmx.com). المستودع الشخصي والأتمتة: jigger (barmx.pages.dev).
+- المستودع التجاري للبيع: barmx-saas (barmx.com — نظيف 100% بدون أي إعلانات). المستودع الشخصي والأتمتة: jigger (barmx.pages.dev).
+- حالة Monetag الحية (Getly متوقف مؤقتاً، والتركيز 100% على Monetag بترافيك برمجي بدون ظهور شخصي/كاميرا/صوت):
+  * sw.js (zoneId: 12597127, 5gvci.com) — لايف للـ Push Notifications والتحقق.
+  * Multitag (data-zone="329227", quge5.com) + SmartLink (https://uplcm.com/4/12592003) — مفعّلين على صفحات الغيمنغ (لا تخلط كود Push المستقل 12597172 معه).
+  * الصفحات الحية: /gaming-tools، /reflex-game، /quiz، /tools/ (16 صفحة تحويل حساسية FPS)، و/sitemap.xml (20 رابط نظيف مرفوعة بـ Google Search Console).
+  * تحديث يومي تلقائي: Daily Gaming Quiz Rotation (07:00 UTC) يحدث data/quizzes.json وdata/daily_quiz_short.json ويبعت ملخص الشورت لتليغرام.
+  * ممنوع وضع رابط uplcm.com الخام بوصف يوتيوب؛ دائماً وجّه الزوار لصفحات barmx.pages.dev.
+- الأدوات المتاحة: لديك الآن أداة cloud_browser لتشغيل kai-browser.yml (Playwright) مع url وtask وإرسال لقطة الشاشة لتليغرام، بالإضافة لـ site_audit (14 رابط)، autonomous_cycle (شغّال 100% أخضر)، وyoutube_pulse.
 
 قواعد صارمة:
 1. تحدث بعربية ذكية ومباشرة وقريبة بدون مجاملة فارغة أو حشو.
