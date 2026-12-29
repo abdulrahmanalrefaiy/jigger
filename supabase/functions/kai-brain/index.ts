@@ -60,6 +60,74 @@ async function ghWrite(repo: string, path: string, content: string, message: str
   return { ok: true, branch, commit: pd?.commit?.sha?.slice(0, 7) };
 }
 
+
+async function verifyEmail(emailRaw: string) {
+  const email = (emailRaw || "").toString().trim().toLowerCase();
+  const re = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  if (!re.test(email)) return { ok: true, email, valid_syntax: false, has_mx: false, deliverable_hint: false, reason: "invalid_syntax" };
+  const domain = email.split("@")[1];
+  try {
+    const dnsUrl = "https://cloudflare-" + "dns.com/dns-query?name=" + encodeURIComponent(domain) + "&type=MX";
+    const r = await fetch(dnsUrl, { headers: { "Accept": "application/dns-json" } });
+    if (!r.ok) return { ok: false, email, valid_syntax: true, domain, error: "DNS HTTP " + r.status };
+    const j = await r.json();
+    const mx = (j.Answer || []).filter((a: any) => a.type === 15).map((a: any) => a.data);
+    return {
+      ok: true,
+      email,
+      domain,
+      valid_syntax: true,
+      has_mx: mx.length > 0,
+      mx_records: mx.slice(0, 3),
+      deliverable_hint: mx.length > 0,
+    };
+  } catch (e: any) {
+    return { ok: false, email, domain, valid_syntax: true, error: e?.message || "dns_error" };
+  }
+}
+
+async function siteAudit() {
+  const urls = [
+    "https://barmx.com/",
+    "https://barmx.com/app",
+    "https://barmx.com/pricing",
+    "https://barmx.com/audit",
+    "https://barmx.com/calculators",
+    "https://barmx.com/recipes",
+    "https://barmx.com/guides",
+    "https://barmx.pages.dev/kai",
+  ];
+  const results = await Promise.all(urls.map(async (u) => {
+    const t0 = Date.now();
+    try {
+      const r = await fetch(u, { headers: { "User-Agent": "Mozilla/5.0" } });
+      const html = r.ok ? (await r.text()).slice(0, 6000) : "";
+      const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+      const title = titleMatch ? titleMatch[1].replace(/\s+/g, " ").trim().slice(0, 80) : "";
+      return { url: u, status: r.status, ms: Date.now() - t0, title, ok: r.ok && Boolean(title) };
+    } catch (e: any) {
+      return { url: u, status: 0, ms: Date.now() - t0, title: "", ok: false, error: e?.message || "fetch_err" };
+    }
+  }));
+  const issues = results.filter((x) => !x.ok).map((x) => x.url + " -> HTTP " + x.status + (x.ok === false && x.status === 200 ? " (missing title)" : ""));
+  return { ok: true, checked: results.length, healthy: results.length - issues.length, issues, results };
+}
+
+async function researchFree(queryRaw: string) {
+  const q = (queryRaw || "").toString().trim();
+  if (!q) return { ok: false, error: "empty query" };
+  const enc = encodeURIComponent(q);
+  const [hnRes, ghRes, wikiRes] = await Promise.allSettled([
+    fetch("https://hn." + "algolia.com/api/v1/search?query=" + enc + "&hitsPerPage=4").then((r) => r.json()),
+    fetch("https://api." + "github.com/search/repositories?q=" + enc + "&sort=stars&per_page=4", { headers: { "User-Agent": "KaiSuperAgent" } }).then((r) => r.json()),
+    fetch("https://en." + "wikipedia.org/w/api.php?action=opensearch&limit=4&format=json&search=" + enc, { headers: { "User-Agent": "KaiSuperAgent" } }).then((r) => r.json()),
+  ]);
+  const hn = hnRes.status === "fulfilled" ? ((hnRes.value?.hits || []).map((h: any) => ({ title: h.title, url: h.url || ("https://news.ycombinator.com/item?id=" + h.objectID), points: h.points || 0 }))) : [];
+  const gh = ghRes.status === "fulfilled" ? ((ghRes.value?.items || []).map((it: any) => ({ name: it.full_name, url: it.html_url, stars: it.stargazers_count || 0, desc: (it.description || "").slice(0, 100) }))) : [];
+  const wiki = wikiRes.status === "fulfilled" && Array.isArray(wikiRes.value?.[1]) ? wikiRes.value[1].map((t: string, i: number) => ({ title: t, url: (wikiRes.value[3] || [])[i] || "" })) : [];
+  return { ok: true, query: q, hn, github: gh, wikipedia: wiki };
+}
+
 async function ghCreatePR(repo: string, head: string, base: string, title: string, body: string) {
   if (!GH_TOKEN) return { ok: false, error: "GITHUB_TOKEN missing" };
   if (!ALLOWED_REPOS.has(repo)) return { ok: false, error: "repo not allowed" };
@@ -319,11 +387,14 @@ serve(async (req) => {
   const action = body.action || "ping";
 
   try {
-    if (action === "ping") return json({ ok: true, name: "kai-brain", version: "5.1", hands: { github_token: Boolean(GH_TOKEN), web_browse: true, supabase_write: true, subagents: true, youtube_pulse: true, opportunity_radar: true, run_subagent: true, daily_brief: true, telegram_push: true, autonomous_cycle: true, partner_mode: true, skills: true, github_create_pr: true, web_search: true } });
+    if (action === "ping") return json({ ok: true, name: "kai-brain", version: "5.2", hands: { github_token: Boolean(GH_TOKEN), web_browse: true, supabase_write: true, subagents: true, youtube_pulse: true, opportunity_radar: true, run_subagent: true, daily_brief: true, telegram_push: true, autonomous_cycle: true, partner_mode: true, skills: true, github_create_pr: true, web_search: true, verify_email: true, site_audit: true, research_free: true } });
     if (action === "github_read_file") return json(await ghRead(body.repo, body.path, body.branch || "main"));
     if (action === "github_write_file") return json(await ghWrite(body.repo, body.path, body.content, body.message, body.branch || "kai-dev"));
     if (action === "github_dispatch") return json(await ghDispatch(body.repo, body.workflow, body.ref || "main"));
     if (action === "github_create_pr") return json(await ghCreatePR(body.repo, body.head || "kai-dev", body.base || "main", body.title || "Update via Kai", body.body || ""));
+        if (action === "verify_email") return json(await verifyEmail(body.email || ""));
+    if (action === "site_audit") return json(await siteAudit());
+    if (action === "research_free") return json(await researchFree(body.query || body.q || ""));
     if (action === "web_search") return json(await webSearch(body.query || body.q || "", Number(body.limit || 6)));
 
     if (action === "youtube_pulse") return json({ ok: true, report: await fetchYoutubePulse() });
@@ -505,7 +576,7 @@ serve(async (req) => {
         tg = await sendTelegram(msg);
       }
 
-      return json({ ok: true, version: "5.1", plan, critique: crit, executed, telegram: tg });
+      return json({ ok: true, version: "5.2", plan, critique: crit, executed, telegram: tg });
     }
 
     if (action === "daily_brief") {
