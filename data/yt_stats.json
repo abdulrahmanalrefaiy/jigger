@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28 17:09 UTC",
+  "updated_at": "2026-12-29 15:21 UTC",
   "window_days": 350,
   "channels": [
     {
@@ -7,9 +7,9 @@
       "channel_id": "UCvZvZ1DbkS7L9rF2RiFEc4A",
       "title": "أثر",
       "subscribers": 0,
-      "total_views": 1001,
-      "video_count_350d": 58,
-      "views_350d": 1001,
+      "total_views": 1002,
+      "video_count_350d": 60,
+      "views_350d": 1002,
       "videos": [
         {
           "id": "DE2hQzKPJ5M",
@@ -91,6 +91,13 @@
           "likes": 0
         },
         {
+          "id": "OpX7_4lgABM",
+          "title": "سر مدينة البتراء المنحوتة في الصخر: كيف حوّل الأنباط صحراء | أثر #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
           "id": "XY-azHwXwWA",
           "title": "أسطورة مكتبة قرطبة الكبرى: أكثر من أربعمائة ألف مخطوطة في | أثر #Shorts",
           "published_at": "",
@@ -110,13 +117,6 @@
           "published_at": "",
           "views": 0,
           "likes": 0
-        },
-        {
-          "id": "nKbF0--yttk",
-          "title": "قصة مريم الإسطرلابية في حلب: المرأة التي صنعت أجهزة تحسب | أثر #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
         }
       ],
       "key": "athar",
@@ -129,9 +129,9 @@
       "channel_id": "UCnRFomCfGaUZC37W98h6ouw",
       "title": "gigger app",
       "subscribers": 0,
-      "total_views": 423,
-      "video_count_350d": 29,
-      "views_350d": 423,
+      "total_views": 356,
+      "video_count_350d": 32,
+      "views_350d": 356,
       "videos": [
         {
           "id": "AXZCaLdv2CY",
@@ -141,17 +141,17 @@
           "likes": 0
         },
         {
-          "id": "KB0Ce7mcw1E",
-          "title": "5‑Sec Keg Tap Calibration Saves $120 Weekly #Shorts",
-          "published_at": "2026-12-20T19:45:59+00:00",
-          "views": 85,
-          "likes": 0
-        },
-        {
           "id": "dS_eqX0T0kY",
           "title": "Golden Crema & Velvet Milk Pour (Dec 27) #Shorts",
           "published_at": "2026-12-27T16:52:30+00:00",
           "views": 55,
+          "likes": 0
+        },
+        {
+          "id": "MOR60QymkeU",
+          "title": "Quiet Cafe Moment: Latte Art Rosetta (Dec 28) #Shorts",
+          "published_at": "2026-12-28T20:40:32+00:00",
+          "views": 50,
           "likes": 0
         },
         {
@@ -169,13 +169,6 @@
           "likes": 0
         },
         {
-          "id": "Sjp_n7NdPSE",
-          "title": "Jigger Speed Beats Free‑Pour: Cut Ticket Time & Waste #Shorts",
-          "published_at": "2026-12-20T09:52:37+00:00",
-          "views": 34,
-          "likes": 0
-        },
-        {
           "id": "TqlVzWHKPk4",
           "title": "Golden Crema & Velvet Milk Pour (Dec 26) #Shorts",
           "published_at": "2026-12-26T16:04:59+00:00",
@@ -190,10 +183,10 @@
           "likes": 0
         },
         {
-          "id": "CrimNObEWhA",
-          "title": "The $380/Month Gin & Tequila Well Leak Exposed #Shorts",
-          "published_at": "2026-12-19T19:29:37+00:00",
-          "views": 13,
+          "id": "C_XhKRmMhBQ",
+          "title": "Jigger Beats Free‑Pour: Slash Ticket Time & Pour Cost #Shorts",
+          "published_at": "2026-12-29T00:25:24+00:00",
+          "views": 11,
           "likes": 0
         },
         {
@@ -202,9 +195,37 @@
           "published_at": "2026-12-27T20:20:56+00:00",
           "views": 7,
           "likes": 0
+        },
+        {
+          "id": "n8FnmULyjRM",
+          "title": "The $380/Month Gin & Tequila Well Leak You’re Ignoring #Shorts",
+          "published_at": "2026-12-29T11:55:18+00:00",
+          "views": 4,
+          "likes": 0
         }
       ],
       "weak_videos": [
+        {
+          "id": "n8FnmULyjRM",
+          "title": "The $380/Month Gin & Tequila Well Leak You’re Ignoring #Shorts",
+          "published_at": "",
+          "views": 4,
+          "likes": 0
+        },
+        {
+          "id": "C_XhKRmMhBQ",
+          "title": "Jigger Beats Free‑Pour: Slash Ticket Time & Pour Cost #Shorts",
+          "published_at": "",
+          "views": 11,
+          "likes": 0
+        },
+        {
+          "id": "MOR60QymkeU",
+          "title": "Quiet Cafe Moment: Latte Art Rosetta (Dec 28) #Shorts",
+          "published_at": "",
+          "views": 50,
+          "likes": 0
+        },
         {
           "id": "bOfJM54vgYQ",
           "title": "15ml Over‑Pour Costs $150/Week – Fix It Fast #Shorts",
@@ -218,27 +239,6 @@
           "published_at": "",
           "views": 7,
           "likes": 0
-        },
-        {
-          "id": "dS_eqX0T0kY",
-          "title": "Golden Crema & Velvet Milk Pour (Dec 27) #Shorts",
-          "published_at": "",
-          "views": 55,
-          "likes": 0
-        },
-        {
-          "id": "HW0jTG1zFhQ",
-          "title": "Golden Crema & Velvet Milk Pour (Dec 26) #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
-        },
-        {
-          "id": "TqlVzWHKPk4",
-          "title": "Golden Crema & Velvet Milk Pour (Dec 26) #Shorts",
-          "published_at": "",
-          "views": 27,
-          "likes": 0
         }
       ],
       "key": "barmx",
@@ -251,9 +251,9 @@
       "channel_id": "UCZcRKiIJDu33JlY2_sBYWDA",
       "title": "ai gaming",
       "subscribers": 0,
-      "total_views": 422,
-      "video_count_350d": 29,
-      "views_350d": 422,
+      "total_views": 417,
+      "video_count_350d": 30,
+      "views_350d": 417,
       "videos": [
         {
           "id": "yBwiLg90UpA",
@@ -291,17 +291,17 @@
           "likes": 0
         },
         {
-          "id": "IGWLIexANrI",
-          "title": "Apex Legends Secret NPC Grants Mythic Skin? #Shorts",
-          "published_at": "2026-12-20T17:40:08+00:00",
-          "views": 16,
-          "likes": 0
-        },
-        {
           "id": "ikClPnMz4w0",
           "title": "AI Bots Pretending to Be Real Teammates in Ranked #Shorts",
           "published_at": "2026-12-23T22:26:40+00:00",
-          "views": 10,
+          "views": 12,
+          "likes": 0
+        },
+        {
+          "id": "ZlFPEoEUU1k",
+          "title": "Infinite Crafting Glitch Exposed: Horizon’s Quantum Rift #Shorts",
+          "published_at": "2026-12-28T23:08:45+00:00",
+          "views": 8,
           "likes": 0
         },
         {
@@ -312,17 +312,17 @@
           "likes": 0
         },
         {
-          "id": "83Kxb-2gWpQ",
-          "title": "Hidden Zelda Boss Only Appears When It Rains #Shorts",
-          "published_at": "2026-12-21T06:56:41+00:00",
+          "id": "evZ3SonNAJw",
+          "title": "Why Bad Platformers Still Feel Awesome: Hitstop, Screen Shake & Coyote Time",
+          "published_at": "2026-12-24T11:24:21+00:00",
           "views": 6,
           "likes": 0
         },
         {
-          "id": "evZ3SonNAJw",
-          "title": "Why Bad Platformers Still Feel Awesome: Hitstop, Screen Shake & Coyote Time",
-          "published_at": "2026-12-24T11:24:21+00:00",
-          "views": 5,
+          "id": "83Kxb-2gWpQ",
+          "title": "Hidden Zelda Boss Only Appears When It Rains #Shorts",
+          "published_at": "2026-12-21T06:56:41+00:00",
+          "views": 6,
           "likes": 0
         }
       ],
@@ -332,6 +332,13 @@
           "title": "Why Your Game AI Pretends You’re a Pro (Mind‑Blowing Reveal)",
           "published_at": "",
           "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "ZlFPEoEUU1k",
+          "title": "Infinite Crafting Glitch Exposed: Horizon’s Quantum Rift #Shorts",
+          "published_at": "",
+          "views": 8,
           "likes": 0
         },
         {
@@ -353,13 +360,6 @@
           "title": "Sleep‑Cycle Hack: Why Battle Passes Reset Every 7.5 Hours #Shorts",
           "published_at": "",
           "views": 82,
-          "likes": 0
-        },
-        {
-          "id": "f9ZsgJhQkyI",
-          "title": "End City NPC Repairs Elytra Forever #Shorts",
-          "published_at": "",
-          "views": 59,
           "likes": 0
         }
       ],
