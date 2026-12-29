@@ -1,6 +1,19 @@
 {
-  "updated_at": "2026-12-29 00:26 UTC",
+  "updated_at": "2026-12-29 02:29 UTC",
   "videos": [
+    {
+      "id": "athar_20261229_022957",
+      "channel": "athar",
+      "title": "Athar Bedtime Story 2026-12-29",
+      "mp4_url": "",
+      "telegram_sent": false,
+      "qa": {
+        "size_mb": 533.1,
+        "frame_mean": 47.1,
+        "frame_std": 47.0
+      },
+      "created_at": "2026-12-29 02:29 UTC"
+    },
     {
       "id": "barmx_20261229_002635",
       "channel": "barmx",
@@ -507,19 +520,6 @@
         "frame_std": 46.8
       },
       "created_at": "2026-12-20 17:42 UTC"
-    },
-    {
-      "id": "athar_20261220_150128",
-      "channel": "athar",
-      "title": "Athar Daily Short 2026-12-20",
-      "mp4_url": "https://gwhwevsjfrqewvoeaquz.supabase.co/storage/v1/object/public/videos/athar/20261220_150128.mp4",
-      "telegram_sent": true,
-      "qa": {
-        "size_mb": 43.88,
-        "frame_mean": 44.5,
-        "frame_std": 75.3
-      },
-      "created_at": "2026-12-20 15:01 UTC"
     }
   ]
 }
