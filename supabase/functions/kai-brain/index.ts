@@ -161,11 +161,12 @@ async function webSearch(query: string, limit = 6) {
   return { ok: true, query: q, count: results.length, results };
 }
 
-async function ghDispatch(repo: string, workflow: string, ref = "main") {
+async function ghDispatch(repo: string, workflow: string, ref = "main", inputs?: Record<string, string>) {
   if (!ALLOWED_REPOS.has(repo)) return { ok: false, error: "Repo not allowed" };
   if (!GH_TOKEN) return { ok: false, error: "GITHUB_TOKEN missing" };
-  const r = await fetch(GH_API + "/repos/" + repo + "/actions/workflows/" + workflow + "/dispatches", { method: "POST", headers: { ...ghHdr(), "Content-Type": "application/json" }, body: JSON.stringify({ ref }), signal: AbortSignal.timeout(8000) });
-  return r.status === 204 ? { ok: true, workflow, ref } : { ok: false, error: "HTTP " + r.status };
+  const payload = inputs && Object.keys(inputs).length ? { ref, inputs } : { ref };
+  const r = await fetch(GH_API + "/repos/" + repo + "/actions/workflows/" + workflow + "/dispatches", { method: "POST", headers: { ...ghHdr(), "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(8000) });
+  return r.status === 204 ? { ok: true, workflow, ref, inputs: inputs || null } : { ok: false, error: "HTTP " + r.status };
 }
 
 const GH_REPO = "abdulrahmanalrefaiy/jigger";
@@ -390,7 +391,12 @@ serve(async (req) => {
     if (action === "ping") return json({ ok: true, name: "kai-brain", version: "5.2", hands: { github_token: Boolean(GH_TOKEN), web_browse: true, supabase_write: true, subagents: true, youtube_pulse: true, opportunity_radar: true, run_subagent: true, daily_brief: true, telegram_push: true, autonomous_cycle: true, partner_mode: true, skills: true, github_create_pr: true, web_search: true, verify_email: true, site_audit: true, research_free: true } });
     if (action === "github_read_file") return json(await ghRead(body.repo, body.path, body.branch || "main"));
     if (action === "github_write_file") return json(await ghWrite(body.repo, body.path, body.content, body.message, body.branch || "kai-dev"));
-    if (action === "github_dispatch") return json(await ghDispatch(body.repo, body.workflow, body.ref || "main"));
+    if (action === "github_dispatch") return json(await ghDispatch(body.repo, body.workflow, body.ref || "main", body.inputs));
+    if (action === "cloud_browser") {
+      const targetUrl = String(body.url || "").trim();
+      if (!/^https?:\/\//i.test(targetUrl)) return json({ ok: false, error: "Valid http(s) url required" }, 400);
+      return json(await ghDispatch("abdulrahmanalrefaiy/jigger", "kai-browser.yml", "main", { url: targetUrl, task: String(body.task || "read") }));
+    }
     if (action === "github_create_pr") return json(await ghCreatePR(body.repo, body.head || "kai-dev", body.base || "main", body.title || "Update via Kai", body.body || ""));
         if (action === "verify_email") return json(await verifyEmail(body.email || ""));
     if (action === "site_audit") return json(await siteAudit());
