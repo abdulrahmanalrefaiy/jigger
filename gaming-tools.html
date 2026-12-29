@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free Gaming Tools — eDPI Converter & Pro Nickname Generator</title>
+  <meta name="description" content="Free instant gaming tools: eDPI and sensitivity converter for Valorant, CS2, Apex, Fortnite & Overwatch 2, plus a pro gaming nickname generator.">
+  <!-- Monetag Multitag (includes OnClick, Push, In-Page Push & Vignette) -->
+  <script src="https://quge5.com/88/tag.min.js" data-zone="329227" async data-cfasync="false"></script>
+  <!-- Optional standalone Push tag (keep commented while Multitag is active to avoid duplicate prompts):
+  <script src="https://5gvci.com/act/files/tag.min.js?z=12597172" data-cfasync="false" async></script>
+  -->
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131b2e;
+      --border: #24304d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent2: #22c55e;
+      --btn-grad: linear-gradient(135deg, #0ea5e9, #6366f1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 14px 48px;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em; }
+    header h1 span { color: var(--accent); }
+    header p { color: var(--muted); font-size: 0.95rem; margin-top: 6px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .card h2 { font-size: 1.15rem; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
+    input, select {
+      width: 100%;
+      background: #0d1424;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    .result-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #0d1424;
+      border: 1px dashed var(--accent);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .metric { font-size: 0.85rem; color: var(--muted); }
+    .metric strong { display: block; font-size: 1.35rem; color: var(--accent2); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #fff;
+      background: var(--btn-grad);
+      cursor: pointer;
+      text-decoration: none;
+      margin-top: 12px;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .btn:hover { opacity: 0.94; transform: translateY(-1px); }
+    .btn-alt { background: linear-gradient(135deg, #10b981, #0ea5e9); }
+    .btn-ghost { background: #1e293b; border: 1px solid var(--border); }
+    .nick-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 14px; }
+    .nick-item {
+      background: #0d1424;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+    }
+    .nick-item:hover { border-color: var(--accent); }
+    .cta-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    footer { text-align: center; margin-top: 28px; color: var(--muted); font-size: 0.85rem; }
+    footer a { color: var(--accent); text-decoration: none; }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: #22c55e; color: #052e16; font-weight: 700;
+      padding: 8px 16px; border-radius: 999px; font-size: 0.85rem;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Refaiy <span>Gaming Tools</span></h1>
+      <p>Fast, free utilities for FPS &amp; competitive players — no signup required.</p>
+    </header>
+
+    <section class="card">
+      <h2>🎯 eDPI &amp; Sensitivity Converter</h2>
+      <div class="grid">
+        <div>
+          <label for="fromGame">From Game</label>
+          <select id="fromGame">
+            <option value="val">Valorant</option>
+            <option value="cs2">CS2 / Apex</option>
+            <option value="fn">Fortnite</option>
+            <option value="ow2">Overwatch 2</option>
+          </select>
+        </div>
+        <div>
+          <label for="toGame">To Game</label>
+          <select id="toGame">
+            <option value="cs2">CS2 / Apex</option>
+            <option value="val">Valorant</option>
+            <option value="fn">Fortnite</option>
+            <option value="ow2">Overwatch 2</option>
+          </select>
+        </div>
+        <div>
+          <label for="dpi">Mouse DPI</label>
+          <input id="dpi" type="number" value="800" min="100" max="32000" step="50">
+        </div>
+        <div>
+          <label for="sens">In-Game Sens</label>
+          <input id="sens" type="number" value="0.35" min="0.01" max="50" step="0.01">
+        </div>
+      </div>
+      <div class="result-box">
+        <div class="metric">Your eDPI<strong id="edpiOut">280</strong></div>
+        <div class="metric">Converted Sensitivity<strong id="sensOut">1.113</strong></div>
+        <div class="metric">cm / 360° (approx.)<strong id="cmOut">46.7 cm</strong></div>
+      </div>
+      <a class="btn btn-alt" href="https://uplcm.com/4/12592003" target="_blank" rel="noopener noreferrer">
+        Unlock Pro Aim Settings &amp; Crosshair Pack
+      </a>
+    </section>
+
+    <section class="card">
+      <h2>⚡ Pro Gaming Nickname Generator</h2>
+      <div class="grid">
+        <div>
+          <label for="baseWord">Base Word (optional)</label>
+          <input id="baseWord" type="text" placeholder="e.g. Ghost, Viper, Nova">
+        </div>
+        <div>
+          <label for="style">Style</label>
+          <select id="style">
+            <option value="fps">Clean FPS Pro</option>
+            <option value="dark">Shadow / Tryhard</option>
+            <option value="cyber">Cyber / Glitch</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn" id="genBtn" type="button">Generate 6 Names</button>
+      <div class="nick-list" id="nickList"></div>
+      <a class="btn btn-ghost" href="https://uplcm.com/4/12592003" target="_blank" rel="noopener noreferrer">
+        Get Bonus FPS Boost Config &amp; Wallpapers
+      </a>
+    </section>
+
+    <section class="card">
+      <h2>🔥 Trending Gaming Drops</h2>
+      <div class="cta-row">
+        <a class="btn" href="https://uplcm.com/4/12592003" target="_blank" rel="noopener noreferrer">
+          Claim Featured Gaming Offer
+        </a>
+        <a class="btn btn-alt" href="https://youtube.com/@refaiygaming2027" target="_blank" rel="noopener noreferrer">
+          Watch Refaiy Gaming Shorts
+        </a>
+      </div>
+    </section>
+
+    <footer>
+      <p>Powered by <a href="https://youtube.com/@refaiygaming2027" target="_blank" rel="noopener noreferrer">@refaiygaming2027</a> • Free browser tools</p>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast">Copied!</div>
+
+  <script>
+    // Yaw values (degrees per count) for accurate 360° matching
+    const YAW = { val: 0.07, cs2: 0.022, fn: 0.005555, ow2: 0.0066 };
+
+    function calcSens() {
+      const from = document.getElementById('fromGame').value;
+      const to = document.getElementById('toGame').value;
+      const dpi = Math.max(1, parseFloat(document.getElementById('dpi').value) || 800);
+      const sens = Math.max(0.001, parseFloat(document.getElementById('sens').value) || 0.35);
+
+      const edpi = dpi * sens;
+      const converted = (sens * YAW[from]) / YAW[to];
+      const degPerCount = sens * YAW[from];
+      const countsFor360 = 360 / degPerCount;
+      const cm360 = (countsFor360 / dpi) * 2.54;
+
+      document.getElementById('edpiOut').textContent = Math.round(edpi).toLocaleString();
+      document.getElementById('sensOut').textContent = converted.toFixed(3);
+      document.getElementById('cmOut').textContent = cm360.toFixed(1) + ' cm';
+    }
+
+    ['fromGame', 'toGame', 'dpi', 'sens'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calcSens);
+    });
+    calcSens();
+
+    const PREFIX = {
+      fps: ['Kuro', 'Vex', 'Sora', 'Zyn', 'Aero', 'Jett', 'Rize', 'Nyx'],
+      dark: ['Void', 'Grim', 'Dread', 'Hex', 'Ash', 'Bane', 'Wraith', 'Night'],
+      cyber: ['Neo', 'Byte', 'Pulse', 'Zero', 'Flux', 'Volt', 'Sync', 'Kilo']
+    };
+    const SUFFIX = {
+      fps: ['FPS', 'Aim', 'GG', 'TV', 'X', 'Pro', 'Clutch', 'Peek'],
+      dark: ['Reaper', 'Shade', 'Silent', 'Fall', 'Fang', 'Soul', 'Strike', 'Cold'],
+      cyber: ['Core', '99', 'OS', 'EXE', 'Net', 'Glitch', 'Bit', '404']
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 1200);
+    }
+
+    function genNames() {
+      const base = document.getElementById('baseWord').value.trim().replace(/\s+/g, '');
+      const style = document.getElementById('style').value;
+      const list = document.getElementById('nickList');
+      list.innerHTML = '';
+      for (let i = 0; i < 6; i++) {
+        const p = PREFIX[style][Math.floor(Math.random() * PREFIX[style].length)];
+        const s = SUFFIX[style][Math.floor(Math.random() * SUFFIX[style].length)];
+        const name = base ? (i % 2 === 0 ? `${base}${s}` : `${p}${base}`) : `${p}${s}`;
+        const el = document.createElement('div');
+        el.className = 'nick-item';
+        el.textContent = name;
+        el.onclick = () => {
+          navigator.clipboard?.writeText(name);
+          showToast(`Copied: ${name}`);
+        };
+        list.appendChild(el);
+      }
+    }
+
+    document.getElementById('genBtn').addEventListener('click', genNames);
+    genNames();
+  </script>
+</body>
+</html>
