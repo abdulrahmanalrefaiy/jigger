@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071e32"><title>TideLoop — Triple Tide</title>
+
+
+
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(ellipse at 50% 38%,#10445a,#06192c 72%);color:#fff3d9;font:500 16px system-ui,sans-serif;user-select:none}
+main{width:min(100%,510px);margin:auto;text-align:center;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 14px max(10px,env(safe-area-inset-bottom));gap:6px}
+header,#hud{display:flex;align-items:center;justify-content:space-between;width:100%}
+header strong{letter-spacing:2px;font-size:15px;font-style:italic}b{color:#ffbe5b;font-size:23px;vertical-align:-1px}
+button{border:none;border-radius:28px;background:#15394a;color:#cae8e4;cursor:pointer;font:650 14px system-ui;padding:12px 16px}
+button:focus-visible{outline:3px solid #ffc268}
+button:active{transform:scale(.98)}
+header button{background:transparent;font-size:13px;padding:10px}
+#hud{padding:0 14px;color:#94c7ca;font-size:11px;letter-spacing:2px;text-transform:uppercase}
+#hud strong{display:block;color:#fff2d7;font-size:21px;letter-spacing:0;font-variant-numeric:tabular-nums}
+#status{color:#ffcf80;font-weight:bold}
+#ocean{width:min(100%,52vh,466px);width:min(100%,52dvh,466px);aspect-ratio:1;touch-action:none;cursor:pointer}
+#panel,#live{width:100%}
+small{font-weight:750;font-size:11px;letter-spacing:2px;color:#83d7cc}
+h1{font-size:clamp(26px,4.7vh,45px);letter-spacing:-1.5px;margin:3px 0}
+p{color:#bedaDD;margin:0 0 13px;font-size:14px}
+#action,#switch{width:min(100%,355px);background:#ffc368;color:#172335;font-size:18px;padding:14px;box-shadow:0 4px #ba6d47}
+#options{display:flex;gap:10px;justify-content:center;margin:16px auto 4px}
+#lives{color:#fc907c;letter-spacing:6px;font-size:22px}
+#bar{height:5px;border-radius:8px;margin:13px auto 25px;background:#315366;width:75%;overflow:hidden}
+#bar div{height:100%;background:#74d8be}
+footer{font-size:12px;color:#95b5bd;margin-top:5px}
+@media(max-height:740px){#ocean{width:min(100%,46vh)}main{gap:2px}#options{margin-top:10px}h1{font-size:26px}footer{display:none}}
+@media(max-height:560px) and (orientation:landscape){main{max-width:none;width:95%;display:grid;grid-template-columns:43% 54%;grid-template-rows:auto auto 1fr;gap:4px}#ocean{grid-row:1/4;width:min(100%,90vh);margin:auto}#panel,#live{grid-column:2}#options{flex-wrap:wrap}}
+body{background:radial-gradient(ellipse at 50% 40%,#105568,#061c31 67%,#041425);color:#fff6dd}
+main{padding-inline:13px;gap:7px}
+header{direction:ltr}header strong{font-size:17px}header button,#hud,dialog,article{border:1px solid #96ffff21;background:#103548}
+header button{border-radius:16px;padding:9px 11px;color:#f6ebd2;font-size:16px}
+#hud{border-radius:22px;padding:7px 20px;letter-spacing:.6px}
+[dir=rtl] :is(h1,small,#hud){letter-spacing:0}
+#hud strong{font-size:19px}#status{font-size:14px}
+button:hover{filter:brightness(1.15)}
+button{transition:transform .15s;min-height:42px}
+#options{margin-top:12px;gap:6px;flex-wrap:wrap}
+#options button{padding:9px 15px}
+#action,#controls button,.buy{background:linear-gradient(#ffda81,#ffae49);color:#122739;box-shadow:0 4px #b7603c;font-weight:800}
+h1{font-size:clamp(26px,4vh,36px)}
+#controls,#settings label,dialog div.top,.colors{display:flex;justify-content:space-between;align-items:center;gap:6px}
+#controls{direction:ltr}#controls button{flex:1;padding:14px 3px;font-size:16px;border-radius:16px}
+#controls button.active{background:#76efce;box-shadow:0 4px #278884}
+#bar{margin:5px auto 14px}
+dialog{width:min(94vw,450px);max-height:90dvh;border-radius:26px;padding:16px;color:inherit;background:#082639;overscroll-behavior:contain}
+dialog::backdrop{background:#021323ce;backdrop-filter:blur(5px)}
+h2{margin:0;font-size:21px}dialog p{margin:10px 0}
+#settings label{padding:9px 1px;border-bottom:1px solid #ffffff18}
+input,select{accent-color:#6beda9;max-width:48%}
+input[type=checkbox]{width:23px;height:23px}
+select{background:#164658;color:white;padding:8px;border-radius:10px}
+#cards{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+article{border-radius:18px;text-align:center;padding:10px 4px}
+article canvas{display:block;width:100%;height:66px}
+article button{padding:7px;width:92%;margin:7px auto}
+article.selected{border-color:#71e9cf}
+.colors{justify-content:center;margin:12px}
+.colors button{min-height:34px;width:34px;padding:0}
+button:disabled{opacity:.62;cursor:default}
+#notice{color:gold;font-size:13px}
+@media(max-height:740px){main{gap:3px}#ocean{width:min(100%,43dvh)}p{margin-bottom:6px}#options{margin-top:9px}}
+@media(orientation:landscape) and (max-height:560px){#ocean{width:min(100%,88dvh)}}
+</style><script src="https://quge5.com/88/tag.min.js" data-zone="329227" async data-cfasync="false"></script>
+</head><body>
+<main>
+<header><strong><b>◒</b> TIDELOOP</strong><div>
+<button id="install" hidden>⇩</button>
+<button id="wallet" style="color:#ffca58">◆ 0</button>
+<button id="pause" hidden>Ⅱ</button>
+<button id="settingsBtn" aria-label="Settings">⚙</button></div></header>
+<section id="hud"><span><span id="sc"></span><strong id="score">0</strong></span><span id="status"></span><span><span id="bs"></span><strong id="best"></strong></span></section>
+<canvas id="ocean" width="960" height="960" aria-label="TideLoop"></canvas>
+<div id="panel"><small id="tag"></small><h1 id="title"></h1><p id="hint"></p>
+<button id="action"></button>
+<div id="options"><button id="daily"></button><button id="paint"></button><button id="share" hidden></button><button id="exit" hidden></button></div></div>
+<div id="live" hidden><div id="lives"></div><div id="bar"><div></div></div><div id="controls"><button></button><button></button><button></button></div></div>
+<footer id="foot"></footer><span id="notice" hidden></span>
+</main>
+<dialog id="modal"><div class="top"><h2 id="heading"></h2><button id="closeBtn" aria-label="Close">✕</button></div><div id="settings"></div><div id="shop"><p id="info"></p><div class="colors"></div><div id="cards"></div></div></dialog>
+<script src="./rewards.js"></script><script>
+'use strict'
+const $=id=>document.getElementById(id), canvas=document.querySelector('canvas'),c=canvas.getContext('2d')
+c.setTransform(2,0,0,2,480,480)
+const tau=Math.PI*2,sea='#0a4358',cream='#ffefd1',gold='#ffca58',coral='#f9745d'
+const paint=[['Pearl',cream],['Mint','#81e4bb'],['Sunset','#ff9a72'],['Lilac','#d4acff']]
+
+const R=[126,170,214],tg=window.Telegram?.WebApp
+const prefs={best:0,wins:0,color:0,audio:true,volume:65,vibe:false,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,contrast:false,left:false,speed:1,coins:0,owned:[0,1],skin:0,lang:'ar'}
+try{Object.assign(prefs,JSON.parse(localStorage.getItem('tide.v1')))}catch{}
+function persist(){try{localStorage.setItem('tide.v1',JSON.stringify(prefs))}catch{$('notice').hidden=false;$('notice').textContent='تعذّر حفظ التقدم · Save unavailable'}}
+let audio,clock=0,last=0,state='home',game,fx=[],runs=0
+function tone(hz,to){
+ if(!prefs.audio||!audio)return
+ const t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain()
+ o.frequency.value=hz;o.frequency.exponentialRampToValueAtTime(to,t+.1)
+ g.gain.value=prefs.volume*.001;g.gain.exponentialRampToValueAtTime(.001,t+.14)
+ o.connect(g);g.connect(audio.destination);o.start();o.stop(t+.15)
+}
+function soundReady(){
+ try{audio??=new AudioContext();audio.resume().catch(()=>{})}catch{}
+}
+function disc(x,y,r,color){c.beginPath();c.arc(x,y,r,0,tau);c.fillStyle=color;c.fill()}
+function line(points,color,width=2,fill=false){
+ c.beginPath();for(const p of points)c.lineTo(...p)
+ if(fill){c.closePath();c.fillStyle=color;c.fill()}else{c.strokeStyle=color;c.lineWidth=width;c.stroke()}
+}
+function ring(r,color,w=1){c.beginPath();c.arc(0,0,r,0,tau);c.strokeStyle=color;c.lineWidth=w;c.stroke()}
+function island(t){
+ disc(0,0,122,'#20878a');ring(121,'#70ccc1',2);disc(0,0,112,'#ecae67');disc(0,-4,110,'#ffd58b')
+ for(let i=0;i<15;i++){
+ const a=i*2.4;disc(85*Math.cos(a),83*Math.sin(a),8+i%6,i%2?'#ce8751':'#ffe2a4')
+ }
+ disc(-4,-5,87,'#488c70');disc(-6,-12,83,'#7fb96a')
+ for(let i=0;i<6;i++){
+ c.save();c.rotate(i*1.12);c.translate(67,0);disc(3,5,16,'#286d62')
+ for(let j=0;j<6;j++){c.rotate(tau/6);line([[0,0],[6,-11],[0,-24],[-4,-9]],j%2?'#63ac66':'#2b8160',0,true)}
+ c.restore()
+ }
+ c.save();c.translate(3,1)
+ disc(0,44,29,'#32755c')
+ line([[-24,45],[-14,-34],[14,-34],[24,45]],cream,0,true)
+ line([[-20,19],[-18,-2],[18,-2],[20,19]],coral,0,true)
+ line([[6,45],[5,-34],[14,-34],[24,45]],'#13344925',0,true)
+ c.fillStyle='#163a4b';c.fillRect(-24,-35,48,7);c.fillRect(-16,-59,32,24);c.fillRect(-5,29,10,16)
+ c.fillStyle=gold;c.fillRect(-10,-54,20,14)
+ line([[-24,-58],[0,-77],[24,-58]],coral,0,true)
+ c.restore()
+ for(let i=0;i<3;i++){
+ const x=-45+i*32+Math.sin(t*.5+i)*4,y=-80+(i%2)*8
+ line([[x-5,y],[x,y+3],[x+5,y]],'#153f49',2)
+ }
+}
+function token(a,r,mine,big){
+ c.save();c.rotate(a);c.translate(0,r)
+ if(mine){
+ for(let i=0;i<8;i++){c.rotate(tau/8);line([[0,10],[0,19]],coral,5)}
+ disc(0,0,15,coral);disc(0,0,10,'#642f3c')
+ line([[-4,-4],[4,4]],cream,2);line([[4,-4],[-4,4]],cream,2)
+ }else{
+ const k=big?17:13;disc(0,1,k+2,'#a76839');disc(0,0,k,gold)
+ line([[0,-k*.78],[k*.52,0],[0,k*.78],[-k*.52,0]],cream,0,true)
+ }
+ c.restore()
+}
+const tr=(ar,en)=>prefs.lang==='ar'?ar:en,buttons=[...$('controls').children],modal=$('modal')
+const fleet=[['اللؤلؤة','Pearl',0],['الشفنين','Manta',0],['الصاروخ','Rocket',20],['السلحفاة','Turtle',40],['البرق','Bolt',65],['التنين','Dragon',100]]
+function vessel(ctx,id,x,y,k,t,jump=0){
+ ctx.save();ctx.translate(x,y);ctx.scale(k,k)
+ const color=paint[prefs.color][1],ink='#073043',a=prefs.reduce?0:Math.sin(t*7)
+ if(!prefs.reduce){ctx.rotate(jump*.34);ctx.scale(1+Math.abs(jump)*.17,1)}
+ const poly=(col,...p)=>{ctx.beginPath();for(let i=0;i<p.length;i+=2)ctx.lineTo(p[i],p[i+1]);ctx.closePath();ctx.fillStyle=col;ctx.fill()}
+ const dot=(x,y,r,col)=>{ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fillStyle=col;ctx.fill()}
+ ctx.shadowColor='#001a36';ctx.shadowBlur=6
+ const trail=['#80ecff','#7afada','#ff854d','#a9fb77','#ffda50','#de95ff'][id]
+ for(let i=0;i<8;i++){
+ const q=prefs.reduce?i/8:(t*1.5+i/8)%1
+ ctx.globalAlpha=1-q;dot(-13-q*39,(i%2?1:-1)*(5+q*6)+a,3-q*2,trail)
+ }
+ ctx.globalAlpha=1
+ switch(id){
+ case 0:poly(color,24,0,7,-12,-16,-10,-16,10,7,12);poly('#ce7048',16,0,4,-7,-12,-6,-12,6,4,7);ctx.fillStyle=cream;ctx.fillRect(-6,-6,12,12);ctx.fillStyle=ink;ctx.fillRect(0,-5,5,10);break
+ case 1:poly('#69edda',-36,a*5,1,-5,1,4);poly(color,21,0,6,-10,-13,-21-a*3,-8,-7,-17,0,-8,7,-13,21+a*3,6,10);poly('#138b9b',16,0,-6,-6,-11,0,-6,6);dot(8,0,3,ink);break
+ case 2:poly(gold,-12,6,-33-a*6,0,-12,-6);poly(coral,-20,-17,8,0,-20,17,-13,0);poly(color,25,0,10,-9,-13,-8,-13,8,10,9);dot(7,0,6,sea);dot(8,-1,3,'#5deaff');break
+ case 3:for(let i of [-1,1])for(let j of [-1,1])dot(i*10+a*j*2,j*12,6,'#96e677');dot(17,0,8,color);dot(20,-3,2,ink);dot(20,3,2,ink);dot(-2,0,16,color);dot(-2,0,12,'#28aa75');poly('#baff76',-10,0,-2,-9,6,0,-2,9);break
+ case 4:poly(gold,-24,-4,8,-16,2,-5,27,-8,-13,16,-6,4);poly(color,-15,-6,4,-12,-3,-3,15,-5,-7,8,-2,1);break
+ case 5:for(let j of [-1,1])poly('#c48aff',5,0,-14,j*(21+a*3),-11,j*10,-24,j*10,-12,0);poly(color,-33,a*6,-9,-7,12,-8,23,-3,23,5,10,8,-7,6);for(let j of [-1,1]){poly(gold,12,j*5,1,j*14,6,j*3);dot(14,j*3,2,ink)}
+ }
+ ctx.restore()
+}
+function route(seed,rank){
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),rows=[]
+ let lane=1
+ for(let t=2.3;t<44.7;t+=Math.max(.72,1.52-t*.014-rank*.035+rand()*.16)){
+ if(rows.length&&rand()<.8)lane=(lane+1+Math.floor(rand()*2))%3
+ rows.push({t,lane,bonus:rows.length%6===5,reef:t>10&&rand()<.55,storm:t>21&&rows.length%5===3})
+ }
+ return rows
+}
+function start(daily=false){
+ const day=+new Date().toISOString().slice(0,10).replaceAll('-',''),rank=daily?4:Math.min(prefs.wins,10)
+ game={day,daily,rank,rows:route(daily?day:Math.random()*1e8,rank),time:0,index:0,lane:1,r:170,from:170,change:-1,score:0,chain:0,hp:3,earned:0,speed:daily?1:+prefs.speed}
+ state='run';fx=[];soundReady();tone(310,520);ui()
+}
+function move(lane){
+ if(state!=='run'||lane<0||lane>2||lane===game.lane)return
+ Object.assign(game,{lane,from:game.r,change:game.time});tone(290,400+lane*60);active()
+}
+function active(){buttons.forEach(b=>b.classList.toggle('active',+b.dataset.lane===game.lane))}
+function buzz(){
+ if(!prefs.vibe)return
+ try{if(tg?.isVersionAtLeast('6.1'))tg.HapticFeedback.impactOccurred('medium');else navigator.vibrate?.(45)}catch{}
+}
+function update(dt){
+ if(state!=='run')return
+ const g=game
+ g.time+=dt*g.speed
+ let q=Math.min(1,(g.time-g.change)/.19)
+ g.r=g.from+(R[g.lane]-g.from)*q*q*(3-2*q)
+ fx=fx.filter(f=>(f.life-=dt)>0)
+ const row=g.rows[g.index]
+ if(row&&row.t<=g.time){
+ g.index++
+ const ok=Math.abs(g.r-R[row.lane])<22
+ let value=0
+ if(ok){
+ g.chain++;value=(row.bonus?30:10)*Math.min(5,1+Math.floor(g.chain/5));g.score+=value
+ const gain=row.bonus?3:1;prefs.coins+=gain;g.earned+=gain
+ prefs.best=Math.max(prefs.best,g.score);$('best').textContent=prefs.best;wallet();persist();tone(420+Math.min(10,g.chain)*23,730)
+ }else{g.chain=0;g.hp--;buzz();tone(180,80)}
+ fx.push({life:.52,text:ok?'+'+value:'−1 ♥',color:ok?gold:coral})
+ }
+ if(!g.hp||g.time>=45){
+ state='end'
+ if(g.hp&&!g.daily)prefs.wins++
+ if(g.daily){prefs.dailyBest=Math.max(prefs.day===g.day?prefs.dailyBest||0:0,g.score);prefs.day=g.day}
+ persist();ui();tone(g.hp?500:230,g.hp?750:115)
+ }
+}
+function pause(){if(state==='run')state='pause';else if(state==='pause')state='run';ui()}
+function wallet(){$('wallet').textContent='◆ '+prefs.coins}
+function ui(){
+ const home=state==='home',playing=state==='run',done=state==='end'
+ document.documentElement.lang=prefs.lang;document.documentElement.dir=tr('rtl','ltr')
+ $('panel').hidden=playing;$('live').hidden=!playing;$('pause').hidden=!playing
+ $('daily').hidden=!home;$('paint').hidden=playing;$('exit').hidden=home||playing;$('share').hidden=!done
+ $('title').textContent=home?tr('سباق المدّ','Catch the tide'):done?(game.hp?tr('وصلت إلى الجزيرة!','Island secured!'):tr('غلبتك الأمواج','Overboard')):tr('استراحة','Paused')
+ $('tag').textContent=home?tr('أرخبيل الغروب  •  ثلاثة مسارات','SUNSET ARCHIPELAGO  •  THREE LANES'):done?tr('نهاية الجولة','RUN COMPLETE'):tr('توقّف مؤقت','ON HOLD')
+ $('hint').textContent=home?tr('اجمع الذهب وتفادَ الألغام والصخور والدوّامات.','Catch gold. Dodge mines, reefs and whirlpools.'):done?game.score+tr(' نقطة',' pts')+'  ·  +'+game.earned+' ◆'+(game.daily?tr('  •  أفضل اليوم ','  •  Daily best ')+prefs.dailyBest:''):tr('اختر مسار الذهب قبل وصوله إليك.','Switch to the gold lane before it reaches you.')
+ $('action').textContent=home?tr('ابدأ السباق','Start run'):done?tr('جولة جديدة','Sail again'):tr('متابعة','Resume')
+ $('best').textContent=prefs.best;wallet()
+ for(const [id,ar,en] of [['daily','تحدّي اليوم','Daily route'],['paint','المتجر','Shop'],['share','مشاركة','Share'],['exit','الرئيسية','Home'],['bs','الأفضل','Best'],['sc','النقاط','Score'],['install','⇩ تثبيت','⇩ Install']])$(id).textContent=tr(ar,en)
+ $('foot').textContent=tr('المس الحلقة المطلوبة أو استخدم الأزرار ١، ٢، ٣','Tap a ring or use keys 1, 2, 3')
+ buttons.forEach((b,i)=>{let l=prefs.left?2-i:i;b.dataset.lane=l;b.textContent=tr(['داخلي','وسط','خارجي'],['Inner','Middle','Outer'])[l]})
+ if(playing)active()
+ if(home){$('score').textContent=0;$('status').textContent=tr('الجزيرة ','Island ')+String(prefs.wins+1).padStart(2,'0')}
+ if(tg?.isVersionAtLeast('6.1'))tg.BackButton[home&&!modal.open?'hide':'show']()
+}
+function obstacle(a,r,kind,t){
+ if(!kind)return token(a,r,true,false)
+ c.save();c.rotate(a);c.translate(0,r)
+ if(kind===1){
+ line([[-18,10],[-11,-9],[-3,-4],[4,-17],[18,10]],coral,0,true)
+ line([[-12,7],[-10,-3],[-2,1],[5,-10],[13,7]],'#462c47',0,true)
+ }else{
+ disc(0,0,17,'#412345');ring(16,coral,3);c.rotate(t*4)
+ for(let i=0;i<3;i++){c.rotate(tau/3);c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(12,2,0,14);c.strokeStyle=coral;c.lineWidth=3;c.stroke()}
+ }
+ c.restore()
+}
+function draw(){
+ const g=game,home=state==='home',t=home?clock:g.time,m=prefs.reduce?0:t
+ c.clearRect(-240,-240,480,480);disc(0,0,237,sea);ring(237,'#36778a',2)
+ for(const [i,r] of R.entries()){
+ ring(r,prefs.contrast?'#042036':i===(home?1:g.lane)?'#126874':'#0a5062',40)
+ ring(r+21,prefs.contrast?'#fff':'#318595',1)
+ c.save();c.rotate(m*.23);c.setLineDash([6,12]);ring(r,'#84e6df66',2);c.restore()
+ }
+ c.save();c.scale(.82,.82);island(m);c.restore()
+ for(let i=home?0:g.index;i<(home?6:g.rows.length);i++){
+ const row=home?{lane:[0,2,1,0,1,2][i],bonus:i===2,storm:i===4,reef:i===1}:g.rows[i]
+ const a=home?-.76-i*.94+Math.sin(m)*.045:-(row.t-g.time)*(1.34+g.rank*.03)
+ if(a< -5.88)break
+ c.save();c.globalAlpha=Math.min(1,(5.88+a)*4)
+ R.forEach((r,j)=>{
+ if(j===row.lane){if(prefs.contrast){c.save();c.rotate(a);c.translate(0,r);ring(19,'white',2);c.restore()}token(a,r,false,row.bonus)}
+ else obstacle(a,r,j===(row.lane+1)%3?(row.storm?2:row.reef?1:0):0,m)
+ });c.restore()
+ }
+ if(!home){
+ $('score').textContent=g.score;$('lives').textContent='♥ '.repeat(g.hp)
+ $('status').textContent=Math.max(0,Math.ceil((45-t)/g.speed))+tr(' ث','s')+' · ×'+Math.min(5,1+Math.floor(g.chain/5))
+ $('bar').firstElementChild.style.width=Math.min(100,100*t/45)+'%'
+ }
+ vessel(c,prefs.skin,0,home?170:g.r,1,m,home?0:(R[g.lane]-g.r)/88)
+ for(const f of fx){c.save();c.globalAlpha=Math.min(1,f.life*4);c.fillStyle=f.color;c.font='bold 21px sans-serif';c.fillText(f.text,32,120+(prefs.reduce?16:f.life*44));c.restore()}
+}
+function settings(){
+ $('heading').textContent=tr('الإعدادات','Settings')
+ $('settings').replaceChildren()
+ for(const [key,ar,en,options] of [
+ ['lang','اللغة','Language',{ar:'العربية',en:'English'}],
+ ['audio','المؤثرات الصوتية','Sound effects'],['volume','مستوى الصوت','Volume','range'],
+ ['vibe','اهتزاز عند الإصابة','Vibrate on hit'],['reduce','تقليل الحركة','Reduce motion'],['contrast','تباين عالٍ','High contrast'],['left','عكس ترتيب الأزرار','Reverse buttons'],
+ ['speed','سرعة الجولة العادية التالية','Next regular run',{'.8':tr('هادئة','Relaxed'),'1':tr('عادية','Normal'),'1.2':tr('سريعة','Fast')}]
+ ]){
+ const label=document.createElement('label'),field=document.createElement(options&&options!=='range'?'select':'input')
+ label.textContent=tr(ar,en);field.id='opt-'+key
+ if(field.tagName==='SELECT'){for(const [v,name] of Object.entries(options))field.add(new Option(name,v,false,v==prefs[key]))}
+ else{field.type=options||'checkbox';if(options)field.value=prefs[key];else field.checked=prefs[key]}
+ field.oninput=()=>{prefs[key]=options?field.value:field.checked;persist();ui();if(key==='lang')settings()}
+ field.onchange=()=>{if(['volume','audio'].includes(key)){soundReady();tone(330,525)}if(key==='vibe')buzz()}
+ label.append(field);$('settings').append(label)
+ }
+ const help=document.createElement('p');help.textContent=tr('كل صف فيه ذهب ومساران خطران. الذهب الكبير يساوي ٣. لديك ٣ قلوب. التحدّي اليومي بسرعة ثابتة.','Each row has gold and two hazards. Large coins are worth 3. You get 3 hearts. Daily speed is fixed.');$('settings').append(help)
+}
+let pending=false
+const ads=window.TideReward
+function shop(){
+ $('heading').textContent=tr('متجر الميناء','Harbor shop')+'  ·  ◆ '+prefs.coins
+ $('info').textContent=tr('اختر لونك مجانًا. الشراء بالذهب يفعّل الشكل فورًا.','Free colors. Buying with gold equips instantly.')
+ const colors=document.querySelector('.colors');colors.replaceChildren()
+ paint.forEach(([name,color],i)=>{let b=document.createElement('button');b.style.background=color;b.ariaLabel=name;b.textContent=prefs.color===i?'✔':'';b.style.color=sea;b.onclick=()=>{prefs.color=i;persist();shop()};colors.append(b)})
+ $('cards').replaceChildren()
+ fleet.forEach(([ar,en,price],id)=>{
+ const card=document.createElement('article'),preview=document.createElement('canvas'),b=document.createElement('button'),owned=prefs.owned.includes(id),selected=prefs.skin===id
+ preview.width=320;preview.height=132;preview.dataset.id=id
+ b.disabled=selected||(!owned&&price>prefs.coins)
+ b.textContent=selected?tr('مُفعّل ✓','Equipped ✓'):owned?tr('اختيار','Equip'):tr('شراء ','Buy ')+price+' ◆'
+ if(selected)card.className='selected';else if(!b.disabled)b.className='buy'
+ b.onclick=()=>{if(!prefs.owned.includes(id)){if(prefs.coins<price)return;prefs.coins-=price;prefs.owned.push(id)}prefs.skin=id;persist();wallet();shop();soundReady();tone(380,690)}
+ card.append(preview,tr(ar,en),b);$('cards').append(card)
+ })
+ $('reward')?.remove()
+ if(ads?.enabled===true&&typeof ads.show==='function'){
+ const b=document.createElement('button');b.id='reward';b.disabled=pending;b.textContent=tr('شاهد إعلانًا لتحصل على ١٠ ذهب','Watch an ad for 10 gold')
+ b.onclick=async()=>{
+ if(pending)return
+ pending=true;b.disabled=true
+ let success=false
+ try{const result=await ads.show();if(result?.completed===true&&typeof result.id==='string'&&result.id.trim()&&!(prefs.receipts||[]).includes(result.id)){
+ prefs.receipts=[...(prefs.receipts||[]),result.id];prefs.coins+=10;persist();wallet();success=true
+ }}catch{}finally{pending=false;shop();$('info').textContent=success?tr('ربحت ١٠ ذهب!','+10 gold!'):tr('لم تُضف مكافأة.','No reward granted.')}
+ }
+ $('info').after(b)
+ }
+}
+function openMenu(store){
+ if(state==='run')pause()
+ $('settings').hidden=store;$('shop').hidden=!store
+ store?shop():settings();modal.showModal();modal.scrollTop=0;ui()
+}
+$('closeBtn').onclick=()=>modal.close();modal.onclose=ui
+$('settingsBtn').onclick=()=>openMenu(false)
+$('wallet').onclick=$('paint').onclick=()=>openMenu(true)
+$('action').onclick=()=>state==='pause'?pause():start(state==='end'&&game.daily)
+$('exit').onclick=()=>{state='home';game=null;fx=[];ui()}
+$('daily').onclick=()=>start(true)
+$('pause').onclick=pause
+buttons.forEach(b=>b.onclick=()=>move(+b.dataset.lane))
+canvas.onpointerdown=e=>{
+ e.preventDefault()
+ if(state==='home')return start()
+ const box=canvas.getBoundingClientRect(),r=Math.hypot(e.clientX-box.left-box.width/2,e.clientY-box.top-box.height/2)*480/box.width
+ if(r>=97&&r<=247)move(r<148?0:r<192?1:2)
+}
+function back(){if(modal.open)modal.close();else if(state==='run')pause();else if(state!=='home')$('exit').click()}
+document.onkeydown=e=>{
+ if(e.repeat||modal.open)return
+ if(e.key==='Escape')return back()
+ if(e.code==='KeyP')pause()
+ if(state==='run'){
+ if(e.code==='Space'){e.preventDefault();move((game.lane+1)%3)}
+ if(['1','2','3'].includes(e.key))move(+e.key-1)
+ if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();move(game.lane+(e.key==='ArrowUp'?-1:1))}
+ }}
+document.onvisibilitychange=()=>{if(document.hidden&&state==='run')pause()}
+$('share').onclick=async()=>{
+ const text='TideLoop · '+game.score+tr(' نقطة',' points')+(game.daily?' · '+game.day:'')
+ try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);$('share').textContent=tr('تم النسخ','Copied')}}catch{$('hint').textContent=text}
+}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();$('install').hidden=false;$('install').onclick=async()=>{await e.prompt();$('install').hidden=true}})
+function loop(n){
+ const dt=Math.min(.05,(n-last)/1000);last=n;clock+=dt;update(dt);draw()
+ if(modal.open&&!$('shop').hidden)for(const p of document.querySelectorAll('article canvas')){
+ const ctx=p.getContext('2d');ctx.clearRect(0,0,320,132);vessel(ctx,+p.dataset.id,160,66,2.5,clock)
+ }
+ requestAnimationFrame(loop)
+}
+if(tg){tg.ready();tg.expand();if(tg.isVersionAtLeast('6.1')){tg.BackButton.onClick(back);tg.setHeaderColor('#061c31');tg.setBackgroundColor('#061c31')}
+ if(tg.isVersionAtLeast('7.7'))tg.disableVerticalSwipes()
+ tg.onEvent('deactivated',()=>{if(state==='run')pause()})}
+ui();requestAnimationFrame(loop)
+
+if('serviceWorker' in navigator && location.protocol!='file:')navigator.serviceWorker.register('./sw.js').catch(console.warn)</script></body></html>
