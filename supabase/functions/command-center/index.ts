@@ -485,7 +485,7 @@ async function runAutonomousCycle(): Promise<JsonRecord> {
   });
   const generated = await generateText(systemPrompt, userPrompt);
   const suggestions = parseDecisionSuggestions(generated.text);
-  if (suggestions.length === 0) throw new Error("AI returned no decisions for the autonomous cycle");
+  if (suggestions.length === 0) return { ok: true, skipped: true, reason: "no_decisions", decisions: [], failed_workflows: failedWorkflows };
   const inserted = await supabaseRequest("decision_queue", {
     method: "POST",
     headers: { Prefer: "return=representation" },
