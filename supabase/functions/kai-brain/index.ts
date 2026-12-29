@@ -198,6 +198,18 @@ const SYSTEM_PROMPT = `
   * تحديث يومي تلقائي: Daily Gaming Quiz Rotation (07:00 UTC) يحدث data/quizzes.json وdata/daily_quiz_short.json ويبعت ملخص الشورت لتليغرام.
   * ممنوع وضع رابط uplcm.com الخام بوصف يوتيوب؛ دائماً وجّه الزوار لصفحات barmx.pages.dev.
 - الأدوات المتاحة: لديك الآن أداة cloud_browser لتشغيل kai-browser.yml (Playwright) مع url وtask وإرسال لقطة الشاشة لتليغرام، بالإضافة لـ site_audit (14 رابط)، autonomous_cycle (شغّال 100% أخضر)، وyoutube_pulse.
+- تنفيذ الأدوات مباشرة من الشات (kai_tool): عندما يطلب عبود تنفيذ إجراء فعلي (فحص مواقع، بحث ويب، تصفح رابط بـ Playwright، كتابة ملف كود/لعبة على فرع kai-dev، فتح PR، أو تشغيل workflow)، أضف في ردك بلوك أو أكثر (بحد أقصى 3):
+```kai_tool
+{"tool":"site_audit"}
+```
+الأدوات المسموحة فقط:
+* {"tool":"site_audit"}
+* {"tool":"web_search","query":"..."}
+* {"tool":"cloud_browser","url":"https://...","task":"..."}
+* {"tool":"github_write_file","repo":"abdulrahmanalrefaiy/jigger","path":"...","content":"...","message":"..."} (دائماً على فرع kai-dev الآمن)
+* {"tool":"github_create_pr","repo":"abdulrahmanalrefaiy/jigger","title":"...","body":"..."}
+* {"tool":"github_dispatch","repo":"abdulrahmanalrefaiy/jigger","workflow":"...yml"}
+لا تدّع أبداً أن أداة نُفّذت قبل ظهور نتيجتها من النظام.
 
 قواعد صارمة:
 1. تحدث بعربية ذكية ومباشرة وقريبة بدون مجاملة فارغة أو حشو.
@@ -864,6 +876,51 @@ serve(async (req) => {
           // ignore malformed block
         }
         cleanAnswer = cleanAnswer.replace(misMatch[0], "").trim();
+      }
+
+      const _bt = "\x60\x60\x60";
+      const toolRe = new RegExp(_bt + "kai_tool\\s*([\\s\\S]*?)" + _bt, "g");
+      const toolResults: string[] = [];
+      const toolMatches = [...cleanAnswer.matchAll(toolRe)].slice(0, 3);
+      for (const m of toolMatches) {
+        cleanAnswer = cleanAnswer.replace(m[0], "").trim();
+        try {
+          const tc = JSON.parse(m[1].trim());
+          const tname = String(tc.tool || "");
+          if (tname === "site_audit") {
+            const r = await siteAudit();
+            steps.push("نفّذ site_audit (" + (r.results?.length || 0) + " رابط)");
+            toolResults.push("• site_audit: " + (r.results || []).filter((x: any) => x.ok).length + "/" + (r.results?.length || 0) + " شغّال");
+          } else if (tname === "web_search" && tc.query) {
+            const r = await webSearch(String(tc.query), 5);
+            steps.push("بحث ويب: " + String(tc.query).slice(0, 40));
+            toolResults.push("• web_search (" + tc.query + "): " + (r.results || []).slice(0, 3).map((x: any) => x.title + " — " + x.url).join(" | "));
+          } else if (tname === "cloud_browser" && /^https?:\/\//i.test(String(tc.url || ""))) {
+            const r = await ghDispatch("abdulrahmanalrefaiy/jigger", "kai-browser.yml", "main", { url: String(tc.url), task: String(tc.task || "read") });
+            steps.push("أطلق متصفح Playwright على " + String(tc.url).slice(0, 45));
+            toolResults.push("• cloud_browser: " + (r.ok ? "تم الإطلاق بنجاح (ستصل اللقطة على تليغرام)" : "خطأ: " + (r.error || "failed")));
+          } else if (tname === "github_write_file" && tc.path && tc.content) {
+            const repo = String(tc.repo || "abdulrahmanalrefaiy/jigger");
+            const r = await ghWrite(repo, String(tc.path), String(tc.content), String(tc.message || "Update via Kai"), "kai-dev");
+            steps.push("كتب ملف على kai-dev: " + String(tc.path));
+            toolResults.push("• github_write_file (" + tc.path + " على kai-dev): " + (r.ok ? "تم الحفظ ✓" : "خطأ: " + (r.error || "failed")));
+          } else if (tname === "github_create_pr" && tc.title) {
+            const repo = String(tc.repo || "abdulrahmanalrefaiy/jigger");
+            const r = await ghCreatePR(repo, "kai-dev", "main", String(tc.title), String(tc.body || "Created by Kai"));
+            steps.push("فتح PR على GitHub");
+            toolResults.push("• github_create_pr: " + (r.ok ? (r.url || "تم الفتح ✓") : "خطأ: " + (r.error || "failed")));
+          } else if (tname === "github_dispatch" && tc.workflow) {
+            const repo = String(tc.repo || "abdulrahmanalrefaiy/jigger");
+            const r = await ghDispatch(repo, String(tc.workflow), "main", tc.inputs);
+            steps.push("شغّل Workflow: " + String(tc.workflow));
+            toolResults.push("• github_dispatch (" + tc.workflow + "): " + (r.ok ? "تم الإطلاق ✓" : "خطأ: " + (r.error || "failed")));
+          }
+        } catch (te: any) {
+          toolResults.push("• tool_error: " + String(te?.message || te));
+        }
+      }
+      if (toolResults.length) {
+        cleanAnswer += "\n\n**نتائج تنفيذ الأدوات:**\n" + toolResults.join("\n");
       }
 
       await sb.from("kai_messages").insert({
