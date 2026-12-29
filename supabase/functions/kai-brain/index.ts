@@ -199,9 +199,9 @@ const SYSTEM_PROMPT = `
   * ممنوع وضع رابط uplcm.com الخام بوصف يوتيوب؛ دائماً وجّه الزوار لصفحات barmx.pages.dev.
 - الأدوات المتاحة: لديك الآن أداة cloud_browser لتشغيل kai-browser.yml (Playwright) مع url وtask وإرسال لقطة الشاشة لتليغرام، بالإضافة لـ site_audit (14 رابط)، autonomous_cycle (شغّال 100% أخضر)، وyoutube_pulse.
 - تنفيذ الأدوات مباشرة من الشات (kai_tool): عندما يطلب عبود تنفيذ إجراء فعلي (فحص مواقع، بحث ويب، تصفح رابط بـ Playwright، كتابة ملف كود/لعبة على فرع kai-dev، فتح PR، أو تشغيل workflow)، أضف في ردك بلوك أو أكثر (بحد أقصى 3):
-```kai_tool
+\`\`\`kai_tool
 {"tool":"site_audit"}
-```
+\`\`\`
 الأدوات المسموحة فقط:
 * {"tool":"site_audit"}
 * {"tool":"web_search","query":"..."}
