@@ -220,6 +220,7 @@ function update(dt){
  if(g.hp&&!g.daily)prefs.wins++
  if(g.daily){prefs.dailyBest=Math.max(prefs.day===g.day?prefs.dailyBest||0:0,g.score);prefs.day=g.day}
  persist();ui();tone(g.hp?500:230,g.hp?750:115)
+ if(!g.hp&&typeof window.show_12600355==='function'&&Date.now()-(window._lastAutoAd||0)>60000){window._lastAutoAd=Date.now();setTimeout(()=>{try{Promise.resolve(window.show_12600355()).catch(()=>{})}catch{}},600)}
  }
 }
 function pause(){if(state==='run')state='pause';else if(state==='pause')state='run';ui()}
