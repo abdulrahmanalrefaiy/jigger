@@ -248,7 +248,7 @@ async function groq(messages: Record<string, unknown>[], maxTokens = 1800): Prom
   const live = new Set(await getLiveGroqModels(key));
   const preferred = [Deno.env.get("GROQ_MODEL") || "", "openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.1-8b-instant"].filter(Boolean);
   const models = live.size ? preferred.filter((m) => live.has(m)) : [...new Set(preferred)];
-  const list = models.length ? models : [...new Set(preferred)];
+  const list = [...new Set([...(models.length ? models : preferred), "llama-3.1-8b-instant", "llama-3.3-70b-versatile"])];
   let lastError = "";
   for (const model of list) {
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -267,6 +267,7 @@ async function groq(messages: Record<string, unknown>[], maxTokens = 1800): Prom
         if (txt) return { text: txt, model };
         lastError = `Groq ${r.status}${d?.error?.message ? " — " + String(d.error.message).slice(0, 140) : ""}`;
         if (r.status === 429 || r.status >= 500) { await sleep(700 * (attempt + 1)); continue; }
+        if (r.status === 400 && String(d?.error?.message || "").toLowerCase().includes("tool")) { break; }
         if (r.status === 400) { break; }
         break;
       } catch (e) { lastError = String(e).slice(0, 140); await sleep(400); }
@@ -650,13 +651,57 @@ async function runTool(chatId: string, name: string, args: Record<string, unknow
 
 // ---------------- ReAct Loop ----------------
 
+
+async function askKaiBrain(userText: string): Promise<string> {
+  try {
+    const low = (userText || "").toLowerCase();
+    const url = "https://gwhwevsjfrqewvoeaquz." + "supabase.co/functions/v1/kai-brain";
+    const hdrs = { "Content-Type": "application/json", "x-kai-diag": "8648686094", "User-Agent": UA };
+    if (/^(site.?audit|افحص المواقع|فحص المواقع|حالة المواقع)$/.test(low.trim())) {
+      const r = await fetch(url, { method: "POST", headers: hdrs, body: JSON.stringify({ action: "site_audit" }), signal: AbortSignal.timeout(20_000) });
+      const d = await r.json().catch(() => ({}));
+      if (d && d.ok) {
+        return "🌐 فحص المواقع (" + d.healthy + "/" + d.checked + " سليمة)\n" +
+          (d.issues && d.issues.length ? ("⚠️ مشاكل: " + d.issues.join("\n")) : "✅ بدون أي أخطاء") + "\n\n" +
+          (d.results || []).map((x: any) => (x.ok ? "✅" : "❌") + " " + x.status + " " + x.url + " (" + x.ms + "ms)").join("\n");
+      }
+    }
+    if (/^(brief|تقرير يومي|تقرير اليوم|نبض اليوم)$/.test(low.trim())) {
+      const r = await fetch(url, { method: "POST", headers: hdrs, body: JSON.stringify({ action: "daily_brief", send_telegram: false }), signal: AbortSignal.timeout(30_000) });
+      const d = await r.json().catch(() => ({}));
+      if (d && d.ok && d.brief) return d.brief;
+    }
+    if (/^(auto|دورة قرار|قرر ونفذ)$/.test(low.trim())) {
+      const r = await fetch(url, { method: "POST", headers: hdrs, body: JSON.stringify({ action: "autonomous_cycle", send_telegram: false }), signal: AbortSignal.timeout(35_000) });
+      const d = await r.json().catch(() => ({}));
+      if (d && d.ok && d.plan) {
+        const ex = (d.executed || []).join("\n");
+        return "🧠 قرار Kai الذاتي\n• التشخيص: " + (d.plan.diagnosis || "") + "\n• القرار: " + (d.plan.decision || "") + "\n• المراجعة: " + ((d.critique && d.critique.verdict) || "") + " (" + ((d.critique && d.critique.confidence) || 0) + "%)" + (ex ? ("\n\n" + ex) : "");
+      }
+    }
+    const r = await fetch(url, {
+      method: "POST",
+      headers: hdrs,
+      body: JSON.stringify({ action: "chat", text: userText }),
+      signal: AbortSignal.timeout(35_000),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (d && d.ok && d.answer) return String(d.answer).slice(0, 3800);
+    return "";
+  } catch {
+    return "";
+  }
+}
+
 async function answer(chatId: string, userText: string, history: Turn[]): Promise<string> {
+  const brainReply = await askKaiBrain(userText);
+  if (brainReply) return brainReply;
   const systemPrompt = await buildSystemPrompt(chatId);
   const messages: Record<string, unknown>[] = [{ role: "system", content: systemPrompt }, ...history.map((t) => ({ role: t.role, content: t.content })), { role: "user", content: userText }];
   let lastReply = "";
   for (let step = 0; step < 3; step++) {
     const res = await groq(messages, 1800);
-    if (res.error && !res.text) return lastReply || `صار خلل مؤقت (${res.error}).`;
+    if (res.error && !res.text) return lastReply || `صار ضغط مؤقت على Groq — جرّب تكتب "brief" أو "site audit" أو أعد المحاولة خلال ثوانٍ.`;
     const parsed = extractJson(res.text);
     if (!parsed) return res.text.trim().slice(0, 3800);
     const toolName = String(parsed.tool || "").trim();
