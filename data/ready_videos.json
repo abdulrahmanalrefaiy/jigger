@@ -1,6 +1,19 @@
 {
-  "updated_at": "2026-12-29 22:04 UTC",
+  "updated_at": "2026-12-29 23:43 UTC",
   "videos": [
+    {
+      "id": "athar_20261229_234322",
+      "channel": "athar",
+      "title": "Athar Bedtime Story 2026-12-29",
+      "mp4_url": "",
+      "telegram_sent": false,
+      "qa": {
+        "size_mb": 608.11,
+        "frame_mean": 67.8,
+        "frame_std": 68.7
+      },
+      "created_at": "2026-12-29 23:43 UTC"
+    },
     {
       "id": "barmx_20261229_220452",
       "channel": "barmx",
@@ -507,19 +520,6 @@
         "frame_std": 75.3
       },
       "created_at": "2026-12-23 08:59 UTC"
-    },
-    {
-      "id": "gaming_20261221_213226",
-      "channel": "gaming",
-      "title": "Refaiy Gaming Viral Short 2026-12-21",
-      "mp4_url": "",
-      "telegram_sent": false,
-      "qa": {
-        "size_mb": 128.05,
-        "frame_mean": 30.2,
-        "frame_std": 47.2
-      },
-      "created_at": "2026-12-21 21:32 UTC"
     }
   ]
 }
