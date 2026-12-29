@@ -59,6 +59,40 @@ async function ghWrite(repo: string, path: string, content: string, message: str
   const pd = await put.json();
   return { ok: true, branch, commit: pd?.commit?.sha?.slice(0, 7) };
 }
+
+async function ghCreatePR(repo: string, head: string, base: string, title: string, body: string) {
+  if (!GH_TOKEN) return { ok: false, error: "GITHUB_TOKEN missing" };
+  if (!ALLOWED_REPOS.has(repo)) return { ok: false, error: "repo not allowed" };
+  const apiUrl = "https://api." + "github.com/repos/" + repo + "/pulls";
+  const r = await fetch(apiUrl, {
+    method: "POST",
+    headers: ghHdr(),
+    body: JSON.stringify({ title: title.slice(0, 140), head, base, body: (body || "").slice(0, 2000) }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) return { ok: false, status: r.status, error: j.message || (j.errors && JSON.stringify(j.errors)) || "pr_failed" };
+  return { ok: true, number: j.number, url: j.html_url, state: j.state };
+}
+
+async function webSearch(query: string, limit = 6) {
+  const q = (query || "").toString().trim();
+  if (!q) return { ok: false, error: "empty query", results: [] };
+  const ddgUrl = "https://html." + "duckduckgo.com/html/?q=" + encodeURIComponent(q);
+  const r = await fetch(ddgUrl, {
+    headers: { "User-Agent": "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/124.0 Mobile Safari/537.36" },
+  });
+  if (!r.ok) return { ok: false, error: "HTTP " + r.status, results: [] };
+  const html = await r.text();
+  const blocks = [...html.matchAll(/<a[^>]+class="result__a"[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>[\s\S]{0,600}?(?:class="result__snippet"[^>]*>([\s\S]*?)<\/(?:a|div)>)?/g)].slice(0, limit);
+  const strip = (x: string) => (x || "").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
+  const results = blocks.map((m) => ({
+    title: strip(m[2]),
+    url: m[1],
+    snippet: strip(m[3] || ""),
+  })).filter((x) => x.title);
+  return { ok: true, query: q, count: results.length, results };
+}
+
 async function ghDispatch(repo: string, workflow: string, ref = "main") {
   if (!ALLOWED_REPOS.has(repo)) return { ok: false, error: "Repo not allowed" };
   if (!GH_TOKEN) return { ok: false, error: "GITHUB_TOKEN missing" };
@@ -285,10 +319,13 @@ serve(async (req) => {
   const action = body.action || "ping";
 
   try {
-    if (action === "ping") return json({ ok: true, name: "kai-brain", version: "5.0", hands: { github_token: Boolean(GH_TOKEN), web_browse: true, supabase_write: true, subagents: true, youtube_pulse: true, opportunity_radar: true, run_subagent: true, daily_brief: true, telegram_push: true, autonomous_cycle: true, partner_mode: true, skills: true } });
+    if (action === "ping") return json({ ok: true, name: "kai-brain", version: "5.1", hands: { github_token: Boolean(GH_TOKEN), web_browse: true, supabase_write: true, subagents: true, youtube_pulse: true, opportunity_radar: true, run_subagent: true, daily_brief: true, telegram_push: true, autonomous_cycle: true, partner_mode: true, skills: true, github_create_pr: true, web_search: true } });
     if (action === "github_read_file") return json(await ghRead(body.repo, body.path, body.branch || "main"));
     if (action === "github_write_file") return json(await ghWrite(body.repo, body.path, body.content, body.message, body.branch || "kai-dev"));
     if (action === "github_dispatch") return json(await ghDispatch(body.repo, body.workflow, body.ref || "main"));
+    if (action === "github_create_pr") return json(await ghCreatePR(body.repo, body.head || "kai-dev", body.base || "main", body.title || "Update via Kai", body.body || ""));
+    if (action === "web_search") return json(await webSearch(body.query || body.q || "", Number(body.limit || 6)));
+
     if (action === "youtube_pulse") return json({ ok: true, report: await fetchYoutubePulse() });
     if (action === "opportunity_radar") return json({ ok: true, report: await fetchOpportunityRadar() });
     if (action === "list_subagents") {
@@ -468,7 +505,7 @@ serve(async (req) => {
         tg = await sendTelegram(msg);
       }
 
-      return json({ ok: true, version: "5.0", plan, critique: crit, executed, telegram: tg });
+      return json({ ok: true, version: "5.1", plan, critique: crit, executed, telegram: tg });
     }
 
     if (action === "daily_brief") {
