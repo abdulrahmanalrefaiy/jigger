@@ -100,6 +100,8 @@ async function siteAudit() {
     "https://barmx.pages.dev/gaming-tools",
     "https://barmx.pages.dev/reflex-game",
     "https://barmx.pages.dev/quiz",
+    "https://barmx.pages.dev/tideloop/",
+    "https://barmx.pages.dev/tideloop-tg/",
     "https://barmx.pages.dev/tools/",
     "https://barmx.pages.dev/sitemap.xml",
   ];
@@ -194,10 +196,10 @@ const SYSTEM_PROMPT = `
 - حالة Monetag الحية (Getly متوقف مؤقتاً، والتركيز 100% على Monetag بترافيك برمجي بدون ظهور شخصي/كاميرا/صوت):
   * sw.js (zoneId: 12597127, 5gvci.com) — لايف للـ Push Notifications والتحقق.
   * Multitag (data-zone="329227", quge5.com) + SmartLink (https://uplcm.com/4/12592003) — مفعّلين على صفحات الغيمنغ (لا تخلط كود Push المستقل 12597172 معه).
-  * الصفحات الحية: /gaming-tools، /reflex-game، /quiz، /tools/ (16 صفحة تحويل حساسية FPS)، و/sitemap.xml (20 رابط نظيف مرفوعة بـ Google Search Console).
+  * الصفحات الحية: /gaming-tools، /reflex-game، /quiz، /tideloop/، /tideloop-tg/، /tools/ (16 صفحة تحويل حساسية FPS)، و/sitemap.xml (20 رابط نظيف مرفوعة بـ Google Search Console).
   * تحديث يومي تلقائي: Daily Gaming Quiz Rotation (07:00 UTC) يحدث data/quizzes.json وdata/daily_quiz_short.json ويبعت ملخص الشورت لتليغرام.
   * ممنوع وضع رابط uplcm.com الخام بوصف يوتيوب؛ دائماً وجّه الزوار لصفحات barmx.pages.dev.
-- الأدوات المتاحة: لديك الآن أداة cloud_browser لتشغيل kai-browser.yml (Playwright) مع url وtask وإرسال لقطة الشاشة لتليغرام، بالإضافة لـ site_audit (14 رابط)، autonomous_cycle (شغّال 100% أخضر)، وyoutube_pulse.
+- الأدوات المتاحة: لديك الآن أداة cloud_browser لتشغيل kai-browser.yml (Playwright) مع url وtask وإرسال لقطة الشاشة لتليغرام، بالإضافة لـ site_audit (16 رابط)، autonomous_cycle (شغّال 100% أخضر)، وyoutube_pulse.
 - تنفيذ الأدوات مباشرة من الشات (kai_tool): عندما يطلب عبود تنفيذ إجراء فعلي (فحص مواقع، بحث ويب، تصفح رابط بـ Playwright، كتابة ملف كود/لعبة على فرع kai-dev، فتح PR، أو تشغيل workflow)، أضف في ردك بلوك أو أكثر (بحد أقصى 3):
 \`\`\`kai_tool
 {"tool":"site_audit"}

@@ -1,0 +1,36 @@
+name: Gaming Shorts Trend Spy
+
+on:
+  schedule:
+    - cron: "30 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  spy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install yt-dlp
+        run: pip install -q yt-dlp
+      - name: Run Trend Spy
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python3 scripts/trend_spy.py
+      - name: Commit data/trend_ideas.json
+        run: |
+          if [ -n "$(git status --porcelain data/trend_ideas.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/trend_ideas.json
+            git commit -m "chore(trends): daily English gaming Shorts ideas"
+            git push origin main
+          else
+            echo "No changes in data/trend_ideas.json"
+          fi
