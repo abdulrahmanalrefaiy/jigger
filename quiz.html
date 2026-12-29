@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Gaming IQ Quiz — Test Your FPS &amp; Pro Knowledge</title>
+  <meta name="description" content="Play the free 10-question Daily Gaming IQ Quiz with a 10-second timer. Can you score 10/10? No signup required.">
+  <link rel="canonical" href="https://barmx.pages.dev/quiz">
+  <!-- Monetag Multitag (OnClick, Push, In-Page Push & Vignette) -->
+  <script src="https://quge5.com/88/tag.min.js" data-zone="329227" async data-cfasync="false"></script>
+  <style>
+    :root{--bg:#070b15;--card:#11192d;--border:#223052;--text:#f8fafc;--muted:#94a3b8;--cyan:#22d3ee;--green:#22c55e;--red:#f43f5e}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(circle at top,#132042 0%,var(--bg) 55%);color:var(--text);min-height:100vh;padding:20px 14px 48px}
+    .wrap{max-width:680px;margin:0 auto}
+    header{text-align:center;margin-bottom:18px}
+    header h1{font-size:1.6rem;font-weight:900}
+    header h1 span{color:var(--cyan)}
+    header p{color:var(--muted);font-size:.92rem;margin-top:4px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px}
+    .hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+    .stat{background:#090f1f;border:1px solid var(--border);border-radius:10px;padding:8px 6px;text-align:center}
+    .stat small{display:block;font-size:.68rem;color:var(--muted);text-transform:uppercase}
+    .stat strong{font-size:1.1rem;color:var(--cyan)}
+    .bar{height:8px;background:#090f1f;border-radius:999px;overflow:hidden;margin-bottom:14px}
+    .fill{height:100%;width:100%;background:linear-gradient(90deg,#22d3ee,#6366f1);transition:width .1s linear}
+    .qtext{font-size:1.15rem;font-weight:700;margin-bottom:14px;min-height:54px}
+    .opts{display:grid;gap:10px}
+    .opt{width:100%;text-align:left;background:#0a1224;border:1px solid var(--border);color:var(--text);padding:13px 14px;border-radius:12px;font-size:.96rem;font-weight:600;cursor:pointer}
+    .opt:hover:not(:disabled){border-color:var(--cyan)}
+    .opt.ok{background:#052e16;border-color:var(--green);color:#bbf7d0}
+    .opt.bad{background:#3b0a17;border-color:var(--red);color:#fecdd3}
+    .btn{display:flex;align-items:center;justify-content:center;width:100%;border:0;border-radius:12px;padding:12px 16px;font-weight:800;font-size:.95rem;color:#fff;background:linear-gradient(135deg,#0ea5e9,#6366f1);text-decoration:none;cursor:pointer;margin-top:12px}
+    .btn-alt{background:linear-gradient(135deg,#10b981,#0ea5e9)}
+    .links{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:10px}
+    .chip{display:block;padding:10px 12px;background:#090f1f;border:1px solid var(--border);border-radius:10px;color:var(--text);text-decoration:none;text-align:center;font-size:.86rem;font-weight:600}
+    .chip:hover{border-color:var(--cyan)}
+    .center{text-align:center}
+    .hidden{display:none!important}
+    footer{text-align:center;margin-top:22px;color:var(--muted);font-size:.82rem}
+    footer a{color:var(--cyan);text-decoration:none}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>DAILY <span>GAMING IQ</span> QUIZ</h1>
+      <p>10 rapid-fire FPS &amp; tech questions • 10 seconds each.</p>
+    </header>
+
+    <section class="card" id="startBox">
+      <div class="center">
+        <p style="color:var(--muted);margin-bottom:10px;">Think you know esports, DPI, Hz &amp; reaction speeds? Beat the clock.</p>
+        <p style="font-size:.9rem;">Your Best Score: <strong id="bestStart" style="color:var(--green);">0 / 10</strong></p>
+        <button class="btn" id="startBtn" type="button">START QUIZ</button>
+      </div>
+    </section>
+
+    <section class="card hidden" id="quizBox">
+      <div class="hud">
+        <div class="stat"><small>Question</small><strong id="qNum">1/10</strong></div>
+        <div class="stat"><small>Time</small><strong id="tLeft">10.0</strong></div>
+        <div class="stat"><small>Score</small><strong id="score">0</strong></div>
+        <div class="stat"><small>Best</small><strong id="bestLive">0</strong></div>
+      </div>
+      <div class="bar"><div class="fill" id="tBar"></div></div>
+      <div class="qtext" id="qText">Loading...</div>
+      <div class="opts" id="opts"></div>
+      <button class="btn hidden" id="nextBtn" type="button">NEXT QUESTION →</button>
+    </section>
+
+    <section class="card hidden center" id="endBox">
+      <h2 id="endScore" style="font-size:1.6rem;margin-bottom:6px;">Score: 0 / 10</h2>
+      <p id="endRank" style="color:var(--green);font-weight:800;margin-bottom:10px;"></p>
+      <p style="color:var(--muted);font-size:.9rem;margin-bottom:12px;">Challenge your friends or beat your high score tomorrow!</p>
+      <button class="btn" id="retryBtn" type="button">PLAY AGAIN</button>
+      <a class="btn btn-alt" href="https://uplcm.com/4/12592003" target="_blank" rel="noopener noreferrer">Unlock Bonus Pro Answers &amp; Settings</a>
+    </section>
+
+    <section class="card">
+      <div class="links">
+        <a class="chip" href="/reflex-game">🎯 Aim &amp; CPS Game</a>
+        <a class="chip" href="/gaming-tools">⚙️ eDPI &amp; Names</a>
+        <a class="chip" href="/tools/">🔁 16 Sens Converters</a>
+      </div>
+    </section>
+
+    <footer><p>Powered by <a href="https://youtube.com/@refaiygaming2027" target="_blank" rel="noopener noreferrer">@refaiygaming2027</a></p></footer>
+  </div>
+
+  <script>
+    let questions = [], idx = 0, score = 0, timer = null, endAt = 0;
+    let best = Number(localStorage.getItem('refaiy_quiz_best') || 0);
+    document.getElementById('bestStart').textContent = best + ' / 10';
+    document.getElementById('bestLive').textContent = best;
+
+    async function loadQuiz() {
+      const res = await fetch('/data/quizzes.json');
+      const data = await res.json();
+      questions = data.questions || [];
+    }
+
+    function showQ() {
+      const item = questions[idx];
+      document.getElementById('qNum').textContent = `${idx + 1}/${questions.length}`;
+      document.getElementById('qText').textContent = item.q;
+      document.getElementById('nextBtn').classList.add('hidden');
+      const opts = document.getElementById('opts');
+      opts.innerHTML = '';
+      item.options.forEach((txt, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'opt';
+        b.textContent = txt;
+        b.onclick = () => pick(i, item.answer);
+        opts.appendChild(b);
+      });
+      endAt = performance.now() + 10000;
+      clearInterval(timer);
+      timer = setInterval(() => {
+        const left = Math.max(0, (endAt - performance.now()) / 1000);
+        document.getElementById('tLeft').textContent = left.toFixed(1);
+        document.getElementById('tBar').style.width = (left * 10) + '%';
+        if (left <= 0) pick(-1, item.answer);
+      }, 60);
+    }
+
+    function pick(chosen, correct) {
+      clearInterval(timer);
+      const btns = document.querySelectorAll('.opt');
+      btns.forEach((b, i) => {
+        b.disabled = true;
+        if (i === correct) b.classList.add('ok');
+        else if (i === chosen) b.classList.add('bad');
+      });
+      if (chosen === correct) {
+        score++;
+        document.getElementById('score').textContent = score;
+      }
+      document.getElementById('nextBtn').textContent = idx + 1 < questions.length ? 'NEXT QUESTION →' : 'SEE MY RANK';
+      document.getElementById('nextBtn').classList.remove('hidden');
+    }
+
+    function finish() {
+      document.getElementById('quizBox').classList.add('hidden');
+      document.getElementById('endBox').classList.remove('hidden');
+      if (score > best) {
+        best = score;
+        localStorage.setItem('refaiy_quiz_best', best);
+      }
+      document.getElementById('endScore').textContent = `Score: ${score} / ${questions.length}`;
+      const r = score >= 9 ? 'RANK: GRANDMASTER IQ 🔥' : score >= 7 ? 'RANK: PRO GAMER ⚡' : score >= 5 ? 'RANK: SOLID PLAYER 🎯' : 'RANK: WARM-UP NEEDED';
+      document.getElementById('endRank').textContent = r;
+    }
+
+    async function start() {
+      if (!questions.length) await loadQuiz();
+      idx = 0; score = 0;
+      document.getElementById('score').textContent = '0';
+      document.getElementById('bestLive').textContent = best;
+      document.getElementById('startBox').classList.add('hidden');
+      document.getElementById('endBox').classList.add('hidden');
+      document.getElementById('quizBox').classList.remove('hidden');
+      showQ();
+    }
+
+    document.getElementById('startBtn').onclick = start;
+    document.getElementById('retryBtn').onclick = start;
+    document.getElementById('nextBtn').onclick = () => {
+      idx++;
+      if (idx < questions.length) showQ(); else finish();
+    };
+  </script>
+</body>
+</html>
