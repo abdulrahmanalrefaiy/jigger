@@ -1,17 +1,17 @@
 {
   "conversion_ideas": [
-    "Create a micro‑landing page with a live “Slide‑to‑Calculate Your Waste” widget that instantly shows the bar’s estimated monthly loss based on 2 input numbers (drinks per day, avg ingredient cost). After the calculation, auto‑populate a Stripe Checkout for the $29 24‑Hour Menu Cost Audit and apply a $10 credit if the payment is completed within 30 minutes, guaranteeing the first paying customer that week.",
-    "Run a 48‑hour “Zero‑Drift Challenge” on Instagram Stories where bars submit a quick photo of their current bottle inventory. The most accurate submission (matched against JIGGER’s integer‑scaled math) wins a free 1‑month Pro subscription; all participants receive a personalized link to the $29 audit, turning curiosity into a low‑friction purchase.",
-    "Integrate a one‑click “Add to WhatsApp Order” button inside the sandbox demo that, after a user completes a sample pour, generates a pre‑filled supplier order CSV and a $29 audit checkout. Offer a $5 discount code visible only after the CSV is downloaded, nudging the demo user to become the first paying customer."
+    "Partner with a local bar‑supply distributor to place a QR code on their invoices that links to a personalized audit page; when the bar scans and signs up within 48 hours they receive $15 off the $29 24‑Hour Menu Cost Audit.",
+    "Host a live 30‑minute \"Bar Cost Rescue\" webinar where owners submit a quick snapshot of their menu, receive a real‑time 2‑drink margin check, and get a limited‑time $10 discount code valid only during the broadcast for the $29 audit.",
+    "Add an exit‑intent pop‑up on the sandbox demo that captures the visitor’s email, instantly delivers a \"Top 5 Pour‑Cost Mistakes\" PDF, and presents a one‑click checkout for the $29 audit with a $5 discount code emailed right after the download."
   ],
   "reel_ideas": [
-    "Hook: \"Every 5 ml you over‑pour steals $0.12 – watch JIGGER erase that loss with one tap!\" Show a bartender over‑pouring, then the app instantly deducts the exact ml, margin gauge spikes, and a cash‑counter animation adds profit.",
-    "Hook: \"Your spreadsheet crashes at 2 am, JIGGER stays live – see pour‑cost stay under 24% while the rush hits full swing!\" Fast‑cut bar rush, app flashing green alerts as bottles dip, ending with a calm night‑cap profit summary.",
-    "Hook: \"Zero‑drift math means the last milliliter counts – watch a $20 bottle shrink by 45 ml and profit spike instantly!\" Close‑up of bottle level, JIGGER displaying $1.44 pour cost, margin meter leaping, then a quick CTA to the free 2‑drink audit."
+    "Watch a $30 bottle disappear in 45 ml increments – JIGGER shows the exact $1.44 pour cost and reveals how those tiny pours add up to $500‑plus in wasted profit each month!",
+    "Spill the beans: 12% over‑pour equals $950 lost. Flip the switch to zero‑drift math and see profit spike live on screen in under 20 seconds.",
+    "From spreadsheet chaos to instant margin alerts – see a bar go from red loss to green profit in 25 seconds as JIGGER auto‑calculates pour‑cost % and flashes a green “Good Margin” sign."
   ],
-  "offer_angle": "Get a free 2‑drink margin check in 10 minutes – then lock in a $29 24‑Hour Menu Cost Audit that pays for itself on day one.",
-  "next_code_task": "Add a sticky “Free 2‑Drink Margin Check” button to the hero section of index.html that opens a modal with the two‑input waste calculator; on submit, trigger the existing Stripe checkout flow for the $29 audit and display a real‑time discount badge if the user completes payment within 5 minutes.",
+  "offer_angle": "Get a free 2‑drink margin check in 10 minutes and instantly see how JIGGER turns hidden waste into profit – then upgrade to the $29 24‑Hour Menu Cost Audit.",
+  "next_code_task": "Implement a sticky top‑banner on index.html with a bold CTA button that opens a modal pre‑filled for the free 2‑drink margin check; include UTM tracking and a one‑click \"Start Free Audit\" link to streamline conversion.",
   "ai_source": "groq:openai/gpt-oss-120b",
-  "updated_at": "2026-12-28T18:16:27.464902+00:00",
+  "updated_at": "2026-12-29T05:05:44.292604+00:00",
   "source_url": "https://barmx.com"
 }
