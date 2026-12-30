@@ -1,6 +1,19 @@
 {
-  "updated_at": "2026-12-29 23:43 UTC",
+  "updated_at": "2026-12-30 01:57 UTC",
   "videos": [
+    {
+      "id": "athar_20261230_015715",
+      "channel": "athar",
+      "title": "Athar Daily Short 2026-12-30",
+      "mp4_url": "",
+      "telegram_sent": false,
+      "qa": {
+        "size_mb": 81.96,
+        "frame_mean": 43.2,
+        "frame_std": 35.9
+      },
+      "created_at": "2026-12-30 01:57 UTC"
+    },
     {
       "id": "athar_20261229_234322",
       "channel": "athar",
@@ -507,19 +520,6 @@
         "frame_std": 58.1
       },
       "created_at": "2026-12-23 09:15 UTC"
-    },
-    {
-      "id": "athar_20261223_085938",
-      "channel": "athar",
-      "title": "Athar Daily Short 2026-12-23",
-      "mp4_url": "https://gwhwevsjfrqewvoeaquz.supabase.co/storage/v1/object/public/videos/athar/20261223_085938.mp4",
-      "telegram_sent": false,
-      "qa": {
-        "size_mb": 47.66,
-        "frame_mean": 44.6,
-        "frame_std": 75.3
-      },
-      "created_at": "2026-12-23 08:59 UTC"
     }
   ]
 }
