@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29 15:21 UTC",
+  "updated_at": "2026-12-30 14:39 UTC",
   "window_days": 350,
   "channels": [
     {
@@ -7,9 +7,9 @@
       "channel_id": "UCvZvZ1DbkS7L9rF2RiFEc4A",
       "title": "أثر",
       "subscribers": 0,
-      "total_views": 1002,
-      "video_count_350d": 60,
-      "views_350d": 1002,
+      "total_views": 1010,
+      "video_count_350d": 63,
+      "views_350d": 1010,
       "videos": [
         {
           "id": "DE2hQzKPJ5M",
@@ -91,6 +91,20 @@
           "likes": 0
         },
         {
+          "id": "uA1xYO6v9G0",
+          "title": "ما سر تحويل صحراء البتراء إلى واحة ماء؟ | أثر #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "LV25He2r6OE",
+          "title": "رحلة ابن بطوطة من طنجة: اللحظة التي قرر فيها شاب بعمر 21 | أثر #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
           "id": "OpX7_4lgABM",
           "title": "سر مدينة البتراء المنحوتة في الصخر: كيف حوّل الأنباط صحراء | أثر #Shorts",
           "published_at": "",
@@ -100,20 +114,6 @@
         {
           "id": "XY-azHwXwWA",
           "title": "أسطورة مكتبة قرطبة الكبرى: أكثر من أربعمائة ألف مخطوطة في | أثر #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
-        },
-        {
-          "id": "j0g7dw-3cWo",
-          "title": "قصة أنمي تاريخي عربية عن عالمة الرياضيات خوارزمية في بغداد | أثر #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
-        },
-        {
-          "id": "SqURARK33kI",
-          "title": "معركة ذات الصواري في البحر المتوسط: كيف تحوّلت أشرعة بسيطة | أثر #Shorts",
           "published_at": "",
           "views": 0,
           "likes": 0
@@ -129,15 +129,22 @@
       "channel_id": "UCnRFomCfGaUZC37W98h6ouw",
       "title": "gigger app",
       "subscribers": 0,
-      "total_views": 356,
-      "video_count_350d": 32,
-      "views_350d": 356,
+      "total_views": 386,
+      "video_count_350d": 36,
+      "views_350d": 386,
       "videos": [
         {
           "id": "AXZCaLdv2CY",
           "title": "Minimalist Barista Art & Nocturne Piano (Dec 26) #Shorts",
           "published_at": "2026-12-26T07:17:47+00:00",
           "views": 92,
+          "likes": 0
+        },
+        {
+          "id": "Jic3cepB5WE",
+          "title": "Golden Crema & Velvet Milk Pour (Dec 29) #Shorts",
+          "published_at": "2026-12-29T17:47:47+00:00",
+          "views": 89,
           "likes": 0
         },
         {
@@ -151,93 +158,86 @@
           "id": "MOR60QymkeU",
           "title": "Quiet Cafe Moment: Latte Art Rosetta (Dec 28) #Shorts",
           "published_at": "2026-12-28T20:40:32+00:00",
-          "views": 50,
+          "views": 36,
           "likes": 0
         },
         {
-          "id": "I2npK3v2Os0",
-          "title": "Jigger vs Free‑Pour: Slash Ticket Time & Pour Costs #Shorts",
-          "published_at": "2026-12-24T03:30:28+00:00",
-          "views": 49,
-          "likes": 0
-        },
-        {
-          "id": "4ojCtJmuclM",
-          "title": "Train New Barbacks on Bottle Specs in 10 Min – Profit Hack #Shorts",
-          "published_at": "2026-12-24T11:08:58+00:00",
-          "views": 35,
+          "id": "JbRcHNUkZ00",
+          "title": "Minimalist Barista Art & Nocturne Piano (Dec 30) #Shorts",
+          "published_at": "2026-12-30T00:14:38+00:00",
+          "views": 28,
           "likes": 0
         },
         {
           "id": "TqlVzWHKPk4",
           "title": "Golden Crema & Velvet Milk Pour (Dec 26) #Shorts",
           "published_at": "2026-12-26T16:04:59+00:00",
-          "views": 27,
-          "likes": 0
-        },
-        {
-          "id": "oRuEiaaKpsA",
-          "title": "Sunday Night Excel Errors? 2‑Minute Shift Fix Saves $140/Week #Shorts",
-          "published_at": "2026-12-23T21:03:12+00:00",
-          "views": 17,
+          "views": 28,
           "likes": 0
         },
         {
           "id": "C_XhKRmMhBQ",
           "title": "Jigger Beats Free‑Pour: Slash Ticket Time & Pour Cost #Shorts",
           "published_at": "2026-12-29T00:25:24+00:00",
-          "views": 11,
-          "likes": 0
-        },
-        {
-          "id": "uqPAkLCFGJo",
-          "title": "7% Pour Cost Gap Costs You $350/Week – Fix It Fast #Shorts",
-          "published_at": "2026-12-27T20:20:56+00:00",
-          "views": 7,
+          "views": 19,
           "likes": 0
         },
         {
           "id": "n8FnmULyjRM",
           "title": "The $380/Month Gin & Tequila Well Leak You’re Ignoring #Shorts",
           "published_at": "2026-12-29T11:55:18+00:00",
-          "views": 4,
-          "likes": 0
-        }
-      ],
-      "weak_videos": [
-        {
-          "id": "n8FnmULyjRM",
-          "title": "The $380/Month Gin & Tequila Well Leak You’re Ignoring #Shorts",
-          "published_at": "",
-          "views": 4,
-          "likes": 0
-        },
-        {
-          "id": "C_XhKRmMhBQ",
-          "title": "Jigger Beats Free‑Pour: Slash Ticket Time & Pour Cost #Shorts",
-          "published_at": "",
-          "views": 11,
-          "likes": 0
-        },
-        {
-          "id": "MOR60QymkeU",
-          "title": "Quiet Cafe Moment: Latte Art Rosetta (Dec 28) #Shorts",
-          "published_at": "",
-          "views": 50,
-          "likes": 0
-        },
-        {
-          "id": "bOfJM54vgYQ",
-          "title": "15ml Over‑Pour Costs $150/Week – Fix It Fast #Shorts",
-          "published_at": "",
-          "views": 0,
+          "views": 9,
           "likes": 0
         },
         {
           "id": "uqPAkLCFGJo",
           "title": "7% Pour Cost Gap Costs You $350/Week – Fix It Fast #Shorts",
+          "published_at": "2026-12-27T20:20:56+00:00",
+          "views": 8,
+          "likes": 0
+        },
+        {
+          "id": "5jqGrJwbkMk",
+          "title": "Hidden $380/Month Well Bottle Leak Bleeds Bars #Shorts",
+          "published_at": "2026-12-29T22:04:06+00:00",
+          "views": 7,
+          "likes": 0
+        }
+      ],
+      "weak_videos": [
+        {
+          "id": "rUEoaEqVgLc",
+          "title": "15ml Over‑Pour Costs $140/Week – Jigger Wins #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "JbRcHNUkZ00",
+          "title": "Minimalist Barista Art & Nocturne Piano (Dec 30) #Shorts",
+          "published_at": "",
+          "views": 28,
+          "likes": 0
+        },
+        {
+          "id": "5jqGrJwbkMk",
+          "title": "Hidden $380/Month Well Bottle Leak Bleeds Bars #Shorts",
           "published_at": "",
           "views": 7,
+          "likes": 0
+        },
+        {
+          "id": "Jic3cepB5WE",
+          "title": "Golden Crema & Velvet Milk Pour (Dec 29) #Shorts",
+          "published_at": "",
+          "views": 89,
+          "likes": 0
+        },
+        {
+          "id": "n8FnmULyjRM",
+          "title": "The $380/Month Gin & Tequila Well Leak You’re Ignoring #Shorts",
+          "published_at": "",
+          "views": 9,
           "likes": 0
         }
       ],
@@ -251,15 +251,15 @@
       "channel_id": "UCZcRKiIJDu33JlY2_sBYWDA",
       "title": "ai gaming",
       "subscribers": 0,
-      "total_views": 417,
-      "video_count_350d": 30,
-      "views_350d": 417,
+      "total_views": 410,
+      "video_count_350d": 32,
+      "views_350d": 410,
       "videos": [
         {
           "id": "yBwiLg90UpA",
           "title": "Minecraft Redstone Glitch Duplicates Items Instantly #Shorts",
           "published_at": "2026-12-27T18:24:41+00:00",
-          "views": 126,
+          "views": 129,
           "likes": 0
         },
         {
@@ -287,7 +287,7 @@
           "id": "5uK6KTAvocQ",
           "title": "GTA 6 Weather Physics Flip Police Chases #Shorts",
           "published_at": "2026-12-26T17:56:46+00:00",
-          "views": 18,
+          "views": 19,
           "likes": 0
         },
         {
@@ -301,14 +301,7 @@
           "id": "ZlFPEoEUU1k",
           "title": "Infinite Crafting Glitch Exposed: Horizon’s Quantum Rift #Shorts",
           "published_at": "2026-12-28T23:08:45+00:00",
-          "views": 8,
-          "likes": 0
-        },
-        {
-          "id": "I9yWaAXecZo",
-          "title": "Among Us Mirror World Glitch Reveals Secret Map #Shorts",
-          "published_at": "2026-12-21T21:30:46+00:00",
-          "views": 8,
+          "views": 7,
           "likes": 0
         },
         {
@@ -319,14 +312,28 @@
           "likes": 0
         },
         {
-          "id": "83Kxb-2gWpQ",
-          "title": "Hidden Zelda Boss Only Appears When It Rains #Shorts",
-          "published_at": "2026-12-21T06:56:41+00:00",
-          "views": 6,
+          "id": "9qroGRon0X0",
+          "title": "Infinite Elden Ring Boss Loop Glitch Exposed #Shorts",
+          "published_at": "2026-12-29T20:37:10+00:00",
+          "views": 3,
+          "likes": 0
+        },
+        {
+          "id": "D6uH8KOTfLU",
+          "title": "Valorant Hidden NPC Gives Unlimited Spike Plant #Shorts",
+          "published_at": "2026-12-24T11:39:49+00:00",
+          "views": 2,
           "likes": 0
         }
       ],
       "weak_videos": [
+        {
+          "id": "ALATMtiIMls",
+          "title": "Why Procedural Worlds Feel Alive—And When They Crash",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
         {
           "id": "0ReuNERMGQY",
           "title": "Why Your Game AI Pretends You’re a Pro (Mind‑Blowing Reveal)",
@@ -335,31 +342,24 @@
           "likes": 0
         },
         {
+          "id": "9qroGRon0X0",
+          "title": "Infinite Elden Ring Boss Loop Glitch Exposed #Shorts",
+          "published_at": "",
+          "views": 3,
+          "likes": 0
+        },
+        {
           "id": "ZlFPEoEUU1k",
           "title": "Infinite Crafting Glitch Exposed: Horizon’s Quantum Rift #Shorts",
           "published_at": "",
-          "views": 8,
+          "views": 7,
           "likes": 0
         },
         {
           "id": "yBwiLg90UpA",
           "title": "Minecraft Redstone Glitch Duplicates Items Instantly #Shorts",
           "published_at": "",
-          "views": 126,
-          "likes": 0
-        },
-        {
-          "id": "5uK6KTAvocQ",
-          "title": "GTA 6 Weather Physics Flip Police Chases #Shorts",
-          "published_at": "",
-          "views": 18,
-          "likes": 0
-        },
-        {
-          "id": "8o_M_U-2t9U",
-          "title": "Sleep‑Cycle Hack: Why Battle Passes Reset Every 7.5 Hours #Shorts",
-          "published_at": "",
-          "views": 82,
+          "views": 129,
           "likes": 0
         }
       ],
