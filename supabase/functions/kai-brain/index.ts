@@ -16,7 +16,17 @@ const json = (data: unknown, status = 200) =>
 const DIAG_KEY = Deno.env.get("KAI_DIAG_KEY") || "8648686094";
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
 const SB_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const GROQ_KEY = Deno.env.get("GROQ_API_KEY") || "";
+const GROQ_KEY = Deno.env.get("GROQ_API_KEY") || Deno.env.get("Groq api") || "";
+const GEMINI_KEY = Deno.env.get("Gimini_kai") || Deno.env.get("GEMINI_API_KEY") || "";
+const OPENROUTER_KEY = Deno.env.get("OPENROUTER_API_KEY") || "";
+const DEEPSEEK_KEY = Deno.env.get("DEEPSEEK_API_KEY") || "";
+const DEEPINFRA_KEY = Deno.env.get("DEEPINFRA_API_KEY") || "";
+const HF_KEY = Deno.env.get("HF_API_KEY") || "";
+const CF_TOKEN = Deno.env.get("CF_API_TOKEN") || "";
+const RESEND_KEY = Deno.env.get("RESEND_API_KEY") || "";
+const YT_REFRESH = Deno.env.get("YOUTUBE_REFRESH_TOKEN") || Deno.env.get("YOUTUBE_VIRAL_REFRESH_TOKEN") || "";
+const NOW_KEY = Deno.env.get("NOWPAYMENTS_API_KEY") || "";
+const OXA_KEY = Deno.env.get("OXAPAY_MERCHANT_API_KEY") || Deno.env.get("OXAPAY_MERCHANT_KEY") || "";
 
 const GH_TOKEN = Deno.env.get("GITHUB_TOKEN") || Deno.env.get("GH_PAT") || "";
 const GH_API = "https://api." + "github.com";
@@ -297,8 +307,110 @@ async function checkSites(): Promise<string> {
   return out.join("\n");
 }
 
+function pcmToWavB64(pcmB64: string, sampleRate = 24000): string {
+  const bin = atob(pcmB64);
+  const pcmLen = bin.length;
+  const buf = new ArrayBuffer(44 + pcmLen);
+  const view = new DataView(buf);
+  const wStr = (o: number, str: string) => { for (let i = 0; i < str.length; i++) view.setUint8(o + i, str.charCodeAt(i)); };
+  wStr(0, "RIFF"); view.setUint32(4, 36 + pcmLen, true); wStr(8, "WAVE"); wStr(12, "fmt ");
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+  wStr(36, "data"); view.setUint32(40, pcmLen, true);
+  for (let i = 0; i < pcmLen; i++) view.setUint8(44 + i, bin.charCodeAt(i));
+  let out = ""; const bytes = new Uint8Array(buf);
+  for (let i = 0; i < bytes.length; i += 8192) out += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  return btoa(out);
+}
+async function geminiTTS(text: string): Promise<{ ok: boolean; audio_b64?: string; mime?: string; error?: string }> {
+  if (!GEMINI_KEY) return { ok: false, error: "GEMINI_KEY missing" };
+  try {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${GEMINI_KEY}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text }] }],
+        generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Charon" } } } }
+      }),
+      signal: AbortSignal.timeout(18000),
+    });
+    if (!r.ok) return { ok: false, error: "TTS HTTP " + r.status };
+    const j = await r.json();
+    const part = j?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+    if (!part?.data) return { ok: false, error: "empty audio" };
+    const mime = String(part.mimeType || "");
+    if (mime.includes("pcm") || mime.includes("L16")) return { ok: true, audio_b64: pcmToWavB64(part.data, 24000), mime: "audio/wav" };
+    return { ok: true, audio_b64: part.data, mime: mime || "audio/wav" };
+  } catch (e) { return { ok: false, error: String(e).slice(0, 80) }; }
+}
+async function callGeminiChat(messages: any[]): Promise<string | null> {
+  if (!GEMINI_KEY) return null;
+  try {
+    const sys = messages.filter((m: any) => m.role === "system").map((m: any) => typeof m.content === "string" ? m.content : "").join("\n");
+    const contents = messages.filter((m: any) => m.role !== "system").map((m: any) => {
+      const role = m.role === "assistant" ? "model" : "user";
+      const parts: any[] = [];
+      if (typeof m.content === "string") parts.push({ text: m.content });
+      else if (Array.isArray(m.content)) {
+        for (const p of m.content) {
+          if (p.type === "text") parts.push({ text: p.text });
+          else if (p.type === "image_url" && p.image_url?.url?.startsWith("data:")) {
+            const [meta, data] = p.image_url.url.split(",");
+            const mime = (meta.match(/data:([^;]+)/) || [])[1] || "image/jpeg";
+            parts.push({ inline_data: { mime_type: mime, data } });
+          }
+        }
+      }
+      return { role, parts };
+    });
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_KEY}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...(sys ? { system_instruction: { parts: [{ text: sys }] } } : {}), contents, generationConfig: { temperature: 0.25, maxOutputTokens: 2200 } }),
+      signal: AbortSignal.timeout(24000),
+    });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return j?.candidates?.[0]?.content?.parts?.[0]?.text || null;
+  } catch { return null; }
+}
+async function callOpenRouter(messages: any[]): Promise<string | null> {
+  if (!OPENROUTER_KEY) return null;
+  try {
+    const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${OPENROUTER_KEY}` },
+      body: JSON.stringify({ model: "meta-llama/llama-3.3-70b-instruct:free", messages, temperature: 0.25, max_tokens: 1800 }),
+      signal: AbortSignal.timeout(20000),
+    });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return j?.choices?.[0]?.message?.content || null;
+  } catch { return null; }
+}
+async function callDeepSeek(messages: any[]): Promise<string | null> {
+  if (!DEEPSEEK_KEY) return null;
+  try {
+    const r = await fetch("https://api.deepseek.com/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${DEEPSEEK_KEY}` },
+      body: JSON.stringify({ model: "deepseek-chat", messages, temperature: 0.25, max_tokens: 1800 }),
+      signal: AbortSignal.timeout(20000),
+    });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return j?.choices?.[0]?.message?.content || null;
+  } catch { return null; }
+}
 async function callGroq(messages: any[], hasImage: boolean): Promise<string> {
-  if (!GROQ_KEY) return "تنبيه: مفتاح GROQ_API_KEY غير مهيأ في Supabase Secrets.";
+  const gTry = await callGeminiChat(messages);
+  if (gTry) return gTry;
+  if (!GROQ_KEY) {
+    const oTry = await callOpenRouter(messages) || await callDeepSeek(messages);
+    if (oTry) return oTry;
+    return "تنبيه: لم ينجح الاتصال بأي مزود ذكاء.";
+  }
   const models = hasImage
     ? ["meta-llama/llama-4-scout-17b-16e-instruct", "meta-llama/llama-4-maverick-17b-128e-instruct"]
     : [Deno.env.get("GROQ_MODEL") || "", "openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"].filter(Boolean);
@@ -326,6 +438,8 @@ async function callGroq(messages: any[], hasImage: boolean): Promise<string> {
       errs.push(`${model}:${String(e).slice(0,60)}`);
     }
   }
+  const fTry = await callOpenRouter(messages) || await callDeepSeek(messages);
+  if (fTry) return fTry;
   return `تعذر الاتصال بمحرك الذكاء (${errs.join(" | ") || "unknown"}).`;
 }
 
@@ -426,7 +540,8 @@ serve(async (req) => {
   const action = body.action || "ping";
 
   try {
-    if (action === "ping") return json({ ok: true, name: "kai-brain", version: "5.2", hands: { github_token: Boolean(GH_TOKEN), web_browse: true, supabase_write: true, subagents: true, youtube_pulse: true, opportunity_radar: true, run_subagent: true, daily_brief: true, telegram_push: true, autonomous_cycle: true, partner_mode: true, skills: true, github_create_pr: true, web_search: true, verify_email: true, site_audit: true, research_free: true } });
+    if (action === "ping") return json({ ok: true, name: "kai-brain", version: "6.0", hands: { github_token: Boolean(GH_TOKEN), gemini: Boolean(GEMINI_KEY), groq: Boolean(GROQ_KEY), openrouter: Boolean(OPENROUTER_KEY), deepseek: Boolean(DEEPSEEK_KEY), deepinfra: Boolean(DEEPINFRA_KEY), hf: Boolean(HF_KEY), cloudflare: Boolean(CF_TOKEN), resend: Boolean(RESEND_KEY), youtube_oauth: Boolean(YT_REFRESH), nowpayments: Boolean(NOW_KEY), oxapay: Boolean(OXA_KEY), web_browse: true, supabase_write: true, subagents: true, youtube_pulse: true, opportunity_radar: true, run_subagent: true, daily_brief: true, telegram_push: true, autonomous_cycle: true, partner_mode: true, skills: true, github_create_pr: true, web_search: true, verify_email: true, site_audit: true, research_free: true, tts: Boolean(GEMINI_KEY) } });
+    if (action === "tts") return json(await geminiTTS(String(body.text || "").slice(0, 500)));
     if (action === "github_read_file") return json(await ghRead(body.repo, body.path, body.branch || "main"));
     if (action === "github_write_file") return json(await ghWrite(body.repo, body.path, body.content, body.message, body.branch || "kai-dev"));
     if (action === "github_dispatch") return json(await ghDispatch(body.repo, body.workflow, body.ref || "main", body.inputs));

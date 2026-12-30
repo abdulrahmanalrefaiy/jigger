@@ -1,96 +1,138 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Kai SuperAgent</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2307090e'/%3E%3Cpath d='M8 32C15 18 23 14 32 14s17 4 24 18c-7 14-15 18-24 18S15 46 8 32Z' fill='none' stroke='%23d4af37' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='9' fill='none' stroke='%2322d3ee' stroke-width='2.5'/%3E%3Cpath d='M32 22l2.6 7.4L42 32l-7.4 2.6L32 42l-2.6-7.4L22 32l7.4-2.6Z' fill='%23d4af37'/%3E%3C/svg%3E" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>KAI — Captain Command Room</title>
+<meta name="theme-color" content="#050811">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-:root{--bg:#07090e;--surface:rgba(15,20,30,.82);--panel:#0d121c;--border:rgba(212,175,55,.18);--text:#eef2f7;--muted:#94a3b8;--accent:#d4af37;--accent2:#22d3ee;--ok:#10b981;--bad:#ef4444}
-[data-theme="cyan"]{--accent:#22d3ee;--accent2:#10b981;--border:rgba(34,211,238,.22)}
-[data-theme="emerald"]{--accent:#10b981;--accent2:#d4af37;--border:rgba(16,185,129,.22)}
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);height:100dvh;display:flex;flex-direction:column;overflow:hidden;
-background-image:radial-gradient(circle at 12% 8%,rgba(212,175,55,.12),transparent 38%),radial-gradient(circle at 88% 92%,rgba(34,211,238,.12),transparent 42%)}
-.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:rgba(7,9,14,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);z-index:20}
-.brand{display:flex;align-items:center;gap:9px;min-width:0}
-.logo{width:34px;height:34px;border-radius:11px;flex-shrink:0;border:1px solid var(--border);box-shadow:0 0 18px rgba(212,175,55,.18)}
-.btxt h1{font-size:14px;margin:0;display:flex;align-items:center;gap:6px}
-.btxt span{font-size:11px;color:var(--ok);display:flex;align-items:center;gap:4px}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
-.actions{display:flex;align-items:center;gap:6px}
-.ibtn{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:7px 9px;font-size:12px;cursor:pointer;white-space:nowrap}
-.ibtn.active{border-color:var(--accent);color:var(--accent)}
-.badge{background:var(--accent);color:#07090e;border-radius:99px;padding:0 5px;font-size:10px;font-weight:700;margin-right:3px}
-.main{flex:1;display:flex;overflow:hidden;position:relative}
-.msgs{flex:1;overflow-y:auto;padding:14px 12px 18px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
-.msg{max-width:88%;padding:11px 13px;border-radius:16px;font-size:14px;line-height:1.65;position:relative;word-wrap:break-word;white-space:normal}
-.msg.user{align-self:flex-start;background:linear-gradient(135deg,rgba(212,175,55,.22),rgba(212,175,55,.08));border:1px solid rgba(212,175,55,.32);border-bottom-right-radius:5px}
-.msg.assistant{align-self:flex-end;background:var(--surface);border:1px solid rgba(148,163,184,.18);border-bottom-left-radius:5px;width:fit-content}
-.msg pre{background:#05070b;border:1px solid rgba(148,163,184,.22);border-radius:10px;padding:10px;overflow-x:auto;font-size:12px;direction:ltr;text-align:left;position:relative;margin:8px 0}
-.msg code{font-family:ui-monospace,monospace;font-size:12.5px}
-.mhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;font-size:11px;color:var(--muted)}
-.steps{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:7px}
-.step{font-size:10.5px;color:var(--accent2);background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.22);border-radius:99px;padding:2px 7px}
-.cbtn{background:transparent;color:var(--muted);border:1px solid rgba(148,163,184,.25);border-radius:7px;padding:2px 7px;font-size:10.5px;cursor:pointer}
-.cbtn:hover{color:var(--text);border-color:var(--accent)}
-.apcard{margin-top:10px;background:rgba(212,175,55,.08);border:1px solid var(--accent);border-radius:12px;padding:10px}
-.apcard h4{margin:0 0 4px;font-size:13px;color:var(--accent)}
-.apcard p{margin:0 0 8px;font-size:12.5px;color:var(--text)}
-.apbtns{display:flex;gap:6px;flex-wrap:wrap}
-.apbtns button{border:0;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer}
-.b-ok{background:var(--ok);color:#04120c}.b-mod{background:var(--accent);color:#07090e}.b-no{background:rgba(239,68,68,.2);color:#fca5a5;border:1px solid rgba(239,68,68,.4)!important}
-.attach-preview{display:none;align-items:center;gap:8px;padding:6px 12px;background:rgba(15,20,30,.92);border-top:1px solid var(--border);font-size:12px}
-.attach-preview img{width:38px;height:38px;object-fit:cover;border-radius:8px;border:1px solid var(--border)}
-.composer{display:flex;align-items:flex-end;gap:7px;padding:10px 12px max(34px,calc(env(safe-area-inset-bottom) + 24px)) 64px;background:rgba(7,9,14,.92);border-top:1px solid var(--border)}
-.composer textarea{flex:1;min-height:42px;max-height:110px;resize:none;border-radius:14px;border:1px solid rgba(148,163,184,.25);background:var(--panel);color:var(--text);padding:10px 12px;font-size:14px;outline:none;font-family:inherit}
-.composer textarea:focus{border-color:var(--accent)}
-.sbtn{width:42px;height:42px;border-radius:13px;border:0;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#07090e;font-weight:800;font-size:16px;cursor:pointer;flex-shrink:0}
-.fbtn{width:40px;height:42px;border-radius:13px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:16px;cursor:pointer;flex-shrink:0}
-.drawer{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:40;justify-content:flex-start}
+:root{
+  --bg:#050811;
+  --surface:rgba(12,17,30,.82);
+  --line:rgba(255,255,255,.10);
+  --cyan:#52e5ff;
+  --gold:#e8c16c;
+  --ok:#36e8a0;
+  --warn:#f5c451;
+  --bad:#ff5574;
+  --ink:#f4f7ff;
+  --muted:#90a2c0;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+
+/* Top Minimal Bar */
+.top{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 14px 8px;background:rgba(5,8,17,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);z-index:20;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.dot.busy{background:var(--gold);box-shadow:0 0 12px var(--gold);animation:pulseDot .7s infinite}
+@keyframes pulseDot{50%{opacity:.35}}
+.brand strong{font-size:15px;letter-spacing:1.5px;font-weight:900}
+.brand small{font-size:10.5px;color:var(--muted);font-weight:600}
+.top-btns{display:flex;gap:7px;align-items:center}
+.ibtn{position:relative;height:34px;min-width:34px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-family:inherit;font-weight:700}
+.ibtn:active{transform:scale(.93)}
+.ibtn.on{border-color:var(--cyan);color:var(--cyan);background:rgba(82,229,255,.12)}
+.badge{position:absolute;top:-5px;left:-5px;background:var(--bad);color:#fff;font-size:9.5px;font-weight:900;min-width:16px;height:16px;border-radius:99px;display:none;align-items:center;justify-content:center;padding:0 4px}
+
+/* Full 16:9 Captain Command Room Stage (No circle cage!) */
+.bridge{position:relative;width:100%;max-width:960px;margin:0 auto;aspect-ratio:16/9;max-height:36vh;overflow:hidden;flex-shrink:0;background:#050811;border-bottom:1px solid rgba(82,229,255,.22)}
+.bridge-img{width:100%;height:100%;object-fit:cover;object-position:center 28%;display:block;transform-origin:center center;transition:transform .25s ease-out;animation:bridgeBreath 7s ease-in-out infinite}
+@keyframes bridgeBreath{0%,100%{transform:scale(1.01)}50%{transform:scale(1.045)}}
+.bridge::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 52%,rgba(5,8,17,.94) 100%);pointer-events:none}
+.bridge.speaking .bridge-glow{opacity:.85;animation:speakGlow .45s ease-in-out infinite alternate}
+.bridge.thinking .bridge-glow{opacity:.75;background:radial-gradient(circle at 42% 38%,rgba(232,193,108,.35),transparent 58%)}
+.bridge-glow{position:absolute;inset:0;background:radial-gradient(circle at 42% 38%,rgba(82,229,255,.28),transparent 58%);opacity:.25;pointer-events:none;transition:opacity .3s}
+@keyframes speakGlow{from{opacity:.35}to{opacity:.9}}
+
+/* Subtle interactive overlay inside Bridge */
+.bridge-hud{position:absolute;bottom:10px;left:12px;right:12px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.status-chip{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;background:rgba(6,10,20,.78);border:1px solid rgba(82,229,255,.32);backdrop-filter:blur(8px);font-size:11.5px;font-weight:700;color:#e8f6ff}
+.eq{display:inline-flex;align-items:flex-end;gap:2px;height:12px;opacity:.25}
+.eq.on{opacity:1}
+.eq b{width:2.5px;border-radius:2px;background:var(--cyan);height:4px;animation:eqb .46s ease-in-out infinite}
+.eq b:nth-child(2){animation-delay:.12s}.eq b:nth-child(3){animation-delay:.24s}
+@keyframes eqb{0%,100%{height:4px}50%{height:12px}}
+.stop-btn{display:none;border:1px solid rgba(255,85,116,.55);background:rgba(255,85,116,.24);color:#ffd8df;border-radius:99px;padding:4px 10px;font-size:10.5px;font-weight:800;cursor:pointer;font-family:inherit}
+.stop-btn.show{display:inline-flex}
+
+/* Spacious Chat Stream */
+.main{flex:1;overflow-y:auto;padding:12px 14px 8px;scroll-behavior:smooth}
+.msgs{display:flex;flex-direction:column;gap:10px;max-width:740px;margin:0 auto}
+.msg{max-width:88%;padding:10px 13px;border-radius:16px;font-size:13.6px;line-height:1.58;animation:pop .2s ease-out;word-wrap:break-word}
+@keyframes pop{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.msg.user{align-self:flex-start;background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.12);border-bottom-right-radius:4px}
+.msg.assistant{align-self:flex-end;background:rgba(13,19,36,.92);border:1px solid rgba(82,229,255,.22);border-bottom-left-radius:4px;box-shadow:0 8px 24px rgba(0,0,0,.32)}
+.steps{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.step{font-size:10px;padding:2px 7px;border-radius:99px;background:rgba(54,232,160,.12);border:1px solid rgba(54,232,160,.32);color:var(--ok);font-weight:700}
+.mfoot{display:flex;align-items:center;justify-content:space-between;margin-top:7px;padding-top:5px;border-top:1px solid rgba(255,255,255,.07);font-size:10.5px;color:var(--muted)}
+.msg pre{background:#04070f;border:1px solid rgba(255,255,255,.1);padding:9px;border-radius:10px;overflow-x:auto;font-size:12px;direction:ltr;text-align:left}
+.msg code{background:rgba(255,255,255,.09);padding:1px 5px;border-radius:5px;font-size:12px;direction:ltr;display:inline-block}
+.cbtn{border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);border-radius:8px;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit}
+.typing{display:inline-flex;gap:4px;align-items:center}.typing i{width:7px;height:7px;border-radius:50%;background:var(--cyan);animation:tp 1s infinite}.typing i:nth-child(2){animation-delay:.18s;background:var(--gold)}.typing i:nth-child(3){animation-delay:.36s;background:var(--ok)}
+@keyframes tp{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+
+.apcard{margin-top:8px;padding:10px;border-radius:12px;background:rgba(232,193,108,.09);border:1px solid rgba(232,193,108,.4)}
+.apcard h4{margin:0 0 4px;font-size:12.5px;color:var(--gold)}
+.apcard p{margin:0 0 8px;font-size:12px}
+.apbtns{display:flex;gap:6px}.apbtns button{border:0;border-radius:8px;padding:6px 12px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit}
+.b-ok{background:var(--ok);color:#04150d}.b-no{background:var(--bad);color:#fff}
+
+/* Attach preview + Clean Bottom Bar */
+.attach-preview{display:none;align-items:center;gap:8px;padding:6px 14px;background:rgba(12,17,30,.95);border-top:1px solid var(--line);font-size:12px;flex-shrink:0}
+.attach-preview img{width:32px;height:32px;object-fit:cover;border-radius:7px}
+.bar{display:flex;align-items:flex-end;gap:7px;padding:9px 12px calc(11px + env(safe-area-inset-bottom));background:rgba(5,8,17,.94);border-top:1px solid var(--line);max-width:740px;width:100%;margin:0 auto;flex-shrink:0}
+.bar textarea{flex:1;resize:none;max-height:110px;min-height:42px;border-radius:20px;border:1px solid var(--line);background:rgba(15,21,38,.92);color:#fff;padding:10px 14px;font-size:14px;font-family:inherit;outline:none;line-height:1.4}
+.bar textarea:focus{border-color:rgba(82,229,255,.55)}
+.rbtn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:17px;display:grid;place-items:center;cursor:pointer;flex-shrink:0}
+.rbtn.rec{border-color:var(--ok);background:rgba(54,232,160,.22);color:var(--ok);box-shadow:0 0 18px rgba(54,232,160,.45)}
+.rbtn.send{background:linear-gradient(135deg,var(--gold),var(--cyan));color:#050a14;border:0;font-weight:900}
+.rbtn:disabled{opacity:.45}
+
+/* Slide-Over Clean Captain Menu */
+.drawer{position:fixed;inset:0;background:rgba(2,4,10,.68);backdrop-filter:blur(5px);z-index:40;display:none;justify-content:flex-start}
 .drawer.open{display:flex}
-.dpanel{width:min(330px,88vw);height:100%;background:var(--panel);border-left:1px solid var(--border);padding:14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
-.dhead{display:flex;justify-content:space-between;align-items:center}
-.dtabs{display:flex;gap:6px}
-.dtabs button{flex:1;padding:7px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:12px;cursor:pointer}
-.dtabs button.active{color:var(--text);border-color:var(--accent);background:rgba(212,175,55,.12)}
-.item{background:var(--surface);border:1px solid rgba(148,163,184,.16);border-radius:11px;padding:9px 10px;display:flex;flex-direction:column;gap:5px;font-size:12.5px}
-.item-row{display:flex;justify-content:space-between;align-items:center;gap:6px}
-.pill{font-size:10px;padding:2px 6px;border-radius:99px;border:1px solid var(--border);color:var(--accent)}
-.toast{position:fixed;top:62px;left:50%;transform:translateX(-50%);background:#111827;border:1px solid var(--accent);color:var(--text);padding:7px 14px;border-radius:99px;font-size:12px;z-index:60;display:none;box-shadow:0 8px 24px rgba(0,0,0,.45)}
-.quick{display:flex;gap:6px;overflow-x:auto;padding:7px 12px 2px;scrollbar-width:none}
-.quick::-webkit-scrollbar{display:none}
-.qchip{white-space:nowrap;font-size:11.5px;padding:5px 10px;border-radius:99px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.dpanel{width:min(88vw,355px);height:100%;background:#070c18;border-left:1px solid var(--line);display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 14px 18px;overflow-y:auto;gap:10px}
+.dhead{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:15px}
+.dtabs{display:flex;gap:5px;flex-wrap:wrap}
+.dtabs button{flex:1;min-width:56px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);border-radius:9px;padding:6px 4px;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit}
+.dtabs button.active{background:rgba(82,229,255,.15);border-color:var(--cyan);color:var(--cyan)}
+.item{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:5px;font-size:12.5px}
+.item-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.pill{font-size:10px;padding:2px 7px;border-radius:99px;background:rgba(82,229,255,.12);color:var(--cyan);font-weight:700}
+.pill.ok{background:rgba(54,232,160,.14);color:var(--ok)}
+.toast{position:fixed;bottom:calc(74px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#0f1932;border:1px solid var(--cyan);color:#fff;padding:8px 16px;border-radius:999px;font-size:12px;font-weight:800;z-index:50;display:none}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="brand">
-    <svg class="logo" viewBox="0 0 64 64"><rect width="64" height="64" fill="#07090e"/><path d="M8 32C15 18 23 14 32 14s17 4 24 18c-7 14-15 18-24 18S15 46 8 32Z" fill="none" stroke="currentColor" stroke-width="3" style="color:var(--accent)"/><circle cx="32" cy="32" r="9" fill="none" stroke="currentColor" stroke-width="2.5" style="color:var(--accent2)"/><path d="M32 22l2.6 7.4L42 32l-7.4 2.6L32 42l-2.6-7.4L22 32l7.4-2.6Z" fill="currentColor" style="color:var(--accent)"/></svg>
-    <div class="btxt">
-      <h1>Kai SuperAgent</h1>
-      <span id="statusTxt"><i class="dot"></i> متصل بـ kai-brain</span>
-    </div>
+    <i class="dot" id="sDot"></i>
+    <strong>KAI</strong>
+    <small id="verTxt">v6.0 • Multi-AI</small>
   </div>
-  <div class="actions">
-    <button class="ibtn" id="btnDrawer">☰ <span id="apBadge" class="badge" style="display:none">0</span></button>
-    <button class="ibtn" id="btnTheme">🎨</button>
-    <button class="ibtn" id="btnVoice">🔇</button>
+  <div class="top-btns">
+    <button class="ibtn" id="btnVoice" title="صوت الكابتن (Gemini TTS)">🔇</button>
+    <button class="ibtn" id="btnMenu" title="مركز الكابتن">☰<span id="apBadge" class="badge">0</span></button>
   </div>
 </header>
 
-<div class="quick">
-  <button class="qchip" data-q="افحص وضع GitHub Actions والمواقع والمهام الآن">⚡ فحص شامل</button>
-  <button class="qchip" data-q="شو أهم 3 مهام اليوم حسب نسق مشاريعنا؟">🎯 مهام اليوم</button>
-  <button class="qchip" data-q="اقترح عليي فرصة جديدة عالية العائد اليوم وقدمها ككرت موافقة إذا بتستاهل">🚀 رادار الفرص</button>
-  <button class="qchip" data-q="راجع نبض قنوات اليوتيوب وZero Capital">📊 نبض المشاريع</button>
-  <button class="qchip" data-q="اعطني نبض قنوات يوتيوب الآن (RSS)">📺 نبض يوتيوب</button>
-  <button class="qchip" data-q="افحص رادار الفرص والكريبتو الآن">💰 رادار الكريبتو</button>
-  <button class="qchip" id="dailyBtn">📨 تقرير يومي → تليغرام</button>
-  <button class="qchip" id="autoBtn">🧠 دورة قرار</button>
-</div>
+<section class="bridge" id="bridge">
+  <img class="bridge-img" id="bridgeImg" src="./assets/kai-bridge.jpg" alt="Captain Kai Command Room" />
+  <div class="bridge-glow"></div>
+  <div class="bridge-hud">
+    <div class="status-chip">
+      <span id="statusTxt">أهلاً يا عبود — جاهز لأمرك</span>
+      <div class="eq" id="eq"><b></b><b></b><b></b></div>
+    </div>
+    <button class="stop-btn" id="stopSpeakBtn">⏹ إيقاف</button>
+  </div>
+</section>
 
-<main class="main">
+<main class="main" id="mainScroll">
   <div class="msgs" id="msgs"></div>
 </main>
 
@@ -100,26 +142,23 @@ background-image:radial-gradient(circle at 12% 8%,rgba(212,175,55,.12),transpare
   <button class="cbtn" id="clearAttach">✕</button>
 </div>
 
-<footer class="composer">
+<footer class="bar">
   <input type="file" id="fileInput" hidden accept="image/*,.txt,.md,.json,.csv,.py,.js,.ts,.html,.css,.sql" />
-  <button class="fbtn" id="btnAttach" title="إرفاق صورة أو ملف">📎</button>
-  <button class="fbtn" id="btnMic" title="تحدث مع كاي">🎙️</button>
-  <textarea id="input" rows="1" placeholder="احكي مع كاي، ابعت رابط، صورة أو ملف..."></textarea>
-  <button class="sbtn" id="btnSend" title="إرسال">➤</button>
+  <button class="rbtn" id="btnAttach" title="إرفاق ملف أو صورة">📎</button>
+  <button class="rbtn" id="btnMic" title="تحدث مع الكابتن">🎙️</button>
+  <textarea id="input" rows="1" placeholder="قلّي أي أمر..."></textarea>
+  <button class="rbtn send" id="btnSend" title="إرسال">➤</button>
 </footer>
 
 <div class="drawer" id="drawer">
   <div class="dpanel">
-    <div class="dhead">
-      <strong>مركز كاي</strong>
-      <button class="ibtn" id="closeDrawer">✕</button>
-    </div>
+    <div class="dhead"><span>⚡ غرفة عمليات كاي</span><button class="ibtn" id="closeDrawer">✕</button></div>
     <div class="dtabs">
-      <button class="active" data-tab="chats">المحادثات</button>
+      <button class="active" data-tab="ops">النظام</button>
+      <button data-tab="chats">المحادثات</button>
       <button data-tab="missions">المهام</button>
-      <button data-tab="agents">الوكلاء</button>
-      <button data-tab="skills">المهارات</button>
       <button data-tab="approvals">الموافقات</button>
+      <button data-tab="agents">الوكلاء</button>
     </div>
     <div id="tabBody" style="display:flex;flex-direction:column;gap:8px"></div>
   </div>
@@ -131,14 +170,28 @@ background-image:radial-gradient(circle at 12% 8%,rgba(212,175,55,.12),transpare
 const BRAIN = "https://gwhwevsjfrqewvoeaquz.supabase.co/functions/v1/kai-brain";
 const KEY = "8648686094";
 let convId = localStorage.getItem("kai_conv_id") || "";
-let voiceOn = false, busy = false, currentTab = "chats";
+let voiceOn = localStorage.getItem("kai_voice_on") === "1";
+let busy = false, currentTab = "ops", curAudio = null;
 let attached = { image_data_url: null, file_text: null, file_name: null };
-const themes = ["", "cyan", "emerald"];
-let tIdx = Number(localStorage.getItem("kai_theme_idx") || 0);
-if (themes[tIdx]) document.documentElement.dataset.theme = themes[tIdx];
 
 const $ = id => document.getElementById(id);
 function toast(msg, ms=2400){ const t=$("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(toast._t); toast._t=setTimeout(()=>t.style.display="none",ms); }
+
+// Subtle 3D parallax on Command Room when moving finger/mouse
+const bridgeImg = $("bridgeImg");
+window.addEventListener("pointermove", e => {
+  const dx = (e.clientX / window.innerWidth - 0.5) * -10;
+  const dy = (e.clientY / window.innerHeight - 0.5) * -6;
+  bridgeImg.style.transform = `scale(1.05) translate(${dx}px, ${dy}px)`;
+}, {passive:true});
+
+function setMood(mode, txt){
+  $("bridge").classList.toggle("speaking", mode==="speaking");
+  $("bridge").classList.toggle("thinking", mode==="thinking");
+  $("eq").classList.toggle("on", mode==="speaking" || mode==="listening");
+  $("sDot").classList.toggle("busy", mode==="thinking" || mode==="listening");
+  if (txt) $("statusTxt").textContent = txt;
+}
 
 async function api(payload){
   const r = await fetch(BRAIN, {
@@ -166,91 +219,124 @@ function addMsg(role, text, opts={}){
   div.className = "msg " + role;
   let html = "";
   if (opts.steps?.length) html += `<div class="steps">${opts.steps.map(s=>`<span class="step">⚡ ${esc(s)}</span>`).join("")}</div>`;
-  html += `<div class="body">${renderMd(text)}</div>`;
-  if (opts.approval) html += approvalHtml(opts.approval);
-  if (role === "assistant") html += `<div class="mhead"><span>كاي</span><button class="cbtn" data-copy>نسخ</button></div>`;
+  html += opts.htmlRaw ? text : `<div>${renderMd(text)}</div>`;
+  if (opts.approval) {
+    const a = opts.approval;
+    html += `<div class="apcard"><h4>📌 موافقة مطلوبة: ${esc(a.title)}</h4><p>${esc(a.summary)}</p><div class="apbtns"><button class="b-ok" data-ap="approved" data-id="${a.id}">اعتماد</button><button class="b-no" data-ap="rejected" data-id="${a.id}">رفض</button></div></div>`;
+  }
+  if (role === "assistant" && !opts.typing) {
+    html += `<div class="mfoot"><span>الكابتن كاي</span><div style="display:flex;gap:6px"><button class="cbtn" data-say>🔊</button><button class="cbtn" data-copy>نسخ</button></div></div>`;
+  }
   div.innerHTML = html;
   const cb = div.querySelector("[data-copy]");
   if (cb) cb.onclick = () => { navigator.clipboard.writeText(text); toast("تم النسخ ✓"); };
+  const sb = div.querySelector("[data-say]");
+  if (sb) sb.onclick = () => speak(text, true);
   div.querySelectorAll("button[data-ap]").forEach(b=>b.onclick=()=>decideAp(b.dataset.id, b.dataset.ap));
   $("msgs").appendChild(div);
-  $("msgs").scrollTop = $("msgs").scrollHeight;
+  $("mainScroll").scrollTop = $("mainScroll").scrollHeight;
   return div;
 }
 
-function approvalHtml(a){
-  const label = a.kind === "new_project" ? "مشروع جديد" : "طريقة سير عمل جديدة";
-  return `<div class="apcard"><h4>📌 طلب موافقة (${label}): ${esc(a.title)}</h4><p>${esc(a.summary)}${a.rationale ? "<br><small style='color:var(--muted)'>"+esc(a.rationale)+"</small>" : ""}</p><div class="apbtns"><button class="b-ok" data-ap="approved" data-id="${a.id}">اعتماد</button><button class="b-mod" data-ap="modified" data-id="${a.id}">تعديل</button><button class="b-no" data-ap="rejected" data-id="${a.id}">رفض</button></div></div>`;
-}
-
 async function decideAp(id, status){
-  try { await api({action:"decide_approval", id, status}); toast(status==="approved"?"تم الاعتماد ✓":"تم تحديث القرار"); loadTab(); refreshBadge(); }
+  try { await api({action:"decide_approval", id, status}); toast("تم تحديث القرار ✓"); loadTab(); refreshBadge(); }
   catch(e){ toast("خطأ: "+e.message); }
 }
 
-function stopSpeak(){ try{ speechSynthesis.cancel(); }catch{} }
-function speak(txt){
-  if(!voiceOn) return;
-  stopSpeak();
-  const u = new SpeechSynthesisUtterance(txt.replace(/[#*`]/g,"").slice(0,500));
-  u.lang="ar-SA"; speechSynthesis.speak(u);
+/* ---------- GEMINI NATURAL VOICE TTS (with Browser Fallback) ---------- */
+function stopSpeak(){
+  try{ speechSynthesis.cancel(); }catch{}
+  if (curAudio) { try{ curAudio.pause(); curAudio = null; }catch{} }
+  $("stopSpeakBtn").classList.remove("show");
+  setMood("idle", "أهلاً يا عبود — جاهز لأمرك");
 }
+async function speak(txt, force=false){
+  if (!voiceOn && !force) return;
+  stopSpeak();
+  const clean = String(txt||"").replace(/```[\s\S]*?```/g," كود جاهز بالشاشة ").replace(/[#*`]/g,"").slice(0,480).trim();
+  if (!clean) return;
+  $("stopSpeakBtn").classList.add("show");
+  setMood("speaking", "الكابتن عم يحكي معك...");
+  try {
+    const r = await api({action:"tts", text: clean});
+    if (r && r.audio_b64) {
+      curAudio = new Audio(`data:${r.mime||"audio/wav"};base64,${r.audio_b64}`);
+      curAudio.onended = stopSpeak;
+      curAudio.onerror = () => fallbackSpeak(clean);
+      await curAudio.play();
+      return;
+    }
+  } catch(_) {}
+  fallbackSpeak(clean);
+}
+function fallbackSpeak(clean){
+  if (!("speechSynthesis" in window)) { stopSpeak(); return; }
+  const u = new SpeechSynthesisUtterance(clean);
+  const vs = speechSynthesis.getVoices()||[];
+  const best = vs.find(v=>/ar-LB|ar-JO|ar-SY/i.test(v.lang)) || vs.find(v=>/ar/i.test(v.lang));
+  if (best) u.voice = best;
+  u.lang = best?.lang || "ar-SA"; u.rate = 0.98; u.pitch = 0.96;
+  u.onend = stopSpeak; u.onerror = stopSpeak;
+  speechSynthesis.speak(u);
+}
+$("stopSpeakBtn").onclick = stopSpeak;
+$("btnVoice").textContent = voiceOn ? "🔊" : "🔇";
+$("btnVoice").classList.toggle("on", voiceOn);
+$("btnVoice").onclick = () => {
+  voiceOn = !voiceOn; localStorage.setItem("kai_voice_on", voiceOn?"1":"0");
+  $("btnVoice").textContent = voiceOn ? "🔊" : "🔇";
+  $("btnVoice").classList.toggle("on", voiceOn);
+  if (!voiceOn) stopSpeak();
+  toast(voiceOn ? "🔊 صوت Gemini مفعّل" : "🔇 الصوت مطفي");
+};
 
+/* ---------- CHAT ---------- */
 async function sendText(customText){
-  if(busy) return;
+  if (busy) return;
   const txt = (customText ?? $("input").value).trim();
-  if(!txt && !attached.image_data_url && !attached.file_text) return;
+  if (!txt && !attached.image_data_url && !attached.file_text) return;
   busy = true; $("btnSend").disabled = true;
-  if(customText === undefined) $("input").value = "";
-  addMsg("user", txt || (attached.file_name ? `[مرفق: ${attached.file_name}]` : "[صورة مرفقة]"));
-  const wait = addMsg("assistant", "جاري التفكير وتوجيه الأدوات...");
-  $("statusTxt").innerHTML = `<i class="dot" style="background:var(--accent2)"></i> يشتغل الآن...`;
+  if (customText === undefined) $("input").value = "";
+  addMsg("user", txt || (attached.file_name ? `[مرفق: ${attached.file_name}]` : "[صورة]"));
+  const wait = addMsg("assistant", `<span class="typing"><i></i><i></i><i></i></span> <small style="color:var(--muted);margin-right:6px">عم يحلّل ويوجه الأدوات...</small>`, {htmlRaw:true, typing:true});
+  setMood("thinking", "عم يفكّر بغرفة العمليات...");
   try {
     const res = await api({
-      action:"chat",
-      conversation_id: convId || undefined,
-      text: txt,
-      image_data_url: attached.image_data_url,
-      file_text: attached.file_text,
-      file_name: attached.file_name
+      action:"chat", conversation_id: convId || undefined, text: txt,
+      image_data_url: attached.image_data_url, file_text: attached.file_text, file_name: attached.file_name
     });
     convId = res.conversation_id; localStorage.setItem("kai_conv_id", convId);
     wait.remove();
-    addMsg("assistant", res.answer, { steps: res.steps, approval: res.approval });
-    speak(res.answer);
-    if(res.approval){ toast("وصل طلب موافقة جديد"); refreshBadge(); }
+    addMsg("assistant", res.answer, {steps: res.steps, approval: res.approval});
+    setMood("idle", "جاهز لأمرك التالي");
+    if (res.approval) refreshBadge();
     clearAttachment();
+    speak(res.answer);
   } catch(e){
     wait.remove();
+    setMood("idle", "صار خطأ مؤقت");
     addMsg("assistant", "تعذّر التنفيذ: " + e.message);
   } finally {
     busy = false; $("btnSend").disabled = false;
-    $("statusTxt").innerHTML = `<i class="dot"></i> متصل بـ kai-brain`;
   }
 }
 
-function clearAttachment(){
-  attached = { image_data_url:null, file_text:null, file_name:null };
-  $("attachPreview").style.display="none"; $("attachImg").style.display="none"; $("fileInput").value="";
-}
-
+function clearAttachment(){ attached = {image_data_url:null,file_text:null,file_name:null}; $("attachPreview").style.display="none"; $("attachImg").style.display="none"; $("fileInput").value=""; }
 $("btnAttach").onclick = () => $("fileInput").click();
 $("clearAttach").onclick = clearAttachment;
 $("fileInput").onchange = e => {
-  const f = e.target.files?.[0]; if(!f) return;
-  $("attachName").textContent = f.name;
-  $("attachPreview").style.display = "flex";
+  const f = e.target.files?.[0]; if (!f) return;
+  $("attachName").textContent = f.name; $("attachPreview").style.display = "flex";
   if (f.type.startsWith("image/")) {
     const r = new FileReader();
     r.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const c = document.createElement("canvas");
-        const max = 1024;
+        const c = document.createElement("canvas"); const max = 1024;
         let w = img.width, h = img.height;
         if (w > max || h > max) { const s = max/Math.max(w,h); w=Math.round(w*s); h=Math.round(h*s); }
         c.width=w; c.height=h; c.getContext("2d").drawImage(img,0,0,w,h);
-        attached = { image_data_url: c.toDataURL("image/jpeg", 0.78), file_text:null, file_name:f.name };
+        attached = {image_data_url:c.toDataURL("image/jpeg",0.78), file_text:null, file_name:f.name};
         $("attachImg").src = attached.image_data_url; $("attachImg").style.display="block";
       };
       img.src = r.result;
@@ -258,123 +344,116 @@ $("fileInput").onchange = e => {
     r.readAsDataURL(f);
   } else {
     const r = new FileReader();
-    r.onload = () => { attached = { image_data_url:null, file_text:String(r.result||"").slice(0,4000), file_name:f.name }; $("attachImg").style.display="none"; };
+    r.onload = () => { attached = {image_data_url:null, file_text:String(r.result||"").slice(0,4000), file_name:f.name}; $("attachImg").style.display="none"; };
     r.readAsText(f);
   }
 };
 
-$("btnSend").onclick = () => sendText();
-$("input").addEventListener("keydown", e => { if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); sendText(); } });
-document.querySelectorAll(".qchip").forEach(c=>c.onclick=()=>sendText(c.dataset.q));
-
-$("btnTheme").onclick = () => {
-  tIdx = (tIdx + 1) % themes.length;
-  localStorage.setItem("kai_theme_idx", tIdx);
-  if(themes[tIdx]) document.documentElement.dataset.theme = themes[tIdx];
-  else delete document.documentElement.dataset.theme;
-  toast("تم تغيير الثيم");
-};
-
-$("btnVoice").onclick = () => {
-  voiceOn = !voiceOn;
-  if(!voiceOn) stopSpeak();
-  $("btnVoice").textContent = voiceOn ? "🔊" : "🔇";
-  toast(voiceOn ? "الصوت مفعّل" : "الصوت مطفي");
-};
-
 $("btnMic").onclick = () => {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!SR) return toast("المتصفح لا يدعم المايك");
+  if (!SR) return toast("المتصفح لا يدعم المايك");
   const r = new SR(); r.lang = "ar-LB"; r.interimResults = false;
-  toast("عم اسمعك...");
-  r.onresult = e => { const t = e.results[0][0].transcript; $("input").value = t; sendText(t); };
-  r.onerror = () => toast("ما لقطت الصوت");
+  $("btnMic").classList.add("rec"); setMood("listening", "عم اسمعك بوضوح...");
+  r.onresult = e => { const v = e.results[0][0].transcript; $("input").value = v; sendText(v); };
+  r.onerror = () => { toast("ما لقطت الصوت"); setMood("idle","أهلاً يا عبود — جاهز لأمرك"); };
+  r.onend = () => $("btnMic").classList.remove("rec");
   r.start();
 };
+$("btnSend").onclick = () => sendText();
+$("input").addEventListener("keydown", e => { if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); sendText(); } });
 
+/* ---------- CLEAN DRAWER ---------- */
 async function loadConversation(id){
-  convId = id; localStorage.setItem("kai_conv_id", id);
-  $("msgs").innerHTML = "";
-  const r = await api({action:"get_messages", conversation_id:id});
-  (r.messages||[]).forEach(m => addMsg(m.role, m.content, { steps: m.meta?.steps }));
+  const r = await api({action:"get_conversation", conversation_id:id});
+  convId = id; localStorage.setItem("kai_conv_id", id); $("msgs").innerHTML = "";
+  (r.messages||[]).forEach(m => addMsg(m.role==="user"?"user":"assistant", m.content));
   $("drawer").classList.remove("open");
 }
 
 async function loadTab(){
   const box = $("tabBody"); box.innerHTML = "<small style='color:var(--muted)'>جاري التحميل...</small>";
   try {
-    if(currentTab === "chats"){
-      const sbox = document.createElement("input"); sbox.id="chatSearch"; sbox.placeholder="🔍 ابحث بالمحادثات..."; sbox.style.cssText="width:100%;padding:7px 10px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text);margin-bottom:4px;font-size:13px"; sbox.oninput = () => { const q=sbox.value.toLowerCase(); box.querySelectorAll(".item").forEach(it=>{ it.style.display = it.textContent.toLowerCase().includes(q) ? "" : "none"; }); };
+    if (currentTab === "ops") {
+      const p = await api({action:"ping"});
+      const h = p.hands || {};
+      const row = (lbl, ok) => `<div class="item-row" style="padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06)"><span>${lbl}</span><span class="pill ${ok?'ok':''}">${ok?'متصل ✓':'ناقص'}</span></div>`;
+      box.innerHTML = `
+        <div class="item">
+          <strong>⚡ أزرار سريعة</strong>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">
+            <button class="cbtn" data-q="افحص وضع GitHub Actions والمواقع (barmx-saas و jigger) الآن">⚡ فحص شامل</button>
+            <button class="cbtn" data-q="راجع جهوزية barmx.com لـ Google AdSense">💰 AdSense</button>
+            <button class="cbtn" data-q="اعطني نبض قنوات يوتيوب الآن (RSS)">📺 نبض يوتيوب</button>
+            <button class="cbtn" id="dAuto">🧠 دورة قرار</button>
+            <button class="cbtn" id="dDaily">📨 تقرير تليغرام</button>
+          </div>
+        </div>
+        <div class="item">
+          <strong>🌐 مواقعك والألعاب</strong>
+          <a class="cbtn" style="text-decoration:none;text-align:center" href="https://barmx.com" target="_blank">🏢 barmx.com</a>
+          <a class="cbtn" style="text-decoration:none;text-align:center" href="https://barmx.pages.dev/tideloop/" target="_blank">🎮 RideLoop 3D</a>
+          <a class="cbtn" style="text-decoration:none;text-align:center" href="https://barmx.pages.dev/zunorik/" target="_blank">🚀 Zunorik 3D</a>
+        </div>
+        <div class="item">
+          <strong>🧠 المحركات المتصلة (kai-brain ${esc(p.version||"")})</strong>
+          ${row("Gemini (Gimini_kai)", h.gemini)}
+          ${row("Groq", h.groq)}
+          ${row("OpenRouter", h.openrouter)}
+          ${row("DeepSeek", h.deepseek)}
+          ${row("GitHub Token", h.github_token)}
+          ${row("Cloudflare Token", h.cloudflare)}
+          ${row("YouTube OAuth", h.youtube_oauth)}
+          ${row("Resend Email", h.resend)}
+          ${row("NOWPayments / OxaPay", h.nowpayments || h.oxapay)}
+        </div>`;
+      box.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{ $("drawer").classList.remove("open"); sendText(b.dataset.q); });
+      const da = $("dAuto"); if (da) da.onclick = async () => { $("drawer").classList.remove("open"); setMood("thinking","🧠 دورة قرار ذاتي..."); try { const r = await api({action:"autonomous_cycle", send_telegram:true}); const pl=r.plan||{}; const cr=r.critique||{}; addMsg("assistant","**🧠 دورة القرار الذاتي:**\n• **التشخيص:** "+(pl.diagnosis||"")+"\n• **القرار:** "+(pl.decision||"")+"\n• **المراجعة:** "+(cr.verdict||"")+" ("+(cr.confidence||0)+"%)"); setMood("idle","جاهز لأمرك"); } catch(e){ toast("فشل التشغيل"); } };
+      const dd = $("dDaily"); if (dd) dd.onclick = async () => { $("drawer").classList.remove("open"); toast("جاري إرسال التقرير..."); try { const r = await api({action:"daily_brief", send_telegram:true}); addMsg("assistant","**☀️ تقرير Kai اليومي:**\n\n"+(r.brief||r.error)); } catch(e){ toast("فشل التقرير"); } };
+    } else if (currentTab === "chats") {
       const r = await api({action:"list_conversations"});
-      box.innerHTML = `<button class="ibtn active" id="newChat">+ محادثة جديدة</button>`;
-      $("newChat").onclick = () => { convId=""; localStorage.removeItem("kai_conv_id"); $("msgs").innerHTML=""; addMsg("assistant","هلا عبود 👋 محادثة جديدة جاهزة. احكيلي شو بدك."); $("drawer").classList.remove("open"); };
+      box.innerHTML = "";
+      const sbox = document.createElement("input");
+      sbox.placeholder = "🔍 ابحث بالمحادثات...";
+      sbox.style.cssText = "width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#fff;font-size:13px;font-family:inherit";
+      sbox.oninput = () => { const q=sbox.value.toLowerCase(); box.querySelectorAll(".item").forEach(it=>it.style.display=it.textContent.toLowerCase().includes(q)?"":"none"); };
+      const nb = document.createElement("button"); nb.className="ibtn on"; nb.style.width="100%"; nb.textContent="+ محادثة جديدة";
+      nb.onclick = () => { convId=""; localStorage.removeItem("kai_conv_id"); $("msgs").innerHTML=""; addMsg("assistant","هلا عبود 👋 محادثة جديدة جاهزة. أنا الكابتن كاي بأمرك!"); $("drawer").classList.remove("open"); };
+      box.appendChild(sbox); box.appendChild(nb);
       (r.conversations||[]).forEach(c=>{
         const el = document.createElement("div"); el.className="item";
         el.innerHTML = `<div class="item-row"><strong style="cursor:pointer;flex:1">${esc(c.title)}</strong><button class="cbtn" data-del="${c.id}">حذف</button></div>`;
         el.querySelector("strong").onclick = () => loadConversation(c.id);
-        el.querySelector("[data-del]").onclick = async () => { await api({action:"delete_conversation", conversation_id:c.id}); if(convId===c.id){ convId=""; localStorage.removeItem("kai_conv_id"); } loadTab(); };
+        el.querySelector("[data-del]").onclick = async () => { await api({action:"delete_conversation", conversation_id:c.id}); if(convId===c.id){convId="";localStorage.removeItem("kai_conv_id");} loadTab(); };
         box.appendChild(el);
       });
-    } else if(currentTab === "skills"){
-      const r = await api({action:"list_skills"});
-      box.innerHTML = "";
-      const addBtn = document.createElement("button");
-      addBtn.className = "cbtn";
-      addBtn.style.marginBottom = "4px";
-      addBtn.textContent = "+ إضافة / تحديث مهارة";
-      addBtn.onclick = async () => {
-        const slug = prompt("المعرّف بالإنجليزي (مثال: my-skill):");
-        if(!slug) return;
-        const name = prompt("اسم المهارة:");
-        const content = prompt("القواعد والتعليمات الاحترافية للمهارة:");
-        if(!content) return;
-        const tr = (prompt("كلمات التفعيل مفصولة بفاصلة:")||"").split(",").map(x=>x.trim()).filter(Boolean);
-        await api({action:"save_skill", slug, name: name||slug, content, triggers: tr, updated_by:"abed"});
-        toast("تم حفظ المهارة ✓");
-        loadTab();
-      };
-      box.appendChild(addBtn);
-      (r.skills||[]).forEach(sk=>{
-        const el = document.createElement("div"); el.className="item";
-        el.innerHTML = `<div class="item-row"><span class="pill">${esc(sk.domain)}</span><span class="pill">v${sk.version||1}</span></div><strong>${esc(sk.name)}</strong><small style="color:var(--muted)">${esc((sk.content||"").slice(0,140))}...</small><div class="item-row"><small style="color:var(--muted)">${esc((sk.triggers||[]).slice(0,4).join("، "))}</small><button class="cbtn" data-ed="${esc(sk.slug)}">تحديث</button></div>`;
-        el.querySelector("[data-ed]").onclick = async () => {
-          const nc = prompt("عدّل محتوى المهارة ("+sk.name+"):", sk.content||"");
-          if(!nc) return;
-          await api({action:"save_skill", slug:sk.slug, name:sk.name, domain:sk.domain, triggers:sk.triggers||[], content:nc, updated_by:"abed"});
-          toast("تم التحديث ✓");
-          loadTab();
-        };
-        box.appendChild(el);
-      });
-    } else if(currentTab === "agents"){
-      const r = await api({action:"list_subagents"});
-      box.innerHTML = "";
-      if(!(r.subagents||[]).length) box.innerHTML = "<small style='color:var(--muted)'>لا يوجد وكلاء مسجلون.</small>";
-      (r.subagents||[]).forEach(a=>{
-        const el = document.createElement("div"); el.className="item";
-        const isOn = a.status === "active";
-        el.innerHTML = `<div class="item-row"><span class="pill">${esc(a.domain)}</span><span class="pill">${esc(a.schedule||"manual")}</span></div><strong>${esc(a.name)}</strong><small style="color:var(--muted)">${esc(a.mission||"")}</small><div class="item-row"><small style="color:${isOn?"var(--ok)":"var(--muted)"}">${isOn?"● فعّال":"○ متوقف"}</small><div style="display:flex;gap:6px"><button class="cbtn" data-run="${a.id}">▶ تشغيل</button><button class="cbtn" data-tg="${a.id}">${isOn?"إيقاف":"تفعيل"}</button></div></div>`;
-        el.querySelector("[data-run]").onclick = async (ev) => { ev.target.textContent="..."; toast("جاري تشغيل "+a.name); try { const rr = await api({action:"run_subagent", id:a.id}); $("drawer").classList.remove("open"); addMsg("assistant", "**تقرير "+a.name+":**\n\n"+(rr.report||rr.error)); } catch(err){ toast("خطأ بالتشغيل"); } loadTab(); };
-        el.querySelector("[data-tg]").onclick = async () => { await api({action:"toggle_subagent", id:a.id, status:isOn?"paused":"active"}); loadTab(); };
-        box.appendChild(el);
-      });
-    } else if(currentTab === "missions"){
+    } else if (currentTab === "missions") {
       const r = await api({action:"get_missions"});
       box.innerHTML = "";
       (r.missions||[]).forEach(m=>{
         const el = document.createElement("div"); el.className="item";
-        el.innerHTML = `<div class="item-row"><span class="pill">${esc(m.domain)}</span><span class="pill">${esc(m.priority)}</span></div><strong>${esc(m.title)}</strong><small style="color:var(--muted)">${esc(m.reason||"")}</small><div class="item-row"><small>${esc(m.status)}</small><button class="cbtn" data-done="${m.id}">${m.status==="done"?"إعادة":"تم ✓"}</button></div>`;
+        el.innerHTML = `<div class="item-row"><span class="pill">${esc(m.domain)}</span><span class="pill">${esc(m.priority)}</span></div><strong>${esc(m.title)}</strong><div class="item-row"><small>${esc(m.status)}</small><button class="cbtn" data-done="${m.id}">${m.status==="done"?"إعادة":"تم ✓"}</button></div>`;
         el.querySelector("[data-done]").onclick = async () => { await api({action:"update_mission_status", id:m.id, status:m.status==="done"?"active":"done"}); loadTab(); };
         box.appendChild(el);
       });
-    } else {
+    } else if (currentTab === "approvals") {
       const r = await api({action:"get_approvals"});
       box.innerHTML = "";
-      if(!(r.approvals||[]).length) box.innerHTML = "<small style='color:var(--muted)'>لا توجد طلبات موافقة حالياً.</small>";
+      if (!(r.approvals||[]).length) box.innerHTML = "<small style='color:var(--muted)'>لا توجد طلبات موافقة.</small>";
       (r.approvals||[]).forEach(a=>{
         const el = document.createElement("div"); el.className="item";
-        el.innerHTML = `<div class="item-row"><span class="pill">${a.kind==="new_project"?"مشروع جديد":"سير عمل"}</span><span class="pill">${esc(a.status)}</span></div><strong>${esc(a.title)}</strong><small style="color:var(--muted)">${esc(a.summary)}</small>` + (a.status==="pending" ? `<div class="apbtns"><button class="b-ok" data-ap="approved" data-id="${a.id}">اعتماد</button><button class="b-no" data-ap="rejected" data-id="${a.id}">رفض</button></div>` : "");
+        el.innerHTML = `<div class="item-row"><span class="pill">${esc(a.kind)}</span><span class="pill">${esc(a.status)}</span></div><strong>${esc(a.title)}</strong><small style="color:var(--muted)">${esc(a.summary)}</small>` + (a.status==="pending"?`<div class="apbtns"><button class="b-ok" data-ap="approved" data-id="${a.id}">اعتماد</button><button class="b-no" data-ap="rejected" data-id="${a.id}">رفض</button></div>`:"");
         el.querySelectorAll("button[data-ap]").forEach(b=>b.onclick=()=>decideAp(b.dataset.id, b.dataset.ap));
+        box.appendChild(el);
+      });
+    } else {
+      const r = await api({action:"list_subagents"});
+      box.innerHTML = "";
+      (r.subagents||[]).forEach(a=>{
+        const el = document.createElement("div"); el.className="item";
+        const isOn = a.status==="active";
+        el.innerHTML = `<div class="item-row"><span class="pill">${esc(a.domain)}</span><small style="color:${isOn?'var(--ok)':'var(--muted)'}">${isOn?'● فعّال':'○ متوقف'}</small></div><strong>${esc(a.name)}</strong><div style="display:flex;gap:6px"><button class="cbtn" data-run="${a.id}">▶ تشغيل</button><button class="cbtn" data-tg="${a.id}">${isOn?'إيقاف':'تفعيل'}</button></div>`;
+        el.querySelector("[data-run]").onclick = async () => { $("drawer").classList.remove("open"); setMood("thinking","▶ تشغيل "+a.name); try { const rr = await api({action:"run_subagent", id:a.id}); addMsg("assistant","**تقرير "+a.name+":**\n\n"+(rr.report||rr.error)); setMood("idle","جاهز"); } catch{ toast("خطأ بالتشغيل"); } };
+        el.querySelector("[data-tg]").onclick = async () => { await api({action:"toggle_subagent", id:a.id, status:isOn?"paused":"active"}); loadTab(); };
         box.appendChild(el);
       });
     }
@@ -385,13 +464,10 @@ async function refreshBadge(){
   try {
     const r = await api({action:"get_approvals"});
     const n = (r.approvals||[]).filter(a=>a.status==="pending").length;
-    $("apBadge").textContent = n; $("apBadge").style.display = n ? "inline-block" : "none";
+    $("apBadge").textContent = n; $("apBadge").style.display = n ? "inline-flex" : "none";
   } catch {}
 }
-
-if($("dailyBtn")) $("dailyBtn").onclick = async () => { toast("جاري تجهيز التقرير وإرساله لتليغرام..."); try { const r = await api({action:"daily_brief", send_telegram:true}); addMsg("assistant", "**☀️ تقرير Kai اليومي:**\n\n"+(r.brief||r.error)+"\n\n"+(r.telegram&&r.telegram.ok?"✅ تم الإرسال إلى تليغرام":"⚠️ تليغرام: "+(r.telegram?.error||"غير مرسل"))); } catch(e){ toast("فشل التقرير"); } };
-if($("autoBtn")) $("autoBtn").onclick = async () => { toast("جاري التحليل والمراجعة الذاتية..."); try { const r = await api({action:"autonomous_cycle", send_telegram:true}); const p = r.plan||{}; const c = r.critique||{}; const ex = (r.executed||[]).join("\n"); addMsg("assistant", "**🧠 دورة القرار الذاتي:**\n\n• **التشخيص:** "+(p.diagnosis||"")+"\n• **القرار:** "+(p.decision||"")+"\n• **المراجعة:** "+(c.verdict||"")+" ("+(c.confidence||0)+"%) — "+(c.reason||"")+(ex?"\n\n**نُفّذ فوراً:**\n"+ex:"")); } catch(e){ toast("فشل تشغيل الدورة"); } };
-$("btnDrawer").onclick = () => { $("drawer").classList.add("open"); loadTab(); };
+$("btnMenu").onclick = () => { $("drawer").classList.add("open"); loadTab(); };
 $("closeDrawer").onclick = () => $("drawer").classList.remove("open");
 $("drawer").onclick = e => { if(e.target===$("drawer")) $("drawer").classList.remove("open"); };
 document.querySelectorAll(".dtabs button").forEach(b=>b.onclick=()=>{
@@ -401,10 +477,8 @@ document.querySelectorAll(".dtabs button").forEach(b=>b.onclick=()=>{
 
 (async () => {
   refreshBadge();
-  if(convId){
-    try { await loadConversation(convId); return; } catch { localStorage.removeItem("kai_conv_id"); convId=""; }
-  }
-  addMsg("assistant", "هلا عبود 👋 صرت على **kai-brain v1.0** بكامل أدواتي: المرفقات، حفظ المحادثات، المهام اليومية الديناميكية، وبوابة الموافقة الضيقة.\nجرّب زر **⚡ فحص شامل** فوق أو ابعتلي أي صورة أو رابط.");
+  if (convId) { try { await loadConversation(convId); return; } catch { localStorage.removeItem("kai_conv_id"); convId=""; } }
+  addMsg("assistant", "أهلاً عبود 🫡 صرت بغرفة العمليات الجديدة (**Kai v6.0**) ومربوط بـ **Gemini + Groq + OpenRouter + DeepSeek** مع صوت **Gemini** الطبيعي. اضغط عالمايك تحت أو افتح **☰** لتشوف كل محركاتي وأزرارك!");
 })();
 </script>
 </body>
