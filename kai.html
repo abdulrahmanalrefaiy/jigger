@@ -1,65 +1,115 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لوحة تحكم Kai</title>
-  <style>
-    body {font-family: 'Arial', sans-serif; background:#f5f5f5; margin:0; padding:0;}
-    .container {max-width:960px; margin:auto; padding:20px;}
-    header {background:#2c3e50; color:#fff; padding:15px; text-align:center; border-radius:8px;}
-    nav {display:flex; gap:10px; justify-content:center; margin:20px 0;}
-    nav a {background:#3498db; color:#fff; padding:10px 20px; border-radius:5px; text-decoration:none; transition:background .3s;}
-    nav a:hover {background:#2980b9;}
-    .card {background:#fff; border-radius:8px; box-shadow:0 2px 5px rgba(0,0,0,.1); padding:20px; margin-bottom:20px;}
-    .card h2 {margin-top:0; color:#2c3e50;}
-    .btn {background:#e74c3c; color:#fff; border:none; padding:10px 15px; border-radius:4px; cursor:pointer;}
-    .btn:hover {background:#c0392b;}
-    footer {text-align:center; padding:15px; color:#777; font-size:0.9em;}
-  </style>
+<meta charset="UTF-8">
+<title>لوحة تحكم Kai – عصرية 3D + صوت</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#0d6efd;--bg:#f0f2f5;--card:#fff;--text:#212529;--muted:#6c757d;--radius:12px}
+body{margin:0;font-family:'Inter',system-ui,Arial,sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
+header{background:linear-gradient(135deg,var(--primary),#6610f2);color:#fff;padding:1rem 2rem;display:flex;justify-content:space-between;align-items:center}
+header h1{margin:0;font-size:1.5rem}
+nav a{color:#fff;text-decoration:none;margin-left:1rem;font-weight:600}
+.container{max-width:1240px;margin:auto;padding:2rem 1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.8rem}
+.card{background:var(--card);border-radius:var(--radius);padding:1.5rem;box-shadow:0 8px 20px rgba(0,0,0,.08);transform-style:preserve-3d;transition:transform .3s,box-shadow .3s}
+.card:hover{transform:translateY(-6px) rotateX(3deg);box-shadow:0 12px 30px rgba(0,0,0,.12)}
+.card h3{margin-top:0;font-size:1.2rem;color:var(--primary)}
+.card p{font-size:.94rem;line-height:1.5;color:var(--muted)}
+.btn{display:inline-block;margin-top:.8rem;padding:.45rem 1.1rem;background:var(--primary);color:#fff;border:none;border-radius:6px;cursor:pointer;text-decoration:none;font-size:.9rem;transition:background .2s,transform .2s}
+.btn:hover{background:#0b5ed7;transform:scale(1.03)}
+footer{text-align:center;padding:1.5rem;font-size:.85rem;color:var(--muted)}
+body.dark{--bg:#212529;--card:#2b3035;--text:#e9ecef;--muted:#adb5bd}
+.toggle-theme{cursor:pointer;font-size:.95rem}
+#particles-js{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1}
+.modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center}
+.modal-content{background:#fff;border-radius:var(--radius);width:90%;max-width:800px;padding:1.5rem;position:relative}
+.modal-close{position:absolute;top:.5rem;right:.8rem;font-size:1.4rem;cursor:pointer}
+</style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>لوحة تحكم Kai</h1>
-      <p>إدارة سريعة ومباشرة لجميع مشاريعك</p>
-    </header>
-    <nav>
-      <a href="/dashboard.html">Dashboard</a>
-      <a href="/tasks.html">المهام</a>
-      <a href="/analytics.html">تحليلات</a>
-      <a href="/settings.html">الإعدادات</a>
-    </nav>
-    <section class="card">
-      <h2>أحدث الأنشطة</h2>
-      <ul id="activityLog">
-        <!-- سيتم تعبئتها ديناميكياً عبر JavaScript -->
-      </ul>
-    </section>
-    <section class="card">
-      <h2>أدوات سريعة</h2>
-      <button class="btn" onclick="runAudit()">فحص الموقع</button>
-      <button class="btn" onclick="triggerGitHubAction()">تشغيل GitHub Action</button>
-    </section>
-    <footer>
-      © 2026 Kai SuperAgent – جميع الحقوق محفوظة
-    </footer>
+<div id="particles-js"></div>
+<header>
+  <h1>لوحة تحكم Kai</h1>
+  <nav>
+    <a href="#" id="voiceBtn">🔊 تشغيل الصوت</a>
+    <a href="#" class="toggle-theme">🌓 تبديل الوضع</a>
+    <a href="https://barmx.com" target="_blank">barmx.com</a>
+    <a href="https://barmx.pages.dev" target="_blank">JIGGER</a>
+  </nav>
+</header>
+<main class="container">
+  <section class="grid">
+    <div class="card">
+      <h3>📊 حالة GitHub Actions</h3>
+      <p id="gh-status">جارٍ الفحص…</p>
+      <a href="https://github.com/abdulrahmanalrefaiy/jigger/actions" target="_blank" class="btn">تفاصيل</a>
+    </div>
+    <div class="card">
+      <h3>🌐 حالة المواقع</h3>
+      <p id="site-status">جارٍ الفحص…</p>
+      <a href="https://barmx.com" target="_blank" class="btn">barmx.com</a>
+      <a href="https://barmx.pages.dev" target="_blank" class="btn">JIGGER</a>
+    </div>
+    <div class="card">
+      <h3>🔔 إشعارات Monetag</h3>
+      <p id="monetag-status">مفعلة</p>
+      <button class="btn" onclick="testPush()">اختبار Push</button>
+    </div>
+    <div class="card">
+      <h3>📅 مهمة اليوم</h3>
+      <p id="today-task">فحص دوري للـ RSS وGitHub Actions</p>
+    </div>
+  </section>
+  <section class="grid" style="margin-top:2rem;">
+    <div class="card">
+      <h3>🛠️ أدوات البار</h3>
+      <p>إنشاء طلبات الموردين، حساب تكلفة المشروبات، توليد وصفات.</p>
+      <button class="btn" onclick="openModal('bar')">ابدأ الآن</button>
+    </div>
+    <div class="card">
+      <h3>📈 تحليلات YouTube</h3>
+      <p>نظرة سريعة على الـ RSS، المشاهدات، ومواضيع Shorts.</p>
+      <button class="btn" onclick="openModal('yt')">عرض التحليل</button>
+    </div>
+    <div class="card">
+      <h3>💰 فرص مبيعات Barmx</h3>
+      <p>قائمة العملاء المحتملين، رسائل متابعة، روابط تتبع.</p>
+      <button class="btn" onclick="openModal('sales')">إدارة المبيعات</button>
+    </div>
+    <div class="card">
+      <h3>⚡ رادار الفرص</h3>
+      <p>اكتشاف أدوات SaaS مجانية، فرص كريبتو، مشاريع جديدة.</p>
+      <button class="btn" onclick="openModal('radar')">ابدأ الرصد</button>
+    </div>
+  </section>
+</main>
+<footer>© 2026 Kai SuperAgent – جميع الحقوق محفوظة</footer>
+<div class="modal" id="modal">
+  <div class="modal-content" id="modalContent">
+    <span class="modal-close" onclick="closeModal()">✖</span>
   </div>
-  <script>
-    // مثال بسيط لتعبئة سجل النشاطات
-    const log = [
-      'تم فحص barmx.com - الحالة: ✅',
-      'تم تشغيل GitHub Action - النتيجة: نجاح',
-      'تم تحديث لوحة التحكم - تحسينات UI'
-    ];
-    const ul = document.getElementById('activityLog');
-    log.forEach(item => {
-      const li = document.createElement('li');
-      li.textContent = item;
-      ul.appendChild(li);
-    });
-    function runAudit(){ alert('جاري تشغيل فحص الموقع...'); }
-    function triggerGitHubAction(){ alert('تشغيل GitHub Action الآن...'); }
-  </script>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+<script>
+particlesJS('particles-js',{"particles":{"number":{"value":30},"size":{"value":3},"move":{"speed":0.6},"line_linked":{"enable":false}},"interactivity":{"detect_on":"canvas","events":{"onhover":{"enable":true,"mode":"repulse"}}}});
+document.querySelector('.toggle-theme').addEventListener('click',e=>{e.preventDefault();document.body.classList.toggle('dark');});
+const synth=window.speechSynthesis;
+document.getElementById('voiceBtn').addEventListener('click',e=>{e.preventDefault();const txt=`حالة GitHub Actions: ${document.getElementById('gh-status').textContent}. حالة المواقع: ${document.getElementById('site-status').textContent}.`;const utter=new SpeechSynthesisUtterance(txt);utter.lang='ar-SA';synth.speak(utter);});
+function openModal(section){
+  const content=document.getElementById('modalContent');
+  let html='';
+  if(section==='bar') html='<h3>أداة طلبات الموردين</h3><p>ستظهر هنا نموذج طلبات الموردين (قريباً).</p>';
+  else if(section==='yt') html='<h3>تحليل YouTube</h3><p>ستظهر هنا إحصائيات القنوات.</p>';
+  else if(section==='sales') html='<h3>إدارة مبيعات Barmx</h3><p>قائمة العملاء المتابعة.</p>';
+  else if(section==='radar') html='<h3>رادار الفرص</h3><p>اكتشاف فرص SaaS و Crypto.</p>';
+  content.innerHTML='<span class="modal-close" onclick="closeModal()">✖</span>'+html;
+  document.getElementById('modal').style.display='flex';
+}
+function closeModal(){document.getElementById('modal').style.display='none';}
+function testPush(){alert('اختبار Push تم بنجاح (محاكاة).');}
+</script>
 </body>
 </html>
