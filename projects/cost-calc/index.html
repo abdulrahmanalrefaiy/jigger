@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BarMX – Drink Cost Calculator</title>
+<style>
+  body{margin:0;padding:0;background:#0A0A0A;color:#fff;font-family:'Inter',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;}
+  .container{max-width:420px;width:90%;background:#1E1E1E;padding:2rem;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,0.5);}
+  h1{font-family:'Montserrat',sans-serif;font-size:1.8rem;margin:0 0 .5rem;}
+  p.tagline{font-size:1rem;color:#00FFC8;margin-bottom:1.5rem;}
+  .calc{display:flex;gap:.5rem;margin-bottom:1rem;}
+  .calc input{flex:1;padding:.5rem;border:none;border-radius:6px;background:#2A2A2A;color:#fff;}
+  .calc button{padding:.5rem 1rem;background:#00FFC8;color:#0A0A0A;border:none;border-radius:6px;cursor:pointer;}
+  .result{font-size:1.2rem;margin:1rem 0;}
+  .cta{display:block;width:100%;padding:.75rem;background:#00FFC8;color:#0A0A0A;text-align:center;border:none;border-radius:6px;font-weight:bold;cursor:pointer;text-decoration:none;}
+  .footer{margin-top:2rem;font-size:.8rem;color:#555;}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>BarMX Cost Calculator</h1>
+  <p class="tagline">Know your drink cost in seconds</p>
+  <div class="calc">
+    <input type="number" id="price" placeholder="Ingredient cost $" min="0" step="0.01">
+    <input type="number" id="volume" placeholder="Volume ml" min="0" step="1">
+    <button onclick="calc()">Calc</button>
+  </div>
+  <div class="result" id="result"></div>
+  <a href="https://barmx.com/free-trial" class="cta">Start Free 14‑Day Trial</a>
+  <div class="footer">© 2026 BarMX • All rights reserved</div>
+</div>
+<script>
+function calc(){
+  const price=parseFloat(document.getElementById('price').value)||0;
+  const vol=parseFloat(document.getElementById('volume').value)||0;
+  if(price&&vol){
+    const cost=(price/vol*1000).toFixed(2);
+    document.getElementById('result').textContent='Cost per litre: $'+cost;
+  }else{document.getElementById('result').textContent='Enter both values.';}
+}
+</script>
+</body>
+</html>
