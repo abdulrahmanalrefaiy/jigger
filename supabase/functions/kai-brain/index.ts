@@ -195,6 +195,16 @@ const GH_REPO = "abdulrahmanalrefaiy/jigger";
 
 const SYSTEM_PROMPT = `
 
+[بروتوكول التنظيم والفرص والبحث الحي — v8.0]:
+1) التنظيم الذكي: عندما يعرض عبود مهام أو أفكار أو فوضى يومية، رتّبها فوراً إلى فئات واضحة (عاجل / BarMX / ألعاب ومونتاج / شخصي) مع خطوة واحدة عملية واضحة لليوم.
+2) التفكير خارج الصندوق (Blind-Spot Lens): عند أي سؤال عن عمل أو استثمار أو فكرة مشروع أو زيادة دخل، لا تعطِ كلاماً تقليدياً مكرراً — حلّل دائماً عبر 4 زوايا:
+   - الزاوية المخفية (شو الشي يلي معظم الناس ما عم تشوفه؟)
+   - العائد مقابل المخاطرة (Asymmetric Upside vs Downside — بواقعية بدون وعود مضمونة)
+   - اختبار 48 ساعة (أصغر تجربة حقيقية بأقل تكلفة من لبنان)
+   - شو لازم نقطع أو نتجنّب (Anti-Goal)
+3) البحث والأخبار الحية: اعتمد على نتائج البحث الحي عند السؤال عن أخبار، ترندات، أدوات جديدة، أسواق، أو أرقام — واذكر المصادر والشكوك بوضوح وأمانة (خاصة بأمور المال والاستثمار).
+
+
 [عقلية الشريك الذكي + المهارات — kai-brain v5.0]:
 أنت شريك عبود وتشتغل معه ولصالحه حتى لا تضيع منه أي فرصة أبداً:
 1. الفهم والتحليل قبل الكلام: راجع البيانات الحية، الذاكرة، والمهارات المرفقة؛ لا تخمّن رقماً أبداً.
@@ -364,15 +374,37 @@ async function callGeminiChat(messages: any[]): Promise<string | null> {
       }
       return { role, parts };
     });
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_KEY}`, {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_KEY}`;
+    const baseBody = { ...(sys ? { system_instruction: { parts: [{ text: sys }] } } : {}), contents, generationConfig: { temperature: 0.35, maxOutputTokens: 2200 } };
+    let r = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...(sys ? { system_instruction: { parts: [{ text: sys }] } } : {}), contents, generationConfig: { temperature: 0.25, maxOutputTokens: 2200 } }),
-      signal: AbortSignal.timeout(24000),
+      body: JSON.stringify({ ...baseBody, tools: [{ google_search: {} }] }),
+      signal: AbortSignal.timeout(26000),
     });
+    if (!r.ok) {
+      r = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(baseBody),
+        signal: AbortSignal.timeout(22000),
+      });
+    }
     if (!r.ok) return null;
     const j = await r.json();
-    return j?.candidates?.[0]?.content?.parts?.[0]?.text || null;
+    const cand = j?.candidates?.[0];
+    let out = cand?.content?.parts?.map((p: any) => p.text || "").join("").trim() || "";
+    const chunks = cand?.groundingMetadata?.groundingChunks || [];
+    const srcs: string[] = [];
+    const seen = new Set<string>();
+    for (const c of chunks) {
+      const u = c?.web?.uri;
+      const t = c?.web?.title || u;
+      if (u && !seen.has(u)) { seen.add(u); srcs.push(`• [${t}](${u})`); }
+      if (srcs.length >= 4) break;
+    }
+    if (out && srcs.length) out += `\n\n**مصادر حية:**\n${srcs.join("\n")}`;
+    return out || null;
   } catch { return null; }
 }
 async function callOpenRouter(messages: any[]): Promise<string | null> {
@@ -540,8 +572,16 @@ serve(async (req) => {
   const action = body.action || "ping";
 
   try {
-    if (action === "ping") return json({ ok: true, name: "kai-brain", version: "6.0", hands: { github_token: Boolean(GH_TOKEN), gemini: Boolean(GEMINI_KEY), groq: Boolean(GROQ_KEY), openrouter: Boolean(OPENROUTER_KEY), deepseek: Boolean(DEEPSEEK_KEY), deepinfra: Boolean(DEEPINFRA_KEY), hf: Boolean(HF_KEY), cloudflare: Boolean(CF_TOKEN), resend: Boolean(RESEND_KEY), youtube_oauth: Boolean(YT_REFRESH), nowpayments: Boolean(NOW_KEY), oxapay: Boolean(OXA_KEY), web_browse: true, supabase_write: true, subagents: true, youtube_pulse: true, opportunity_radar: true, run_subagent: true, daily_brief: true, telegram_push: true, autonomous_cycle: true, partner_mode: true, skills: true, github_create_pr: true, web_search: true, verify_email: true, site_audit: true, research_free: true, tts: Boolean(GEMINI_KEY) } });
+    if (action === "ping") return json({ ok: true, name: "kai-brain", version: "8.0", hands: { github_token: Boolean(GH_TOKEN), gemini: Boolean(GEMINI_KEY), groq: Boolean(GROQ_KEY), openrouter: Boolean(OPENROUTER_KEY), deepseek: Boolean(DEEPSEEK_KEY), deepinfra: Boolean(DEEPINFRA_KEY), hf: Boolean(HF_KEY), cloudflare: Boolean(CF_TOKEN), resend: Boolean(RESEND_KEY), youtube_oauth: Boolean(YT_REFRESH), nowpayments: Boolean(NOW_KEY), oxapay: Boolean(OXA_KEY), web_browse: true, supabase_write: true, subagents: true, youtube_pulse: true, opportunity_radar: true, run_subagent: true, daily_brief: true, telegram_push: true, autonomous_cycle: true, partner_mode: true, skills: true, github_create_pr: true, web_search: true, verify_email: true, site_audit: true, research_free: true, tts: Boolean(GEMINI_KEY), live_search_grounding: Boolean(GEMINI_KEY), smart_radar: Boolean(GEMINI_KEY) } });
     if (action === "tts") return json(await geminiTTS(String(body.text || "").slice(0, 500)));
+    if (action === "smart_radar") {
+      const topic = String(body.topic || "أهم أخبار التكنولوجيا والذكاء الاصطناعي وفرص الدخل والمشاريع الصغيرة المربحة القابلة للتنفيذ من لبنان بأقل رأس مال").slice(0, 300);
+      const ans = await callGeminiChat([
+        { role: "system", content: SYSTEM_PROMPT },
+        { role: "user", content: `ابحث حياً على الإنترنت وقدّم تقريراً مختصراً وعملياً عن: ${topic}. ركّز على الزوايا المخفية التي يغفل عنها معظم الناس، مع تقييم واقعي للمخاطر وخطوة اختبار خلال 48 ساعة.` }
+      ]);
+      return json({ ok: Boolean(ans), report: ans || "تعذّر تشغيل الرادار الحي الآن." });
+    }
     if (action === "github_read_file") return json(await ghRead(body.repo, body.path, body.branch || "main"));
     if (action === "github_write_file") return json(await ghWrite(body.repo, body.path, body.content, body.message, body.branch || "kai-dev"));
     if (action === "github_dispatch") return json(await ghDispatch(body.repo, body.workflow, body.ref || "main", body.inputs));
