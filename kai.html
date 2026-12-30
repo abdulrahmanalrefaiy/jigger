@@ -112,6 +112,12 @@ html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--ink);f
 .bridge-glow,.bridge-hud{z-index:3}
 .rbtn.rec{background:#ef4444!important;color:#fff!important;box-shadow:0 0 0 4px rgba(239,68,68,.28);animation:kaiPulse 1.1s infinite}
 @keyframes kaiPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+
+.ibtn.live-on{border-color:#ef4444;color:#ff8ea1;background:rgba(239,68,68,.18);box-shadow:0 0 12px rgba(239,68,68,.3);animation:kaiPulse 1.3s infinite}
+.qchips{display:flex;gap:6px;overflow-x:auto;padding:7px 14px 2px;max-width:740px;width:100%;margin:0 auto;flex-shrink:0;scrollbar-width:none}
+.qchips::-webkit-scrollbar{display:none}
+.qchip{white-space:nowrap;border:1px solid rgba(82,229,255,.22);background:rgba(12,17,30,.72);color:#cfe9ff;border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .15s}
+.qchip:hover,.qchip:active{background:rgba(82,229,255,.16);border-color:var(--cyan)}
 </style>
 </head>
 <body>
@@ -119,9 +125,10 @@ html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--ink);f
   <div class="brand">
     <i class="dot" id="sDot"></i>
     <strong>KAI</strong>
-    <small id="verTxt">v6.0 • Multi-AI</small>
+    <small id="verTxt">v7.5 • Live Voice</small>
   </div>
   <div class="top-btns">
+    <button class="ibtn" id="btnLive" title="وضع المحادثة الحية (بدون لمس)">📞 لايف</button>
     <button class="ibtn" id="btnVoice" title="صوت الكابتن (Gemini TTS)">🔇</button>
     <button class="ibtn" id="btnMenu" title="مركز الكابتن">☰<span id="apBadge" class="badge">0</span></button>
   </div>
@@ -142,6 +149,12 @@ html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--ink);f
   </div>
 </section>
 
+<div class="qchips" id="qchips">
+  <button class="qchip" data-cmd="أعطني ملخص سريع لأرقام اليوم وحالة المشاريع والمواقع">📊 أرقام اليوم</button>
+  <button class="qchip" data-cmd="افحص حالة مواقعي barmx.com و barmx.pages.dev وتأكد إنو كل شي تمام">🌐 فحص المواقع</button>
+  <button class="qchip" data-cmd="شو أهم خطوة لازم نشتغل عليها اليوم لزيادة الزيارات والأرباح؟">🎯 أهم خطوة</button>
+  <button class="qchip" data-cmd="اقترح فكرة فيديو Shorts إنكليزي جديدة لقناة @refaiygaming2027 مرتبطة بـ RideLoop 3D">🎮 فكرة Short</button>
+</div>
 <main class="main" id="mainScroll">
   <div class="msgs" id="msgs"></div>
 </main>
@@ -577,6 +590,53 @@ document.querySelectorAll(".dtabs button").forEach(b=>b.onclick=()=>{
   if (convId) { try { await loadConversation(convId); return; } catch { localStorage.removeItem("kai_conv_id"); convId=""; } }
   addMsg("assistant", "أهلاً عبود 🫡 صرت بغرفة العمليات الجديدة (**Kai v6.0**) ومربوط بـ **Gemini + Groq + OpenRouter + DeepSeek** مع صوت **Gemini** الطبيعي. اضغط عالمايك تحت أو افتح **☰** لتشوف كل محركاتي وأزرارك!");
 })();
+
+/* ---------- HANDS-FREE LIVE VOICE MODE (v7.5) ---------- */
+let liveMode = false;
+const btnLive = $("btnLive");
+function updateLiveUI(){
+  if (!btnLive) return;
+  btnLive.classList.toggle("live-on", liveMode);
+  btnLive.textContent = liveMode ? "📞 إيقاف" : "📞 لايف";
+}
+function toggleLiveMode(){
+  unlockAudio();
+  liveMode = !liveMode;
+  updateLiveUI();
+  if (liveMode) {
+    if (!voiceOn) {
+      voiceOn = true; localStorage.setItem("kai_voice_on", "1");
+      $("btnVoice").textContent = "🔊"; $("btnVoice").classList.add("on");
+    }
+    toast("🎙️ وضع اللايف شغّال — احكي طبيعي وبردّ عليك وبكمل أسمعك");
+    if (!busy && !activeRec) startMic();
+  } else {
+    if (activeRec) { try { activeRec.stop(); } catch {} activeRec = null; }
+    stopSpeak();
+    setMood("idle", "أهلاً يا عبود — جاهز لأمرك");
+    toast("تم إيقاف وضع اللايف");
+  }
+}
+if (btnLive) btnLive.onclick = toggleLiveMode;
+
+// Auto-listen again right after Kai finishes speaking when liveMode is ON
+const __origStopSpeak = stopSpeak;
+stopSpeak = function(){
+  __origStopSpeak();
+  if (liveMode && !busy && !activeRec) {
+    setTimeout(() => { if (liveMode && !busy && !activeRec) startMic(); }, 350);
+  }
+};
+
+// Quick action chips
+document.querySelectorAll(".qchip").forEach(btn => {
+  btn.onclick = () => {
+    unlockAudio();
+    const cmd = btn.getAttribute("data-cmd");
+    if (cmd && !busy) sendText(cmd);
+  };
+});
+
 </script>
 </body>
 </html>
