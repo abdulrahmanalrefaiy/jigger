@@ -1,8 +1,28 @@
 {
-  "updated_at": "2026-12-30 14:25 UTC",
-  "blocked_duplicates_total": 67,
-  "new_today": 1,
+  "updated_at": "2026-12-30 23:36 UTC",
+  "blocked_duplicates_total": 69,
+  "new_today": 2,
   "items": [
+    {
+      "id": "athar_2026-12-30_1_857bc1",
+      "hash": "857bc1676f063ddf",
+      "channel": "athar",
+      "channel_label": "أثر (Athar)",
+      "source": "google_trends",
+      "title": "ليلة رأس السنة",
+      "schedule_utc": "2026-12-30 08:00",
+      "status": "planned"
+    },
+    {
+      "id": "barmx_2026-12-30_1_efe663",
+      "hash": "efe66322b73d6b0b",
+      "channel": "barmx",
+      "channel_label": "BarMX / JIGGER",
+      "source": "google_trends",
+      "title": "fpl price changes",
+      "schedule_utc": "2026-12-30 08:00",
+      "status": "planned"
+    },
     {
       "id": "barmx_2026-12-30_1_c44ba3",
       "hash": "c44ba3930ec5b217",
