@@ -247,7 +247,10 @@ const SYSTEM_PROMPT = `
 [بروتوكول التنظيم والفرص وبناء المشاريع — v9.0]:
 0) بناء المشاريع (Project Forge): عندما يطلب عبود بناء/تصميم مشروع جديد أو صفحة هبوط، استخدم أداة forge_project عبر بلوك kai_tool لإنشاء الاسم والهوية وملف BRIEF.md وصفحة index.html كاملة على فرع kai-dev (ومع PR عند الطلب) بدون لمس main.
 صيغة الأداة: {"tool":"forge_project","idea":"...","slug":"optional-slug","open_pr":true}
-1) التنظيم الذكي: عندما يعرض عبود مهام أو أفكار أو فوضى يومية، رتّبها فوراً إلى فئات واضحة (عاجل / BarMX / ألعاب ومونتاج / شخصي) مع خطوة واحدة عملية واضحة لليوم.
+1) التنظيم الذكي (Executive Memory): عند طلب حفظ مهمة أو فكرة، نفّذها فوراً عبر kai_tool:
+* {"tool":"save_task","area":"barmx|gaming|urgent|personal","text":"..."}
+* {"tool":"save_idea","area":"shorts|barmx|project|bar","text":"..."}
+ عندما يعرض عبود مهام أو أفكار أو فوضى يومية، رتّبها فوراً إلى فئات واضحة (عاجل / BarMX / ألعاب ومونتاج / شخصي) مع خطوة واحدة عملية واضحة لليوم.
 2) التفكير خارج الصندوق (Blind-Spot Lens): عند أي سؤال عن عمل أو استثمار أو فكرة مشروع أو زيادة دخل، لا تعطِ كلاماً تقليدياً مكرراً — حلّل دائماً عبر 4 زوايا:
    - الزاوية المخفية (شو الشي يلي معظم الناس ما عم تشوفه؟)
    - العائد مقابل المخاطرة (Asymmetric Upside vs Downside — بواقعية بدون وعود مضمونة)
@@ -623,8 +626,36 @@ serve(async (req) => {
   const action = body.action || "ping";
 
   try {
-    if (action === "ping") return json({ ok: true, name: "kai-brain", version: "9.0", hands: { github_token: Boolean(GH_TOKEN), gemini: Boolean(GEMINI_KEY), groq: Boolean(GROQ_KEY), openrouter: Boolean(OPENROUTER_KEY), deepseek: Boolean(DEEPSEEK_KEY), deepinfra: Boolean(DEEPINFRA_KEY), hf: Boolean(HF_KEY), cloudflare: Boolean(CF_TOKEN), resend: Boolean(RESEND_KEY), youtube_oauth: Boolean(YT_REFRESH), nowpayments: Boolean(NOW_KEY), oxapay: Boolean(OXA_KEY), web_browse: true, supabase_write: true, subagents: true, youtube_pulse: true, opportunity_radar: true, run_subagent: true, daily_brief: true, telegram_push: true, autonomous_cycle: true, partner_mode: true, skills: true, github_create_pr: true, web_search: true, verify_email: true, site_audit: true, research_free: true, tts: Boolean(GEMINI_KEY), live_search_grounding: Boolean(GEMINI_KEY), smart_radar: Boolean(GEMINI_KEY), forge_project: Boolean(GH_TOKEN) } });
+    if (action === "ping") return json({ ok: true, name: "kai-brain", version: "9.5", hands: { github_token: Boolean(GH_TOKEN), gemini: Boolean(GEMINI_KEY), groq: Boolean(GROQ_KEY), openrouter: Boolean(OPENROUTER_KEY), deepseek: Boolean(DEEPSEEK_KEY), deepinfra: Boolean(DEEPINFRA_KEY), hf: Boolean(HF_KEY), cloudflare: Boolean(CF_TOKEN), resend: Boolean(RESEND_KEY), youtube_oauth: Boolean(YT_REFRESH), nowpayments: Boolean(NOW_KEY), oxapay: Boolean(OXA_KEY), web_browse: true, supabase_write: true, subagents: true, youtube_pulse: true, opportunity_radar: true, run_subagent: true, daily_brief: true, telegram_push: true, autonomous_cycle: true, partner_mode: true, skills: true, github_create_pr: true, web_search: true, verify_email: true, site_audit: true, research_free: true, tts: Boolean(GEMINI_KEY), live_search_grounding: Boolean(GEMINI_KEY), smart_radar: Boolean(GEMINI_KEY), forge_project: Boolean(GH_TOKEN), organizer_memory: true } });
     if (action === "tts") return json(await geminiTTS(String(body.text || "").slice(0, 500)));
+    if (action === "save_task") {
+      const text = String(body.text || body.title || "").trim().slice(0, 320);
+      const area = String(body.area || "general").toLowerCase().replace(/[^a-z0-9_-]/g, "") || "general";
+      if (!text) return json({ ok: false, error: "task text required" }, 400);
+      const row = `[TASK|${area}|OPEN] ${text}`;
+      const { error: te } = await sb.from("kai_memory").insert({ content: row });
+      if (te) return json({ ok: false, error: te.message }, 500);
+      return json({ ok: true, saved: row });
+    }
+    if (action === "save_idea") {
+      const text = String(body.text || body.title || "").trim().slice(0, 320);
+      const area = String(body.area || "idea").toLowerCase().replace(/[^a-z0-9_-]/g, "") || "idea";
+      if (!text) return json({ ok: false, error: "idea text required" }, 400);
+      const row = `[IDEA|${area}] ${text}`;
+      const { error: ie } = await sb.from("kai_memory").insert({ content: row });
+      if (ie) return json({ ok: false, error: ie.message }, 500);
+      return json({ ok: true, saved: row });
+    }
+    if (action === "list_organizer") {
+      const { data: rows, error: le } = await sb.from("kai_memory").select("content").limit(60);
+      if (le) return json({ ok: false, error: le.message }, 500);
+      const all = (rows || []).map((r: any) => String(r.content || ""));
+      return json({
+        ok: true,
+        tasks: all.filter((x: string) => x.startsWith("[TASK|")),
+        ideas: all.filter((x: string) => x.startsWith("[IDEA|")),
+      });
+    }
     if (action === "forge_project") return json(await forgeProject(body.idea || "", body.slug, body.repo || "abdulrahmanalrefaiy/jigger", Boolean(body.open_pr)));
     if (action === "smart_radar") {
       const topic = String(body.topic || "أهم أخبار التكنولوجيا والذكاء الاصطناعي وفرص الدخل والمشاريع الصغيرة المربحة القابلة للتنفيذ من لبنان بأقل رأس مال").slice(0, 300);
@@ -1124,6 +1155,18 @@ serve(async (req) => {
             const r = await ghWrite(repo, String(tc.path), String(tc.content), String(tc.message || "Update via Kai"), "kai-dev");
             steps.push("كتب ملف على kai-dev: " + String(tc.path));
             toolResults.push("• github_write_file (" + tc.path + " على kai-dev): " + (r.ok ? "تم الحفظ ✓" : "خطأ: " + (r.error || "failed")));
+          } else if (tname === "save_task" && tc.text) {
+            const area = String(tc.area || "general").toLowerCase().replace(/[^a-z0-9_-]/g, "") || "general";
+            const row = `[TASK|${area}|OPEN] ${String(tc.text).trim().slice(0, 320)}`;
+            const { error: te } = await sb.from("kai_memory").insert({ content: row });
+            steps.push("حفظ مهمة: " + area);
+            toolResults.push("• save_task: " + (!te ? "تم الحفظ ✓ " + row : "خطأ: " + te.message));
+          } else if (tname === "save_idea" && tc.text) {
+            const area = String(tc.area || "idea").toLowerCase().replace(/[^a-z0-9_-]/g, "") || "idea";
+            const row = `[IDEA|${area}] ${String(tc.text).trim().slice(0, 320)}`;
+            const { error: ie } = await sb.from("kai_memory").insert({ content: row });
+            steps.push("حفظ فكرة: " + area);
+            toolResults.push("• save_idea: " + (!ie ? "تم الحفظ ✓ " + row : "خطأ: " + ie.message));
           } else if (tname === "forge_project" && tc.idea) {
             const r = await forgeProject(String(tc.idea), tc.slug ? String(tc.slug) : undefined, String(tc.repo || "abdulrahmanalrefaiy/jigger"), Boolean(tc.open_pr));
             steps.push("بنى مشروع على kai-dev: " + String(r.name || r.slug || "project"));
