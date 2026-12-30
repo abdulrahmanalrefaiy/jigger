@@ -114,9 +114,11 @@ async function siteAudit() {
       const html = r.ok ? (await r.text()).slice(0, 6000) : "";
       const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
       const title = titleMatch ? titleMatch[1].replace(/\s+/g, " ").trim().slice(0, 80) : "";
-      return { url: u, status: r.status, ms: Date.now() - t0, title, ok: r.ok && Boolean(title) };
+      const repo = u.startsWith("https://barmx.com") ? "barmx-saas" : "jigger";
+      return { repo, url: u, status: r.status, ms: Date.now() - t0, title, ok: r.ok && Boolean(title) };
     } catch (e: any) {
-      return { url: u, status: 0, ms: Date.now() - t0, title: "", ok: false, error: e?.message || "fetch_err" };
+      const repo = u.startsWith("https://barmx.com") ? "barmx-saas" : "jigger";
+      return { repo, url: u, status: 0, ms: Date.now() - t0, title: "", ok: false, error: e?.message || "fetch_err" };
     }
   }));
   const issues = results.filter((x) => !x.ok).map((x) => x.url + " -> HTTP " + x.status + (x.ok === false && x.status === 200 ? " (missing title)" : ""));
@@ -199,7 +201,7 @@ const SYSTEM_PROMPT = `
   * sw.js (zoneId: 12597127, 5gvci.com) — لايف للـ Push Notifications والتحقق.
   * Multitag (data-zone="329227", quge5.com) + SmartLink (https://uplcm.com/4/12592003) — مفعّلين على صفحات الغيمنغ (لا تخلط كود Push المستقل 12597172 معه).
   * Monetag TMA SDK (libtl.com/sdk.js, data-zone="12600355", show_12600355) — لايف على /tideloop-tg/ و/zunorik-tg/ (مع إعلان تلقائي عند الخسارة بفاصل 60 ثانية ومكافآت إنعاش).
-  * الصفحات الحية: /gaming-tools، /reflex-game، /quiz، /tideloop/ (Horizon v4)، /tideloop-tg/، /zunorik/ (Zunorik 3D: Neon Horizon — 3 مسارات بلمس كامل)، /zunorik-tg/، /tools/ (16 صفحة تحويل حساسية FPS)، و/sitemap.xml (22 رابط نظيف مرفوعة بـ Google Search Console).
+  * الصفحات الحية: /gaming-tools، /reflex-game، /quiz، /tideloop/ (RideLoop 3D: Neon Horizon)، /tideloop-tg/ (RideLoop 3D TG)، /zunorik/ (Zunorik 3D: Neon Horizon — 3 مسارات بلمس كامل)، /zunorik-tg/، /tools/ (16 صفحة تحويل حساسية FPS)، و/sitemap.xml (22 رابط نظيف مرفوعة بـ Google Search Console).
   * تحديث يومي تلقائي: Daily Gaming Quiz Rotation (07:00 UTC) يحدث data/quizzes.json وdata/daily_quiz_short.json ويبعت ملخص الشورت لتليغرام.
   * Gaming Shorts Trend Spy (06:30 UTC): يحدث data/trend_ideas.json بأفكار شورتس إنجليزية لقناة @refaiygaming2027.
   * ممنوع وضع رابط uplcm.com الخام بوصف يوتيوب؛ دائماً وجّه الزوار لصفحات barmx.pages.dev.
@@ -276,14 +278,19 @@ async function fetchGitHubPulse(): Promise<string> {
 }
 
 async function checkSites(): Promise<string> {
-  const urls = ["https://barmx.com", "https://barmx.pages.dev/kai"];
+  const targets = [
+    { repo: "barmx-saas (ad-free)", url: "https://barmx.com" },
+    { repo: "jigger (kai/monetag)", url: "https://barmx.pages.dev/kai" },
+    { repo: "jigger (RideLoop 3D)", url: "https://barmx.pages.dev/tideloop/" },
+    { repo: "jigger (Zunorik 3D)", url: "https://barmx.pages.dev/zunorik/" },
+  ];
   const out = await Promise.all(
-    urls.map(async (u) => {
+    targets.map(async (t) => {
       try {
-        const r = await fetch(u, { method: "HEAD", signal: AbortSignal.timeout(5000) });
-        return `${u} -> HTTP ${r.status}`;
+        const r = await fetch(t.url, { method: "HEAD", signal: AbortSignal.timeout(5000) });
+        return `[${t.repo}] ${t.url} -> HTTP ${r.status}`;
       } catch (e) {
-        return `${u} -> ERROR (${String(e)})`;
+        return `[${t.repo}] ${t.url} -> ERROR (${String(e)})`;
       }
     }),
   );
