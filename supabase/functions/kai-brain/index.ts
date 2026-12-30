@@ -301,8 +301,8 @@ async function callGroq(messages: any[], hasImage: boolean): Promise<string> {
   if (!GROQ_KEY) return "تنبيه: مفتاح GROQ_API_KEY غير مهيأ في Supabase Secrets.";
   const models = hasImage
     ? ["meta-llama/llama-4-scout-17b-16e-instruct", "meta-llama/llama-4-maverick-17b-128e-instruct"]
-    : [Deno.env.get("GROQ_MODEL") || "", "openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.1-8b-instant"].filter(Boolean);
-  let lastErr = "";
+    : [Deno.env.get("GROQ_MODEL") || "", "openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"].filter(Boolean);
+  const errs: string[] = [];
   for (const model of [...new Set(models)]) {
     try {
       const payload: Record<string, unknown> = { model, messages, temperature: 0.2, max_tokens: 2200 };
@@ -317,16 +317,16 @@ async function callGroq(messages: any[], hasImage: boolean): Promise<string> {
         body: JSON.stringify(payload),
         signal: AbortSignal.timeout(25000),
       });
-      if (!res.ok) { lastErr = `${model} HTTP ${res.status}`; continue; }
+      if (!res.ok) { errs.push(`${model}:${res.status}`); continue; }
       const data = await res.json();
       const txt = data?.choices?.[0]?.message?.content;
       if (txt) return txt;
-      lastErr = `${model} empty`;
+      errs.push(`${model}:empty`);
     } catch (e) {
-      lastErr = `${model} ${String(e).slice(0, 80)}`;
+      errs.push(`${model}:${String(e).slice(0,60)}`);
     }
   }
-  return `تعذر الاتصال بمحرك الذكاء (${lastErr || "unknown"}).`;
+  return `تعذر الاتصال بمحرك الذكاء (${errs.join(" | ") || "unknown"}).`;
 }
 
 
