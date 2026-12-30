@@ -1,17 +1,17 @@
 {
   "conversion_ideas": [
-    "Send a hyper‑personalized email to 20 high‑volume bars in the city using the public menu calculator: embed a dynamic image showing their exact monthly loss (e.g., \"Your 120 drinks/day at $2.20 each loses $950/mo\") and a one‑click “Start Free 2‑Drink Margin Check” button that creates a $29 checkout session and immediately schedules a 15‑min live demo call.",
-    "Co‑host a 45‑minute virtual “Zero‑Drift Bar Workshop” with a local liquor distributor: during the session, walk participants through the live sandbox, then offer an exclusive “Workshop‑Only” $20 discount code for JIGGER Pro that expires in 48 hours, driving immediate sign‑ups from attendees ready to cut waste.",
-    "Set up a pop‑up demo at the weekly Bar Association meet‑up: bring a tablet with the sandbox pre‑loaded, let owners run a quick pour‑cost test on their own cocktail, and hand them a QR‑code that instantly opens a checkout for the $29 24‑Hour Menu Audit plus a $5 credit if they pay on the spot."
+    "Launch a 48‑hour “Zero‑Waste Challenge” on Instagram: invite bar owners to submit a quick photo of their current waste log, then DM each participant a personalized loss estimate and a one‑click link to claim a free 2‑drink margin check that auto‑creates a $29 audit checkout.",
+    "Partner with a local POS vendor (e.g., TouchBistro) to embed a JIGGER “Quick Audit” widget inside their dashboard; the widget pulls the last 30 days of sales, shows the projected waste, and offers a “Start Free Audit” button that triggers a pre‑filled checkout for the $29 24‑Hour Menu Cost Audit.",
+    "Run a referral sprint with existing beta users: for every new bar that signs up for the free audit using their unique referral link, the referrer receives a $10 credit toward JIGGER Pro and the new bar gets an instant $5 discount on the $29 audit."
   ],
   "reel_ideas": [
-    "Hook: \"Every 45 ml pour steals $1.44. In a month that’s $950 disappearing. Watch JIGGER catch the leak in 25 seconds!\" – quick bottle drain animation → live dashboard showing loss eliminated.",
-    "Hook: \"Spreadsheets vs. JIGGER: 2‑second swipe, instant margin green light. See the chaos disappear!\" – split‑screen of a bartender scrolling a messy sheet vs. tapping JIGGER and getting a green ‘Good Margin’ badge.",
-    "Hook: \"Your bottles just texted: ‘Low‑par, need restock.’ No more stock‑outs. See how JIGGER turns inventory into a conversation in 30 seconds!\" – phone notification of auto‑generated WhatsApp order after a pour."
+    "Hook: \"45 ml = $1.44. One bartender, one month, $950 vanished. Watch the numbers melt away with JIGGER’s zero‑drift math!\" – fast‑cut of a pour, then the loss counter dropping to zero.",
+    "Hook: \"Your spreadsheet’s hidden math is stealing profit. Swipe left, tap JIGGER, and see a green margin badge pop in 2 seconds!\" – split‑screen before/after with a ticking clock.",
+    "Hook: \"When the bottle whispers ‘low‑par’, your phone answers. See a WhatsApp order auto‑generate in real time and stop stock‑outs before they happen!\" – close‑up of a phone notification and a quick restock export."
   ],
-  "offer_angle": "Get a free 2‑drink margin check in 10 minutes and instantly see how JIGGER can save you $500+ / month—then lock in the $29 24‑Hour Menu Cost Audit to start cutting waste today.",
-  "next_code_task": "Add a sticky bottom banner on index.html titled “Free 2‑Drink Margin Check” with a CTA button that opens a pre‑filled Stripe checkout for the $29 audit and, on success, redirects to a thank‑you page that automatically triggers the AI audit email – all using a single JavaScript click handler.",
+  "offer_angle": "Get a free 2‑drink margin check now and instantly unlock a $29 24‑Hour Menu Cost Audit to stop waste in its tracks.",
+  "next_code_task": "Add a sticky, scroll‑aware CTA banner at the top of index.html that displays the live “Your estimated monthly loss: $___” figure (calculated from the demo sandbox inputs) and a prominent “Start Free 2‑Drink Check” button linking to the checkout page.",
   "ai_source": "groq:openai/gpt-oss-120b",
-  "updated_at": "2026-12-30T03:55:12.740276+00:00",
+  "updated_at": "2026-12-30T15:38:32.739573+00:00",
   "source_url": "https://barmx.com"
 }

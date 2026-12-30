@@ -1,8 +1,9 @@
 {
   "url": "https://barmx.pages.dev",
   "goal": "فحص وتحليل تلقائي أوفلاين",
-  "updated_at": "2026-12-30T03:55:07.373649+00:00",
-  "mode": "playwright_chromium",
+  "updated_at": "2026-12-30T15:38:26.149740+00:00",
+  "mode": "playwright_stealth",
+  "blocked_by_bot_check": false,
   "title": "JIGGER by BarMX — Smart Inventory & Cost Control for Cafes, Bars & Restaurants",
   "final_url": "https://barmx.pages.dev/",
   "screenshot": "/public/browser_state/browser_latest.png",
