@@ -414,10 +414,28 @@ $("fileInput").onchange = e => {
 
 let activeRec = null, micLangIdx = 0;
 const MIC_LANGS = ["ar-LB", "ar", "ar-SA", "en-US"];
-function startMic(langOverride){
+async function ensureMicPermission(){
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return true;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream.getTracks().forEach(t => t.stop());
+    return true;
+  } catch (e) {
+    const name = (e && e.name) || "";
+    if (name === "NotAllowedError" || name === "PermissionDeniedError") toast("اسمح بالمايك من أيقونة القفل/الإعدادات بجانب رابط الموقع");
+    else if (name === "NotFoundError") toast("ما لقى مايك شغّال بالجهاز");
+    else toast("تعذّر طلب إذن المايك: " + (name || "blocked"));
+    return false;
+  }
+}
+async function startMic(langOverride){
   unlockAudio();
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) return toast("افتح /kai بمتصفح Chrome لتفعيل المايك");
+  if (!activeRec) {
+    const okPerm = await ensureMicPermission();
+    if (!okPerm) { setMood("idle", "اسمح بالمايك للموقع وحاول مرة تانية"); return; }
+  }
   if (activeRec) {
     try { activeRec.stop(); } catch {}
     activeRec = null;
