@@ -105,6 +105,13 @@ html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--ink);f
 .pill{font-size:10px;padding:2px 7px;border-radius:99px;background:rgba(82,229,255,.12);color:var(--cyan);font-weight:700}
 .pill.ok{background:rgba(54,232,160,.14);color:var(--ok)}
 .toast{position:fixed;bottom:calc(74px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#0f1932;border:1px solid var(--cyan);color:#fff;padding:8px 16px;border-radius:999px;font-size:12px;font-weight:800;z-index:50;display:none}
+
+.bridge-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 24%;opacity:0;transition:opacity .45s ease;pointer-events:none;z-index:1}
+.bridge-vid.show{opacity:1}
+.bridge-img{position:relative;z-index:0}
+.bridge-glow,.bridge-hud{z-index:3}
+.rbtn.rec{background:#ef4444!important;color:#fff!important;box-shadow:0 0 0 4px rgba(239,68,68,.28);animation:kaiPulse 1.1s infinite}
+@keyframes kaiPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 </style>
 </head>
 <body>
@@ -122,6 +129,9 @@ html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--ink);f
 
 <section class="bridge" id="bridge">
   <img class="bridge-img" id="bridgeImg" src="./assets/kai-bridge.jpg" alt="Captain Kai Command Room" />
+  <video class="bridge-vid" id="vidIdle" src="./assets/kai-idle.mp4" autoplay loop muted playsinline preload="auto"></video>
+  <video class="bridge-vid" id="vidSpeak" src="./assets/kai-talking.mp4" autoplay loop muted playsinline preload="auto"></video>
+  <video class="bridge-vid" id="vidThink" src="./assets/kai-thinking.mp4" autoplay loop muted playsinline preload="auto"></video>
   <div class="bridge-glow"></div>
   <div class="bridge-hud">
     <div class="status-chip">
@@ -185,12 +195,52 @@ window.addEventListener("pointermove", e => {
   bridgeImg.style.transform = `scale(1.05) translate(${dx}px, ${dy}px)`;
 }, {passive:true});
 
+const kaiVids = {};
+function setupKaiVideo(id, key){
+  const el = $(id);
+  if (!el) return;
+  kaiVids[key] = { el, ok: false };
+  el.addEventListener("canplay", () => { kaiVids[key].ok = true; switchKaiVideo(window.__kaiMode || "idle"); });
+  el.addEventListener("error", () => { kaiVids[key].ok = false; el.classList.remove("show"); });
+}
+function switchKaiVideo(mode){
+  window.__kaiMode = mode;
+  let want = "idle";
+  if (mode === "speaking") want = "speaking";
+  else if (mode === "thinking" || mode === "listening") want = "thinking";
+  const target = (kaiVids[want] && kaiVids[want].ok) ? want : ((kaiVids.idle && kaiVids.idle.ok) ? "idle" : null);
+  Object.keys(kaiVids).forEach(k => {
+    const item = kaiVids[k];
+    const active = (k === target);
+    item.el.classList.toggle("show", active);
+    if (active) { item.el.play().catch(()=>{}); }
+  });
+}
+setupKaiVideo("vidIdle", "idle");
+setupKaiVideo("vidSpeak", "speaking");
+setupKaiVideo("vidThink", "thinking");
+
+let __audioUnlocked = false;
+function unlockAudio(){
+  if (__audioUnlocked) return;
+  __audioUnlocked = true;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) { const ctx = new AC(); if (ctx.state === "suspended") ctx.resume().catch(()=>{}); }
+    const a = new Audio("data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA");
+    a.volume = 0.01;
+    a.play().catch(()=>{});
+  } catch {}
+}
+document.addEventListener("pointerdown", unlockAudio, { once: true, passive: true });
+
 function setMood(mode, txt){
   $("bridge").classList.toggle("speaking", mode==="speaking");
-  $("bridge").classList.toggle("thinking", mode==="thinking");
+  $("bridge").classList.toggle("thinking", mode==="thinking" || mode==="listening");
   $("eq").classList.toggle("on", mode==="speaking" || mode==="listening");
   $("sDot").classList.toggle("busy", mode==="thinking" || mode==="listening");
   if (txt) $("statusTxt").textContent = txt;
+  switchKaiVideo(mode);
 }
 
 async function api(payload){
@@ -349,16 +399,63 @@ $("fileInput").onchange = e => {
   }
 };
 
-$("btnMic").onclick = () => {
+let activeRec = null, micLangIdx = 0;
+const MIC_LANGS = ["ar-LB", "ar", "ar-SA", "en-US"];
+function startMic(langOverride){
+  unlockAudio();
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) return toast("المتصفح لا يدعم المايك");
-  const r = new SR(); r.lang = "ar-LB"; r.interimResults = false;
-  $("btnMic").classList.add("rec"); setMood("listening", "عم اسمعك بوضوح...");
-  r.onresult = e => { const v = e.results[0][0].transcript; $("input").value = v; sendText(v); };
-  r.onerror = () => { toast("ما لقطت الصوت"); setMood("idle","أهلاً يا عبود — جاهز لأمرك"); };
-  r.onend = () => $("btnMic").classList.remove("rec");
-  r.start();
-};
+  if (!SR) return toast("افتح /kai بمتصفح Chrome لتفعيل المايك");
+  if (activeRec) {
+    try { activeRec.stop(); } catch {}
+    activeRec = null;
+    $("btnMic").classList.remove("rec");
+    setMood("idle", "أهلاً يا عبود — جاهز لأمرك");
+    return;
+  }
+  const r = new SR();
+  activeRec = r;
+  r.lang = langOverride || MIC_LANGS[micLangIdx] || "ar";
+  r.interimResults = true;
+  r.continuous = false;
+  r.maxAlternatives = 1;
+  let finalTxt = "";
+  $("btnMic").classList.add("rec");
+  setMood("listening", "عم اسمعك... احكي هلأ");
+  r.onresult = e => {
+    let interim = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) finalTxt += (finalTxt ? " " : "") + t;
+      else interim += t;
+    }
+    $("input").value = (finalTxt + (interim ? " " + interim : "")).trim();
+  };
+  r.onerror = ev => {
+    const code = ev?.error || "";
+    if (code === "language-not-supported" && micLangIdx < MIC_LANGS.length - 1) {
+      micLangIdx++;
+      activeRec = null;
+      return startMic(MIC_LANGS[micLangIdx]);
+    }
+    if (code === "not-allowed" || code === "service-not-allowed") toast("اسمح بصلاحية المايك للموقع بالإعدادات");
+    else if (code === "no-speech") toast("ما وصلني صوت — قرّب وجرّب مرة تانية");
+    else if (code === "audio-capture") toast("المايك غير متاح أو مستعمل بتطبيق تاني");
+    else if (code && code !== "aborted") toast("خطأ بالمايك: " + code);
+  };
+  r.onend = () => {
+    $("btnMic").classList.remove("rec");
+    const toSend = (finalTxt || $("input").value || "").trim();
+    activeRec = null;
+    if (toSend && !busy) {
+      setMood("thinking", "فهمتك... عم نفّذ");
+      sendText(toSend);
+    } else if (!busy) {
+      setMood("idle", "أهلاً يا عبود — جاهز لأمرك");
+    }
+  };
+  try { r.start(); } catch (err) { activeRec = null; $("btnMic").classList.remove("rec"); toast("تعذّر تشغيل المايك"); }
+}
+$("btnMic").onclick = () => startMic();
 $("btnSend").onclick = () => sendText();
 $("input").addEventListener("keydown", e => { if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); sendText(); } });
 
