@@ -1,46 +1,16 @@
 {
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "title": "Daily Gaming IQ Quiz",
   "questions": [
     {
-      "q": "What does 'TTL' or high ping mainly hurt in online FPS?",
+      "q": "Which Fortnite yaw value is used in 360° converters?",
       "options": [
-        "Texture quality",
-        "Hit registration timing",
-        "Speaker volume",
-        "Mouse RGB"
+        "0.005555",
+        "0.07",
+        "0.022",
+        "0.01"
       ],
-      "answer": 1
-    },
-    {
-      "q": "Which polling rate sends updates 1,000 times per second?",
-      "options": [
-        "125 Hz",
-        "500 Hz",
-        "1000 Hz",
-        "60 Hz"
-      ],
-      "answer": 2
-    },
-    {
-      "q": "Which cable supports 240Hz at 1440p reliably?",
-      "options": [
-        "VGA",
-        "Composite",
-        "DisplayPort 1.4",
-        "Micro-USB"
-      ],
-      "answer": 2
-    },
-    {
-      "q": "Which DPI range do most Valorant pros actually use?",
-      "options": [
-        "100–200",
-        "400–1600",
-        "6400–12000",
-        "20000+"
-      ],
-      "answer": 1
+      "answer": 0
     },
     {
       "q": "Higher server tickrate (e.g., 128 tick vs 64 tick) means:",
@@ -53,34 +23,14 @@
       "answer": 0
     },
     {
-      "q": "Which screen panel type is known for ultra-fast pixel response?",
+      "q": "What does 'FPS' stand for in performance stats?",
       "options": [
-        "OLED",
-        "Old CRT only",
-        "E-Ink",
-        "Projector canvas"
+        "First Person Skill",
+        "Frames Per Second",
+        "Fast Ping Sync",
+        "Field Pixel Scale"
       ],
-      "answer": 0
-    },
-    {
-      "q": "Which metric shows 1% slowest frames for smoothness?",
-      "options": [
-        "1% Low FPS",
-        "Avg Ping",
-        "VRAM Size",
-        "DPI"
-      ],
-      "answer": 0
-    },
-    {
-      "q": "In Overwatch 2, what is the mouse yaw value?",
-      "options": [
-        "0.022",
-        "0.07",
-        "0.0066",
-        "0.05"
-      ],
-      "answer": 2
+      "answer": 1
     },
     {
       "q": "If you double DPI and halve in-game sens, your eDPI:",
@@ -101,6 +51,56 @@
         "Film Grain ON"
       ],
       "answer": 2
+    },
+    {
+      "q": "Which cable supports 240Hz at 1440p reliably?",
+      "options": [
+        "VGA",
+        "Composite",
+        "DisplayPort 1.4",
+        "Micro-USB"
+      ],
+      "answer": 2
+    },
+    {
+      "q": "Which polling rate sends updates 1,000 times per second?",
+      "options": [
+        "125 Hz",
+        "500 Hz",
+        "1000 Hz",
+        "60 Hz"
+      ],
+      "answer": 2
+    },
+    {
+      "q": "What does 'TTL' or high ping mainly hurt in online FPS?",
+      "options": [
+        "Texture quality",
+        "Hit registration timing",
+        "Speaker volume",
+        "Mouse RGB"
+      ],
+      "answer": 1
+    },
+    {
+      "q": "What is 'raw input' on a gaming mouse?",
+      "options": [
+        "No wireless lag",
+        "Ignores OS pointer tweaks",
+        "Maxes out DPI",
+        "Locks crosshair color"
+      ],
+      "answer": 1
+    },
+    {
+      "q": "Which refresh rate gives the lowest motion blur?",
+      "options": [
+        "60 Hz",
+        "120 Hz",
+        "144 Hz",
+        "240 Hz"
+      ],
+      "answer": 3
     }
   ]
 }

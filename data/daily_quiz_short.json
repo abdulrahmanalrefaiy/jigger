@@ -1,14 +1,14 @@
 {
-  "date": "2026-12-29",
-  "title": "Only 1% Know This FPS Question! (2026-12-29) #shorts #gaming",
-  "question": "What does 'TTL' or high ping mainly hurt in online FPS?",
+  "date": "2026-12-30",
+  "title": "Only 1% Know This FPS Question! (2026-12-30) #shorts #gaming",
+  "question": "Which Fortnite yaw value is used in 360° converters?",
   "options": [
-    "Texture quality",
-    "Hit registration timing",
-    "Speaker volume",
-    "Mouse RGB"
+    "0.005555",
+    "0.07",
+    "0.022",
+    "0.01"
   ],
-  "answer": "Hit registration timing",
+  "answer": "0.005555",
   "cta": "Play all 10 questions free — link in bio: barmx.pages.dev/quiz",
   "pinned_comment": "Can you score 10/10 on today's Daily Gaming IQ Quiz? Play free (no signup): https://barmx.pages.dev/quiz"
 }
