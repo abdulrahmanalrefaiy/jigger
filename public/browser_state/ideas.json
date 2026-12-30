@@ -1,17 +1,17 @@
 {
   "conversion_ideas": [
-    "Launch a 48‑hour “Zero‑Waste Challenge” on Instagram: invite bar owners to submit a quick photo of their current waste log, then DM each participant a personalized loss estimate and a one‑click link to claim a free 2‑drink margin check that auto‑creates a $29 audit checkout.",
-    "Partner with a local POS vendor (e.g., TouchBistro) to embed a JIGGER “Quick Audit” widget inside their dashboard; the widget pulls the last 30 days of sales, shows the projected waste, and offers a “Start Free Audit” button that triggers a pre‑filled checkout for the $29 24‑Hour Menu Cost Audit.",
-    "Run a referral sprint with existing beta users: for every new bar that signs up for the free audit using their unique referral link, the referrer receives a $10 credit toward JIGGER Pro and the new bar gets an instant $5 discount on the $29 audit."
+    "Run a LinkedIn Direct‑Message campaign to bar owners in the top 20 US cities: send a 30‑second demo video, then schedule a 10‑minute live walkthrough of the free 2‑drink margin check, closing the sale on the spot with a one‑click $29 audit checkout.",
+    "Create a micro‑site landing page that hosts an interactive \"Waste Savings Calculator\" where visitors input daily drink count and average ingredient cost; after the instant loss estimate, auto‑populate a $29 audit checkout with a pre‑filled coupon for the first month of JIGGER Pro.",
+    "Deploy an on‑site exit‑intent modal for visitors who browse the \"Live Demo\" page for more than 45 seconds: the modal offers an immediate \"Free 2‑Drink Margin Check\" with a QR code that, when scanned, opens a pre‑filled Stripe checkout for the $29 audit, converting curious browsers into paying leads within minutes."
   ],
   "reel_ideas": [
-    "Hook: \"45 ml = $1.44. One bartender, one month, $950 vanished. Watch the numbers melt away with JIGGER’s zero‑drift math!\" – fast‑cut of a pour, then the loss counter dropping to zero.",
-    "Hook: \"Your spreadsheet’s hidden math is stealing profit. Swipe left, tap JIGGER, and see a green margin badge pop in 2 seconds!\" – split‑screen before/after with a ticking clock.",
-    "Hook: \"When the bottle whispers ‘low‑par’, your phone answers. See a WhatsApp order auto‑generate in real time and stop stock‑outs before they happen!\" – close‑up of a phone notification and a quick restock export."
+    "Hook: \"45 ml = $1.44. One night, that’s $950 gone. Watch JIGGER turn that loss into profit in 25 seconds.\" Show a fast‑forward bar night, then the app snapping the loss number to zero.",
+    "Hook: \"Your spreadsheet is stealing $0.07 per pour. Swipe left, tap JIGGER, and see a green margin badge pop up instantly.\" Split‑screen of messy Excel vs. the app’s live pour‑cost % badge flashing green.",
+    "Hook: \"When the bottle whispers ‘low‑par’, your phone answers. See a WhatsApp order auto‑generate in real time and stop stock‑outs before they happen!\" Close‑up of a low‑par alert, one tap, and a ready‑to‑send supplier message."
   ],
-  "offer_angle": "Get a free 2‑drink margin check now and instantly unlock a $29 24‑Hour Menu Cost Audit to stop waste in its tracks.",
-  "next_code_task": "Add a sticky, scroll‑aware CTA banner at the top of index.html that displays the live “Your estimated monthly loss: $___” figure (calculated from the demo sandbox inputs) and a prominent “Start Free 2‑Drink Check” button linking to the checkout page.",
+  "offer_angle": "Get a free 2‑drink margin check now and instantly see how a $29 24‑Hour Menu Cost Audit can stop $950 of monthly waste.",
+  "next_code_task": "Add a sticky bottom‑right CTA banner on index.html that reads \"Free 2‑Drink Margin Check – Start Now\" and links directly to the $29 audit checkout, with a subtle animation on hover to draw attention without disrupting the user flow.",
   "ai_source": "groq:openai/gpt-oss-120b",
-  "updated_at": "2026-12-30T15:38:32.739573+00:00",
+  "updated_at": "2026-12-30T21:43:14.956286+00:00",
   "source_url": "https://barmx.com"
 }
