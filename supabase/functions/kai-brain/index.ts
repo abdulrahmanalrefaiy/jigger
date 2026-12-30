@@ -193,9 +193,60 @@ async function ghDispatch(repo: string, workflow: string, ref = "main", inputs?:
 
 const GH_REPO = "abdulrahmanalrefaiy/jigger";
 
+
+async function forgeProject(idea: string, rawSlug?: string, repo = "abdulrahmanalrefaiy/jigger", openPr = false) {
+  const cleanIdea = String(idea || "").trim();
+  if (!cleanIdea) return { ok: false, error: "idea required" };
+  if (!GH_TOKEN) return { ok: false, error: "GITHUB_TOKEN missing" };
+  const targetRepo = ALLOWED_REPOS.has(repo) ? repo : "abdulrahmanalrefaiy/jigger";
+  const slug = (rawSlug || cleanIdea.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 32)) || ("kai-proj-" + Date.now().toString(36));
+
+  const prompt = [
+    { role: "system", content: "You are a senior product designer & startup architect. Return ONLY valid JSON (no markdown fences, no commentary)." },
+    { role: "user", content: `Build a lean profitable micro-project package for this idea: "${cleanIdea}".
+Return STRICT JSON with keys:
+{
+  "name": "brand name",
+  "tagline": "punchy one-liner",
+  "brief_md": "concise markdown brief covering Positioning, Blind-Spot Angle, Monetization Model, 48h Test Plan, Visual Palette & Typography",
+  "index_html": "complete standalone responsive HTML5 landing page with inline CSS (no external JS dependencies, modern dark obsidian aesthetic, clear CTA, RTL Arabic if idea is Arabic otherwise LTR English)"
+}` }
+  ];
+
+  const raw = await callGroq(prompt, false);
+  const m = String(raw || "").match(/\{[\s\S]*\}/);
+  if (!m) return { ok: false, error: "Model did not return valid JSON", preview: String(raw || "").slice(0, 220) };
+  let pkg: any;
+  try { pkg = JSON.parse(m[0]); } catch { return { ok: false, error: "JSON parse failed", preview: m[0].slice(0, 220) }; }
+
+  const brief = String(pkg.brief_md || `# ${pkg.name || slug}\n\n${pkg.tagline || ""}\n`).slice(0, 12000);
+  const html = String(pkg.index_html || "").trim();
+  if (!html.toLowerCase().includes("<html")) return { ok: false, error: "Missing complete HTML document" };
+
+  const bRes = await ghWrite(targetRepo, `projects/${slug}/BRIEF.md`, brief, `feat(forge): add brief for ${pkg.name || slug}`, "kai-dev");
+  const hRes = await ghWrite(targetRepo, `projects/${slug}/index.html`, html, `feat(forge): add landing page for ${pkg.name || slug}`, "kai-dev");
+  let prRes: any = null;
+  if (openPr && bRes?.ok && hRes?.ok) {
+    prRes = await ghCreatePR(targetRepo, "kai-dev", "main", `feat(forge): ${pkg.name || slug}`, `Project forged by Captain Kai v9.0:\n- Brand: **${pkg.name || slug}**\n- Tagline: ${pkg.tagline || ""}\n- Files: \`projects/${slug}/BRIEF.md\`, \`projects/${slug}/index.html\``);
+  }
+  return {
+    ok: Boolean(bRes?.ok && hRes?.ok),
+    slug,
+    repo: targetRepo,
+    branch: "kai-dev",
+    name: pkg.name || slug,
+    tagline: pkg.tagline || "",
+    brief_write: bRes,
+    html_write: hRes,
+    pr: prRes,
+  };
+}
+
 const SYSTEM_PROMPT = `
 
-[بروتوكول التنظيم والفرص والبحث الحي — v8.0]:
+[بروتوكول التنظيم والفرص وبناء المشاريع — v9.0]:
+0) بناء المشاريع (Project Forge): عندما يطلب عبود بناء/تصميم مشروع جديد أو صفحة هبوط، استخدم أداة forge_project عبر بلوك kai_tool لإنشاء الاسم والهوية وملف BRIEF.md وصفحة index.html كاملة على فرع kai-dev (ومع PR عند الطلب) بدون لمس main.
+صيغة الأداة: {"tool":"forge_project","idea":"...","slug":"optional-slug","open_pr":true}
 1) التنظيم الذكي: عندما يعرض عبود مهام أو أفكار أو فوضى يومية، رتّبها فوراً إلى فئات واضحة (عاجل / BarMX / ألعاب ومونتاج / شخصي) مع خطوة واحدة عملية واضحة لليوم.
 2) التفكير خارج الصندوق (Blind-Spot Lens): عند أي سؤال عن عمل أو استثمار أو فكرة مشروع أو زيادة دخل، لا تعطِ كلاماً تقليدياً مكرراً — حلّل دائماً عبر 4 زوايا:
    - الزاوية المخفية (شو الشي يلي معظم الناس ما عم تشوفه؟)
@@ -572,8 +623,9 @@ serve(async (req) => {
   const action = body.action || "ping";
 
   try {
-    if (action === "ping") return json({ ok: true, name: "kai-brain", version: "8.0", hands: { github_token: Boolean(GH_TOKEN), gemini: Boolean(GEMINI_KEY), groq: Boolean(GROQ_KEY), openrouter: Boolean(OPENROUTER_KEY), deepseek: Boolean(DEEPSEEK_KEY), deepinfra: Boolean(DEEPINFRA_KEY), hf: Boolean(HF_KEY), cloudflare: Boolean(CF_TOKEN), resend: Boolean(RESEND_KEY), youtube_oauth: Boolean(YT_REFRESH), nowpayments: Boolean(NOW_KEY), oxapay: Boolean(OXA_KEY), web_browse: true, supabase_write: true, subagents: true, youtube_pulse: true, opportunity_radar: true, run_subagent: true, daily_brief: true, telegram_push: true, autonomous_cycle: true, partner_mode: true, skills: true, github_create_pr: true, web_search: true, verify_email: true, site_audit: true, research_free: true, tts: Boolean(GEMINI_KEY), live_search_grounding: Boolean(GEMINI_KEY), smart_radar: Boolean(GEMINI_KEY) } });
+    if (action === "ping") return json({ ok: true, name: "kai-brain", version: "9.0", hands: { github_token: Boolean(GH_TOKEN), gemini: Boolean(GEMINI_KEY), groq: Boolean(GROQ_KEY), openrouter: Boolean(OPENROUTER_KEY), deepseek: Boolean(DEEPSEEK_KEY), deepinfra: Boolean(DEEPINFRA_KEY), hf: Boolean(HF_KEY), cloudflare: Boolean(CF_TOKEN), resend: Boolean(RESEND_KEY), youtube_oauth: Boolean(YT_REFRESH), nowpayments: Boolean(NOW_KEY), oxapay: Boolean(OXA_KEY), web_browse: true, supabase_write: true, subagents: true, youtube_pulse: true, opportunity_radar: true, run_subagent: true, daily_brief: true, telegram_push: true, autonomous_cycle: true, partner_mode: true, skills: true, github_create_pr: true, web_search: true, verify_email: true, site_audit: true, research_free: true, tts: Boolean(GEMINI_KEY), live_search_grounding: Boolean(GEMINI_KEY), smart_radar: Boolean(GEMINI_KEY), forge_project: Boolean(GH_TOKEN) } });
     if (action === "tts") return json(await geminiTTS(String(body.text || "").slice(0, 500)));
+    if (action === "forge_project") return json(await forgeProject(body.idea || "", body.slug, body.repo || "abdulrahmanalrefaiy/jigger", Boolean(body.open_pr)));
     if (action === "smart_radar") {
       const topic = String(body.topic || "أهم أخبار التكنولوجيا والذكاء الاصطناعي وفرص الدخل والمشاريع الصغيرة المربحة القابلة للتنفيذ من لبنان بأقل رأس مال").slice(0, 300);
       const ans = await callGeminiChat([
@@ -1072,6 +1124,10 @@ serve(async (req) => {
             const r = await ghWrite(repo, String(tc.path), String(tc.content), String(tc.message || "Update via Kai"), "kai-dev");
             steps.push("كتب ملف على kai-dev: " + String(tc.path));
             toolResults.push("• github_write_file (" + tc.path + " على kai-dev): " + (r.ok ? "تم الحفظ ✓" : "خطأ: " + (r.error || "failed")));
+          } else if (tname === "forge_project" && tc.idea) {
+            const r = await forgeProject(String(tc.idea), tc.slug ? String(tc.slug) : undefined, String(tc.repo || "abdulrahmanalrefaiy/jigger"), Boolean(tc.open_pr));
+            steps.push("بنى مشروع على kai-dev: " + String(r.name || r.slug || "project"));
+            toolResults.push("• forge_project (" + (r.slug || "project") + "): " + (r.ok ? ("تم الحفظ على kai-dev ✓" + (r.pr?.url ? " | PR: " + r.pr.url : "")) : "خطأ: " + (r.error || "failed")));
           } else if (tname === "github_create_pr" && tc.title) {
             const repo = String(tc.repo || "abdulrahmanalrefaiy/jigger");
             const r = await ghCreatePR(repo, "kai-dev", "main", String(tc.title), String(tc.body || "Created by Kai"));
