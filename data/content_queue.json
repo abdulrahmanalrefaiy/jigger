@@ -1,8 +1,28 @@
 {
-  "updated_at": "2026-12-31 14:34 UTC",
-  "blocked_duplicates_total": 74,
-  "new_today": 3,
+  "updated_at": "2026-12-31 23:32 UTC",
+  "blocked_duplicates_total": 76,
+  "new_today": 2,
   "items": [
+    {
+      "id": "athar_2026-12-31_1_27d1d1",
+      "hash": "27d1d1bb4e747649",
+      "channel": "athar",
+      "channel_label": "أثر (Athar)",
+      "source": "google_trends",
+      "title": "التاريخ",
+      "schedule_utc": "2026-12-31 08:00",
+      "status": "planned"
+    },
+    {
+      "id": "gaming_2026-12-31_1_b32f41",
+      "hash": "b32f41efb17a9657",
+      "channel": "gaming",
+      "channel_label": "AI Gaming",
+      "source": "google_trends",
+      "title": "playstation plus monthly games",
+      "schedule_utc": "2026-12-31 08:00",
+      "status": "planned"
+    },
     {
       "id": "athar_2026-12-31_1_01e10e",
       "hash": "01e10e2820d967f4",
