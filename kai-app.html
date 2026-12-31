@@ -221,7 +221,7 @@ function getToken(){
 async function api(body){
   const headers = {"Content-Type":"application/json"};
   const tok = getToken();
-  if (tok) { headers["Authorization"] = "Bearer " + tok; headers["x-kai-token"] = tok; }
+  if (tok) { headers["x-kai-diag"] = tok; }
   const r = await fetch(ENDPOINT, { method:"POST", headers, body: JSON.stringify(body) });
   if (r.status === 401) throw new Error("401 — أدخل رمز الدخول من تبويب الأدوات");
   return await r.json();
