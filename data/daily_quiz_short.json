@@ -1,14 +1,14 @@
 {
-  "date": "2026-12-30",
-  "title": "Only 1% Know This FPS Question! (2026-12-30) #shorts #gaming",
-  "question": "Which Fortnite yaw value is used in 360° converters?",
+  "date": "2026-12-31",
+  "title": "Only 1% Know This FPS Question! (2026-12-31) #shorts #gaming",
+  "question": "Higher server tickrate (e.g., 128 tick vs 64 tick) means:",
   "options": [
-    "0.005555",
-    "0.07",
-    "0.022",
-    "0.01"
+    "More frequent state updates",
+    "Larger download size",
+    "Brighter lighting",
+    "Lower audio bitrate"
   ],
-  "answer": "0.005555",
+  "answer": "More frequent state updates",
   "cta": "Play all 10 questions free — link in bio: barmx.pages.dev/quiz",
   "pinned_comment": "Can you score 10/10 on today's Daily Gaming IQ Quiz? Play free (no signup): https://barmx.pages.dev/quiz"
 }

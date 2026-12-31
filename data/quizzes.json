@@ -1,17 +1,7 @@
 {
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "title": "Daily Gaming IQ Quiz",
   "questions": [
-    {
-      "q": "Which Fortnite yaw value is used in 360° converters?",
-      "options": [
-        "0.005555",
-        "0.07",
-        "0.022",
-        "0.01"
-      ],
-      "answer": 0
-    },
     {
       "q": "Higher server tickrate (e.g., 128 tick vs 64 tick) means:",
       "options": [
@@ -21,16 +11,6 @@
         "Lower audio bitrate"
       ],
       "answer": 0
-    },
-    {
-      "q": "What does 'FPS' stand for in performance stats?",
-      "options": [
-        "First Person Skill",
-        "Frames Per Second",
-        "Fast Ping Sync",
-        "Field Pixel Scale"
-      ],
-      "answer": 1
     },
     {
       "q": "If you double DPI and halve in-game sens, your eDPI:",
@@ -43,52 +23,42 @@
       "answer": 2
     },
     {
-      "q": "Which setting reduces input lag by avoiding queued frames?",
+      "q": "In Overwatch 2, what is the mouse yaw value?",
       "options": [
-        "Motion Blur ON",
-        "Triple-Buffered V-Sync",
-        "NVIDIA Reflex / Low Latency",
-        "Film Grain ON"
+        "0.022",
+        "0.07",
+        "0.0066",
+        "0.05"
       ],
       "answer": 2
     },
     {
-      "q": "Which cable supports 240Hz at 1440p reliably?",
+      "q": "What is a strong average visual reaction time for gamers?",
       "options": [
-        "VGA",
-        "Composite",
-        "DisplayPort 1.4",
-        "Micro-USB"
-      ],
-      "answer": 2
-    },
-    {
-      "q": "Which polling rate sends updates 1,000 times per second?",
-      "options": [
-        "125 Hz",
-        "500 Hz",
-        "1000 Hz",
-        "60 Hz"
-      ],
-      "answer": 2
-    },
-    {
-      "q": "What does 'TTL' or high ping mainly hurt in online FPS?",
-      "options": [
-        "Texture quality",
-        "Hit registration timing",
-        "Speaker volume",
-        "Mouse RGB"
+        "50–80 ms",
+        "180–230 ms",
+        "450–600 ms",
+        "900 ms"
       ],
       "answer": 1
     },
     {
-      "q": "What is 'raw input' on a gaming mouse?",
+      "q": "What does 'FPS' stand for in performance stats?",
       "options": [
-        "No wireless lag",
-        "Ignores OS pointer tweaks",
-        "Maxes out DPI",
-        "Locks crosshair color"
+        "First Person Skill",
+        "Frames Per Second",
+        "Fast Ping Sync",
+        "Field Pixel Scale"
+      ],
+      "answer": 1
+    },
+    {
+      "q": "What is 'TTK' in shooter games?",
+      "options": [
+        "Total Team Kills",
+        "Time To Kill",
+        "Tickrate Transfer Key",
+        "Tap To Kick"
       ],
       "answer": 1
     },
@@ -101,6 +71,36 @@
         "240 Hz"
       ],
       "answer": 3
+    },
+    {
+      "q": "Which game genre favors LOWER sensitivity for precision?",
+      "options": [
+        "Tactical shooters (CS2/Valorant)",
+        "Flight sims",
+        "Turn-based RPGs",
+        "Card games"
+      ],
+      "answer": 0
+    },
+    {
+      "q": "What does 'TTL' or high ping mainly hurt in online FPS?",
+      "options": [
+        "Texture quality",
+        "Hit registration timing",
+        "Speaker volume",
+        "Mouse RGB"
+      ],
+      "answer": 1
+    },
+    {
+      "q": "In Valorant, what is the standard formula for eDPI?",
+      "options": [
+        "Mouse DPI + Sens",
+        "Mouse DPI × In-Game Sens",
+        "Polling Rate ÷ DPI",
+        "Sens ÷ Monitor Hz"
+      ],
+      "answer": 1
     }
   ]
 }
