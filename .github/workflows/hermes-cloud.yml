@@ -1,0 +1,64 @@
+name: Hermes Cloud Auditor (Kai Reviewer)
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "مهمة لـ Hermes (أو اتركها فاضية ليدقّق شغل Kai)"
+        required: false
+        default: ""
+  schedule:
+    - cron: "0 */6 * * *"
+
+jobs:
+  hermes-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Hermes Agent
+        run: |
+          curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Run Hermes as Kai's Verifier & Send Telegram Summary
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          CUSTOM_TASK: ${{ github.event.inputs.task }}
+        run: |
+          mkdir -p "$HOME/.hermes" reports
+          cat << 'ENVEOF' > "$HOME/.hermes/.env"
+          OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
+          DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
+          GEMINI_API_KEY=${GEMINI_API_KEY}
+          ENVEOF
+
+          KAI_DIFF=$(git log origin/kai-dev -n 5 --stat 2>/dev/null || echo "No kai-dev branch diff found")
+          echo "$KAI_DIFF" > /tmp/kai_diff.txt
+
+          if [ -n "$CUSTOM_TASK" ]; then
+            PROMPT="$CUSTOM_TASK"
+          else
+            PROMPT="You are Hermes, the strict fact-checking supervisor for Captain Kai in this repo (jigger). Review the latest Kai commits and files on branch kai-dev. Flag ANY hallucinated, bankrupt, deprecated, or unverified tools/APIs/companies (for example Builder.ai or old OpenAI Plugin Marketplace). Output a crisp Arabic summary with: 1) what Kai actually wrote, 2) hallucinations/risks found, 3) exact fix or cleanup recommended. Repo diff:\n$(cat /tmp/kai_diff.txt)"
+          fi
+
+          hermes --version
+          OUT=$(hermes -q "$PROMPT" 2>&1 || true)
+          echo "$OUT" > reports/hermes_audit.md
+
+          if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
+            MSG=$(printf "🛡️ *Hermes x Kai Report*\n\n%s" "$(echo "$OUT" | head -c 3500)")
+            curl -fsS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+              -d chat_id="$TELEGRAM_CHAT_ID" \
+              --data-urlencode "text=$MSG" >/dev/null || true
+          fi
