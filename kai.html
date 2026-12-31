@@ -118,6 +118,16 @@ html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--ink);f
 .qchips::-webkit-scrollbar{display:none}
 .qchip{white-space:nowrap;border:1px solid rgba(82,229,255,.22);background:rgba(12,17,30,.72);color:#cfe9ff;border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .15s}
 .qchip:hover,.qchip:active{background:rgba(82,229,255,.16);border-color:var(--cyan)}
+
+.bridge{transition:max-height .28s ease}
+body.kb-open .bridge{max-height:108px}
+.dtabs{gap:6px}
+.dtabs button{min-height:36px;padding:7px 8px;font-size:11.5px;border-radius:10px}
+.acards{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08)}
+.acard{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:10px;border:1px solid rgba(82,229,255,.32);background:rgba(82,229,255,.10);color:#dff8ff;font-size:11.5px;font-weight:700;text-decoration:none;transition:transform .12s,background .15s}
+.acard:active{transform:scale(.96);background:rgba(82,229,255,.22)}
+.acard.pr{border-color:rgba(54,232,160,.45);background:rgba(54,232,160,.12);color:#d8ffef}
+.acard.ok{border-color:rgba(232,193,108,.40);background:rgba(232,193,108,.12);color:#fff0cc;cursor:default}
 </style>
 </head>
 <body>
@@ -125,7 +135,7 @@ html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--ink);f
   <div class="brand">
     <i class="dot" id="sDot"></i>
     <strong>KAI</strong>
-    <small id="verTxt">v10.5 • Partner OS</small>
+    <small id="verTxt">v11.0 • Action Cards</small>
   </div>
   <div class="top-btns">
     <button class="ibtn" id="btnLive" title="وضع المحادثة الحية (بدون لمس)">📞 لايف</button>
@@ -280,6 +290,33 @@ function renderMd(txt){
   return h;
 }
 
+function buildActionCards(txt){
+  const raw = String(txt || "");
+  const cards = [];
+  const seen = new Set();
+  const addLink = (url, label, cls) => {
+    const u = String(url || "").replace(/[),.;]+$/, "");
+    if (!/^https?:\/\//i.test(u) || seen.has(u) || cards.length >= 5) return;
+    seen.add(u);
+    cards.push(`<a class="acard ${cls||""}" href="${esc(u)}" target="_blank" rel="noopener">${label}</a>`);
+  };
+  (raw.match(/https?:\/\/github\.com\/[^\s)<>"']+\/pull\/\d+/gi) || []).forEach(u => addLink(u, "🔀 افتح PR للمراجعة", "pr"));
+  (raw.match(/https?:\/\/github\.com\/[^\s)<>"']+\/actions\/runs\/\d+/gi) || []).forEach(u => addLink(u, "⚙️ متابعة Workflow", ""));
+  (raw.match(/https?:\/\/(?:barmx\.com|barmx\.pages\.dev)[^\s)<>"']*/gi) || []).forEach(u => {
+    const short = u.replace(/^https?:\/\//, "").slice(0, 26);
+    addLink(u, "🌐 " + esc(short), "");
+  });
+  const mdRe = /\[([^\]]{2,42})\]\((https?:\/\/[^)\s]+)\)/g;
+  let mm;
+  while ((mm = mdRe.exec(raw)) && cards.length < 5) {
+    addLink(mm[2], "🔗 " + esc(mm[1]), "");
+  }
+  if (/save_task.*✓/.test(raw)) cards.push('<span class="acard ok">📌 تم حفظ المهمة</span>');
+  if (/save_idea.*✓/.test(raw)) cards.push('<span class="acard ok">💡 تم حفظ الفكرة</span>');
+  if (/save_ref.*✓/.test(raw)) cards.push('<span class="acard ok">📚 تم حفظ المرجع</span>');
+  if (/forge_project.*✓/.test(raw)) cards.push('<span class="acard ok">🛠️ تم بناء المشروع</span>');
+  return cards.length ? `<div class="acards">${cards.join("")}</div>` : "";
+}
 function addMsg(role, text, opts={}){
   const div = document.createElement("div");
   div.className = "msg " + role;
@@ -291,6 +328,7 @@ function addMsg(role, text, opts={}){
     html += `<div class="apcard"><h4>📌 موافقة مطلوبة: ${esc(a.title)}</h4><p>${esc(a.summary)}</p><div class="apbtns"><button class="b-ok" data-ap="approved" data-id="${a.id}">اعتماد</button><button class="b-no" data-ap="rejected" data-id="${a.id}">رفض</button></div></div>`;
   }
   if (role === "assistant" && !opts.typing) {
+    html += buildActionCards(text);
     html += `<div class="mfoot"><span>الكابتن كاي</span><div style="display:flex;gap:6px"><button class="cbtn" data-say>🔊</button><button class="cbtn" data-copy>نسخ</button></div></div>`;
   }
   div.innerHTML = html;
@@ -732,6 +770,14 @@ document.querySelectorAll(".qchip").forEach(btn => {
     if (cmd && !busy) sendText(cmd);
   };
 });
+
+
+/* ---------- KEYBOARD-FRIENDLY BRIDGE SHRINK (v11.0) ---------- */
+const __inp = $("input");
+if (__inp) {
+  __inp.addEventListener("focus", () => document.body.classList.add("kb-open"));
+  __inp.addEventListener("blur", () => setTimeout(() => document.body.classList.remove("kb-open"), 180));
+}
 
 </script>
 </body>
