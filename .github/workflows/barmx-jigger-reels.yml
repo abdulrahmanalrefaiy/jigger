@@ -1,7 +1,7 @@
 name: BarMX JIGGER — Auto Reels & YouTube Shorts
 on:
-  schedule:
-    - cron: '0 4,16 * * *'
+  # [PAUSED 2026-12-31] schedule:
+  # [PAUSED 2026-12-31] - cron: '0 4,16 * * *'
   workflow_dispatch:
 
 concurrency:

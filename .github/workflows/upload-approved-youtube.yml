@@ -2,8 +2,8 @@ name: BarMX Auto-Upload Approved Videos to YouTube
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "0 */2 * * *"
+  # [PAUSED 2026-12-31] schedule:
+  # [PAUSED 2026-12-31] - cron: "0 */2 * * *"
 
 permissions:
   contents: write
