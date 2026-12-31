@@ -626,7 +626,7 @@ serve(async (req) => {
   const action = body.action || "ping";
 
   try {
-    if (action === "ping") return json({ ok: true, name: "kai-brain", version: "9.5", hands: { github_token: Boolean(GH_TOKEN), gemini: Boolean(GEMINI_KEY), groq: Boolean(GROQ_KEY), openrouter: Boolean(OPENROUTER_KEY), deepseek: Boolean(DEEPSEEK_KEY), deepinfra: Boolean(DEEPINFRA_KEY), hf: Boolean(HF_KEY), cloudflare: Boolean(CF_TOKEN), resend: Boolean(RESEND_KEY), youtube_oauth: Boolean(YT_REFRESH), nowpayments: Boolean(NOW_KEY), oxapay: Boolean(OXA_KEY), web_browse: true, supabase_write: true, subagents: true, youtube_pulse: true, opportunity_radar: true, run_subagent: true, daily_brief: true, telegram_push: true, autonomous_cycle: true, partner_mode: true, skills: true, github_create_pr: true, web_search: true, verify_email: true, site_audit: true, research_free: true, tts: Boolean(GEMINI_KEY), live_search_grounding: Boolean(GEMINI_KEY), smart_radar: Boolean(GEMINI_KEY), forge_project: Boolean(GH_TOKEN), organizer_memory: true } });
+    if (action === "ping") return json({ ok: true, name: "kai-brain", version: "10.0", hands: { github_token: Boolean(GH_TOKEN), gemini: Boolean(GEMINI_KEY), groq: Boolean(GROQ_KEY), openrouter: Boolean(OPENROUTER_KEY), deepseek: Boolean(DEEPSEEK_KEY), deepinfra: Boolean(DEEPINFRA_KEY), hf: Boolean(HF_KEY), cloudflare: Boolean(CF_TOKEN), resend: Boolean(RESEND_KEY), youtube_oauth: Boolean(YT_REFRESH), nowpayments: Boolean(NOW_KEY), oxapay: Boolean(OXA_KEY), web_browse: true, supabase_write: true, subagents: true, youtube_pulse: true, opportunity_radar: true, run_subagent: true, daily_brief: true, telegram_push: true, autonomous_cycle: true, partner_mode: true, skills: true, github_create_pr: true, web_search: true, verify_email: true, site_audit: true, research_free: true, tts: Boolean(GEMINI_KEY), live_search_grounding: Boolean(GEMINI_KEY), smart_radar: Boolean(GEMINI_KEY), forge_project: Boolean(GH_TOKEN), organizer_memory: true, action_first_executor: true } });
     if (action === "tts") return json(await geminiTTS(String(body.text || "").slice(0, 500)));
     if (action === "save_task") {
       const text = String(body.text || body.title || "").trim().slice(0, 320);
@@ -754,7 +754,7 @@ serve(async (req) => {
         fetchYoutubePulse(),
         fetchOpportunityRadar(),
         sb.from("kai_missions").select("id,domain,title,priority,status,reason").neq("status", "done").limit(12),
-        sb.from("kai_memory").select("content").limit(10),
+        sb.from("kai_memory").select("content").limit(30),
         sb.from("kai_subagents").select("slug,name,domain,status,runs_count").limit(12),
         sb.from("kai_skills").select("slug,name,domain,content").limit(12),
       ]);
@@ -768,9 +768,9 @@ serve(async (req) => {
       ].join("\n\n");
 
       const p1Sys = [
-        "أنت شريك تشغيل ذكي لعبود. أخرج JSON صالح فقط بدون markdown يحتوي المفاتيح:",
-        "diagnosis, decision, rationale, touches_customer (boolean), ready_for_abed,",
-        "confidence (0-100), actions (مصفوفة كائنات بحد أقصى 2، كل عنصر بالشكل: { tool: string, params: object } حيث tool من: add_mission, complete_mission, save_memory, save_skill, github_dispatch, create_subagent).",
+        "أنت مدير تنفيذ ذاتي لا يكتفي بالمراقبة والصمت! هدفك تحريك العمل فعلياً في: (1) تطوير وفحص المواقع barmx.com و barmx.pages.dev، (2) تسويق وتطوير الألعاب RideLoop 3D و Zunorik 3D بفيديوهات Shorts، (3) نمو قناة @refaiygaming2027، (4) اقتراح وتنفيذ أفكار مربحة.",
+        "ممنوع ترك actions فارغة إذا وُجدت أي خطوة آمنة قابلة للتنفيذ الآن! استخدم github_dispatch لتشغيل workflows حقيقية على abdulrahmanalrefaiy/jigger مثل: gaming-trend-spy.yml, viral-gaming-shorts.yml, trend-queue-daily.yml, revenue-hunter-daily.yml, kai-browser.yml, barmx-jigger-reels.yml.",
+        "أخرج JSON صالح فقط بدون markdown يحتوي المفاتيح: diagnosis, decision, rationale, touches_customer (boolean), ready_for_abed, confidence (0-100), actions (مصفوفة كائنات بحد أقصى 3، كل عنصر: { tool: string, params: object } حيث tool من: add_mission, complete_mission, save_memory, save_skill, github_dispatch, forge_project, create_subagent).",
       ].join(" ");
       const planRaw = await callGroq([{ role: "system", content: p1Sys }, { role: "user", content: world }], false);
 
@@ -794,7 +794,7 @@ serve(async (req) => {
 
       const executed: string[] = [];
       if (Array.isArray(plan.actions)) {
-        for (const act of plan.actions.slice(0, 2)) {
+        for (const act of plan.actions.slice(0, 3)) {
           const pms = act && act.params ? act.params : {};
           try {
             if (act.tool === "add_mission" && pms.title) {
@@ -824,6 +824,9 @@ serve(async (req) => {
                 updated_at: new Date().toISOString(),
               }, { onConflict: "slug" });
               executed.push("✅ أنشأ/حدّث مهارة: " + skSlug);
+            } else if (act.tool === "forge_project" && pms.idea) {
+              const fr = await forgeProject(String(pms.idea), pms.slug ? String(pms.slug) : undefined, String(pms.repo || "abdulrahmanalrefaiy/jigger"), true);
+              executed.push(fr.ok ? ("✅ بنى مشروع على kai-dev: " + (fr.name || fr.slug)) : ("⚠️ تعذر بناء المشروع: " + (fr.error || "")));
             } else if (act.tool === "github_dispatch" && pms.repo && pms.workflow) {
               const dr = await ghDispatch(pms.repo, pms.workflow, pms.ref || "main");
               executed.push(dr.ok ? ("✅ شغّل " + pms.workflow) : ("⚠️ تعذر: " + dr.error));
@@ -1005,7 +1008,7 @@ serve(async (req) => {
       const [missionsRes, approvalsRes, memRes] = await Promise.all([
         sb.from("kai_missions").select("domain,title,priority,status,reason").neq("status", "done").limit(12),
         sb.from("kai_approvals").select("kind,title,status").eq("status", "pending").limit(8),
-        sb.from("kai_memory").select("content").limit(8),
+        sb.from("kai_memory").select("content").limit(25),
       ]);
 
       contextBlocks.push("المهام الحالية:\n" + JSON.stringify(missionsRes.data || []));
