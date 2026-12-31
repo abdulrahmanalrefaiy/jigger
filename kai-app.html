@@ -106,12 +106,47 @@ nav button span{font-size:18px;line-height:1}
 a{color:var(--cyan);text-decoration:none}
 code{font-family:'Inter',monospace;font-size:11px;color:var(--cyan)}
 </style>
+<style id="kai-v131-polish">
+body{
+  background:
+    radial-gradient(circle at 85% 0%,rgba(34,211,238,.12),transparent 34%),
+    radial-gradient(circle at 12% 18%,rgba(245,200,76,.09),transparent 32%),
+    #060A14;
+}
+.card{
+  background:linear-gradient(155deg,rgba(17,26,48,.96),rgba(9,14,27,.98));
+  border:1px solid rgba(148,163,184,.18);
+  box-shadow:0 8px 24px rgba(0,0,0,.38);
+}
+.card.gold{
+  border-color:rgba(245,200,76,.38);
+  box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 18px rgba(245,200,76,.08);
+}
+.orb{
+  width:132px;height:132px;
+  box-shadow:0 0 0 10px rgba(34,211,238,.08),0 0 0 22px rgba(245,200,76,.05),0 0 42px rgba(34,211,238,.32);
+}
+.wave{display:flex;align-items:center;justify-content:center;gap:4px;height:26px;margin-top:10px}
+.wave i{display:block;width:4px;height:8px;border-radius:99px;background:linear-gradient(#F5C84C,#22D3EE);opacity:.45;transition:height .2s}
+.orb.speaking + .wave i,.wave.active i{opacity:1;animation:wv .8s ease-in-out infinite}
+.wave i:nth-child(2){animation-delay:.1s}.wave i:nth-child(3){animation-delay:.2s}
+.wave i:nth-child(4){animation-delay:.3s}.wave i:nth-child(5){animation-delay:.15s}
+.wave i:nth-child(6){animation-delay:.25s}.wave i:nth-child(7){animation-delay:.05s}
+@keyframes wv{0%,100%{height:7px}50%{height:24px}}
+.uptime-bar{display:flex;gap:3px;margin-top:8px}
+.uptime-bar span{flex:1;height:5px;border-radius:99px;background:#34D399;opacity:.85}
+.uptime-bar span.y{background:#FBBF24}
+#reloadBtn{
+  background:rgba(15,23,42,.9);border:1px solid rgba(245,200,76,.35);
+  color:#F5C84C;border-radius:999px;width:30px;height:30px;font-size:13px;cursor:pointer;
+}
+</style>
 </head>
 <body>
 <header>
   <div class="brand">
     <img src="/assets/kai-icon.svg" alt="كابتن كاي">
-    <div><b>كابتن كاي</b><small>Obsidian UI • v13.0</small></div>
+    <div><b>كابتن كاي</b><small>Obsidian Flagship • v13.1</small></div>
   </div>
   <div id="connPill" class="pill">⏳ فحص...</div>
 </header>
@@ -153,7 +188,7 @@ code{font-family:'Inter',monospace;font-size:11px;color:var(--cyan)}
     <div class="card gold">
       <div class="orb-wrap">
         <div id="orb" class="orb"><img src="/assets/kai-icon.svg" alt="كاي"></div>
-        <div id="voiceState" class="sub" style="margin-top:10px;color:var(--cyan)">جاهز — احكي معي كصديق وشريك</div>
+        <div class="wave" id="kaiWave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="voiceState" class="sub" style="margin-top:10px;color:var(--cyan)">جاهز — احكي معي كصديق وشريك</div>
         <div class="call-ctrls">
           <button id="callToggle" class="cbtn gold">🎙️ مكالمة لايف</button>
           <button id="stopAudioBtn" class="cbtn">⏹️ إيقاف الصوت</button>
@@ -391,7 +426,10 @@ $("exportBtn").onclick = () => {
 $("tokInp").value = getToken();
 $("saveTokBtn").onclick = () => {
   localStorage.setItem("kai_token", $("tokInp").value.trim());
-  toast("تم حفظ التوكن محلياً"); checkConn();
+  toast("تم حفظ التوكن محلياً"); const rb=$("reloadBtn"); if(rb) rb.onclick=()=>{location.href="/kai-app?v="+Date.now();};
+const _ss=window.stopSpeak; if(typeof _ss==="function"){window.stopSpeak=function(){$("kaiWave")?.classList.remove("active");return _ss.apply(this,arguments);};}
+const _sp=window.speak; if(typeof _sp==="function"){window.speak=function(){$("kaiWave")?.classList.add("active");return _sp.apply(this,arguments);};}
+checkConn();
 };
 
 checkConn();
