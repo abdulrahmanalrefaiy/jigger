@@ -125,7 +125,7 @@ html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--ink);f
   <div class="brand">
     <i class="dot" id="sDot"></i>
     <strong>KAI</strong>
-    <small id="verTxt">v8.0 • Live AI & Search</small>
+    <small id="verTxt">v9.6 • Partner OS</small>
   </div>
   <div class="top-btns">
     <button class="ibtn" id="btnLive" title="وضع المحادثة الحية (بدون لمس)">📞 لايف</button>
@@ -184,6 +184,7 @@ html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--ink);f
       <button data-tab="missions">المهام</button>
       <button data-tab="approvals">الموافقات</button>
       <button data-tab="agents">الوكلاء</button>
+      <button data-tab="vault">الخزنة</button>
     </div>
     <div id="tabBody" style="display:flex;flex-direction:column;gap:8px"></div>
   </div>
@@ -565,6 +566,47 @@ async function loadTab(){
         el.querySelector("[data-done]").onclick = async () => { await api({action:"update_mission_status", id:m.id, status:m.status==="done"?"active":"done"}); loadTab(); };
         box.appendChild(el);
       });
+    } else if (currentTab === "vault") {
+      const r = await api({action:"list_organizer"});
+      const tasks = (r.tasks||[]).reverse().slice(0,20);
+      const ideas = (r.ideas||[]).reverse().slice(0,20);
+      box.innerHTML = `
+        <div class="dcard" style="display:flex;flex-direction:column;gap:6px">
+          <b>🛠️ بناء مشروع جديد (Project Forge)</b>
+          <input id="fgIdea" placeholder="اكتب فكرة مشروعك..." style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--ink);font-family:inherit;font-size:12px"/>
+          <button id="fgRun" class="ibtn on" style="width:100%">ابنِ الهوية + الصفحة + PR على kai-dev</button>
+        </div>
+        <div class="dcard" style="display:flex;flex-direction:column;gap:6px">
+          <b>➕ إضافة سريعة للخزنة</b>
+          <input id="vTxt" placeholder="مهمة أو فكرة جديدة..." style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--ink);font-family:inherit;font-size:12px"/>
+          <div style="display:flex;gap:6px">
+            <button id="vAddTask" class="ibtn" style="flex:1">📌 مهمة</button>
+            <button id="vAddIdea" class="ibtn" style="flex:1">💡 فكرة</button>
+          </div>
+        </div>
+        <div class="dcard"><b>📌 مهامي (${tasks.length})</b><div style="margin-top:6px;display:flex;flex-direction:column;gap:4px;font-size:12px;color:#cfe2ff">${tasks.map(t=>`<div>• ${esc(t)}</div>`).join("") || "<small style='color:var(--muted)'>ما في مهام بعد</small>"}</div></div>
+        <div class="dcard"><b>💡 خزنة الأفكار (${ideas.length})</b><div style="margin-top:6px;display:flex;flex-direction:column;gap:4px;font-size:12px;color:#f5deb3">${ideas.map(i=>`<div>• ${esc(i)}</div>`).join("") || "<small style='color:var(--muted)'>ما في أفكار بعد</small>"}</div></div>
+      `;
+      $("vAddTask").onclick = async () => {
+        const t = ($("vTxt").value||"").trim(); if(!t) return;
+        await api({action:"save_task", area:"general", text:t});
+        toast("📌 انحفظت المهمة"); loadTab();
+      };
+      $("vAddIdea").onclick = async () => {
+        const t = ($("vTxt").value||"").trim(); if(!t) return;
+        await api({action:"save_idea", area:"idea", text:t});
+        toast("💡 انحفظت الفكرة"); loadTab();
+      };
+      $("fgRun").onclick = async () => {
+        const idea = ($("fgIdea").value||"").trim(); if(!idea) return toast("اكتب فكرة المشروع أولاً");
+        $("drawer").classList.remove("open");
+        setMood("thinking", "🛠️ عم يبني مشروعك على kai-dev...");
+        try {
+          const fr = await api({action:"forge_project", idea, open_pr:true});
+          addMsg("assistant", fr.ok ? ("**🛠️ تم بناء المشروع بنجاح!**\n• الاسم: **" + fr.name + "**\n• الفرع: `kai-dev` (`projects/" + fr.slug + "/`)\n" + (fr.pr?.url ? "• PR للمراجعة: " + fr.pr.url : "")) : ("تعذّر البناء: " + (fr.error||"")));
+          setMood("idle", "مشروعك جاهز للمراجعة!");
+        } catch(e) { toast("خطأ بالبناء"); setMood("idle", "جاهز"); }
+      };
     } else if (currentTab === "approvals") {
       const r = await api({action:"get_approvals"});
       box.innerHTML = "";
