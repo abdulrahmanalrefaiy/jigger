@@ -1,17 +1,17 @@
 {
   "conversion_ideas": [
-    "Launch a hyper‑local email blast to bar owners in the top 10 US market zip codes (using Yelp/Google data). Include a 30‑second GIF of the live demo, a one‑click “Get My Free 2‑Drink Margin Check” button that opens a pre‑filled Stripe Checkout for the $29 24‑Hour Menu Cost Audit, and a 48‑hour “first‑customer” discount code for 50% off the first month of Pro.",
-    "Co‑host a 45‑minute live webinar with a popular bar‑supply distributor (e.g., Beverage Distributors Inc.). The host demonstrates the waste‑calculator sandbox, then offers attendees an exclusive “Webinar‑Only” link that instantly creates a $29 audit order and adds a free 1‑month Pro trial if they sign up within 24 hours.",
-    "Add a high‑visibility exit‑intent modal on the “Live Demo” page that triggers after 45 seconds of inactivity. The modal shows a quick “Your current waste could be $950/month – claim a free 2‑drink margin check now” message with a QR code and a CTA that redirects to a pre‑populated checkout for the $29 audit, plus a countdown timer for a 30‑minute limited‑time bonus (free Pro onboarding)."
+    "Create a micro‑landing page that auto‑fills the free 2‑drink margin check form using UTM parameters from a QR‑code placed on bar‑counter coasters; when the user submits, trigger an instant Calendly popup for a 15‑minute walkthrough and close the loop with a $29 audit upsell email.",
+    "Launch a \"Zero‑Waste Challenge\" on TikTok where bar managers post a 15‑second before/after of their waste numbers; participants tag @BarMX and receive a unique discount code that gives them the free margin check plus a $5 credit toward the first Pro month if they convert within 48 hours.",
+    "Integrate a lightweight Chrome extension that overlays JIGGER’s waste‑calculator widget on any online menu page (e.g., a competitor’s site); the extension prompts users with \"See your real pour cost in 30 seconds\" and routes them to a pre‑filled checkout for the $29 audit."
   ],
   "reel_ideas": [
-    "\"45 ml = $1.44. One night, that’s $950 gone. Watch JIGGER snap that loss to zero in 25 seconds.\"",
-    "\"Your spreadsheet is stealing $0.07 per pour. Swipe left, tap JIGGER, and see a green margin badge pop up instantly.\"",
-    "\"When the bottle whispers ‘low‑par’, your phone answers. One tap, a WhatsApp order auto‑generates and stock‑outs disappear.\""
+    "\"45 ml = $1.44. One night, that’s $950 gone. Swipe up to freeze that loss in seconds.\"",
+    "\"Your spreadsheet is leaking $0.07 per pour. One tap on JIGGER and the margin meter flips green.\"",
+    "\"When the bottle whispers ‘low‑par’, your phone answers. One‑tap WhatsApp restock—no more stock‑outs.\""
   ],
-  "offer_angle": "Get a free 2‑drink margin check now and instantly see the $29 24‑Hour Menu Cost Audit that turns hidden waste into profit.",
-  "next_code_task": "Implement a sticky top banner on index.html titled “Free 2‑Drink Margin Check – $29 Audit”, with a CTA button that opens Stripe Checkout pre‑filled with the audit SKU and applies a 10% first‑time discount code; ensure the banner auto‑hides after conversion or after 30 seconds of inactivity.",
+  "offer_angle": "Grab your free 2‑drink margin check now and instantly uncover the hidden $950‑a‑month waste that a $29 24‑Hour Menu Audit will eliminate.",
+  "next_code_task": "Add a sticky, dismissible banner at the top of index.html that reads \"Free 2‑Drink Margin Check – Click to start\" and links directly to the pre‑filled Stripe checkout for the $29 audit, using minimal CSS and a JavaScript click handler to store a cookie so the banner only shows once per visitor.",
   "ai_source": "groq:openai/gpt-oss-120b",
-  "updated_at": "2026-12-31T04:01:58.585225+00:00",
+  "updated_at": "2026-12-31T15:50:51.241796+00:00",
   "source_url": "https://barmx.com"
 }
