@@ -129,13 +129,15 @@ body.kb-open .bridge{max-height:108px}
 .acard.pr{border-color:rgba(54,232,160,.45);background:rgba(54,232,160,.12);color:#d8ffef}
 .acard.ok{border-color:rgba(232,193,108,.40);background:rgba(232,193,108,.12);color:#fff0cc;cursor:default}
 </style>
+<link rel="manifest" href="/kai-manifest.json">
+<meta name="theme-color" content="#060a14">
 </head>
 <body>
 <header class="top">
   <div class="brand">
     <i class="dot" id="sDot"></i>
     <strong>KAI</strong>
-    <small id="verTxt">v12.0 • Fast Live SuperAgent</small>
+    <small id="verTxt">v12.1 • Mobile Command + Live Call</small>
   </div>
   <div class="top-btns">
     <button class="ibtn" id="btnLive" title="وضع المحادثة الحية (بدون لمس)">📞 لايف</button>
@@ -989,6 +991,164 @@ body{
     }
     stateEl.textContent = on ? "وضع لايف سريع" : "كاي 3D جاهز";
     if (typeof toast === "function") toast(on ? "🎙️ تم تفعيل وضع لايف سريع" : "تم إيقاف وضع لايف سريع");
+  };
+})();
+</script>
+
+
+<!-- v12.1 Unified Mobile Command Drawer & Hands-Free Call -->
+<style id="kai-v121-style">
+#kai-v116-dock,#kai-v120-bar,#kai-v120-aura{display:none !important}
+#kai-v121-fab{
+  position:fixed;right:14px;bottom:84px;z-index:9992;
+  display:flex;align-items:center;gap:7px;padding:9px 14px;
+  border-radius:999px;background:rgba(13,20,38,.94);color:#f8fafc;
+  border:1px solid rgba(245,200,76,.5);font-size:12px;font-family:inherit;
+  box-shadow:0 8px 26px rgba(0,0,0,.55),0 0 14px rgba(34,211,238,.18);
+  cursor:pointer;direction:rtl;backdrop-filter:blur(10px);
+}
+#kai-v121-fab.calling{border-color:#ef4444;background:rgba(127,29,29,.92);color:#fee2e2}
+#kai-v121-dot{
+  width:10px;height:10px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff7d6,#f5c84c 50%,#22d3ee 100%);
+  box-shadow:0 0 10px rgba(245,200,76,.85);
+}
+#kai-v121-fab.calling #kai-v121-dot{background:#f87171;box-shadow:0 0 12px #ef4444}
+#kai-v121-sheet{
+  position:fixed;inset:0;z-index:9995;background:rgba(2,6,23,.74);
+  display:none;align-items:flex-end;justify-content:center;direction:rtl;
+}
+#kai-v121-sheet.open{display:flex}
+#kai-v121-drawer{
+  width:min(540px,100vw);max-height:76vh;overflow:auto;
+  background:#0a1020;color:#e2e8f0;
+  border-top:1px solid rgba(245,200,76,.4);
+  border-radius:22px 22px 0 0;padding:16px 16px 24px;
+  box-shadow:0 -12px 44px rgba(0,0,0,.7);
+}
+#kai-v121-drawer h4{
+  margin:0 0 12px;font-size:15px;color:#f5c84c;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.v121-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.v121-btn{
+  background:rgba(30,41,59,.82);color:#f1f5f9;
+  border:1px solid rgba(148,163,184,.25);border-radius:14px;
+  padding:11px 10px;font-size:12px;font-family:inherit;cursor:pointer;text-align:center;
+}
+.v121-btn.primary{border-color:rgba(245,200,76,.55);background:rgba(245,200,76,.14);color:#fef08a}
+.v121-btn.danger{border-color:rgba(239,68,68,.65);background:rgba(127,29,29,.45);color:#fecaca}
+#kai-v121-status{font-size:12px;color:#38bdf8;margin:4px 0 10px;min-height:18px}
+#kai-v121-org{display:flex;flex-direction:column;gap:6px}
+.v121-item{background:rgba(15,23,42,.85);border:1px solid rgba(148,163,184,.18);border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.45}
+</style>
+<button id="kai-v121-fab" type="button"><span id="kai-v121-dot"></span><span id="kai-v121-label">⚡ كاي</span></button>
+<div id="kai-v121-sheet">
+  <div id="kai-v121-drawer">
+    <h4><span>⚡ لوحة كابتن كاي (v12.1)</span><button id="v121Close" style="background:none;border:none;color:#94a3b8;font-size:20px;cursor:pointer">✕</button></h4>
+    <div id="kai-v121-status">جاهز — اضغط أي أداة للتنفيذ الفوري</div>
+    <div class="v121-grid">
+      <button class="v121-btn primary" id="d121Call">🎙️ مكالمة لايف: مطفية</button>
+      <button class="v121-btn" id="d121Sync">🔗 مزامنة تلغرام</button>
+      <button class="v121-btn" id="d121Audit">🛠️ فحص المواقع</button>
+      <button class="v121-btn" id="d121Fast">⚡ تحليل سريع</button>
+      <button class="v121-btn" id="d121Skills">🧩 المهارات والأدوات</button>
+      <button class="v121-btn" id="d121Export">⬇️ حفظ المحادثة</button>
+      <button class="v121-btn" id="d121Org" style="grid-column:1 / -1">📋 آخر المهام والأفكار</button>
+    </div>
+    <div id="kai-v121-org"></div>
+  </div>
+</div>
+<script id="kai-v121-drawer">
+(function(){
+  const fab = document.getElementById("kai-v121-fab");
+  const lbl = document.getElementById("kai-v121-label");
+  const sheet = document.getElementById("kai-v121-sheet");
+  const st = document.getElementById("kai-v121-status");
+  const org = document.getElementById("kai-v121-org");
+  const callBtn = document.getElementById("d121Call");
+  let handsFree = false;
+
+  fab.onclick = () => sheet.classList.add("open");
+  document.getElementById("v121Close").onclick = () => sheet.classList.remove("open");
+  sheet.onclick = (e) => { if (e.target === sheet) sheet.classList.remove("open"); };
+
+  // Wrap stopSpeak cleanly for hands-free auto-listen loop
+  if (typeof window.stopSpeak === "function" && !window.__kaiV121Wrapped) {
+    window.__kaiV121Wrapped = true;
+    const origStop = window.stopSpeak;
+    window.stopSpeak = function(){
+      const wasSpeaking = Boolean(document.querySelector("#stopSpeakBtn.show"));
+      origStop.apply(this, arguments);
+      if (handsFree && wasSpeaking) {
+        setTimeout(() => {
+          if (!handsFree) return;
+          const mic = document.querySelector("#btnMic, #micBtn, button[title*='مايك'], button[aria-label*='مايك']");
+          if (mic) mic.click();
+        }, 380);
+      }
+    };
+  }
+
+  callBtn.onclick = () => {
+    handsFree = !handsFree;
+    fab.classList.toggle("calling", handsFree);
+    callBtn.classList.toggle("danger", handsFree);
+    callBtn.textContent = handsFree ? "🔴 إنهاء المكالمة اللايف" : "🎙️ مكالمة لايف: مطفية";
+    lbl.textContent = handsFree ? "مكالمة لايف..." : "⚡ كاي";
+    st.textContent = handsFree ? "المكالمة اللايف شغّالة — بس يخلص كاي كلام بيفتح المايك تلقائياً" : "تم إيقاف المكالمة اللايف";
+    if (handsFree && typeof voiceOn !== "undefined" && !voiceOn) {
+      const bv = document.getElementById("btnVoice");
+      if (bv) bv.click();
+    }
+    if (handsFree) {
+      sheet.classList.remove("open");
+      const mic = document.querySelector("#btnMic, #micBtn, button[title*='مايك'], button[aria-label*='مايك']");
+      if (mic) mic.click();
+    }
+  };
+
+  document.getElementById("d121Sync").onclick = () => {
+    const b = document.getElementById("v12Sync");
+    if (b) { b.click(); st.textContent = "جاري فحص المزامنة..."; }
+  };
+  document.getElementById("d121Audit").onclick = () => {
+    const b = document.getElementById("v12Audit");
+    if (b) { b.click(); st.textContent = "جاري فحص المواقع..."; }
+  };
+  document.getElementById("d121Fast").onclick = () => {
+    const b = document.getElementById("v12Fast");
+    if (b) b.click();
+    sheet.classList.remove("open");
+  };
+  document.getElementById("d121Skills").onclick = () => {
+    sheet.classList.remove("open");
+    const b = document.getElementById("btnV116Skills");
+    if (b) b.click();
+  };
+  document.getElementById("d121Export").onclick = () => {
+    const b = document.getElementById("btnV116Export");
+    if (b) b.click();
+    st.textContent = "تم تجهيز ملف المحادثة للتحميل";
+  };
+  document.getElementById("d121Org").onclick = async () => {
+    st.textContent = "جارٍ جلب آخر المهام والأفكار...";
+    org.innerHTML = "";
+    try {
+      const r = await api({action:"list_organizer"});
+      const items = (r && (r.items || r.tasks || r.rows || r.data)) || [];
+      st.textContent = `تم جلب ${items.length} عنصر من الذاكرة`;
+      if (!items.length) {
+        org.innerHTML = '<div class="v121-item">لا توجد مهام أو أفكار محفوظة بعد.</div>';
+        return;
+      }
+      org.innerHTML = items.slice(0, 8).map(x => {
+        const txt = typeof x === "string" ? x : (x.content || x.title || JSON.stringify(x));
+        return `<div class="v121-item">${String(txt).replace(/</g,"&lt;").slice(0,220)}</div>`;
+      }).join("");
+    } catch (_) {
+      st.textContent = "تعذر جلب المهام (تأكد من تسجيل الدخول).";
+    }
   };
 })();
 </script>
