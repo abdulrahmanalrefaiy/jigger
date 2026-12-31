@@ -308,6 +308,7 @@ const SYSTEM_PROMPT = `
 \`\`\`
 الأدوات المسموحة فقط:
 * {"tool":"site_audit"}
+* {"tool":"youtube_pulse"}
 * {"tool":"web_search","query":"..."}
 * {"tool":"cloud_browser","url":"https://...","task":"..."}
 * {"tool":"github_write_file","repo":"abdulrahmanalrefaiy/jigger","path":"...","content":"...","message":"..."} (دائماً على فرع kai-dev الآمن)
@@ -648,7 +649,7 @@ serve(async (req) => {
   const action = body.action || "ping";
 
   try {
-    if (action === "ping") return json({ ok: true, name: "kai-brain", version: "10.5", hands: { github_token: Boolean(GH_TOKEN), gemini: Boolean(GEMINI_KEY), groq: Boolean(GROQ_KEY), openrouter: Boolean(OPENROUTER_KEY), deepseek: Boolean(DEEPSEEK_KEY), deepinfra: Boolean(DEEPINFRA_KEY), hf: Boolean(HF_KEY), cloudflare: Boolean(CF_TOKEN), resend: Boolean(RESEND_KEY), youtube_oauth: Boolean(YT_REFRESH), nowpayments: Boolean(NOW_KEY), oxapay: Boolean(OXA_KEY), web_browse: true, supabase_write: true, subagents: true, youtube_pulse: true, opportunity_radar: true, run_subagent: true, daily_brief: true, telegram_push: true, autonomous_cycle: true, partner_mode: true, skills: true, github_create_pr: true, web_search: true, verify_email: true, site_audit: true, research_free: true, tts: Boolean(GEMINI_KEY), live_search_grounding: Boolean(GEMINI_KEY), smart_radar: Boolean(GEMINI_KEY), forge_project: Boolean(GH_TOKEN), organizer_memory: true, action_first_executor: true, reference_vault: true } });
+    if (action === "ping") return json({ ok: true, name: "kai-brain", version: "11.4", hands: { github_token: Boolean(GH_TOKEN), gemini: Boolean(GEMINI_KEY), groq: Boolean(GROQ_KEY), openrouter: Boolean(OPENROUTER_KEY), deepseek: Boolean(DEEPSEEK_KEY), deepinfra: Boolean(DEEPINFRA_KEY), hf: Boolean(HF_KEY), cloudflare: Boolean(CF_TOKEN), resend: Boolean(RESEND_KEY), youtube_oauth: Boolean(YT_REFRESH), nowpayments: Boolean(NOW_KEY), oxapay: Boolean(OXA_KEY), web_browse: true, supabase_write: true, subagents: true, youtube_pulse: true, opportunity_radar: true, run_subagent: true, daily_brief: true, telegram_push: true, autonomous_cycle: true, partner_mode: true, skills: true, github_create_pr: true, web_search: true, verify_email: true, site_audit: true, research_free: true, tts: Boolean(GEMINI_KEY), live_search_grounding: Boolean(GEMINI_KEY), smart_radar: Boolean(GEMINI_KEY), forge_project: Boolean(GH_TOKEN), organizer_memory: true, action_first_executor: true, reference_vault: true } });
     if (action === "tts") return json(await geminiTTS(String(body.text || "").slice(0, 500)));
     if (action === "save_task") {
       const text = String(body.text || body.title || "").trim().slice(0, 320);
@@ -1183,6 +1184,10 @@ serve(async (req) => {
             const r = await siteAudit();
             steps.push("نفّذ site_audit (" + (r.results?.length || 0) + " رابط)");
             toolResults.push("• site_audit: " + (r.results || []).filter((x: any) => x.ok).length + "/" + (r.results?.length || 0) + " شغّال");
+          }
+          else if (tname === "youtube_pulse") {
+            const yp = await fetchYoutubePulse();
+            results.push({ tool: tname, ok: true, output: typeof yp === "string" ? yp : JSON.stringify(yp).slice(0, 3000) });
           } else if (tname === "web_search" && tc.query) {
             const r = await webSearch(String(tc.query), 5);
             steps.push("بحث ويب: " + String(tc.query).slice(0, 40));
