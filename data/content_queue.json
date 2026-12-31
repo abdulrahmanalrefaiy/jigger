@@ -1,8 +1,38 @@
 {
-  "updated_at": "2026-12-31 06:12 UTC",
-  "blocked_duplicates_total": 71,
-  "new_today": 2,
+  "updated_at": "2026-12-31 14:34 UTC",
+  "blocked_duplicates_total": 74,
+  "new_today": 3,
   "items": [
+    {
+      "id": "athar_2026-12-31_1_01e10e",
+      "hash": "01e10e2820d967f4",
+      "channel": "athar",
+      "channel_label": "أثر (Athar)",
+      "source": "google_trends",
+      "title": "جسر الملك فهد",
+      "schedule_utc": "2026-12-31 08:00",
+      "status": "planned"
+    },
+    {
+      "id": "barmx_2026-12-31_1_5af585",
+      "hash": "5af585b02e9cf323",
+      "channel": "barmx",
+      "channel_label": "BarMX / JIGGER",
+      "source": "google_trends",
+      "title": "the price is right at night",
+      "schedule_utc": "2026-12-31 08:00",
+      "status": "planned"
+    },
+    {
+      "id": "barmx_2026-12-31_2_f3e9d5",
+      "hash": "f3e9d5d30182515c",
+      "channel": "barmx",
+      "channel_label": "BarMX / JIGGER",
+      "source": "google_trends",
+      "title": "ola aina",
+      "schedule_utc": "2026-12-31 11:00",
+      "status": "planned"
+    },
     {
       "id": "barmx_2026-12-31_1_ae008b",
       "hash": "ae008bfdfd75c9a4",
