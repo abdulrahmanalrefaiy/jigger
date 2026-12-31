@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BarMX Gaming Shorts – Try Free for 7 Days</title>
+  <style>
+    body {font-family:Arial,sans-serif;background:#0a0a0a;color:#e0e0e0;margin:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;}
+    .container {text-align:center;padding:20px;background:#111;border-radius:8px;box-shadow:0 0 15px rgba(0,255,255,.2);}
+    h1 {color:#00ffff;}
+    p {margin:15px 0;}
+    .cta {display:inline-block;background:#ff00ff;color:#fff;padding:12px 24px;border-radius:4px;text-decoration:none;font-weight:bold;transition:transform .2s;}
+    .cta:hover {transform:scale(1.05);}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Welcome BarMX Gamers!</h1>
+    <p>Enjoy the latest gaming Shorts? Get a <strong>7‑day free trial</strong> of BarMX – the all‑in‑one hospitality SaaS for bars & restaurants.</p>
+    <a href="https://barmx.com?utm_source=shorts&utm_medium=yt&utm_campaign=refaiy_gaming" class="cta">Try BarMX Free for 7 Days</a>
+    <p id="utm-info" style="margin-top:15px;font-size:0.9em;color:#888;"></p>
+  </div>
+  <script>
+    // استخراج معلمات UTM وعرضها (اختياري)
+    const params = new URLSearchParams(window.location.search);
+    const source = params.get('utm_source') || 'unknown';
+    const medium = params.get('utm_medium') || 'unknown';
+    const campaign = params.get('utm_campaign') || 'unknown';
+    document.getElementById('utm-info').textContent = `UTM: ${source} / ${medium} / ${campaign}`;
+  </script>
+</body>
+</html>
