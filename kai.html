@@ -135,7 +135,7 @@ body.kb-open .bridge{max-height:108px}
   <div class="brand">
     <i class="dot" id="sDot"></i>
     <strong>KAI</strong>
-    <small id="verTxt">v11.3 • Unified SuperAgent</small>
+    <small id="verTxt">v11.6 • Unified SuperAgent</small>
   </div>
   <div class="top-btns">
     <button class="ibtn" id="btnLive" title="وضع المحادثة الحية (بدون لمس)">📞 لايف</button>
@@ -808,5 +808,79 @@ if (__inp) {
 }
 
 </script>
+
+<!-- v11.6 Unified Skills & Export Dock -->
+<style>
+#kai-v116-dock{position:fixed;left:12px;bottom:86px;z-index:9990;display:flex;flex-direction:column;gap:8px;direction:rtl}
+#kai-v116-dock button{background:rgba(15,23,42,.92);color:#f8fafc;border:1px solid rgba(250,204,21,.45);border-radius:999px;padding:8px 13px;font-size:12px;font-family:inherit;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.45);backdrop-filter:blur(8px)}
+#kai-v116-dock button:active{transform:scale(.96)}
+#kai-skills-modal{position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,.82);display:none;align-items:center;justify-content:center;padding:16px;direction:rtl}
+#kai-skills-modal.open{display:flex}
+#kai-skills-card{width:min(540px,96vw);max-height:82vh;overflow:auto;background:#0f172a;color:#e2e8f0;border:1px solid rgba(250,204,21,.35);border-radius:18px;padding:18px;box-shadow:0 16px 48px rgba(0,0,0,.6)}
+#kai-skills-card h3{margin:0 0 10px;font-size:16px;color:#facc15;display:flex;justify-content:space-between;align-items:center}
+#kai-skills-card .sk-item{padding:10px 12px;border-radius:12px;background:rgba(30,41,59,.75);border:1px solid rgba(148,163,184,.2);margin-bottom:8px;font-size:13px;line-height:1.5}
+#kai-skills-card .sk-item b{color:#38bdf8}
+#kai-skills-close{background:none;border:none;color:#94a3b8;font-size:20px;cursor:pointer}
+</style>
+<div id="kai-v116-dock">
+  <button id="btnV116Skills" title="المهارات والأدوات">🧩 المهارات والأدوات</button>
+  <button id="btnV116Export" title="حفظ المحادثة كملف">⬇️ حفظ المحادثة</button>
+</div>
+<div id="kai-skills-modal">
+  <div id="kai-skills-card">
+    <h3><span>🧩 مهارات وأدوات كابتن كاي (v11.6)</span><button id="kai-skills-close" aria-label="إغلاق">✕</button></h3>
+    <div id="kai-skills-body" style="font-size:13px;color:#cbd5e1">جارٍ التحميل...</div>
+  </div>
+</div>
+<script>
+(function(){
+  const modal = document.getElementById("kai-skills-modal");
+  const body = document.getElementById("kai-skills-body");
+  const BUILTIN_TOOLS = [
+    ["youtube_pulse","قراءة إحصائيات قنوات اليوتيوب من data/yt_stats.json"],
+    ["opportunity_radar","رادار فرص الدخل والأدوات الحقيقية"],
+    ["research_free","بحث ويب متقدم ومجاني"],
+    ["verify_email","التحقق من صلاحية الإيميلات لعملاء BarMX"],
+    ["list_organizer / save_task / save_idea","إدارة الأفكار والمهام اليومية"],
+    ["list_refs / save_ref","الذاكرة والمرجعيات البصرية للبار والفيديو"],
+    ["list_subagents","إدارة الوكلاء الفرعيين"],
+    ["site_audit","فحص صحة الروابط والمواقع اللايف"],
+    ["github_read_file / write_file / create_pr","التعديل الآمن على GitHub"]
+  ];
+  document.getElementById("btnV116Skills").onclick = async () => {
+    modal.classList.add("open");
+    let html = '<div style="margin-bottom:10px;color:#facc15;font-weight:700">الأدوات المربوطة مباشرة بعقل كاي:</div>';
+    html += BUILTIN_TOOLS.map(([n,d]) => `<div class="sk-item"><b>${n}</b><br>${d}</div>`).join("");
+    try {
+      const r = await api({action:"list_skills"});
+      const skills = (r && (r.skills || r.data)) || [];
+      html += `<div style="margin:12px 0 8px;color:#facc15;font-weight:700">المهارات المحفوظة (${skills.length}):</div>`;
+      if (skills.length) {
+        html += skills.map(s => `<div class="sk-item"><b>${(s.name||s.title||"مهارة")}</b><br>${String(s.description||s.content||"").slice(0,180)}</div>`).join("");
+      } else {
+        html += '<div class="sk-item">لا توجد مهارات مخصّصة محفوظة بعد.</div>';
+      }
+    } catch (e) {
+      html += '<div class="sk-item">تعذّر جلب قائمة المهارات من السيرفر (تأكد من تسجيل الدخول).</div>';
+    }
+    body.innerHTML = html;
+  };
+  document.getElementById("kai-skills-close").onclick = () => modal.classList.remove("open");
+  modal.onclick = (e) => { if (e.target === modal) modal.classList.remove("open"); };
+  document.getElementById("btnV116Export").onclick = () => {
+    const msgs = Array.from(document.querySelectorAll(".msg, .bubble, [data-role]"))
+      .map(el => el.innerText.trim()).filter(Boolean);
+    const out = msgs.length ? msgs.join("\n\n---\n\n") : document.body.innerText.slice(0, 12000);
+    const blob = new Blob(["# سجل محادثة كابتن كاي (" + new Date().toISOString().slice(0,10) + ")\n\n" + out], {type:"text/markdown;charset=utf-8"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "kai-chat-" + new Date().toISOString().slice(0,10) + ".md";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    if (typeof toast === "function") toast("⬇️ تم حفظ المحادثة كملف Markdown");
+  };
+})();
+</script>
+
 </body>
 </html>

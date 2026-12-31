@@ -1,8 +1,8 @@
 name: BarMX Latte Art Shorts (2x Daily)
 
 on:
-  # [PAUSED 2026-12-31] schedule:
-  # [PAUSED 2026-12-31] - cron: "0 10,19 * * *"
+  schedule:
+  - cron: "0 10,19 * * *"
   workflow_dispatch:
 
 permissions:
