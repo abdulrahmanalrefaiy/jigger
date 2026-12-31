@@ -135,7 +135,7 @@ body.kb-open .bridge{max-height:108px}
   <div class="brand">
     <i class="dot" id="sDot"></i>
     <strong>KAI</strong>
-    <small id="verTxt">v11.6 • Unified SuperAgent</small>
+    <small id="verTxt">v12.0 • Fast Live SuperAgent</small>
   </div>
   <div class="top-btns">
     <button class="ibtn" id="btnLive" title="وضع المحادثة الحية (بدون لمس)">📞 لايف</button>
@@ -878,6 +878,117 @@ if (__inp) {
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
     if (typeof toast === "function") toast("⬇️ تم حفظ المحادثة كملف Markdown");
+  };
+})();
+</script>
+
+
+<!-- v12.0 Midnight Obsidian 3D Theme, Reactive Presence & Dev Boosters -->
+<style id="kai-v120-upgrade">
+:root{
+  --kai-obs:#060a14;
+  --kai-card:rgba(13,20,38,.86);
+  --kai-gold:#f5c84c;
+  --kai-cyan:#22d3ee;
+  --kai-border:rgba(245,200,76,.28);
+}
+body{
+  background:radial-gradient(circle at 80% 10%,rgba(34,211,238,.12),transparent 36%),
+             radial-gradient(circle at 18% 85%,rgba(245,200,76,.10),transparent 38%),
+             var(--kai-obs) !important;
+}
+#kai-v120-aura{
+  position:fixed;right:14px;bottom:86px;z-index:9989;
+  display:flex;align-items:center;gap:8px;padding:7px 12px;
+  border-radius:999px;background:var(--kai-card);
+  border:1px solid var(--kai-border);color:#f8fafc;
+  font-size:11px;backdrop-filter:blur(10px);
+  box-shadow:0 8px 28px rgba(0,0,0,.55),0 0 18px rgba(34,211,238,.12);
+  direction:rtl;transition:transform .25s ease,box-shadow .25s ease;
+}
+#kai-v120-orb{
+  width:14px;height:14px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff7d6,var(--kai-gold) 45%,var(--kai-cyan) 100%);
+  box-shadow:0 0 12px rgba(245,200,76,.8);
+  animation:kaiOrbPulse 2.4s ease-in-out infinite;
+}
+@keyframes kaiOrbPulse{
+  0%,100%{transform:scale(1);filter:brightness(1)}
+  50%{transform:scale(1.22);filter:brightness(1.25)}
+}
+#kai-v120-bar{
+  position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:9988;
+  display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;max-width:96vw;
+  padding:5px 8px;border-radius:999px;background:rgba(6,10,20,.82);
+  border:1px solid rgba(148,163,184,.2);backdrop-filter:blur(10px);direction:rtl;
+}
+#kai-v120-bar button{
+  white-space:nowrap;background:rgba(30,41,59,.8);color:#e2e8f0;
+  border:1px solid rgba(245,200,76,.28);border-radius:999px;
+  padding:5px 10px;font-size:11px;font-family:inherit;cursor:pointer;
+}
+#kai-v120-bar button.active{background:rgba(245,200,76,.22);border-color:var(--kai-gold);color:#fef08a}
+#kai-v120-lat{color:var(--kai-cyan);font-weight:700;direction:ltr}
+</style>
+<div id="kai-v120-bar">
+  <button id="v12Fast">⚡ تحليل سريع</button>
+  <button id="v12Sync">🔗 مزامنة تلغرام</button>
+  <button id="v12Audit">🛠️ فحص حي</button>
+  <button id="v12Live">🎙️ لايف سريع</button>
+</div>
+<div id="kai-v120-aura">
+  <span id="kai-v120-orb"></span>
+  <span id="kai-v120-state">كاي 3D جاهز</span>
+  <span id="kai-v120-lat"></span>
+</div>
+<script>
+(function(){
+  const stateEl = document.getElementById("kai-v120-state");
+  const latEl = document.getElementById("kai-v120-lat");
+  const sendQuick = (txt) => {
+    const inp = document.querySelector("textarea, #input, #msgInput, input[type='text']");
+    if (inp) { inp.value = txt; inp.dispatchEvent(new Event("input",{bubbles:true})); inp.focus(); }
+    if (typeof toast === "function") toast("تم تجهيز الأمر السريع — اضغط إرسال");
+  };
+  document.getElementById("v12Fast").onclick = () => sendQuick("أعطني تحليل سريع بـ 3 نقاط فقط لأهم خطوة عملية حالياً لـ barmx.com وكاي، بدون حشو.");
+  document.getElementById("v12Sync").onclick = async () => {
+    const t0 = performance.now();
+    stateEl.textContent = "جاري المزامنة...";
+    try {
+      const r = await api({action:"sync_status"});
+      const ms = Math.round(performance.now() - t0);
+      latEl.textContent = ms + "ms";
+      stateEl.textContent = r && r.ok ? ("متزامن v" + (r.version || "12.0")) : "مزامنة جزئية";
+      if (typeof toast === "function") toast("🔗 تم فحص المزامنة (" + ms + "ms)");
+    } catch (_) {
+      stateEl.textContent = "تعذر الاتصال";
+    }
+  };
+  document.getElementById("v12Audit").onclick = async () => {
+    const t0 = performance.now();
+    stateEl.textContent = "يفحص المواقع...";
+    try {
+      const r = await api({action:"site_audit"});
+      const ms = Math.round(performance.now() - t0);
+      latEl.textContent = ms + "ms";
+      const okN = (r && r.results ? r.results.filter(x => x.ok).length : 0);
+      const totN = (r && r.results ? r.results.length : 0);
+      stateEl.textContent = totN ? (`فحص: ${okN}/${totN} سليم`) : "تم الفحص";
+      if (typeof toast === "function") toast(`🛠️ فحص المواقع: ${okN}/${totN} (${ms}ms)`);
+    } catch (_) {
+      stateEl.textContent = "فشل الفحص";
+    }
+  };
+  const liveBtn = document.getElementById("v12Live");
+  liveBtn.onclick = () => {
+    liveBtn.classList.toggle("active");
+    const on = liveBtn.classList.contains("active");
+    if (on && typeof voiceOn !== "undefined" && !voiceOn) {
+      const bv = document.getElementById("btnVoice");
+      if (bv) bv.click();
+    }
+    stateEl.textContent = on ? "وضع لايف سريع" : "كاي 3D جاهز";
+    if (typeof toast === "function") toast(on ? "🎙️ تم تفعيل وضع لايف سريع" : "تم إيقاف وضع لايف سريع");
   };
 })();
 </script>

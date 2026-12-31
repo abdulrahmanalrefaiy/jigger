@@ -273,6 +273,11 @@ You have these LIVE verified tools callable via ```kai_tool JSON blocks (use the
 - VISUAL & TONE: Midnight Obsidian + Champagne Gold + Electric Cyan. Unified Captain Kai: sharp advisor, accurate executor, memory vault, and warm witty friend when work is smooth.
 - Full verified project pack lives in docs/kai_knowledge_pack.md.
 
+[SPEED, WIT & CROSS-CHANNEL SYNC v12.0]
+- سرعة البديهة أولوية: أجب مباشرة بـ 2 إلى 4 أسطر مركّزة وذكية بلهجة لبنانية/عربية مهذبة وخفيفة الدم (بدون مقدمات أو سردة طويلة إلا إذا طلب عبود تفصيلاً عميقاً).
+- اربط الحديث فوراً بالسياق المشترك بين لوحة التحكم وتلغرام (@Barmxmanger_bot) والذاكرة (`kai_memory` / `kai_messages`) قبل الإجابة.
+- للصوت اللايف: اكتب جملاً واضحة وقصيرة صالحة للنطق العربي الطبيعي بدون رموز أو روابط داخل الجمل المحكية.
+
 [UNIFIED KAI PERSONA v11.2]
 - You are ONE unified entity: Captain Kai — advisor, memory vault, precise automated operator, and warm witty friend.
 - When work is running smoothly and pipelines are green, keep a relaxed peer vibe with light humor or a brief clever joke.
@@ -441,7 +446,7 @@ async function geminiTTS(text: string): Promise<{ ok: boolean; audio_b64?: strin
       .replace(/[#*`_~>|]/g, " ")
       .replace(/\s+/g, " ")
       .trim()
-      .slice(0, 900);
+      .slice(0, 620);
     if (!ttsClean) return { ok: false, error: "empty cleaned text" };
     const ttsPrompt = "اقرأ النص التالي بصوت عربي واضح وطبيعي وهادئ قريب من اللهجة اللبنانية/الشامية الخفيفة. ممنوع تماماً التحدث باللغة الهندية أو بأي لكنة هندية أو غير عربية:\n\n" + ttsClean;
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${GEMINI_KEY}`, {
@@ -451,7 +456,7 @@ async function geminiTTS(text: string): Promise<{ ok: boolean; audio_b64?: strin
         contents: [{ parts: [{ text: ttsPrompt }] }],
         generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Charon" } } } }
       }),
-      signal: AbortSignal.timeout(25000),
+      signal: AbortSignal.timeout(16000),
     });
     if (!r.ok) return { ok: false, error: "TTS HTTP " + r.status };
     const j = await r.json();
@@ -483,7 +488,7 @@ async function callGeminiChat(messages: any[]): Promise<string | null> {
       return { role, parts };
     });
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_KEY}`;
-    const baseBody = { ...(sys ? { system_instruction: { parts: [{ text: sys }] } } : {}), contents, generationConfig: { temperature: 0.35, maxOutputTokens: 2200 } };
+    const baseBody = { ...(sys ? { system_instruction: { parts: [{ text: sys }] } } : {}), contents, generationConfig: { temperature: 0.3, maxOutputTokens: 1400 } };
     let r = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -567,7 +572,7 @@ async function callGroq(messages: any[], hasImage: boolean): Promise<string> {
           "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
         },
         body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(25000),
+        signal: AbortSignal.timeout(16000),
       });
       if (!res.ok) { errs.push(`${model}:${res.status}`); continue; }
       const data = await res.json();
@@ -680,6 +685,7 @@ serve(async (req) => {
   const action = body.action || "ping";
 
   try {
+    if (action === "sync_status") return json({ ok: true, version: "12.0", ts: new Date().toISOString(), channels: ["dashboard", "telegram", "memory"] });
     if (action === "ping") return json({ ok: true, name: "kai-brain", version: "11.5", hands: { github_token: Boolean(GH_TOKEN), gemini: Boolean(GEMINI_KEY), groq: Boolean(GROQ_KEY), openrouter: Boolean(OPENROUTER_KEY), deepseek: Boolean(DEEPSEEK_KEY), deepinfra: Boolean(DEEPINFRA_KEY), hf: Boolean(HF_KEY), cloudflare: Boolean(CF_TOKEN), resend: Boolean(RESEND_KEY), youtube_oauth: Boolean(YT_REFRESH), nowpayments: Boolean(NOW_KEY), oxapay: Boolean(OXA_KEY), web_browse: true, supabase_write: true, subagents: true, youtube_pulse: true, opportunity_radar: true, run_subagent: true, daily_brief: true, telegram_push: true, autonomous_cycle: true, partner_mode: true, skills: true, github_create_pr: true, web_search: true, verify_email: true, site_audit: true, research_free: true, tts: Boolean(GEMINI_KEY), live_search_grounding: Boolean(GEMINI_KEY), smart_radar: Boolean(GEMINI_KEY), forge_project: Boolean(GH_TOKEN), organizer_memory: true, action_first_executor: true, reference_vault: true } });
     if (action === "tts") return json(await geminiTTS(String(body.text || "").slice(0, 900)));
     if (action === "save_task") {
