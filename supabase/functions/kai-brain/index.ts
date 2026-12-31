@@ -434,14 +434,24 @@ function pcmToWavB64(pcmB64: string, sampleRate = 24000): string {
 async function geminiTTS(text: string): Promise<{ ok: boolean; audio_b64?: string; mime?: string; error?: string }> {
   if (!GEMINI_KEY) return { ok: false, error: "GEMINI_KEY missing" };
   try {
+    const ttsClean = String(text || "")
+      .replace(/```[\s\S]*?```/g, " الكود جاهز على الشاشة. ")
+      .replace(/https?:\/\/\S+/g, "")
+      .replace(/\[(.*?)\]\([^)]+\)/g, "$1")
+      .replace(/[#*`_~>|]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 900);
+    if (!ttsClean) return { ok: false, error: "empty cleaned text" };
+    const ttsPrompt = "اقرأ النص التالي بصوت عربي واضح وطبيعي وهادئ قريب من اللهجة اللبنانية/الشامية الخفيفة. ممنوع تماماً التحدث باللغة الهندية أو بأي لكنة هندية أو غير عربية:\n\n" + ttsClean;
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${GEMINI_KEY}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        contents: [{ parts: [{ text }] }],
+        contents: [{ parts: [{ text: ttsPrompt }] }],
         generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Charon" } } } }
       }),
-      signal: AbortSignal.timeout(18000),
+      signal: AbortSignal.timeout(25000),
     });
     if (!r.ok) return { ok: false, error: "TTS HTTP " + r.status };
     const j = await r.json();
@@ -671,7 +681,7 @@ serve(async (req) => {
 
   try {
     if (action === "ping") return json({ ok: true, name: "kai-brain", version: "11.5", hands: { github_token: Boolean(GH_TOKEN), gemini: Boolean(GEMINI_KEY), groq: Boolean(GROQ_KEY), openrouter: Boolean(OPENROUTER_KEY), deepseek: Boolean(DEEPSEEK_KEY), deepinfra: Boolean(DEEPINFRA_KEY), hf: Boolean(HF_KEY), cloudflare: Boolean(CF_TOKEN), resend: Boolean(RESEND_KEY), youtube_oauth: Boolean(YT_REFRESH), nowpayments: Boolean(NOW_KEY), oxapay: Boolean(OXA_KEY), web_browse: true, supabase_write: true, subagents: true, youtube_pulse: true, opportunity_radar: true, run_subagent: true, daily_brief: true, telegram_push: true, autonomous_cycle: true, partner_mode: true, skills: true, github_create_pr: true, web_search: true, verify_email: true, site_audit: true, research_free: true, tts: Boolean(GEMINI_KEY), live_search_grounding: Boolean(GEMINI_KEY), smart_radar: Boolean(GEMINI_KEY), forge_project: Boolean(GH_TOKEN), organizer_memory: true, action_first_executor: true, reference_vault: true } });
-    if (action === "tts") return json(await geminiTTS(String(body.text || "").slice(0, 500)));
+    if (action === "tts") return json(await geminiTTS(String(body.text || "").slice(0, 900)));
     if (action === "save_task") {
       const text = String(body.text || body.title || "").trim().slice(0, 320);
       const area = String(body.area || "general").toLowerCase().replace(/[^a-z0-9_-]/g, "") || "general";

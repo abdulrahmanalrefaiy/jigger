@@ -348,40 +348,68 @@ async function decideAp(id, status){
 }
 
 /* ---------- GEMINI NATURAL VOICE TTS (with Browser Fallback) ---------- */
+let speakSeq = 0;
+let curAudioUrl = null;
 function stopSpeak(){
+  speakSeq++;
   try{ speechSynthesis.cancel(); }catch{}
-  if (curAudio) { try{ curAudio.pause(); curAudio = null; }catch{} }
+  if (curAudio) { try{ curAudio.pause(); curAudio.src = ""; curAudio = null; }catch{} }
+  if (curAudioUrl) { try{ URL.revokeObjectURL(curAudioUrl); curAudioUrl = null; }catch{} }
   $("stopSpeakBtn").classList.remove("show");
   setMood("idle", "أهلاً يا عبود — جاهز لأمرك");
+}
+function cleanForSpeech(txt){
+  return String(txt||"")
+    .replace(/```[\s\S]*?```/g," كود جاهز بالشاشة ")
+    .replace(/https?:\/\/\S+/g,"")
+    .replace(/\[(.*?)\]\([^)]+\)/g,"$1")
+    .replace(/[#*`_~>|]/g," ")
+    .replace(/\s+/g," ")
+    .slice(0,880)
+    .trim();
+}
+function b64ToBlobUrl(b64, mime){
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return URL.createObjectURL(new Blob([bytes], { type: mime || "audio/wav" }));
 }
 async function speak(txt, force=false){
   if (!voiceOn && !force) return;
   stopSpeak();
-  const clean = String(txt||"").replace(/```[\s\S]*?```/g," كود جاهز بالشاشة ").replace(/[#*`]/g,"").slice(0,480).trim();
+  const mySeq = speakSeq;
+  const clean = cleanForSpeech(txt);
   if (!clean) return;
   $("stopSpeakBtn").classList.add("show");
   setMood("speaking", "الكابتن عم يحكي معك...");
   try {
     const r = await api({action:"tts", text: clean});
+    if (mySeq !== speakSeq) return;
     if (r && r.audio_b64) {
-      curAudio = new Audio(`data:${r.mime||"audio/wav"};base64,${r.audio_b64}`);
-      curAudio.onended = stopSpeak;
-      curAudio.onerror = () => fallbackSpeak(clean);
+      curAudioUrl = b64ToBlobUrl(r.audio_b64, r.mime || "audio/wav");
+      curAudio = new Audio(curAudioUrl);
+      curAudio.onended = () => { if (mySeq === speakSeq) stopSpeak(); };
+      curAudio.onerror = () => { if (mySeq === speakSeq) fallbackSpeak(clean, mySeq); };
       await curAudio.play();
       return;
     }
   } catch(_) {}
-  fallbackSpeak(clean);
+  if (mySeq === speakSeq) fallbackSpeak(clean, mySeq);
 }
-function fallbackSpeak(clean){
+function fallbackSpeak(clean, mySeq){
   if (!("speechSynthesis" in window)) { stopSpeak(); return; }
-  const u = new SpeechSynthesisUtterance(clean);
-  const vs = speechSynthesis.getVoices()||[];
-  const best = vs.find(v=>/ar-LB|ar-JO|ar-SY/i.test(v.lang)) || vs.find(v=>/ar/i.test(v.lang));
-  if (best) u.voice = best;
-  u.lang = best?.lang || "ar-SA"; u.rate = 0.98; u.pitch = 0.96;
-  u.onend = stopSpeak; u.onerror = stopSpeak;
-  speechSynthesis.speak(u);
+  try{ speechSynthesis.cancel(); }catch{}
+  setTimeout(() => {
+    if (mySeq !== undefined && mySeq !== speakSeq) return;
+    const u = new SpeechSynthesisUtterance(clean);
+    const vs = speechSynthesis.getVoices()||[];
+    const best = vs.find(v=>/ar-LB|ar-JO|ar-SY/i.test(v.lang)) || vs.find(v=>/ar-EG|ar-SA|ar/i.test(v.lang));
+    if (best) u.voice = best;
+    u.lang = best?.lang || "ar-LB"; u.rate = 0.96; u.pitch = 0.97;
+    u.onend = () => { if (mySeq === undefined || mySeq === speakSeq) stopSpeak(); };
+    u.onerror = () => { if (mySeq === undefined || mySeq === speakSeq) stopSpeak(); };
+    speechSynthesis.speak(u);
+  }, 80);
 }
 $("stopSpeakBtn").onclick = stopSpeak;
 $("btnVoice").textContent = voiceOn ? "🔊" : "🔇";
