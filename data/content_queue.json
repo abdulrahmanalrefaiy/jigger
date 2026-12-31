@@ -1,8 +1,28 @@
 {
-  "updated_at": "2026-12-30 23:36 UTC",
-  "blocked_duplicates_total": 69,
+  "updated_at": "2026-12-31 06:12 UTC",
+  "blocked_duplicates_total": 71,
   "new_today": 2,
   "items": [
+    {
+      "id": "barmx_2026-12-31_1_ae008b",
+      "hash": "ae008bfdfd75c9a4",
+      "channel": "barmx",
+      "channel_label": "BarMX / JIGGER",
+      "source": "google_trends",
+      "title": "hotels",
+      "schedule_utc": "2026-12-31 08:00",
+      "status": "planned"
+    },
+    {
+      "id": "gaming_2026-12-31_1_87f7b0",
+      "hash": "87f7b0cf3d3839e3",
+      "channel": "gaming",
+      "channel_label": "AI Gaming",
+      "source": "google_trends",
+      "title": "hawaii women's basketball",
+      "schedule_utc": "2026-12-31 08:00",
+      "status": "planned"
+    },
     {
       "id": "athar_2026-12-30_1_857bc1",
       "hash": "857bc1676f063ddf",
