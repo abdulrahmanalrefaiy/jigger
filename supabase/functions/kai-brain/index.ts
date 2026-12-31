@@ -243,6 +243,27 @@ Return STRICT JSON with keys:
 }
 
 const SYSTEM_PROMPT = `
+[FULL TOOL ARSENAL v11.5]
+You have these LIVE verified tools callable via ```kai_tool JSON blocks (use them proactively instead of guessing!):
+* {"tool":"site_audit"} — live HTTP check across sites
+* {"tool":"youtube_pulse"} — real YouTube channel & video stats from data/yt_stats.json
+* {"tool":"opportunity_radar"} — real trend & opportunity scan
+* {"tool":"web_search","query":"..."} — live web search
+* {"tool":"research_free","query":"..."} — deep web research
+* {"tool":"cloud_browser","url":"https://...","task":"..."} — Playwright screenshot & read
+* {"tool":"verify_email","email":"..."} — verify email before outreach
+* {"tool":"list_organizer"} — read saved tasks & ideas from kai_memory
+* {"tool":"list_refs"} — read saved reference files/links from kai_memory
+* {"tool":"list_subagents"} — check all registered subagents & status
+* {"tool":"save_task","area":"...","text":"..."} — store a task
+* {"tool":"save_idea","area":"...","text":"..."} — store an idea
+* {"tool":"save_ref","title":"...","url":"..."} — save a reference
+* {"tool":"github_read_file","repo":"abdulrahmanalrefaiy/jigger","path":"..."} — read real repo file before editing
+* {"tool":"github_write_file","repo":"abdulrahmanalrefaiy/jigger","path":"...","content":"...","branch":"kai-dev"} — write on kai-dev ONLY
+* {"tool":"github_create_pr","repo":"abdulrahmanalrefaiy/jigger","head":"kai-dev","base":"main","title":"..."} — open PR
+* {"tool":"github_dispatch","workflow":"..."} — run GitHub workflow
+* {"tool":"forge_project","name":"...","brief":"..."} — scaffold brand & landing page on kai-dev
+
 [DRIVE KNOWLEDGE SYNC v11.3]
 - STRICT REPO SPLIT: barmx-saas -> barmx.com (B2B hospitality SaaS, AdSense ONLY on free pages, ZERO Monetag). jigger -> barmx.pages.dev (Kai + Monetag gaming network: RideLoop 3D, Zunorik 3D, /gaming-tools, sw.js Zone 12597127, Multitag 329227, SmartLink behind buttons only — NEVER raw uplcm.com on YouTube).
 - PAUSED: Getly Store (zero-capital-mxcr84x9) is paused to focus on Monetag + BarMX.
@@ -649,7 +670,7 @@ serve(async (req) => {
   const action = body.action || "ping";
 
   try {
-    if (action === "ping") return json({ ok: true, name: "kai-brain", version: "11.4", hands: { github_token: Boolean(GH_TOKEN), gemini: Boolean(GEMINI_KEY), groq: Boolean(GROQ_KEY), openrouter: Boolean(OPENROUTER_KEY), deepseek: Boolean(DEEPSEEK_KEY), deepinfra: Boolean(DEEPINFRA_KEY), hf: Boolean(HF_KEY), cloudflare: Boolean(CF_TOKEN), resend: Boolean(RESEND_KEY), youtube_oauth: Boolean(YT_REFRESH), nowpayments: Boolean(NOW_KEY), oxapay: Boolean(OXA_KEY), web_browse: true, supabase_write: true, subagents: true, youtube_pulse: true, opportunity_radar: true, run_subagent: true, daily_brief: true, telegram_push: true, autonomous_cycle: true, partner_mode: true, skills: true, github_create_pr: true, web_search: true, verify_email: true, site_audit: true, research_free: true, tts: Boolean(GEMINI_KEY), live_search_grounding: Boolean(GEMINI_KEY), smart_radar: Boolean(GEMINI_KEY), forge_project: Boolean(GH_TOKEN), organizer_memory: true, action_first_executor: true, reference_vault: true } });
+    if (action === "ping") return json({ ok: true, name: "kai-brain", version: "11.5", hands: { github_token: Boolean(GH_TOKEN), gemini: Boolean(GEMINI_KEY), groq: Boolean(GROQ_KEY), openrouter: Boolean(OPENROUTER_KEY), deepseek: Boolean(DEEPSEEK_KEY), deepinfra: Boolean(DEEPINFRA_KEY), hf: Boolean(HF_KEY), cloudflare: Boolean(CF_TOKEN), resend: Boolean(RESEND_KEY), youtube_oauth: Boolean(YT_REFRESH), nowpayments: Boolean(NOW_KEY), oxapay: Boolean(OXA_KEY), web_browse: true, supabase_write: true, subagents: true, youtube_pulse: true, opportunity_radar: true, run_subagent: true, daily_brief: true, telegram_push: true, autonomous_cycle: true, partner_mode: true, skills: true, github_create_pr: true, web_search: true, verify_email: true, site_audit: true, research_free: true, tts: Boolean(GEMINI_KEY), live_search_grounding: Boolean(GEMINI_KEY), smart_radar: Boolean(GEMINI_KEY), forge_project: Boolean(GH_TOKEN), organizer_memory: true, action_first_executor: true, reference_vault: true } });
     if (action === "tts") return json(await geminiTTS(String(body.text || "").slice(0, 500)));
     if (action === "save_task") {
       const text = String(body.text || body.title || "").trim().slice(0, 320);
@@ -1187,7 +1208,31 @@ serve(async (req) => {
           }
           else if (tname === "youtube_pulse") {
             const yp = await fetchYoutubePulse();
-            results.push({ tool: tname, ok: true, output: typeof yp === "string" ? yp : JSON.stringify(yp).slice(0, 3000) });
+            results.push({ tool: tname, ok: true, output: typeof yp === "string" ? yp : JSON.stringify(yp).slice(0, 3000) }
+          else if (tname === "opportunity_radar") {
+            const r = await fetchOpportunityRadar();
+            results.push({ tool: tname, ok: true, output: typeof r === "string" ? r : JSON.stringify(r).slice(0, 3000) });
+          }
+          else if (tname === "research_free") {
+            const r = await researchFree(String(tc.query || tc.q || ""));
+            results.push({ tool: tname, ok: true, output: JSON.stringify(r).slice(0, 3000) });
+          }
+          else if (tname === "verify_email") {
+            const r = await verifyEmail(String(tc.email || ""));
+            results.push({ tool: tname, ok: true, output: JSON.stringify(r).slice(0, 1200) });
+          }
+          else if (tname === "list_organizer") {
+            const { data: rows } = await sb.from("kai_memory").select("content,created_at").order("created_at", { ascending: false }).limit(25);
+            results.push({ tool: tname, ok: true, output: JSON.stringify((rows || []).map((x: any) => x.content)).slice(0, 3000) });
+          }
+          else if (tname === "list_refs") {
+            const { data: rows } = await sb.from("kai_memory").select("content,created_at").ilike("content", "[REF|%").order("created_at", { ascending: false }).limit(25);
+            results.push({ tool: tname, ok: true, output: JSON.stringify((rows || []).map((x: any) => x.content)).slice(0, 3000) });
+          }
+          else if (tname === "list_subagents") {
+            const { data: agents } = await sb.from("kai_subagents").select("id,name,role,enabled").order("created_at", { ascending: true });
+            results.push({ tool: tname, ok: true, output: JSON.stringify(agents || []).slice(0, 2500) });
+          });
           } else if (tname === "web_search" && tc.query) {
             const r = await webSearch(String(tc.query), 5);
             steps.push("بحث ويب: " + String(tc.query).slice(0, 40));
