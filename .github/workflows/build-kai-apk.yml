@@ -9,6 +9,7 @@ on:
       - "scripts/patch_kai_manifest.py"
       - "assets/kai-icon.svg"
       - "kai-manifest.json"
+      - "kai-app.html"
 
 jobs:
   build-apk:
@@ -32,10 +33,10 @@ jobs:
         run: |
           mkdir -p kai-apk/www
           cd kai-apk
-          printf '%s\n' '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كابتن كاي</title><meta http-equiv="refresh" content="0;url=https://barmx.pages.dev/kai"></head><body style="background:#060a14;color:#f5c84c;font-family:sans-serif;text-align:center;padding-top:40vh">جارٍ فتح كابتن كاي...</body></html>' > www/index.html
+          printf '%s\n' '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كابتن كاي</title><meta http-equiv="refresh" content="0;url=https://barmx.pages.dev/kai-app"></head><body style="background:#060a14;color:#f5c84c;font-family:sans-serif;text-align:center;padding-top:40vh">جارٍ فتح كابتن كاي...</body></html>' > www/index.html
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          printf '%s\n' '{"appId":"com.barmx.kai","appName":"كابتن كاي","webDir":"www","server":{"url":"https://barmx.pages.dev/kai","cleartext":false,"allowNavigation":["barmx.pages.dev","barmx.com","*.supabase.co"]}}' > capacitor.config.json
+          printf '%s\n' '{"appId":"com.barmx.kai","appName":"كابتن كاي","webDir":"www","server":{"url":"https://barmx.pages.dev/kai-app","cleartext":false,"allowNavigation":["barmx.pages.dev","barmx.com","*.supabase.co"]}}' > capacitor.config.json
           npx cap add android
           python3 ../scripts/patch_kai_manifest.py android/app/src/main/AndroidManifest.xml
           cd android && chmod +x gradlew && ./gradlew assembleDebug

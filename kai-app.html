@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060a14">
+<title>كابتن كاي — مركز القيادة</title>
+<link rel="manifest" href="/kai-manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060A14;--card:#0F172A;--card2:#141E35;
+  --gold:#F5C84C;--cyan:#22D3EE;--ok:#34D399;--warn:#FBBF24;--err:#F87171;
+  --txt:#F1F5F9;--mut:#94A3B8;--line:rgba(245,200,76,.22);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:'Cairo','Inter',system-ui,sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column}
+header{
+  padding:12px 16px;display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid rgba(148,163,184,.14);background:#070C18;flex-shrink:0;
+}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{width:34px;height:34px;border-radius:10px}
+.brand b{font-size:15px;color:var(--gold);display:block;line-height:1.1}
+.brand small{font-size:11px;color:var(--mut)}
+.pill{
+  font-size:11px;padding:4px 10px;border-radius:999px;font-weight:700;
+  background:rgba(34,211,238,.12);color:var(--cyan);border:1px solid rgba(34,211,238,.35);
+  white-space:nowrap;
+}
+.pill.ok{background:rgba(52,211,153,.14);color:var(--ok);border-color:rgba(52,211,153,.4)}
+.pill.err{background:rgba(248,113,113,.15);color:var(--err);border-color:rgba(248,113,113,.4)}
+main{flex:1;overflow-y:auto;padding:14px 14px 86px}
+.tab{display:none}.tab.active{display:block}
+.card{
+  background:var(--card);border:1px solid rgba(148,163,184,.16);
+  border-radius:16px;padding:13px 14px;margin-bottom:10px;
+}
+.card.gold{border-color:var(--line);background:linear-gradient(145deg,#10192E,#0B1120)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.h{font-size:14px;font-weight:700;color:#fff;margin:0 0 6px}
+.sub{font-size:12px;color:var(--mut);line-height:1.55}
+.badge{font-size:10.5px;padding:2px 8px;border-radius:999px;font-weight:700}
+.b-ok{background:rgba(52,211,153,.15);color:var(--ok)}
+.b-warn{background:rgba(251,191,36,.15);color:var(--warn)}
+.b-err{background:rgba(248,113,113,.15);color:var(--err)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.stat{background:var(--card);border:1px solid rgba(148,163,184,.16);border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-size:17px;color:var(--gold);font-family:'Inter',sans-serif}
+.stat span{font-size:11px;color:var(--mut)}
+.orb-wrap{display:flex;flex-direction:column;align-items:center;padding:14px 0 10px}
+.orb{
+  width:112px;height:112px;border-radius:50%;position:relative;
+  background:radial-gradient(circle at 35% 30%,#fff6d6,#F5C84C 42%,#22D3EE 78%,#060A14 100%);
+  box-shadow:0 0 30px rgba(245,200,76,.38),0 0 56px rgba(34,211,238,.25);
+  display:flex;align-items:center;justify-content:center;
+  animation:idlePulse 2.8s ease-in-out infinite;
+}
+.orb img{width:64px;height:64px;border-radius:50%}
+.orb.speaking{animation:talkPulse .65s ease-in-out infinite}
+@keyframes idlePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes talkPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+.call-ctrls{display:flex;gap:10px;margin-top:12px}
+.cbtn{
+  border:none;border-radius:999px;padding:10px 18px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;
+  background:var(--card2);color:var(--txt);border:1px solid rgba(148,163,184,.25);
+}
+.cbtn.gold{background:var(--gold);color:#060A14;border-color:var(--gold)}
+.cbtn.red{background:#DC2626;color:#fff;border-color:#EF4444}
+#chatLog{display:flex;flex-direction:column;gap:8px;margin-top:12px;max-height:42vh;overflow-y:auto}
+.msg{padding:10px 12px;border-radius:14px;font-size:13px;line-height:1.6;white-space:pre-wrap}
+.msg.u{background:rgba(245,200,76,.14);border:1px solid rgba(245,200,76,.32);align-self:flex-start;max-width:88%}
+.msg.a{background:var(--card2);border:1px solid rgba(34,211,238,.25);align-self:flex-end;max-width:92%}
+.composer{display:flex;gap:8px;margin-top:10px;align-items:center}
+.composer input{
+  flex:1;background:#0B1222;color:#fff;border:1px solid rgba(148,163,184,.28);
+  border-radius:999px;padding:10px 14px;font-family:inherit;font-size:13px;outline:none;
+}
+.composer button{
+  width:42px;height:42px;border-radius:50%;border:none;cursor:pointer;font-size:16px;
+  background:var(--gold);color:#060A14;font-weight:800;flex-shrink:0;
+}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tbtn{
+  background:var(--card);color:var(--txt);border:1px solid rgba(148,163,184,.22);
+  border-radius:14px;padding:12px 10px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;text-align:center;
+}
+.tbtn:active{border-color:var(--gold);background:rgba(245,200,76,.1)}
+nav{
+  position:fixed;bottom:0;left:0;right:0;height:68px;background:#070C18;
+  border-top:1px solid rgba(148,163,184,.16);display:grid;grid-template-columns:repeat(4,1fr);z-index:50;
+}
+nav button{
+  background:none;border:none;color:var(--mut);font-family:inherit;font-size:11px;font-weight:700;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;
+}
+nav button.active{color:var(--gold)}
+nav button span{font-size:18px;line-height:1}
+#toast{
+  position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#0F172A;color:var(--gold);
+  border:1px solid var(--gold);padding:6px 14px;border-radius:999px;font-size:12px;display:none;z-index:99;
+}
+a{color:var(--cyan);text-decoration:none}
+code{font-family:'Inter',monospace;font-size:11px;color:var(--cyan)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <img src="/assets/kai-icon.svg" alt="كابتن كاي">
+    <div><b>كابتن كاي</b><small>Obsidian UI • v13.0</small></div>
+  </div>
+  <div id="connPill" class="pill">⏳ فحص...</div>
+</header>
+
+<div id="toast"></div>
+
+<main>
+  <!-- TAB 1: Command Hub -->
+  <section id="tab-hub" class="tab active">
+    <div class="stats">
+      <div class="stat"><b id="sPing">--</b><span>السرعة ms</span></div>
+      <div class="stat"><b id="sLive">4</b><span>مشاريع نشطة</span></div>
+      <div class="stat"><b id="sTasks">--</b><span>مهام مفتوحة</span></div>
+    </div>
+    <div class="card gold">
+      <div class="row"><div class="h">BarMX / JIGGER SaaS</div><span class="badge b-ok">لايف</span></div>
+      <div class="sub">الموقع: <a href="https://barmx.com" target="_blank">barmx.com</a> • AdSense فقط على الصفحات المجانية و0% إعلانات بالتطبيق. الخطط: $19 / $29 / $49 (OxaPay).</div>
+    </div>
+    <div class="card">
+      <div class="row"><div class="h">شبكة الألعاب (Monetag)</div><span class="badge b-ok">لايف</span></div>
+      <div class="sub">RideLoop 3D • Zunorik 3D • /quiz • /reflex-game • 16 أداة FPS — ملف <code>/sw.js</code> محمي ومنفصل كلياً عن barmx.com.</div>
+    </div>
+    <div class="card">
+      <div class="row"><div class="h">حملة JIGGER / Latte Art</div><span class="badge b-ok">مفعّلة</span></div>
+      <div class="sub">رفرنس تراكمي + فيزياء حقيقية + تصوير طبيعي. قنوات أثر والغيمنغ الأخرى موقّفة مؤقتاً لرفع الجودة.</div>
+    </div>
+    <div class="card">
+      <div class="row"><div class="h">Hermes Cloud Auditor</div><span class="badge b-ok">كل 6 ساعات</span></div>
+      <div class="sub">يفحص فرع <code>kai-dev</code> تلقائياً لكشف أي هلوسة أو ملفات وهمية.</div>
+    </div>
+    <div class="card">
+      <div class="row"><div class="h">تنبيهات يدوية مطلوبة</div><span class="badge b-warn">إجراء</span></div>
+      <div class="sub">دمج PR #4 بـ <code>barmx-saas</code> (ملف <code>ads.txt</code>) • حذف ملف المفاتيح القديم <code>Barmx Jigger Apis</code> من Drive وتدوير المفاتيح.</div>
+    </div>
+  </section>
+
+  <!-- TAB 2: Voice Partner -->
+  <section id="tab-voice" class="tab">
+    <div class="card gold">
+      <div class="orb-wrap">
+        <div id="orb" class="orb"><img src="/assets/kai-icon.svg" alt="كاي"></div>
+        <div id="voiceState" class="sub" style="margin-top:10px;color:var(--cyan)">جاهز — احكي معي كصديق وشريك</div>
+        <div class="call-ctrls">
+          <button id="callToggle" class="cbtn gold">🎙️ مكالمة لايف</button>
+          <button id="stopAudioBtn" class="cbtn">⏹️ إيقاف الصوت</button>
+        </div>
+      </div>
+      <div id="chatLog"></div>
+      <div class="composer">
+        <input id="chatInp" placeholder="اكتب أو اضغط المايك واحكي مع كاي...">
+        <button id="micBtn" title="مايك" style="background:var(--card2);color:var(--gold);border:1px solid var(--line)">🎤</button>
+        <button id="sendBtn" title="إرسال">➤</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: Notifications & Approvals -->
+  <section id="tab-tasks" class="tab">
+    <div class="row" style="margin-bottom:8px">
+      <div class="h" style="margin:0">المهام والموافقات الحية</div>
+      <button id="refreshTasks" class="cbtn" style="padding:5px 12px;font-size:11.5px">🔄 تحديث</button>
+    </div>
+    <div id="tasksBox"><div class="card sub">اضغط تحديث لجلب أحدث المهام والموافقات من السيرفر.</div></div>
+  </section>
+
+  <!-- TAB 4: Tools & Settings -->
+  <section id="tab-tools" class="tab">
+    <div class="grid2" style="margin-bottom:10px">
+      <button class="tbtn" data-act="site_audit">🛠️ فحص المواقع</button>
+      <button class="tbtn" data-act="youtube_pulse">📺 نبض اليوتيوب</button>
+      <button class="tbtn" data-act="opportunity_radar">💰 رادار الفرص</button>
+      <button class="tbtn" data-act="sync_status">🔗 مزامنة تلغرام</button>
+      <button class="tbtn" data-act="list_skills">🧩 المهارات</button>
+      <button class="tbtn" id="exportBtn">⬇️ حفظ المحادثة</button>
+    </div>
+    <div id="toolOut" class="card sub" style="white-space:pre-wrap;min-height:68px">النتائج تظهر هنا مباشرة بدون حشو...</div>
+    <div class="card">
+      <div class="h">🔑 مفتاح الاتصال بـ kai-brain (اختياري للـ APK)</div>
+      <div class="sub" style="margin-bottom:8px">إذا طلع لك <code>401</code> داخل التطبيق، ألصق نفس التوكن يلي بتستعمله على الموقع ليحفظ محلياً بجهازك فقط.</div>
+      <div class="composer">
+        <input id="tokInp" type="password" placeholder="أدخل رمز الدخول / التوكن...">
+        <button id="saveTokBtn" style="width:auto;border-radius:999px;padding:0 14px;font-size:12px">حفظ</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button class="active" data-tab="hub"><span>🏠</span>الرئيسية</button>
+  <button data-tab="voice"><span>🎙️</span>كاي لايف</button>
+  <button data-tab="tasks"><span>📋</span>الموافقات</button>
+  <button data-tab="tools"><span>🛠️</span>الأدوات</button>
+</nav>
+
+<script>
+const ENDPOINT = "https://gwhwevsjfrqewvoeaquz.supabase.co/functions/v1/kai-brain";
+const $ = (id) => document.getElementById(id);
+let curAudio = null, curUrl = null, speakSeq = 0, handsFree = false;
+
+function toast(m){
+  const t = $("toast"); t.textContent = m; t.style.display = "block";
+  clearTimeout(window.__tt); window.__tt = setTimeout(()=>t.style.display="none", 2200);
+}
+function getToken(){
+  return localStorage.getItem("kai_token") || localStorage.getItem("kai_admin_token") || localStorage.getItem("kai_key") || "";
+}
+async function api(body){
+  const headers = {"Content-Type":"application/json"};
+  const tok = getToken();
+  if (tok) { headers["Authorization"] = "Bearer " + tok; headers["x-kai-token"] = tok; }
+  const r = await fetch(ENDPOINT, { method:"POST", headers, body: JSON.stringify(body) });
+  if (r.status === 401) throw new Error("401 — أدخل رمز الدخول من تبويب الأدوات");
+  return await r.json();
+}
+
+// Tabs
+document.querySelectorAll("nav button").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+    document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+    btn.classList.add("active");
+    $("tab-" + btn.dataset.tab).classList.add("active");
+    if (btn.dataset.tab === "tasks") loadTasks();
+  };
+});
+
+// Ping check
+async function checkConn(){
+  const p = $("connPill");
+  try {
+    const t0 = performance.now();
+    const r = await api({action:"ping"});
+    const ms = Math.round(performance.now() - t0);
+    $("sPing").textContent = ms;
+    if (r && r.ok) { p.className = "pill ok"; p.textContent = "متصل • " + ms + "ms"; }
+    else { p.className = "pill err"; p.textContent = "رفض دخول"; }
+  } catch (e) {
+    p.className = "pill err";
+    p.textContent = String(e.message||"").includes("401") ? "يلزم توكن" : "غير متصل";
+  }
+}
+
+// Voice TTS (Arabic locked, no overlap)
+function stopSpeak(){
+  speakSeq++;
+  try { speechSynthesis.cancel(); } catch {}
+  if (curAudio) { try { curAudio.pause(); curAudio.src = ""; curAudio = null; } catch {} }
+  if (curUrl) { try { URL.revokeObjectURL(curUrl); curUrl = null; } catch {} }
+  $("orb").classList.remove("speaking");
+  $("voiceState").textContent = handsFree ? "يستمع لك..." : "جاهز — احكي معي كصديق وشريك";
+}
+function cleanSpeech(txt){
+  return String(txt||"").replace(/```[\s\S]*?```/g," الكود جاهز بالخلفية. ").replace(/https?:\/\/\S+/g,"").replace(/[#*`_~>|]/g," ").replace(/\s+/g," ").slice(0,580).trim();
+}
+async function speak(txt){
+  stopSpeak();
+  const seq = speakSeq;
+  const clean = cleanSpeech(txt);
+  if (!clean) return;
+  $("orb").classList.add("speaking");
+  $("voiceState").textContent = "كاي عم يحكي معك...";
+  try {
+    const r = await api({action:"tts", text: clean});
+    if (seq !== speakSeq) return;
+    if (r && r.audio_b64) {
+      const bin = atob(r.audio_b64);
+      const arr = new Uint8Array(bin.length);
+      for (let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+      curUrl = URL.createObjectURL(new Blob([arr], {type: r.mime || "audio/wav"}));
+      curAudio = new Audio(curUrl);
+      curAudio.onended = () => { if (seq===speakSeq) { stopSpeak(); if (handsFree) startMic(); } };
+      curAudio.onerror = () => { if (seq===speakSeq) fallbackSpeak(clean, seq); };
+      await curAudio.play();
+      return;
+    }
+  } catch {}
+  if (seq === speakSeq) fallbackSpeak(clean, seq);
+}
+function fallbackSpeak(clean, seq){
+  if (!("speechSynthesis" in window)) { stopSpeak(); return; }
+  const u = new SpeechSynthesisUtterance(clean);
+  const vs = speechSynthesis.getVoices()||[];
+  const best = vs.find(v=>/ar-LB|ar-JO|ar-SY/i.test(v.lang)) || vs.find(v=>/ar/i.test(v.lang));
+  if (best) u.voice = best;
+  u.lang = best?.lang || "ar-LB"; u.rate = 0.98;
+  u.onend = () => { if (seq===speakSeq) { stopSpeak(); if (handsFree) startMic(); } };
+  u.onerror = () => { if (seq===speakSeq) stopSpeak(); };
+  speechSynthesis.speak(u);
+}
+
+// Chat
+function addMsg(role, text){
+  const d = document.createElement("div");
+  d.className = "msg " + role;
+  d.textContent = text;
+  $("chatLog").appendChild(d);
+  $("chatLog").scrollTop = $("chatLog").scrollHeight;
+}
+async function sendChat(txt){
+  const q = String(txt || $("chatInp").value).trim();
+  if (!q) return;
+  $("chatInp").value = "";
+  addMsg("u", q);
+  $("voiceState").textContent = "كاي عم يفكّر بسرعة...";
+  try {
+    const r = await api({action:"chat", message: q});
+    const reply = (r && (r.reply || r.text || r.message)) || "تم استلام رسالتك بس السيرفر ما رجّع نص.";
+    addMsg("a", reply);
+    speak(reply);
+  } catch (e) {
+    const msg = "خطأ: " + (e.message || e);
+    addMsg("a", msg);
+    $("voiceState").textContent = msg;
+  }
+}
+$("sendBtn").onclick = () => sendChat();
+$("chatInp").onkeydown = (e) => { if (e.key === "Enter") sendChat(); };
+$("stopAudioBtn").onclick = stopSpeak;
+
+// Mic
+function startMic(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { toast("المايك المباشر يحتاج إذن Chrome/WebView"); return; }
+  const rec = new SR(); rec.lang = "ar-LB"; rec.interimResults = false;
+  $("voiceState").textContent = "🎤 عم أسمعك...";
+  rec.onresult = (e) => { const t = e.results[0][0].transcript; if (t) sendChat(t); };
+  rec.onerror = () => { $("voiceState").textContent = "اضغط المايك وجرّب مرة تانية"; };
+  try { rec.start(); } catch {}
+}
+$("micBtn").onclick = startMic;
+$("callToggle").onclick = () => {
+  handsFree = !handsFree;
+  $("callToggle").className = handsFree ? "cbtn red" : "cbtn gold";
+  $("callToggle").textContent = handsFree ? "🔴 إنهاء المكالمة" : "🎙️ مكالمة لايف";
+  if (handsFree) startMic(); else stopSpeak();
+};
+
+// Tasks & Approvals
+async function loadTasks(){
+  const box = $("tasksBox");
+  box.innerHTML = '<div class="card sub">⏳ جارٍ التحديث...</div>';
+  try {
+    const r = await api({action:"list_organizer"});
+    const items = (r && (r.items || r.tasks || r.rows || r.data)) || [];
+    $("sTasks").textContent = items.length;
+    if (!items.length) { box.innerHTML = '<div class="card sub">لا توجد مهام أو موافقات معلّقة حالياً.</div>'; return; }
+    box.innerHTML = items.slice(0,12).map(x => {
+      const txt = typeof x === "string" ? x : (x.content || x.title || JSON.stringify(x));
+      return `<div class="card"><div class="sub" style="color:#f1f5f9">${String(txt).replace(/</g,"&lt;")}</div></div>`;
+    }).join("");
+  } catch (e) {
+    box.innerHTML = `<div class="card sub" style="color:#f87171">${e.message||e}</div>`;
+  }
+}
+$("refreshTasks").onclick = loadTasks;
+
+// Tools
+document.querySelectorAll(".tbtn[data-act]").forEach(b => {
+  b.onclick = async () => {
+    const act = b.dataset.act;
+    $("toolOut").textContent = "⏳ يشغّل " + act + "...";
+    try {
+      const r = await api({action: act});
+      $("toolOut").textContent = JSON.stringify(r, null, 2).slice(0, 1800);
+    } catch (e) {
+      $("toolOut").textContent = "❌ " + (e.message || e);
+    }
+  };
+});
+$("exportBtn").onclick = () => {
+  const txt = $("chatLog").innerText || "لا توجد رسائل بعد";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([txt], {type:"text/markdown;charset=utf-8"}));
+  a.download = "kai-app-chat-" + new Date().toISOString().slice(0,10) + ".md";
+  a.click(); toast("⬇️ تم حفظ المحادثة");
+};
+$("tokInp").value = getToken();
+$("saveTokBtn").onclick = () => {
+  localStorage.setItem("kai_token", $("tokInp").value.trim());
+  toast("تم حفظ التوكن محلياً"); checkConn();
+};
+
+checkConn();
+</script>
+</body>
+</html>
