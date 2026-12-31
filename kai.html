@@ -125,7 +125,7 @@ html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--ink);f
   <div class="brand">
     <i class="dot" id="sDot"></i>
     <strong>KAI</strong>
-    <small id="verTxt">v9.6 • Partner OS</small>
+    <small id="verTxt">v10.5 • Partner OS</small>
   </div>
   <div class="top-btns">
     <button class="ibtn" id="btnLive" title="وضع المحادثة الحية (بدون لمس)">📞 لايف</button>
@@ -567,7 +567,8 @@ async function loadTab(){
         box.appendChild(el);
       });
     } else if (currentTab === "vault") {
-      const r = await api({action:"list_organizer"});
+      const [r, rr] = await Promise.all([api({action:"list_organizer"}), api({action:"list_refs"})]);
+      const refs = (rr.refs||[]).reverse().slice(0,20);
       const tasks = (r.tasks||[]).reverse().slice(0,20);
       const ideas = (r.ideas||[]).reverse().slice(0,20);
       box.innerHTML = `
@@ -586,7 +587,40 @@ async function loadTab(){
         </div>
         <div class="dcard"><b>📌 مهامي (${tasks.length})</b><div style="margin-top:6px;display:flex;flex-direction:column;gap:4px;font-size:12px;color:#cfe2ff">${tasks.map(t=>`<div>• ${esc(t)}</div>`).join("") || "<small style='color:var(--muted)'>ما في مهام بعد</small>"}</div></div>
         <div class="dcard"><b>💡 خزنة الأفكار (${ideas.length})</b><div style="margin-top:6px;display:flex;flex-direction:column;gap:4px;font-size:12px;color:#f5deb3">${ideas.map(i=>`<div>• ${esc(i)}</div>`).join("") || "<small style='color:var(--muted)'>ما في أفكار بعد</small>"}</div></div>
+        <div class="dcard" style="display:flex;flex-direction:column;gap:6px">
+          <b>📚 مساحة الملفات ومراجع الفيديو (${refs.length})</b>
+          <input id="rfTitle" placeholder="عنوان الملف أو الفيديو المرجعي..." style="width:100%;padding:7px;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--ink);font-family:inherit;font-size:12px"/>
+          <select id="rfKind" style="width:100%;padding:7px;border-radius:8px;border:1px solid var(--line);background:#0b1222;color:var(--ink);font-family:inherit;font-size:12px">
+            <option value="video_ref">🎬 فيديو مرجعي / Short</option>
+            <option value="code">💻 ملف كود / خطة</option>
+            <option value="brand">🎨 هوية / نصوص</option>
+            <option value="doc">📄 مستند / ملاحظات</option>
+          </select>
+          <textarea id="rfBody" rows="2" placeholder="رابط الفيديو أو محتوى الملف..." style="width:100%;padding:7px;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--ink);font-family:inherit;font-size:12px"></textarea>
+          <div style="display:flex;gap:6px">
+            <input type="file" id="rfFile" hidden accept=".txt,.md,.json,.csv,.py,.js,.ts,.html,.css,.sql"/>
+            <button id="rfPick" class="ibtn" style="flex:1">📂 اختر ملف</button>
+            <button id="rfSave" class="ibtn on" style="flex:1">💾 حفظ لكاي</button>
+          </div>
+          <div style="margin-top:4px;display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:#bfe7ff">${refs.map(x=>`<div style="word-break:break-word">• ${esc(x.slice(0,180))}</div>`).join("") || "<small style='color:var(--muted)'>ما في مراجع محفوظة بعد</small>"}</div>
+        </div>
       `;
+      $("rfPick").onclick = () => $("rfFile").click();
+      $("rfFile").onchange = (ev) => {
+        const f = ev.target.files?.[0]; if(!f) return;
+        $("rfTitle").value = $("rfTitle").value || f.name;
+        const fr = new FileReader();
+        fr.onload = () => { $("rfBody").value = String(fr.result||"").slice(0,3400); toast("📂 تم تحميل " + f.name); };
+        fr.readAsText(f);
+      };
+      $("rfSave").onclick = async () => {
+        const title = ($("rfTitle").value||"ref").trim();
+        const kind = $("rfKind").value || "video_ref";
+        const content = ($("rfBody").value||"").trim();
+        if (!content) return toast("أضف رابط أو محتوى الملف أولاً");
+        await api({action:"save_ref", title, kind, content});
+        toast("💾 انحفظ المرجع بذاكرة كاي"); loadTab();
+      };
       $("vAddTask").onclick = async () => {
         const t = ($("vTxt").value||"").trim(); if(!t) return;
         await api({action:"save_task", area:"general", text:t});

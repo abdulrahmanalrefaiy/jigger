@@ -626,7 +626,7 @@ serve(async (req) => {
   const action = body.action || "ping";
 
   try {
-    if (action === "ping") return json({ ok: true, name: "kai-brain", version: "10.0", hands: { github_token: Boolean(GH_TOKEN), gemini: Boolean(GEMINI_KEY), groq: Boolean(GROQ_KEY), openrouter: Boolean(OPENROUTER_KEY), deepseek: Boolean(DEEPSEEK_KEY), deepinfra: Boolean(DEEPINFRA_KEY), hf: Boolean(HF_KEY), cloudflare: Boolean(CF_TOKEN), resend: Boolean(RESEND_KEY), youtube_oauth: Boolean(YT_REFRESH), nowpayments: Boolean(NOW_KEY), oxapay: Boolean(OXA_KEY), web_browse: true, supabase_write: true, subagents: true, youtube_pulse: true, opportunity_radar: true, run_subagent: true, daily_brief: true, telegram_push: true, autonomous_cycle: true, partner_mode: true, skills: true, github_create_pr: true, web_search: true, verify_email: true, site_audit: true, research_free: true, tts: Boolean(GEMINI_KEY), live_search_grounding: Boolean(GEMINI_KEY), smart_radar: Boolean(GEMINI_KEY), forge_project: Boolean(GH_TOKEN), organizer_memory: true, action_first_executor: true } });
+    if (action === "ping") return json({ ok: true, name: "kai-brain", version: "10.5", hands: { github_token: Boolean(GH_TOKEN), gemini: Boolean(GEMINI_KEY), groq: Boolean(GROQ_KEY), openrouter: Boolean(OPENROUTER_KEY), deepseek: Boolean(DEEPSEEK_KEY), deepinfra: Boolean(DEEPINFRA_KEY), hf: Boolean(HF_KEY), cloudflare: Boolean(CF_TOKEN), resend: Boolean(RESEND_KEY), youtube_oauth: Boolean(YT_REFRESH), nowpayments: Boolean(NOW_KEY), oxapay: Boolean(OXA_KEY), web_browse: true, supabase_write: true, subagents: true, youtube_pulse: true, opportunity_radar: true, run_subagent: true, daily_brief: true, telegram_push: true, autonomous_cycle: true, partner_mode: true, skills: true, github_create_pr: true, web_search: true, verify_email: true, site_audit: true, research_free: true, tts: Boolean(GEMINI_KEY), live_search_grounding: Boolean(GEMINI_KEY), smart_radar: Boolean(GEMINI_KEY), forge_project: Boolean(GH_TOKEN), organizer_memory: true, action_first_executor: true, reference_vault: true } });
     if (action === "tts") return json(await geminiTTS(String(body.text || "").slice(0, 500)));
     if (action === "save_task") {
       const text = String(body.text || body.title || "").trim().slice(0, 320);
@@ -645,6 +645,22 @@ serve(async (req) => {
       const { error: ie } = await sb.from("kai_memory").insert({ content: row });
       if (ie) return json({ ok: false, error: ie.message }, 500);
       return json({ ok: true, saved: row });
+    }
+    if (action === "save_ref") {
+      const title = String(body.title || "ref").trim().slice(0, 80).replace(/\|/g, "-");
+      const kind = String(body.kind || "video_ref").toLowerCase().replace(/[^a-z0-9_-]/g, "") || "video_ref";
+      const content = String(body.content || "").trim().slice(0, 3500);
+      if (!content) return json({ ok: false, error: "content required" }, 400);
+      const row = `[REF|${kind}|${title}] ${content}`;
+      const { error: reErr } = await sb.from("kai_memory").insert({ content: row.slice(0, 4000) });
+      if (reErr) return json({ ok: false, error: reErr.message }, 500);
+      return json({ ok: true, saved: `[REF|${kind}|${title}]`, bytes: content.length });
+    }
+    if (action === "list_refs") {
+      const { data: rows, error: le } = await sb.from("kai_memory").select("content").limit(100);
+      if (le) return json({ ok: false, error: le.message }, 500);
+      const refs = (rows || []).map((r: any) => String(r.content || "")).filter((x: string) => x.startsWith("[REF|"));
+      return json({ ok: true, refs });
     }
     if (action === "list_organizer") {
       const { data: rows, error: le } = await sb.from("kai_memory").select("content").limit(60);
@@ -1164,6 +1180,13 @@ serve(async (req) => {
             const { error: te } = await sb.from("kai_memory").insert({ content: row });
             steps.push("حفظ مهمة: " + area);
             toolResults.push("• save_task: " + (!te ? "تم الحفظ ✓ " + row : "خطأ: " + te.message));
+          } else if (tname === "save_ref" && tc.content) {
+            const title = String(tc.title || "ref").trim().slice(0, 80).replace(/\|/g, "-");
+            const kind = String(tc.kind || "video_ref").toLowerCase().replace(/[^a-z0-9_-]/g, "") || "video_ref";
+            const row = `[REF|${kind}|${title}] ${String(tc.content).trim().slice(0, 3500)}`;
+            const { error: reErr } = await sb.from("kai_memory").insert({ content: row.slice(0, 4000) });
+            steps.push("حفظ مرجع: " + title);
+            toolResults.push("• save_ref (" + title + "): " + (!reErr ? "تم الحفظ ✓" : "خطأ: " + reErr.message));
           } else if (tname === "save_idea" && tc.text) {
             const area = String(tc.area || "idea").toLowerCase().replace(/[^a-z0-9_-]/g, "") || "idea";
             const row = `[IDEA|${area}] ${String(tc.text).trim().slice(0, 320)}`;
