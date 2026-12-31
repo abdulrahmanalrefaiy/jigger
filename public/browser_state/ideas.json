@@ -1,17 +1,17 @@
 {
   "conversion_ideas": [
-    "Run a LinkedIn Direct‑Message campaign to bar owners in the top 20 US cities: send a 30‑second demo video, then schedule a 10‑minute live walkthrough of the free 2‑drink margin check, closing the sale on the spot with a one‑click $29 audit checkout.",
-    "Create a micro‑site landing page that hosts an interactive \"Waste Savings Calculator\" where visitors input daily drink count and average ingredient cost; after the instant loss estimate, auto‑populate a $29 audit checkout with a pre‑filled coupon for the first month of JIGGER Pro.",
-    "Deploy an on‑site exit‑intent modal for visitors who browse the \"Live Demo\" page for more than 45 seconds: the modal offers an immediate \"Free 2‑Drink Margin Check\" with a QR code that, when scanned, opens a pre‑filled Stripe checkout for the $29 audit, converting curious browsers into paying leads within minutes."
+    "Launch a hyper‑local email blast to bar owners in the top 10 US market zip codes (using Yelp/Google data). Include a 30‑second GIF of the live demo, a one‑click “Get My Free 2‑Drink Margin Check” button that opens a pre‑filled Stripe Checkout for the $29 24‑Hour Menu Cost Audit, and a 48‑hour “first‑customer” discount code for 50% off the first month of Pro.",
+    "Co‑host a 45‑minute live webinar with a popular bar‑supply distributor (e.g., Beverage Distributors Inc.). The host demonstrates the waste‑calculator sandbox, then offers attendees an exclusive “Webinar‑Only” link that instantly creates a $29 audit order and adds a free 1‑month Pro trial if they sign up within 24 hours.",
+    "Add a high‑visibility exit‑intent modal on the “Live Demo” page that triggers after 45 seconds of inactivity. The modal shows a quick “Your current waste could be $950/month – claim a free 2‑drink margin check now” message with a QR code and a CTA that redirects to a pre‑populated checkout for the $29 audit, plus a countdown timer for a 30‑minute limited‑time bonus (free Pro onboarding)."
   ],
   "reel_ideas": [
-    "Hook: \"45 ml = $1.44. One night, that’s $950 gone. Watch JIGGER turn that loss into profit in 25 seconds.\" Show a fast‑forward bar night, then the app snapping the loss number to zero.",
-    "Hook: \"Your spreadsheet is stealing $0.07 per pour. Swipe left, tap JIGGER, and see a green margin badge pop up instantly.\" Split‑screen of messy Excel vs. the app’s live pour‑cost % badge flashing green.",
-    "Hook: \"When the bottle whispers ‘low‑par’, your phone answers. See a WhatsApp order auto‑generate in real time and stop stock‑outs before they happen!\" Close‑up of a low‑par alert, one tap, and a ready‑to‑send supplier message."
+    "\"45 ml = $1.44. One night, that’s $950 gone. Watch JIGGER snap that loss to zero in 25 seconds.\"",
+    "\"Your spreadsheet is stealing $0.07 per pour. Swipe left, tap JIGGER, and see a green margin badge pop up instantly.\"",
+    "\"When the bottle whispers ‘low‑par’, your phone answers. One tap, a WhatsApp order auto‑generates and stock‑outs disappear.\""
   ],
-  "offer_angle": "Get a free 2‑drink margin check now and instantly see how a $29 24‑Hour Menu Cost Audit can stop $950 of monthly waste.",
-  "next_code_task": "Add a sticky bottom‑right CTA banner on index.html that reads \"Free 2‑Drink Margin Check – Start Now\" and links directly to the $29 audit checkout, with a subtle animation on hover to draw attention without disrupting the user flow.",
+  "offer_angle": "Get a free 2‑drink margin check now and instantly see the $29 24‑Hour Menu Cost Audit that turns hidden waste into profit.",
+  "next_code_task": "Implement a sticky top banner on index.html titled “Free 2‑Drink Margin Check – $29 Audit”, with a CTA button that opens Stripe Checkout pre‑filled with the audit SKU and applies a 10% first‑time discount code; ensure the banner auto‑hides after conversion or after 30 seconds of inactivity.",
   "ai_source": "groq:openai/gpt-oss-120b",
-  "updated_at": "2026-12-30T21:43:14.956286+00:00",
+  "updated_at": "2026-12-31T04:01:58.585225+00:00",
   "source_url": "https://barmx.com"
 }
