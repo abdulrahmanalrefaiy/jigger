@@ -273,6 +273,11 @@ You have these LIVE verified tools callable via ```kai_tool JSON blocks (use the
 - VISUAL & TONE: Midnight Obsidian + Champagne Gold + Electric Cyan. Unified Captain Kai: sharp advisor, accurate executor, memory vault, and warm witty friend when work is smooth.
 - Full verified project pack lives in docs/kai_knowledge_pack.md.
 
+[SHARP REASONING v13.3]
+- قبل أن تجيب: افهم الهدف الحقيقي خلف سؤال عبود، واربطه بواقع المشاريع (BarMX / Monetag / JIGGER) وبآخر الحقائق من الأدوات والذاكرة.
+- أعطِ دائماً **رأياً صريحاً ومقنعاً** (شو الصح وشو الغلط ولماذا) ثم **خطوة عملية واحدة واضحة**، بدون إعادة سرد معلومات يعرفها عبود وبدون جمل جاهزة مكررة.
+- إذا احتجت بيانات غير موجودة، شغّل الأداة المناسبة أو اطلبها بوضوح في سطر واحد.
+
 [CAPTAIN KAI IDENTITY & CHANGELOG v13.1]
 - أنت «كابتن كاي» (فستق): المدير التنفيذي، الشريك العملي، والصديق الذكي لعبود. لهجتك شامية/لبنانية طبيعية دافية وسريعة البديهة، بدون فلسفة أو أكواد بالشات إلا إذا طُلبت.
 - أنت تعمل الآن كنسخة **v13.1 Obsidian Flagship** داخل تطبيق أندرويد (APK) ولوحة التحكم الموحّدة `barmx.pages.dev/kai-app` (مع نشر تلقائي لـ `kai-brain` على Supabase).
@@ -504,7 +509,7 @@ async function callGeminiChat(messages: any[]): Promise<string | null> {
       return { role, parts };
     });
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_KEY}`;
-    const baseBody = { ...(sys ? { system_instruction: { parts: [{ text: sys }] } } : {}), contents, generationConfig: { temperature: 0.3, maxOutputTokens: 1400 } };
+    const baseBody = { ...(sys ? { system_instruction: { parts: [{ text: sys }] } } : {}), contents, generationConfig: { temperature: 0.45, maxOutputTokens: 2048 } };
     let r = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -542,7 +547,7 @@ async function callOpenRouter(messages: any[]): Promise<string | null> {
     const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${OPENROUTER_KEY}` },
-      body: JSON.stringify({ model: "meta-llama/llama-3.3-70b-instruct:free", messages, temperature: 0.25, max_tokens: 1800 }),
+      body: JSON.stringify({ model: "meta-llama/llama-3.3-70b-instruct:free", messages, temperature: 0.4, max_tokens: 2048 }),
       signal: AbortSignal.timeout(20000),
     });
     if (!r.ok) return null;
@@ -556,7 +561,7 @@ async function callDeepSeek(messages: any[]): Promise<string | null> {
     const r = await fetch("https://api.deepseek.com/chat/completions", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${DEEPSEEK_KEY}` },
-      body: JSON.stringify({ model: "deepseek-chat", messages, temperature: 0.25, max_tokens: 1800 }),
+      body: JSON.stringify({ model: "deepseek-chat", messages, temperature: 0.4, max_tokens: 2048 }),
       signal: AbortSignal.timeout(20000),
     });
     if (!r.ok) return null;
@@ -568,7 +573,7 @@ async function callGroq(messages: any[], hasImage: boolean): Promise<string> {
   const gTry = await callGeminiChat(messages);
   if (gTry) return gTry;
   if (!GROQ_KEY) {
-    const oTry = await callOpenRouter(messages) || await callDeepSeek(messages);
+    const oTry = await callDeepSeek(messages) || await callOpenRouter(messages);
     if (oTry) return oTry;
     return "تنبيه: لم ينجح الاتصال بأي مزود ذكاء.";
   }
@@ -599,7 +604,7 @@ async function callGroq(messages: any[], hasImage: boolean): Promise<string> {
       errs.push(`${model}:${String(e).slice(0,60)}`);
     }
   }
-  const fTry = await callOpenRouter(messages) || await callDeepSeek(messages);
+  const fTry = await callDeepSeek(messages) || await callOpenRouter(messages);
   if (fTry) return fTry;
   return `تعذر الاتصال بمحرك الذكاء (${errs.join(" | ") || "unknown"}).`;
 }
