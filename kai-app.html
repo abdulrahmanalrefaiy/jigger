@@ -146,7 +146,7 @@ body{
 <header>
   <div class="brand">
     <img src="/assets/kai-icon.svg" alt="كابتن كاي">
-    <div><b>كابتن كاي</b><small>Obsidian Flagship • v13.1</small></div>
+    <div><b>كابتن كاي</b><small>Obsidian Flagship • v13.2</small></div>
   </div>
   <div id="connPill" class="pill">⏳ فحص...</div>
 </header>
@@ -345,16 +345,22 @@ function addMsg(role, text){
   $("chatLog").appendChild(d);
   $("chatLog").scrollTop = $("chatLog").scrollHeight;
 }
+let convId = localStorage.getItem("kai_conv_id") || "";
 async function sendChat(txt){
   const q = String(txt || $("chatInp").value).trim();
   if (!q) return;
   $("chatInp").value = "";
   addMsg("u", q);
-  $("voiceState").textContent = "كاي عم يفكّر بسرعة...";
+  $("voiceState").textContent = "كاي عم يفكّر وينفّذ...";
   try {
-    const r = await api({action:"chat", message: q});
-    const reply = (r && (r.reply || r.text || r.message)) || "تم استلام رسالتك بس السيرفر ما رجّع نص.";
-    addMsg("a", reply);
+    const t0 = performance.now();
+    const r = await api({action:"chat", conversation_id: convId || undefined, text: q});
+    const ms = Math.round(performance.now() - t0);
+    if (r && r.conversation_id) { convId = r.conversation_id; localStorage.setItem("kai_conv_id", convId); }
+    const reply = (r && (r.answer || r.reply || r.text || r.message)) || (r && r.error ? ("خطأ من السيرفر: " + r.error) : "تم استلام رسالتك بس السيرفر ما رجّع نص.");
+    const stepsLine = (r && Array.isArray(r.steps) && r.steps.length) ? ("\n\n⚡ " + r.steps.join(" • ") + " (" + ms + "ms)") : "";
+    $("sPing").textContent = ms;
+    addMsg("a", reply + stepsLine);
     speak(reply);
   } catch (e) {
     const msg = "خطأ: " + (e.message || e);
@@ -387,16 +393,31 @@ $("callToggle").onclick = () => {
 // Tasks & Approvals
 async function loadTasks(){
   const box = $("tasksBox");
-  box.innerHTML = '<div class="card sub">⏳ جارٍ التحديث...</div>';
+  box.innerHTML = '<div class="card sub">⏳ جارٍ التحديث من Supabase...</div>';
   try {
-    const r = await api({action:"list_organizer"});
-    const items = (r && (r.items || r.tasks || r.rows || r.data)) || [];
-    $("sTasks").textContent = items.length;
-    if (!items.length) { box.innerHTML = '<div class="card sub">لا توجد مهام أو موافقات معلّقة حالياً.</div>'; return; }
-    box.innerHTML = items.slice(0,12).map(x => {
-      const txt = typeof x === "string" ? x : (x.content || x.title || JSON.stringify(x));
-      return `<div class="card"><div class="sub" style="color:#f1f5f9">${String(txt).replace(/</g,"&lt;")}</div></div>`;
-    }).join("");
+    const [apR, msR, orgR] = await Promise.all([
+      api({action:"get_approvals"}).catch(()=>({})),
+      api({action:"get_missions"}).catch(()=>({})),
+      api({action:"list_organizer"}).catch(()=>({}))
+    ]);
+    const approvals = (apR && apR.approvals) || [];
+    const missions = (msR && msR.missions) || [];
+    const org = (orgR && (orgR.items || orgR.tasks || orgR.rows || orgR.data)) || [];
+    $("sTasks").textContent = approvals.length + missions.length;
+    let html = "";
+    if (approvals.length) {
+      html += '<div class="h" style="color:#F5C84C;margin:6px 0">⏳ موافقات معلّقة (' + approvals.length + ')</div>';
+      html += approvals.slice(0,8).map(a => `<div class="card gold"><div class="sub" style="color:#fff"><b>${String(a.title||a.kind||"موافقة").replace(/</g,"&lt;")}</b><br>${String(a.status||"").replace(/</g,"&lt;")}</div></div>`).join("");
+    }
+    if (missions.length) {
+      html += '<div class="h" style="color:#22D3EE;margin:10px 0 6px">🎯 مهام نشطة (' + missions.length + ')</div>';
+      html += missions.slice(0,8).map(m => `<div class="card"><div class="sub" style="color:#f1f5f9"><b>${String(m.title||"").replace(/</g,"&lt;")}</b><br>${String(m.domain||"").replace(/</g,"&lt;")} • ${String(m.status||"").replace(/</g,"&lt;")}</div></div>`).join("");
+    }
+    if (org.length) {
+      html += '<div class="h" style="color:#34D399;margin:10px 0 6px">💡 الذاكرة والأفكار (' + org.length + ')</div>';
+      html += org.slice(0,6).map(x => `<div class="card"><div class="sub">${String(typeof x==="string"?x:(x.content||x.title||"")).replace(/</g,"&lt;").slice(0,220)}</div></div>`).join("");
+    }
+    box.innerHTML = html || '<div class="card sub">لا توجد مهام أو موافقات معلّقة حالياً.</div>';
   } catch (e) {
     box.innerHTML = `<div class="card sub" style="color:#f87171">${e.message||e}</div>`;
   }
