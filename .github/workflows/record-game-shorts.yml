@@ -1,0 +1,45 @@
+name: Auto Record Game Shorts (9:16)
+
+on:
+  workflow_dispatch:
+    inputs:
+      game:
+        description: "Game to record (rideloop or zunorik)"
+        required: true
+        default: "rideloop"
+  schedule:
+    - cron: "0 14 * * *"
+
+jobs:
+  record-short:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Playwright & Chromium
+        run: |
+          pip install playwright
+          playwright install chromium
+          playwright install-deps chromium
+
+      - name: Record 9:16 Game Short
+        env:
+          TARGET_GAME: ${{ github.event.inputs.game || 'rideloop' }}
+        run: |
+          python3 scripts/record_game_short.py --game "$TARGET_GAME" || python3 scripts/record_game_short.py
+
+      - name: Upload recorded video artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: game-short-${{ github.run_number }}
+          path: |
+            *.mp4
+            output/*.mp4
+            tmp/*.mp4
+          if-no-files-found: warn
