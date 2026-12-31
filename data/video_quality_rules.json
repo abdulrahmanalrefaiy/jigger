@@ -1,0 +1,20 @@
+{
+  "updated_at": "2026-12-31",
+  "mode": "iterative_reference_chain",
+  "active_campaign": "jigger_barmx",
+  "require_prev_ref": true,
+  "require_base_ref": true,
+  "anti_ai_realism": true,
+  "physics_checks": [
+    "cup_tilted_35_deg",
+    "spout_centered_over_crema",
+    "continuous_stream_at_bloom_point",
+    "no_side_spilling_or_self_drawing_pattern"
+  ],
+  "distinct_concepts_required": true,
+  "pillars": [
+    "macro_latte_art_craft",
+    "daylight_bar_inventory_relief",
+    "overhead_flatlay_cost_calculator"
+  ]
+}
