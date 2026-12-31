@@ -1,0 +1,81 @@
+name: Build Captain Kai APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - ".github/workflows/build-kai-apk.yml"
+      - "assets/kai-icon.svg"
+      - "kai-manifest.json"
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Create Capacitor wrapper pointing live to barmx.pages.dev/kai
+        run: |
+          mkdir -p kai-apk/www
+          cd kai-apk
+          cat > www/index.html << 'HTML'
+          <!DOCTYPE html>
+          <html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كابتن كاي</title>
+          <meta http-equiv="refresh" content="0;url=https://barmx.pages.dev/kai"></head>
+          <body style="background:#060a14;color:#f5c84c;font-family:sans-serif;text-align:center;padding-top:40vh">
+          جارٍ فتح كابتن كاي...</body></html>
+          HTML
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          cat > capacitor.config.json << 'JSON'
+          {
+            "appId": "com.barmx.kai",
+            "appName": "كابتن كاي",
+            "webDir": "www",
+            "server": {
+              "url": "https://barmx.pages.dev/kai",
+              "cleartext": false,
+              "allowNavigation": ["barmx.pages.dev", "barmx.com", "*.supabase.co"]
+            }
+          }
+          JSON
+          npx cap add android
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          python3 - << 'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          t = p.read_text(encoding="utf-8")
+          perms = [
+              '<uses-permission android:name="android.permission.INTERNET" />',
+              '<uses-permission android:name="android.permission.RECORD_AUDIO" />',
+              '<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',
+              '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
+          ]
+          ins = "
+    ".join(x for x in perms if x not in t)
+          if ins:
+              t = t.replace("<application", ins + "
+    <application", 1)
+              p.write_text(t, encoding="utf-8")
+          PY
+          cd android && chmod +x gradlew && ./gradlew assembleDebug
+
+      - name: Upload captain-kai.apk artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: captain-kai-apk
+          path: kai-apk/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30

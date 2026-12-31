@@ -137,7 +137,7 @@ body.kb-open .bridge{max-height:108px}
   <div class="brand">
     <i class="dot" id="sDot"></i>
     <strong>KAI</strong>
-    <small id="verTxt">v12.1 • Mobile Command + Live Call</small>
+    <small id="verTxt">v12.2 • Live Map + APK</small>
   </div>
   <div class="top-btns">
     <button class="ibtn" id="btnLive" title="وضع المحادثة الحية (بدون لمس)">📞 لايف</button>
@@ -1150,6 +1150,90 @@ body{
       st.textContent = "تعذر جلب المهام (تأكد من تسجيل الدخول).";
     }
   };
+})();
+</script>
+
+
+<!-- v12.2 Live Project Map Modal -->
+<style id="kai-v122-style">
+#kai-map-modal{position:fixed;inset:0;z-index:9998;background:rgba(2,6,23,.86);display:none;align-items:center;justify-content:center;padding:14px;direction:rtl}
+#kai-map-modal.open{display:flex}
+#kai-map-card{width:min(560px,96vw);max-height:84vh;overflow:auto;background:#070c18;color:#e2e8f0;border:1px solid rgba(245,200,76,.45);border-radius:20px;padding:18px;box-shadow:0 18px 54px rgba(0,0,0,.75)}
+#kai-map-card h3{margin:0 0 12px;font-size:16px;color:#f5c84c;display:flex;justify-content:space-between;align-items:center}
+.pm-hero{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,rgba(245,200,76,.12),rgba(34,211,238,.10));border:1px solid rgba(245,200,76,.28);margin-bottom:12px}
+.pm-hero img{width:46px;height:46px;border-radius:12px;flex-shrink:0}
+.pm-node{padding:10px 12px;border-radius:14px;background:rgba(15,23,42,.88);border:1px solid rgba(148,163,184,.2);margin-bottom:8px;font-size:12.5px;line-height:1.55}
+.pm-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-weight:700;color:#f8fafc}
+.pm-badge{font-size:10.5px;padding:2px 8px;border-radius:999px;font-weight:700}
+.pm-live{background:rgba(16,185,129,.18);color:#34d399;border:1px solid rgba(52,211,153,.4)}
+.pm-pause{background:rgba(245,158,11,.16);color:#fbbf24;border:1px solid rgba(251,191,36,.38)}
+.pm-warn{background:rgba(239,68,68,.18);color:#f87171;border:1px solid rgba(248,113,113,.4)}
+.pm-node a{color:#22d3ee;text-decoration:none}
+</style>
+<div id="kai-map-modal">
+  <div id="kai-map-card">
+    <h3><span>🗺️ خريطة المشاريع الحية</span><button id="kai-map-close" style="background:none;border:none;color:#94a3b8;font-size:20px;cursor:pointer">✕</button></h3>
+    <div class="pm-hero">
+      <img src="/assets/kai-icon.svg" alt="كابتن كاي">
+      <div><b style="color:#f5c84c">كابتن كاي v12.2 — المركز الموحّد</b><br><span style="font-size:11.5px;color:#cbd5e1">تطبيق واحد يتحكم بكل المشاريع مع فصل صارم بين BarMX وMonetag.</span></div>
+    </div>
+    <div class="pm-node">
+      <div class="pm-head"><span>1. BarMX / JIGGER SaaS</span><span class="pm-badge pm-live">لايف ✅</span></div>
+      الموقع: <a href="https://barmx.com" target="_blank">barmx.com</a> • المستودع: <code>barmx-saas</code><br>
+      الربح: AdSense فقط على الصفحات المجانية (/calculators, /recipes, /guides, /menus) — 0% إعلانات بالتطبيق. الخطط: $19 / $29 / $49 (OxaPay).
+    </div>
+    <div class="pm-node">
+      <div class="pm-head"><span>2. كابتن كاي (لوحة التحكم + APK)</span><span class="pm-badge pm-live">v12.2 ✅</span></div>
+      اللوحة: <a href="https://barmx.pages.dev/kai" target="_blank">barmx.pages.dev/kai</a> • الدماغ: <code>kai-brain</code> (نشر تلقائي على Supabase)<br>
+      الميزات: صوت عربي صافي، مكالمة لايف، مزامنة تلغرام (@Barmxmanger_bot)، مهارات، وتصدير محادثات.
+    </div>
+    <div class="pm-node">
+      <div class="pm-head"><span>3. شبكة الألعاب والأدوات (Monetag)</span><span class="pm-badge pm-live">لايف ✅</span></div>
+      RideLoop 3D (/tideloop/) • Zunorik 3D (/zunorik/) • /quiz • /reflex-game • 16 أداة FPS (/tools/)<br>
+      ملف <code>/sw.js</code> (12597127) محمي ومفصول كلياً عن barmx.com.
+    </div>
+    <div class="pm-node">
+      <div class="pm-head"><span>4. حملة فيديو JIGGER / Latte Art</span><span class="pm-badge pm-live">مفعّلة ✅</span></div>
+      <code>latte-art-shorts.yml</code> • <code>barmx-jigger-reels.yml</code> • <code>yt-analytics-sync.yml</code><br>
+      سياسة الجودة: رفرنس تراكمي + فيزياء حقيقية + ملمس تصوير طبيعي (<code>docs/video_reference_policy.md</code>).
+    </div>
+    <div class="pm-node">
+      <div class="pm-head"><span>5. قنوات اليوتيوب الأخرى</span><span class="pm-badge pm-pause">موقّفة مؤقتاً ⏸️</span></div>
+      قنوات أثر / gaming-longform / viral-gaming-shorts / record-game-shorts موقّفة لحد ما نرفع جودة المحتوى.
+    </div>
+    <div class="pm-node">
+      <div class="pm-head"><span>6. Hermes Cloud Auditor</span><span class="pm-badge pm-live">كل 6 ساعات ✅</span></div>
+      يراجع فرع <code>kai-dev</code> تلقائياً ويكشف أي هلوسة أو ملفات وهمية.
+    </div>
+    <div class="pm-node">
+      <div class="pm-head"><span>7. متجر Getly (zero-capital)</span><span class="pm-badge pm-pause">موقّف مؤقتاً ⏸️</span></div>
+      متوقف حالياً للتركيز الكامل على BarMX وMonetag.
+    </div>
+    <div class="pm-node">
+      <div class="pm-head"><span>8. تنبيهات يدوية متبقية</span><span class="pm-badge pm-warn">إجراء مطلوب ⚠️</span></div>
+      دمج PR #4 بـ <code>barmx-saas</code> (ملف <code>ads.txt</code>) • حذف ملف المفاتيح القديم <code>Barmx Jigger Apis</code> من Google Drive وتدوير المفاتيح.
+    </div>
+  </div>
+</div>
+<script id="kai-v122-map">
+(function(){
+  const grid = document.querySelector(".v121-grid");
+  const modal = document.getElementById("kai-map-modal");
+  if (grid && !document.getElementById("d122Map")) {
+    const b = document.createElement("button");
+    b.id = "d122Map";
+    b.className = "v121-btn primary";
+    b.style.gridColumn = "1 / -1";
+    b.textContent = "🗺️ خريطة المشاريع الحية";
+    b.onclick = () => {
+      const sh = document.getElementById("kai-v121-sheet");
+      if (sh) sh.classList.remove("open");
+      modal.classList.add("open");
+    };
+    grid.prepend(b);
+  }
+  document.getElementById("kai-map-close").onclick = () => modal.classList.remove("open");
+  modal.onclick = (e) => { if (e.target === modal) modal.classList.remove("open"); };
 })();
 </script>
 
