@@ -1207,32 +1207,23 @@ serve(async (req) => {
             toolResults.push("• site_audit: " + (r.results || []).filter((x: any) => x.ok).length + "/" + (r.results?.length || 0) + " شغّال");
           }
           else if (tname === "youtube_pulse") {
-            const yp = await fetchYoutubePulse();
-            results.push({ tool: tname, ok: true, output: typeof yp === "string" ? yp : JSON.stringify(yp).slice(0, 3000) }
-          else if (tname === "opportunity_radar") {
-            const r = await fetchOpportunityRadar();
-            results.push({ tool: tname, ok: true, output: typeof r === "string" ? r : JSON.stringify(r).slice(0, 3000) });
-          }
-          else if (tname === "research_free") {
+            toolResults.push("• youtube_pulse:\n" + await fetchYoutubePulse());
+          } else if (tname === "opportunity_radar") {
+            toolResults.push("• opportunity_radar:\n" + await fetchOpportunityRadar());
+          } else if (tname === "research_free") {
             const r = await researchFree(String(tc.query || tc.q || ""));
-            results.push({ tool: tname, ok: true, output: JSON.stringify(r).slice(0, 3000) });
-          }
-          else if (tname === "verify_email") {
+            toolResults.push("• research_free: " + JSON.stringify(r).slice(0, 3000));
+          } else if (tname === "verify_email") {
             const r = await verifyEmail(String(tc.email || ""));
-            results.push({ tool: tname, ok: true, output: JSON.stringify(r).slice(0, 1200) });
-          }
-          else if (tname === "list_organizer") {
-            const { data: rows } = await sb.from("kai_memory").select("content,created_at").order("created_at", { ascending: false }).limit(25);
-            results.push({ tool: tname, ok: true, output: JSON.stringify((rows || []).map((x: any) => x.content)).slice(0, 3000) });
-          }
-          else if (tname === "list_refs") {
-            const { data: rows } = await sb.from("kai_memory").select("content,created_at").ilike("content", "[REF|%").order("created_at", { ascending: false }).limit(25);
-            results.push({ tool: tname, ok: true, output: JSON.stringify((rows || []).map((x: any) => x.content)).slice(0, 3000) });
-          }
-          else if (tname === "list_subagents") {
-            const { data: agents } = await sb.from("kai_subagents").select("id,name,role,enabled").order("created_at", { ascending: true });
-            results.push({ tool: tname, ok: true, output: JSON.stringify(agents || []).slice(0, 2500) });
-          });
+            toolResults.push("• verify_email: " + JSON.stringify(r).slice(0, 1200));
+          } else if (tname === "list_organizer" || tname === "list_refs") {
+            let q = sb.from("kai_memory").select("content");
+            if (tname === "list_refs") q = q.ilike("content", "[REF|%");
+            const { data: rows } = await q.order("created_at", { ascending: false }).limit(25);
+            toolResults.push("• " + tname + ": " + JSON.stringify((rows || []).map((x: any) => x.content)).slice(0, 3000));
+          } else if (tname === "list_subagents") {
+            const { data: agents } = await sb.from("kai_subagents").select("slug,name,domain,status").limit(20);
+            toolResults.push("• list_subagents: " + JSON.stringify(agents || []).slice(0, 2500));
           } else if (tname === "web_search" && tc.query) {
             const r = await webSearch(String(tc.query), 5);
             steps.push("بحث ويب: " + String(tc.query).slice(0, 40));
