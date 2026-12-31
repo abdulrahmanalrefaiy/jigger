@@ -50,7 +50,7 @@ html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--ink);f
 
 /* Subtle interactive overlay inside Bridge */
 .bridge-hud{position:absolute;bottom:10px;left:12px;right:12px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.status-chip{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;background:rgba(6,10,20,.78);border:1px solid rgba(82,229,255,.32);backdrop-filter:blur(8px);font-size:11.5px;font-weight:700;color:#e8f6ff}
+.status-chip{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;background:rgba(6,10,20,.78);border:1px solid rgba(82,229,255,.32);backdrop-filter:none;font-size:11.5px;font-weight:700;color:#e8f6ff}
 .eq{display:inline-flex;align-items:flex-end;gap:2px;height:12px;opacity:.25}
 .eq.on{opacity:1}
 .eq b{width:2.5px;border-radius:2px;background:var(--cyan);height:4px;animation:eqb .46s ease-in-out infinite}
@@ -137,7 +137,7 @@ body.kb-open .bridge{max-height:108px}
   <div class="brand">
     <i class="dot" id="sDot"></i>
     <strong>KAI</strong>
-    <small id="verTxt">v12.2 • Live Map + APK</small>
+    <small id="verTxt">v12.3 • Fast Lite + Auth Check</small>
   </div>
   <div class="top-btns">
     <button class="ibtn" id="btnLive" title="وضع المحادثة الحية (بدون لمس)">📞 لايف</button>
@@ -814,7 +814,7 @@ if (__inp) {
 <!-- v11.6 Unified Skills & Export Dock -->
 <style>
 #kai-v116-dock{position:fixed;left:12px;bottom:86px;z-index:9990;display:flex;flex-direction:column;gap:8px;direction:rtl}
-#kai-v116-dock button{background:rgba(15,23,42,.92);color:#f8fafc;border:1px solid rgba(250,204,21,.45);border-radius:999px;padding:8px 13px;font-size:12px;font-family:inherit;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.45);backdrop-filter:blur(8px)}
+#kai-v116-dock button{background:rgba(15,23,42,.92);color:#f8fafc;border:1px solid rgba(250,204,21,.45);border-radius:999px;padding:8px 13px;font-size:12px;font-family:inherit;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.45);backdrop-filter:none}
 #kai-v116-dock button:active{transform:scale(.96)}
 #kai-skills-modal{position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,.82);display:none;align-items:center;justify-content:center;padding:16px;direction:rtl}
 #kai-skills-modal.open{display:flex}
@@ -904,7 +904,7 @@ body{
   display:flex;align-items:center;gap:8px;padding:7px 12px;
   border-radius:999px;background:var(--kai-card);
   border:1px solid var(--kai-border);color:#f8fafc;
-  font-size:11px;backdrop-filter:blur(10px);
+  font-size:11px;backdrop-filter:none;
   box-shadow:0 8px 28px rgba(0,0,0,.55),0 0 18px rgba(34,211,238,.12);
   direction:rtl;transition:transform .25s ease,box-shadow .25s ease;
 }
@@ -922,7 +922,7 @@ body{
   position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:9988;
   display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;max-width:96vw;
   padding:5px 8px;border-radius:999px;background:rgba(6,10,20,.82);
-  border:1px solid rgba(148,163,184,.2);backdrop-filter:blur(10px);direction:rtl;
+  border:1px solid rgba(148,163,184,.2);backdrop-filter:none;direction:rtl;
 }
 #kai-v120-bar button{
   white-space:nowrap;background:rgba(30,41,59,.8);color:#e2e8f0;
@@ -1005,7 +1005,7 @@ body{
   border-radius:999px;background:rgba(13,20,38,.94);color:#f8fafc;
   border:1px solid rgba(245,200,76,.5);font-size:12px;font-family:inherit;
   box-shadow:0 8px 26px rgba(0,0,0,.55),0 0 14px rgba(34,211,238,.18);
-  cursor:pointer;direction:rtl;backdrop-filter:blur(10px);
+  cursor:pointer;direction:rtl;backdrop-filter:none;
 }
 #kai-v121-fab.calling{border-color:#ef4444;background:rgba(127,29,29,.92);color:#fee2e2}
 #kai-v121-dot{
@@ -1234,6 +1234,32 @@ body{
   }
   document.getElementById("kai-map-close").onclick = () => modal.classList.remove("open");
   modal.onclick = (e) => { if (e.target === modal) modal.classList.remove("open"); };
+})();
+</script>
+
+
+<script id="kai-v123-check">
+(function(){
+  const fab = document.getElementById("kai-v121-fab");
+  const st = document.getElementById("kai-v121-status");
+  if (!fab || !st) return;
+  const origClick = fab.onclick;
+  fab.onclick = async function(e){
+    if (origClick) origClick.call(this, e);
+    st.textContent = "⏳ يفحص الاتصال بعقل كاي...";
+    try {
+      const t0 = performance.now();
+      const r = await api({action:"ping"});
+      const ms = Math.round(performance.now() - t0);
+      if (r && r.ok) {
+        st.textContent = `✅ متصل بـ kai-brain (v${r.version||"12"}) • ${ms}ms`;
+      } else {
+        st.textContent = "🔒 الاتصال يرجّع رفض/تسجيل دخول: " + JSON.stringify(r||{}).slice(0,80);
+      }
+    } catch (err) {
+      st.textContent = "❌ خطأ اتصال بالسيرفر: " + String(err||"").slice(0,90);
+    }
+  };
 })();
 </script>
 
