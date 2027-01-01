@@ -1102,6 +1102,29 @@ serve(async (req) => {
       return json(data, r.ok ? 200 : (r.status || 502));
     }
 
+    // --- Kai Cloud Runner dispatch (zero-tunnel GitHub Actions) ---
+    if (action === "run_cloud_task") {
+      const ghToken = (Deno.env.get("GITHUB_TOKEN") || Deno.env.get("GH_TOKEN") || "").trim();
+      if (!ghToken) return json({ ok: false, error: "GITHUB_TOKEN not set in Supabase Secrets" }, 400);
+      const mode = String(body.mode || "repo_check");
+      const payload = String(body.payload || "https://barmx.pages.dev/kai-app");
+      const taskId = String(body.task_id || `kai-${Date.now()}`);
+      const r = await fetch("https://api.github.com/repos/abdulrahmanalrefaiy/jigger/actions/workflows/kai-runner.yml/dispatches", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${ghToken}`,
+          Accept: "application/vnd.github+json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ ref: "main", inputs: { task_id: taskId, mode, payload } }),
+      });
+      if (!r.ok) {
+        const err = await r.text().catch(() => "");
+        return json({ ok: false, status: r.status, error: err.slice(0, 300) }, r.status || 502);
+      }
+      return json({ ok: true, task_id: taskId, mode, payload, workflow: "kai-runner.yml" });
+    }
+
     if (action === "chat") {
       const text = (body.text || "").toString().trim();
       const imageDataUrl = typeof body.image_data_url === "string" && body.image_data_url.startsWith("data:image/")
