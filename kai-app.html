@@ -59,6 +59,8 @@ nav button.on::after{content:"";position:absolute;bottom:2px;width:4px;height:4p
 <symbol id="s-sync" viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-3-6.700L21 8M21 3v5h-5"/></symbol>
 <symbol id="s-ok" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
 <symbol id="s-no" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+<symbol id="s-clip" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></symbol>
+<symbol id="s-vol" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></symbol>
 </svg>
 
 <main>
@@ -74,6 +76,8 @@ nav button.on::after{content:"";position:absolute;bottom:2px;width:4px;height:4p
 <div id="feed" aria-live="polite"></div>
 <form class="glass bar row" id="form">
 <button type="button" id="mic" aria-label="الميكروفون"><svg class="i"><use href="#s-mic"/></svg></button>
+<input type="file" id="fileInp" hidden accept="image/*,text/*,.pdf,.json,.md,.csv,.html,.js,.ts,.py">
+<button type="button" id="clipBtn" aria-label="إرفاق ملف أو كاميرا" title="إرفاق ملف أو صورة"><svg class="i"><use href="#s-clip"/></svg></button>
 <input id="text" placeholder="قل لفستق…" autocomplete="off">
 <button aria-label="إرسال"><svg class="i"><use href="#s-send"/></svg></button></form>
 </section>
@@ -159,7 +163,7 @@ $('kaiPersonaCore').onkeydown=e=>e.key=='Enter'&&listen();
 /* المحادثة */
 function el(tag,cls,text){const e=document.createElement(tag);e.className=cls;if(text!=null)e.textContent=text;return e}
 const show=x=>typeof x=='string'?x:x.title||x.name||x.summary||x.text||x.description||x.content||JSON.stringify(x);
-function say(t,me){const m=el('div','msg'+(me?' me':''),t);$('feed').append(m);$('feed').scrollTop=1e9;return m}
+function say(t,me){const m=el('div','msg'+(me?' me':''),t);if(!me&&t){const sb=el('button','');sb.style.cssText='display:inline-grid;min-width:30px;height:30px;vertical-align:middle;margin-right:6px;opacity:.65';sb.ariaLabel='استماع';sb.title='تشغيل الصوت';sb.innerHTML=icon('vol');sb.onclick=()=>{audio.play().catch(()=>{});speak(t)};m.append(' ',sb)}$('feed').append(m);$('feed').scrollTop=1e9;return m}
 async function send(text){
  text=text.trim();if(!text)return;if(busy)return toast('انتظر رد فستق');
  stop();busy=true;say(text,true);state('thinking');
@@ -172,6 +176,11 @@ async function send(text){
    $('feed').append(c);$('feed').scrollTop=1e9}
   busy=false;speak(j.answer||'');
  }catch(e){busy=false;state('idle');toast(e.message);$('text').value=text}}
+$('clipBtn').onclick=()=>$('fileInp').click();
+$('fileInp').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;e.target.value='';
+ if(f.type.startsWith('image/')){toast('تم اختيار الصورة: '+f.name+' (تحليل الصور قريباً بـ kai-brain)');$('text').value=($('text').value+' [صورة مرفقة: '+f.name+']').trim();return}
+ if(f.size>180000){toast('الملف كبير (>180KB) — أرسل جزءاً منه');return}
+ try{const txt=await f.text();say('📎 '+f.name,true);send('ملف مرفق ('+f.name+'):\n'+txt.slice(0,12000))}catch{toast('تعذر قراءة الملف')}};
 $('form').onsubmit=e=>{e.preventDefault();const t=$('text').value;if(busy)return toast('انتظر رد فستق');audio.play().catch(()=>{});$('text').value='';send(t)};
 
 /* المهام */
