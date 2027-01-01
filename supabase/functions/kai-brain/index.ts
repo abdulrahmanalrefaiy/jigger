@@ -125,7 +125,7 @@ async function siteAudit() {
       const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
       const title = titleMatch ? titleMatch[1].replace(/\s+/g, " ").trim().slice(0, 80) : "";
       const repo = u.startsWith("https://barmx.com") ? "barmx-saas" : "jigger";
-      return { repo, url: u, status: r.status, ms: Date.now() - t0, title, ok: r.ok && Boolean(title) };
+      const isAsset = /\.(js|xml|json|txt)$/i.test(u); return { repo, url: u, status: r.status, ms: Date.now() - t0, title, ok: r.ok && (isAsset ? html.length > 0 : Boolean(title)) };
     } catch (e: any) {
       const repo = u.startsWith("https://barmx.com") ? "barmx-saas" : "jigger";
       return { repo, url: u, status: 0, ms: Date.now() - t0, title: "", ok: false, error: e?.message || "fetch_err" };
