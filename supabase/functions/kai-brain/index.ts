@@ -13,7 +13,8 @@ const json = (data: unknown, status = 200) =>
     headers: { ...cors, "Content-Type": "application/json; charset=utf-8" },
   });
 
-const DIAG_KEY = Deno.env.get("KAI_DIAG_KEY") || "8648686094";
+const DIAG_KEY = Deno.env.get("KAI_DIAG_KEY") || "";
+const OWNER_EMAIL = "abedrefaiy5@gmail.com";
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
 const SB_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const GROQ_KEY = Deno.env.get("GROQ_API_KEY") || Deno.env.get("Groq api") || "";
@@ -713,11 +714,17 @@ async function fetchOpportunityRadar(): Promise<string> {
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
-  if (req.headers.get("x-kai-diag") !== DIAG_KEY) {
+  const sb = createClient(SB_URL, SB_KEY);
+  const _diag = req.headers.get("x-kai-diag") || "";
+  const _bearer = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();
+  let _authed = Boolean(DIAG_KEY && _diag && _diag === DIAG_KEY);
+  if (!_authed && _bearer) {
+    const { data: _u, error: _e } = await sb.auth.getUser(_bearer);
+    if (!_e && _u?.user?.email?.toLowerCase() === OWNER_EMAIL) _authed = true;
+  }
+  if (!_authed) {
     return json({ ok: false, error: "Unauthorized" }, 401);
   }
-
-  const sb = createClient(SB_URL, SB_KEY);
   let body: any = {};
   try {
     body = await req.json();
