@@ -46,7 +46,13 @@ nav button.on::after{content:"";position:absolute;bottom:2px;width:4px;height:4p
 #toast{position:fixed;z-index:10;top:calc(env(safe-area-inset-top) + 12px);left:24px;right:24px;text-align:center;padding:10px;font-size:13px;opacity:0;pointer-events:none;transition:.35s}
 #toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body>
+</style>
+<style id="v25-style">
+#socBox,#opsBox{border:1px solid rgba(56,189,248,.24);background:linear-gradient(160deg,rgba(14,21,36,.82),rgba(8,12,22,.88));}
+.v25-pill{padding:6px 10px;border-radius:12px;font-size:12px;cursor:pointer;text-decoration:none;color:inherit;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);}
+.v25-pill:hover{border-color:rgba(16,185,129,.55);background:rgba(16,185,129,.12);}
+</style>
+</head><body>
 <svg class="grain" aria-hidden="true"><filter id="n"><feTurbulence baseFrequency=".8" numOctaves="3"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
 <svg hidden>
 <symbol id="s-hub" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-30 12 12)"/></symbol>
@@ -124,6 +130,32 @@ nav button.on::after{content:"";position:absolute;bottom:2px;width:4px;height:4p
 </div>
 <input id="ktIn" class="field" placeholder="اكتب بحثك / رابط QR / وصف الصورة / اسم الكوكتيل / USD:EUR:10" style="width:100%;margin-bottom:8px;padding:9px 12px;border-radius:12px;box-sizing:border-box"/>
 <div id="ktOut" class="muted" style="font-size:13px;word-break:break-word"></div>
+</div>
+<div class="glass card" id="socBox">
+<div class="row" style="margin-bottom:8px"><h3 class="grow">التواصل السريع والهاتف (بدون حفظ كلمات سر)</h3></div>
+<textarea id="socTxt" rows="2" class="field" placeholder="اكتب رسالة أو منشور لواتساب / تيليجرام / إنستا / تيك توك…" style="width:100%;padding:9px 12px;border-radius:12px;box-sizing:border-box;margin-bottom:8px"></textarea>
+<div style="display:flex;flex-wrap:wrap;gap:6px">
+<button type="button" class="v25-pill" id="socWa">WhatsApp</button>
+<button type="button" class="v25-pill" id="socTg">Telegram</button>
+<button type="button" class="v25-pill" id="socShare">مشاركة الهاتف</button>
+<button type="button" class="v25-pill" id="socCopy">نسخ</button>
+<button type="button" class="v25-pill" id="socKai" style="border-color:rgba(56,189,248,.5)">حسّنها مع فستق</button>
+</div>
+</div>
+<div class="glass card" id="opsBox">
+<div class="row" style="margin-bottom:8px"><h3 class="grow">المواقع + بوابة جودة يوتيوب</h3><span id="ytQaPct" style="font-size:12px;color:#fbbf24">0%</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">
+<a class="v25-pill" href="https://barmx.com" target="_blank" rel="noopener">barmx.com</a>
+<a class="v25-pill" href="https://barmx.pages.dev" target="_blank" rel="noopener">barmx.pages.dev</a>
+<a class="v25-pill" href="https://drive.google.com/drive/folders/1mx9JNJTzXzvfWycEMPzkAy9tZEaUxgAb" target="_blank" rel="noopener">Kai Workspace</a>
+<a class="v25-pill" href="https://studio.youtube.com" target="_blank" rel="noopener">YouTube Studio</a>
+</div>
+<div id="ytQaChecks" style="display:grid;gap:6px;font-size:12px">
+<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-qa="script"> سكربت بشري نظيف ومختصر</label>
+<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-qa="voice"> صوت واضح بدون نبرة آلية</label>
+<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-qa="visual"> جودة فيديو وغلاف عالية</label>
+<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-qa="seo"> عنوان ووصف SEO جاهزين</label>
+</div>
 </div>
 <form class="glass card" id="runForm">
 <div class="row"><h3 class="grow">المشغّل السحابي</h3><button aria-label="تشغيل"><svg class="i"><use href="#s-run"/></svg></button></div>
@@ -318,6 +350,30 @@ $('googleBtn').onclick=()=>{const red=encodeURIComponent(location.origin+'/kai-a
 if($('v21Deck')){
  $('v21Deck').querySelectorAll('button[data-go]').forEach(b=>b.onclick=()=>{go(b.dataset.go);if(b.dataset.go==='tools')setTimeout(()=>$('ktIn')?.focus(),120)});
  const _au=$('v21Auth');if(_au){_au.textContent=store.get('kai_google_jwt')?'Google متصل ✓':(token()?'رمز متصل ✓':'Google جاهز');}
+}
+
+/* v25.0 Live Social Bridge & YouTube QA Gate */
+if($('socBox')){
+ const stxt=()=>$('socTxt').value.trim();
+ $('socWa').onclick=()=>{const t=stxt();if(!t)return toast('اكتب الرسالة أولاً');window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener')};
+ $('socTg').onclick=()=>{const t=stxt();if(!t)return toast('اكتب الرسالة أولاً');window.open('https://t.me/share/url?url='+encodeURIComponent(location.origin)+'&text='+encodeURIComponent(t),'_blank','noopener')};
+ $('socShare').onclick=async()=>{const t=stxt();if(!t)return toast('اكتب النص أولاً');if(navigator.share){try{await navigator.share({text:t})}catch{}}else{toast('المشاركة الأصلية غير متاحة بهذا المتصفح')}};
+ $('socCopy').onclick=async()=>{const t=stxt();if(!t)return toast('اكتب النص أولاً');try{await navigator.clipboard.writeText(t);toast('تم النسخ')}catch{toast('تعذّر النسخ')}};
+ $('socKai').onclick=()=>{const t=stxt()||'مسودة قصيرة لمتجري/قناتي';go('voice');$('text').value='حسّن هالنص ليكون بشري ومقنع ومختصر: '+t;$('text').focus()};
+}
+if($('ytQaChecks')){
+ const KEY='kai_yt_qa_v25';
+ let qa={};try{qa=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{}
+ const boxes=[...$('ytQaChecks').querySelectorAll('input[data-qa]')];
+ const upd=()=>{
+  const done=boxes.filter(c=>c.checked).length;
+  const pct=Math.round(done/boxes.length*100);
+  $('ytQaPct').textContent=pct===100?'100% جاهز للنشر ✓':pct+'%';
+  $('ytQaPct').style.color=pct===100?'#10b981':'#fbbf24';
+  try{localStorage.setItem(KEY,JSON.stringify(qa))}catch{}
+ };
+ boxes.forEach(c=>{c.checked=Boolean(qa[c.dataset.qa]);c.onchange=()=>{qa[c.dataset.qa]=c.checked;upd()}});
+ upd();
 }
 $('reload').onclick=()=>location.href='/kai-app?v='+Date.now();
 
