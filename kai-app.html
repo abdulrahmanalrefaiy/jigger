@@ -143,10 +143,10 @@ async function speak(text){
   let src;const ct=(r.headers.get('content-type')||'').toLowerCase();
   if(ct.startsWith('audio'))src=URL.createObjectURL(await r.blob());
   else{const j=await r.json();const a=j.audio_url||j.url||j.audio_b64||j.audio_base64||j.audio||j.b64;
-   if(!a)throw Error('no audio');const mime=j.mime||j.mime_type||'audio/wav';
+   if(!a){toast('صوت السيرفر: '+(j.error||'فاضي'));throw Error('no audio');}const mime=j.mime||j.mime_type||'audio/wav';
    src=/^(https?|data):/.test(a)?a:`data:${mime};base64,${a}`;}
-  if(id!=run)return;audio.src=src;audio.onended=done;audio.onerror=fb;await audio.play();
- }catch(e){clearTimeout(to);fb()}}
+  if(id!=run)return;audio.src=src;audio.onended=done;audio.onerror=()=>{toast('تعذر تشغيل WAV');fb()};await audio.play().catch(er=>{toast('المتصفح كتم الصوت: '+er.name);fb()});
+ }catch(e){clearTimeout(to);if(e.name=='AbortError')toast('الصوت بطيء (>6ث)');fb()}}
 function listen(){
  if(busy)return;if(root.dataset.coreState!='idle')return stop();
  const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return toast('الإملاء غير مدعوم هنا، اكتب رسالتك');
