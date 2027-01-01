@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30 14:39 UTC",
+  "updated_at": "2027-01-01 15:16 UTC",
   "window_days": 350,
   "channels": [
     {
@@ -7,9 +7,9 @@
       "channel_id": "UCvZvZ1DbkS7L9rF2RiFEc4A",
       "title": "أثر",
       "subscribers": 0,
-      "total_views": 1010,
-      "video_count_350d": 63,
-      "views_350d": 1010,
+      "total_views": 1009,
+      "video_count_350d": 65,
+      "views_350d": 1009,
       "videos": [
         {
           "id": "DE2hQzKPJ5M",
@@ -57,7 +57,7 @@
           "id": "dwvgXxyRgwg",
           "title": "أجنحة من شمع: لماذا يسقط الحالمون حين يقتربون من الشمس؟ | قصة إيكاروس قبل النوم",
           "published_at": "",
-          "views": 15,
+          "views": 16,
           "likes": 0
         },
         {
@@ -91,6 +91,13 @@
           "likes": 0
         },
         {
+          "id": "BIclAXnnZeA",
+          "title": "ليلة سقوط غرناطة وزفرة آخر ملوكها: حين التفت أبو عبد الله | أثر #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
           "id": "uA1xYO6v9G0",
           "title": "ما سر تحويل صحراء البتراء إلى واحة ماء؟ | أثر #Shorts",
           "published_at": "",
@@ -110,13 +117,6 @@
           "published_at": "",
           "views": 0,
           "likes": 0
-        },
-        {
-          "id": "XY-azHwXwWA",
-          "title": "أسطورة مكتبة قرطبة الكبرى: أكثر من أربعمائة ألف مخطوطة في | أثر #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
         }
       ],
       "key": "athar",
@@ -129,29 +129,29 @@
       "channel_id": "UCnRFomCfGaUZC37W98h6ouw",
       "title": "gigger app",
       "subscribers": 0,
-      "total_views": 386,
-      "video_count_350d": 36,
-      "views_350d": 386,
+      "total_views": 384,
+      "video_count_350d": 43,
+      "views_350d": 384,
       "videos": [
-        {
-          "id": "AXZCaLdv2CY",
-          "title": "Minimalist Barista Art & Nocturne Piano (Dec 26) #Shorts",
-          "published_at": "2026-12-26T07:17:47+00:00",
-          "views": 92,
-          "likes": 0
-        },
         {
           "id": "Jic3cepB5WE",
           "title": "Golden Crema & Velvet Milk Pour (Dec 29) #Shorts",
           "published_at": "2026-12-29T17:47:47+00:00",
-          "views": 89,
+          "views": 126,
           "likes": 0
         },
         {
-          "id": "dS_eqX0T0kY",
-          "title": "Golden Crema & Velvet Milk Pour (Dec 27) #Shorts",
-          "published_at": "2026-12-27T16:52:30+00:00",
-          "views": 55,
+          "id": "JbRcHNUkZ00",
+          "title": "Minimalist Barista Art & Nocturne Piano (Dec 30) #Shorts",
+          "published_at": "2026-12-30T00:14:38+00:00",
+          "views": 74,
+          "likes": 0
+        },
+        {
+          "id": "etdzWaHeTBQ",
+          "title": "Golden Crema & Velvet Milk Pour (Dec 31) #Shorts",
+          "published_at": "2026-12-31T23:59:51+00:00",
+          "views": 40,
           "likes": 0
         },
         {
@@ -162,82 +162,82 @@
           "likes": 0
         },
         {
-          "id": "JbRcHNUkZ00",
-          "title": "Minimalist Barista Art & Nocturne Piano (Dec 30) #Shorts",
-          "published_at": "2026-12-30T00:14:38+00:00",
-          "views": 28,
+          "id": "MSr6NF9Sdcg",
+          "title": "Pure Coffee Calm: Smooth Espresso Pour (Dec 31) #Shorts",
+          "published_at": "2026-12-31T00:23:48+00:00",
+          "views": 24,
           "likes": 0
         },
         {
-          "id": "TqlVzWHKPk4",
-          "title": "Golden Crema & Velvet Milk Pour (Dec 26) #Shorts",
-          "published_at": "2026-12-26T16:04:59+00:00",
-          "views": 28,
+          "id": "rUEoaEqVgLc",
+          "title": "15ml Over‑Pour Costs $140/Week – Jigger Wins #Shorts",
+          "published_at": "2026-12-30T11:55:57+00:00",
+          "views": 24,
           "likes": 0
         },
         {
           "id": "C_XhKRmMhBQ",
           "title": "Jigger Beats Free‑Pour: Slash Ticket Time & Pour Cost #Shorts",
           "published_at": "2026-12-29T00:25:24+00:00",
-          "views": 19,
+          "views": 22,
+          "likes": 0
+        },
+        {
+          "id": "VXt-2SJBjKc",
+          "title": "Minimalist Barista Art & Nocturne Piano (Dec 30) #Shorts",
+          "published_at": "2026-12-30T17:31:43+00:00",
+          "views": 8,
           "likes": 0
         },
         {
           "id": "n8FnmULyjRM",
           "title": "The $380/Month Gin & Tequila Well Leak You’re Ignoring #Shorts",
           "published_at": "2026-12-29T11:55:18+00:00",
-          "views": 9,
-          "likes": 0
-        },
-        {
-          "id": "uqPAkLCFGJo",
-          "title": "7% Pour Cost Gap Costs You $350/Week – Fix It Fast #Shorts",
-          "published_at": "2026-12-27T20:20:56+00:00",
           "views": 8,
           "likes": 0
         },
         {
-          "id": "5jqGrJwbkMk",
-          "title": "Hidden $380/Month Well Bottle Leak Bleeds Bars #Shorts",
-          "published_at": "2026-12-29T22:04:06+00:00",
+          "id": "qzWxjofztQ4",
+          "title": "Stop 15ml Bottle Mistakes: Train Barbacks in 10 Min #Shorts",
+          "published_at": "2026-12-31T11:48:19+00:00",
           "views": 7,
           "likes": 0
         }
       ],
       "weak_videos": [
         {
-          "id": "rUEoaEqVgLc",
-          "title": "15ml Over‑Pour Costs $140/Week – Jigger Wins #Shorts",
+          "id": "YOr7UBkni9Q",
+          "title": "Why Your Pour Cost Is 26% Instead of 19% – 4 Quick Fixes #Shorts",
           "published_at": "",
           "views": 0,
           "likes": 0
         },
         {
-          "id": "JbRcHNUkZ00",
-          "title": "Minimalist Barista Art & Nocturne Piano (Dec 30) #Shorts",
+          "id": "etdzWaHeTBQ",
+          "title": "Golden Crema & Velvet Milk Pour (Dec 31) #Shorts",
           "published_at": "",
-          "views": 28,
+          "views": 40,
           "likes": 0
         },
         {
-          "id": "5jqGrJwbkMk",
-          "title": "Hidden $380/Month Well Bottle Leak Bleeds Bars #Shorts",
+          "id": "p6GttSl2Pyw",
+          "title": "86 Seconds Lost on Friday? #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "qzWxjofztQ4",
+          "title": "Stop 15ml Bottle Mistakes: Train Barbacks in 10 Min #Shorts",
           "published_at": "",
           "views": 7,
           "likes": 0
         },
         {
-          "id": "Jic3cepB5WE",
-          "title": "Golden Crema & Velvet Milk Pour (Dec 29) #Shorts",
+          "id": "MSr6NF9Sdcg",
+          "title": "Pure Coffee Calm: Smooth Espresso Pour (Dec 31) #Shorts",
           "published_at": "",
-          "views": 89,
-          "likes": 0
-        },
-        {
-          "id": "n8FnmULyjRM",
-          "title": "The $380/Month Gin & Tequila Well Leak You’re Ignoring #Shorts",
-          "published_at": "",
-          "views": 9,
+          "views": 24,
           "likes": 0
         }
       ],
@@ -251,15 +251,15 @@
       "channel_id": "UCZcRKiIJDu33JlY2_sBYWDA",
       "title": "ai gaming",
       "subscribers": 0,
-      "total_views": 410,
-      "video_count_350d": 32,
-      "views_350d": 410,
+      "total_views": 411,
+      "video_count_350d": 33,
+      "views_350d": 411,
       "videos": [
         {
           "id": "yBwiLg90UpA",
           "title": "Minecraft Redstone Glitch Duplicates Items Instantly #Shorts",
           "published_at": "2026-12-27T18:24:41+00:00",
-          "views": 129,
+          "views": 131,
           "likes": 0
         },
         {
@@ -291,31 +291,31 @@
           "likes": 0
         },
         {
-          "id": "ikClPnMz4w0",
-          "title": "AI Bots Pretending to Be Real Teammates in Ranked #Shorts",
-          "published_at": "2026-12-23T22:26:40+00:00",
-          "views": 12,
-          "likes": 0
-        },
-        {
           "id": "ZlFPEoEUU1k",
           "title": "Infinite Crafting Glitch Exposed: Horizon’s Quantum Rift #Shorts",
           "published_at": "2026-12-28T23:08:45+00:00",
-          "views": 7,
+          "views": 9,
           "likes": 0
         },
         {
           "id": "evZ3SonNAJw",
           "title": "Why Bad Platformers Still Feel Awesome: Hitstop, Screen Shake & Coyote Time",
           "published_at": "2026-12-24T11:24:21+00:00",
-          "views": 6,
+          "views": 8,
+          "likes": 0
+        },
+        {
+          "id": "ULN2sK_aUMU",
+          "title": "Midnight AI NPC Unlocks Secret Dungeon in Zelda #Shorts",
+          "published_at": "2026-12-30T20:01:41+00:00",
+          "views": 7,
           "likes": 0
         },
         {
           "id": "9qroGRon0X0",
           "title": "Infinite Elden Ring Boss Loop Glitch Exposed #Shorts",
           "published_at": "2026-12-29T20:37:10+00:00",
-          "views": 3,
+          "views": 2,
           "likes": 0
         },
         {
@@ -335,31 +335,31 @@
           "likes": 0
         },
         {
-          "id": "0ReuNERMGQY",
-          "title": "Why Your Game AI Pretends You’re a Pro (Mind‑Blowing Reveal)",
+          "id": "ULN2sK_aUMU",
+          "title": "Midnight AI NPC Unlocks Secret Dungeon in Zelda #Shorts",
           "published_at": "",
-          "views": 0,
+          "views": 7,
           "likes": 0
         },
         {
           "id": "9qroGRon0X0",
           "title": "Infinite Elden Ring Boss Loop Glitch Exposed #Shorts",
           "published_at": "",
-          "views": 3,
+          "views": 2,
           "likes": 0
         },
         {
           "id": "ZlFPEoEUU1k",
           "title": "Infinite Crafting Glitch Exposed: Horizon’s Quantum Rift #Shorts",
           "published_at": "",
-          "views": 7,
+          "views": 9,
           "likes": 0
         },
         {
           "id": "yBwiLg90UpA",
           "title": "Minecraft Redstone Glitch Duplicates Items Instantly #Shorts",
           "published_at": "",
-          "views": 129,
+          "views": 131,
           "likes": 0
         }
       ],
