@@ -153,12 +153,13 @@ body{
 #lbFrame{width:100%;height:260px;border:1px solid rgba(34,211,238,.35);border-radius:14px;background:#070C18}
 #lbOut{margin-top:8px;max-height:140px;overflow:auto;font-size:11.5px;color:#CBD5E1;white-space:pre-wrap;background:#070C18;border:1px solid rgba(148,163,184,.2);border-radius:12px;padding:8px}
 </style>
+<style id="kai-v142-pad">#tab-tools{padding-bottom:92px!important;}#kaiCloudRunnerV141{margin:10px 0 0 0!important;}</style>
 </head>
 <body>
 <header>
   <div class="brand">
     <img src="/assets/kai-icon.svg" alt="كابتن كاي">
-    <div><b>كابتن كاي</b><small>Operator Dual • v14.1</small></div>
+    <div><b>كابتن كاي</b><small>Operator Dual • v14.2</small></div>
   </div>
   <div id="connPill" class="pill">⏳ فحص...</div>
 </header>
@@ -256,6 +257,24 @@ body{
         <button id="saveTokBtn" style="width:auto;border-radius:999px;padding:0 14px;font-size:12px">حفظ</button>
       </div>
     </div>
+  
+    <!-- Kai Cloud Runner Card v14.2 -->
+<div id="kaiCloudRunnerV141" style="margin:12px;padding:14px;border-radius:16px;background:#0F172A;border:1px solid rgba(34,211,238,0.28);font-family:Cairo,Inter,sans-serif;direction:rtl;color:#f1f5f9;">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+    <strong style="color:#F5C84C;font-size:14px;">☁️ تشغيل مهمة سحابية (v14.2)</strong>
+    <span style="font-size:11px;color:#22D3EE;">kai-runner.yml</span>
+  </div>
+  <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+    <select id="kcrMode" style="flex:1;min-width:120px;padding:8px 10px;border-radius:10px;background:#060A14;color:#f1f5f9;border:1px solid rgba(255,255,255,0.14);">
+      <option value="repo_check">فحص المشروع (repo_check)</option>
+      <option value="screenshot">لقطة شاشة (screenshot)</option>
+      <option value="exec">أمر طرفية (exec)</option>
+    </select>
+    <input id="kcrPayload" type="text" placeholder="أمر أو رابط (مثال: https://barmx.com)" style="flex:2;min-width:180px;padding:8px 10px;border-radius:10px;background:#060A14;color:#f1f5f9;border:1px solid rgba(255,255,255,0.14);" />
+    <button onclick="runCloudTaskV141()" style="padding:8px 16px;border-radius:10px;border:none;background:linear-gradient(135deg,#F5C84C,#eab308);color:#060A14;font-weight:700;cursor:pointer;">تنفيذ</button>
+  </div>
+  <div id="kcrStatus" style="font-size:12px;color:#94a3b8;">جاهز لتشغيل مهام على سيرفر Ubuntu المجاني بدون أنفاق.</div>
+</div>
   </section>
 </main>
 
@@ -476,7 +495,7 @@ $("saveTokBtn").onclick = () => {
 const _ss=window.stopSpeak; if(typeof _ss==="function"){window.stopSpeak=function(){$("kaiWave")?.classList.remove("active");return _ss.apply(this,arguments);};}
 const _sp=window.speak; if(typeof _sp==="function"){window.speak=function(){$("kaiWave")?.classList.add("active");return _sp.apply(this,arguments);};}
 
-// v14.1 Dual Viewport switcher
+// v14.2 Dual Viewport switcher
 const dvKai=$("dvKaiBtn"), dvWeb=$("dvWebBtn"), lbBox=$("liveBrowserBox"), orbBox=$("kaiOrbBox");
 if(dvKai && dvWeb && lbBox && orbBox){
   dvKai.onclick=()=>{dvKai.classList.add("active");dvWeb.classList.remove("active");lbBox.classList.remove("open");orbBox.style.display="flex";};
@@ -506,23 +525,8 @@ checkConn();
 checkConn();
 </script>
 
-<!-- Kai Cloud Runner Card v14.1 -->
-<div id="kaiCloudRunnerV141" style="margin:12px;padding:14px;border-radius:16px;background:#0F172A;border:1px solid rgba(34,211,238,0.28);font-family:Cairo,Inter,sans-serif;direction:rtl;color:#f1f5f9;">
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-    <strong style="color:#F5C84C;font-size:14px;">☁️ تشغيل مهمة سحابية (v14.1)</strong>
-    <span style="font-size:11px;color:#22D3EE;">kai-runner.yml</span>
-  </div>
-  <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
-    <select id="kcrMode" style="flex:1;min-width:120px;padding:8px 10px;border-radius:10px;background:#060A14;color:#f1f5f9;border:1px solid rgba(255,255,255,0.14);">
-      <option value="repo_check">فحص المشروع (repo_check)</option>
-      <option value="screenshot">لقطة شاشة (screenshot)</option>
-      <option value="exec">أمر طرفية (exec)</option>
-    </select>
-    <input id="kcrPayload" type="text" placeholder="أمر أو رابط (مثال: https://barmx.com)" style="flex:2;min-width:180px;padding:8px 10px;border-radius:10px;background:#060A14;color:#f1f5f9;border:1px solid rgba(255,255,255,0.14);" />
-    <button onclick="runCloudTaskV141()" style="padding:8px 16px;border-radius:10px;border:none;background:linear-gradient(135deg,#F5C84C,#eab308);color:#060A14;font-weight:700;cursor:pointer;">تنفيذ</button>
-  </div>
-  <div id="kcrStatus" style="font-size:12px;color:#94a3b8;">جاهز لتشغيل مهام على سيرفر Ubuntu المجاني بدون أنفاق.</div>
-</div>
+
+
 <script>
 async function runCloudTaskV141(){
   const st = document.getElementById("kcrStatus");
@@ -545,6 +549,5 @@ async function runCloudTaskV141(){
   }
 }
 </script>
-
 </body>
 </html>
