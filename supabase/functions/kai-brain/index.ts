@@ -398,7 +398,17 @@ You have these LIVE verified tools callable via \`\`\`kai_tool JSON blocks (use 
 \`\`\`kai_mission
 {"domain":"ops","title":"عنوان المهمة","reason":"السبب المختصر","priority":"high"}
 \`\`\`
-6. لا تكشف أي مفاتيح API أو أسرار، ولا تعطِ ضمانات أرباح مالية.`;
+6. لا تكشف أي مفاتيح API أو أسرار، ولا تعطِ ضمانات أرباح مالية.
+
+[KAI WIDER DOMAINS v19.8]
+يمكنك العمل كمستشار ومنفّذ متعدد المجالات لعبود:
+- مخططات وهيكلة أنظمة وخرائط أفكار (Kroki SVG: mermaid, plantuml, erd, gantt)
+- رسوم بيانية وتحليل أرقام ورموز QR (QuickChart)
+- أفكار بصرية وتوليد صور سريعة (Pollinations keyless)
+- بحث ويب حي ومقارنة أدوات وأسعار (Tavily / Context.dev keyless)
+- هيكلة مشاريع وبرمجة، ضيافة وإدارة بار ووصفات، تسويق ومحتوى، أفكار ومنتجات
+لا تخترع أرقاماً أو نتائج أدوات لم ترجع لك فعلياً.
+`;
 
 async function fetchUrlSnippet(url: string): Promise<string> {
   try {
@@ -731,6 +741,75 @@ async function fetchOpportunityRadar(): Promise<string> {
   return parts.length ? parts.join("\n\n") : "تعذر جلب بيانات الرادار حالياً.";
 }
 
+
+// === KAI v19.8 KEYLESS MULTI-DOMAIN TOOLKIT ===
+async function kaiDiagram(kind: string, code: string) {
+  const safeKind = (kind || "mermaid").toLowerCase().replace(/[^a-z0-9_-]/g, "");
+  const r = await fetch(`https://kroki.io/${safeKind}/svg`, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain; charset=utf-8" },
+    body: code || "graph TD; A[Idea]-->B[Plan];",
+  });
+  if (!r.ok) return { ok: false, error: `kroki_http_${r.status}` };
+  const svg = await r.text();
+  return { ok: true, kind: safeKind, mime: "image/svg+xml", svg: svg.slice(0, 120000) };
+}
+
+function kaiChart(cfg: unknown, qrText?: string) {
+  if (qrText) {
+    return {
+      ok: true,
+      mode: "qr",
+      url: `https://quickchart.io/qr?size=400&text=${encodeURIComponent(String(qrText))}`,
+    };
+  }
+  const c = typeof cfg === "string" ? cfg : JSON.stringify(cfg || {
+    type: "bar",
+    data: { labels: ["A", "B", "C"], datasets: [{ label: "Demo", data: [10, 20, 15] }] },
+  });
+  return {
+    ok: true,
+    mode: "chart",
+    url: `https://quickchart.io/chart?w=700&h=400&c=${encodeURIComponent(c)}`,
+  };
+}
+
+function kaiKeylessImage(prompt: string) {
+  const clean = encodeURIComponent((prompt || "minimal dark luxury workspace").trim());
+  return {
+    ok: true,
+    url: `https://image.pollinations.ai/prompt/${clean}?width=768&height=768&nologo=true`,
+    note: "Pollinations keyless (~1 image / 45s).",
+  };
+}
+
+async function kaiWebResearch(query: string) {
+  const q = (query || "").trim();
+  if (!q) return { ok: false, error: "empty_query" };
+  try {
+    const r = await fetch("https://api.tavily.com/search", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Tavily-Access-Mode": "keyless",
+      },
+      body: JSON.stringify({ query: q, max_results: 5 }),
+    });
+    if (r.ok) return { ok: true, provider: "tavily_keyless", data: await r.json() };
+  } catch {}
+  try {
+    const r2 = await fetch("https://api.context.dev/v1/search", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: q, limit: 5 }),
+    });
+    if (r2.ok) return { ok: true, provider: "context_dev", data: await r2.json() };
+    return { ok: false, error: `search_http_${r2.status}` };
+  } catch (e) {
+    return { ok: false, error: String(e) };
+  }
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   const sb = createClient(SB_URL, SB_KEY);
@@ -747,6 +826,13 @@ serve(async (req) => {
   let body: any = {};
   try {
     body = await req.json();
+
+  const _act = String(body?.action || "").toLowerCase();
+  if (_act === "diagram") return json(await kaiDiagram(String(body?.kind || "mermaid"), String(body?.code || "")));
+  if (_act === "chart") return json(kaiChart(body?.config, body?.qr));
+  if (_act === "image") return json(kaiKeylessImage(String(body?.prompt || "")));
+  if (_act === "web_search") return json(await kaiWebResearch(String(body?.query || "")));
+
   } catch {
     body = {};
   }
