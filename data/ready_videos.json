@@ -1,6 +1,19 @@
 {
-  "updated_at": "2027-01-01 12:14 UTC",
+  "updated_at": "2027-01-01 22:01 UTC",
   "videos": [
+    {
+      "id": "barmx_20270101_220133",
+      "channel": "barmx",
+      "title": "BarMX JIGGER Reel 2027-01-01",
+      "mp4_url": "https://gwhwevsjfrqewvoeaquz.supabase.co/storage/v1/object/public/videos/barmx/20270101_220133.mp4",
+      "telegram_sent": false,
+      "qa": {
+        "size_mb": 27.54,
+        "frame_mean": 27.2,
+        "frame_std": 57.4
+      },
+      "created_at": "2027-01-01 22:01 UTC"
+    },
     {
       "id": "barmx_20270101_121411",
       "channel": "barmx",
@@ -507,19 +520,6 @@
         "frame_std": 45.5
       },
       "created_at": "2026-12-24 11:41 UTC"
-    },
-    {
-      "id": "barmx_20261224_111058",
-      "channel": "barmx",
-      "title": "BarMX JIGGER Reel 2026-12-24",
-      "mp4_url": "",
-      "telegram_sent": false,
-      "qa": {
-        "size_mb": 57.6,
-        "frame_mean": 37.5,
-        "frame_std": 58.2
-      },
-      "created_at": "2026-12-24 11:10 UTC"
     }
   ]
 }
