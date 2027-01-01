@@ -130,8 +130,17 @@ $('wave').innerHTML=Array.from({length:21},(_,i)=>`<i style="animation-delay:${-
 $('quick').onclick=()=>{go('voice');$('text').focus()};
 
 /* الصوت */
-let audio=new Audio(),run=0,rec=null,busy=false;
-function stop(){run++;audio.pause();window.speechSynthesis?.cancel();rec?.abort();rec=null;if(!busy)state('idle')}
+let audio=new Audio(),run=0,rec=null,busy=false,liveCall=false;
+function speakFast(text,after){
+ let ar=text.replace(/\*\*|`|#/g,'').replace(/[^\u0600-\u06FF0-9\s.,!?،؟؛:]/g,' ').replace(/\s+/g,' ').trim();
+ if(!/[\u0621-\u064A]/.test(ar)){state('idle');if(after)after();return}
+ if(ar.length>320)ar=ar.slice(0,320).replace(/[^\s.,!?،؟؛:]*$/,'').trim();
+ if(!window.speechSynthesis){speak(text);return}
+ const id=++run;state('speaking');speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(ar);u.lang='ar';u.rate=1.08;
+ u.onend=u.onerror=()=>{if(id!=run)return;state('idle');if(after)after()};
+ speechSynthesis.speak(u)}
+function stop(){liveCall=false;run++;audio.pause();window.speechSynthesis?.cancel();rec?.abort();rec=null;if(!busy)state('idle')}
 async function speak(text){
  let ar=text.replace(/\*\*|`|#/g,'').replace(/[^\u0600-\u06FF0-9\s.,!?،؟؛:]/g,' ').replace(/\s+/g,' ').trim();
  if(!/[\u0621-\u064A]/.test(ar))return state('idle');
@@ -156,7 +165,7 @@ function listen(){
  const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return toast('الإملاء غير مدعوم هنا، اكتب رسالتك');
  rec=new R();rec.lang='ar';rec.onresult=e=>send(e.results[0][0].transcript);
  rec.onerror=e=>e.error!='aborted'&&toast('تعذر سماعك، تحقق من إذن الميكروفون');
- rec.onend=()=>{rec=null;if(root.dataset.coreState=='listening')state('idle')};state('listening');rec.start()}
+ rec.onend=()=>{rec=null;if(root.dataset.coreState=='listening')state('idle')};liveCall=true;state('listening');rec.start()}
 $('mic').onclick=$('kaiPersonaCore').onclick=listen;
 $('kaiPersonaCore').onkeydown=e=>e.key=='Enter'&&listen();
 
@@ -174,7 +183,7 @@ async function send(text){
   if(j.approval){const c=el('div','glass card'),r=el('div','row');c.append(el('div','',show(j.approval)),r);
    for(const[i,l,t]of[['ok','موافقة','موافق'],['no','رفض','مرفوض']]){const b=el('button','');b.ariaLabel=l;b.title=l;b.innerHTML=icon(i);b.onclick=()=>{if(busy)return;c.remove();send(t)};r.append(b)}
    $('feed').append(c);$('feed').scrollTop=1e9}
-  busy=false;speak(j.answer||'');
+  busy=false;const _ans=j.answer||'';if(liveCall){speakFast(_ans,()=>{if(liveCall&&!busy)setTimeout(()=>{if(liveCall&&!busy&&root.dataset.coreState=='idle')listen()},250)})}else{speak(_ans)}
  }catch(e){busy=false;state('idle');toast(e.message);$('text').value=text}}
 $('clipBtn').onclick=()=>$('fileInp').click();
 $('fileInp').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;e.target.value='';
