@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31T14:46:30.547433+00:00",
+  "updated_at": "2027-01-01T15:12:59.183898+00:00",
   "channel_target": "@refaiygaming2027",
   "traffic_landing": "https://barmx.pages.dev/tideloop/",
   "ideas_count": 12,
@@ -10,7 +10,7 @@
       "title": "FPS Eye Training - Improve Reaction Time & Tracking",
       "url": "https://www.youtube.com/watch?v=E7HOlJ_OhEo",
       "channel": "Neurobuff",
-      "view_count": 3098442,
+      "view_count": 3103269,
       "duration": 229
     },
     {
@@ -19,7 +19,7 @@
       "title": "Advanced FPS Eye Training - Improve Reaction Time & Tracking",
       "url": "https://www.youtube.com/watch?v=29pQZZWdooY",
       "channel": "Neurobuff",
-      "view_count": 2349161,
+      "view_count": 2352590,
       "duration": 252
     },
     {
@@ -28,7 +28,7 @@
       "title": "ADVANCED FPS EYE TRAINING - IMPROVE TRACKING AND REACTION TIME",
       "url": "https://www.youtube.com/watch?v=RHGbg6B9UWM",
       "channel": "PixelFocus",
-      "view_count": 864487,
+      "view_count": 864745,
       "duration": 480
     },
     {
@@ -37,7 +37,7 @@
       "title": "ULTIMATE VIDEO GAME QUIZ #9 | Images, Sounds, Game Over Screen, Mini Maps, Characters",
       "url": "https://www.youtube.com/watch?v=ThBPWNkVZis",
       "channel": "Quiz Please",
-      "view_count": 697448,
+      "view_count": 699082,
       "duration": 796
     },
     {
@@ -46,7 +46,7 @@
       "title": "Guess the Game from Iconic Sound Effect",
       "url": "https://www.youtube.com/watch?v=VolyMqGwiks",
       "channel": "kaBoonio Gaming",
-      "view_count": 427087,
+      "view_count": 427679,
       "duration": 670
     },
     {
@@ -55,7 +55,7 @@
       "title": "TenZ Shows How To Find Your *PERFECT* Valorant Sensitivity...",
       "url": "https://www.youtube.com/watch?v=-9EvIdC00fM",
       "channel": "Jett Shorts",
-      "view_count": 418452,
+      "view_count": 418622,
       "duration": 88
     },
     {
@@ -64,7 +64,7 @@
       "title": "CS2 - Aim Botz New World Record 24.448s (245.00KPM)",
       "url": "https://www.youtube.com/watch?v=MAB9e2T9eYc",
       "channel": "ConvolkJT",
-      "view_count": 227799,
+      "view_count": 228088,
       "duration": 29
     },
     {
@@ -73,7 +73,7 @@
       "title": "TenZ on CSGO vs Valorant High sens and Low Sens Difference",
       "url": "https://www.youtube.com/watch?v=E7FjEbxOHY4",
       "channel": "Shorts Valorant",
-      "view_count": 132685,
+      "view_count": 132710,
       "duration": 30
     },
     {
@@ -82,17 +82,8 @@
       "title": "RED DEAD REDEMPTION QUIZ - Test Your Knowledge About The Red Dead Series",
       "url": "https://www.youtube.com/watch?v=0x0qGnYjmi0",
       "channel": "Gaming Quiz",
-      "view_count": 35869,
+      "view_count": 37643,
       "duration": 336
-    },
-    {
-      "query": "satisfying browser mini game html5 shorts",
-      "id": "uR87AI8EdDI",
-      "title": "I built a 3D game in the browser with AI. Here’s how (three.js + Blender)",
-      "url": "https://www.youtube.com/watch?v=uR87AI8EdDI",
-      "channel": "2020 Vision Productions",
-      "view_count": 23977,
-      "duration": 59
     },
     {
       "query": "hard gaming quiz trivia shorts",
@@ -100,7 +91,7 @@
       "title": "Video Game Quiz #75 - Images, Music, Characters, Locations, and Bosses!",
       "url": "https://www.youtube.com/watch?v=2PXQ4AJJqsg",
       "channel": "Fabrii H",
-      "view_count": 15795,
+      "view_count": 15835,
       "duration": 874
     },
     {
@@ -111,6 +102,15 @@
       "channel": "eGaming",
       "view_count": 14377,
       "duration": 130
+    },
+    {
+      "query": "valorant cs2 edpi sensitivity shorts",
+      "id": "d7s7tShzPAs",
+      "title": "How to Calculate Your EDPI in CSGO (Sensitivity Tutorial)",
+      "url": "https://www.youtube.com/watch?v=d7s7tShzPAs",
+      "channel": "CoJoMo",
+      "view_count": 12123,
+      "duration": 113
     }
   ]
 }
