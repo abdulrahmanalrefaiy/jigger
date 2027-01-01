@@ -910,12 +910,15 @@ serve(async (req) => {
     if (action === "sync_status") return json({ ok: true, version: "12.0", ts: new Date().toISOString(), channels: ["dashboard", "telegram", "memory"] });
     if (action === "ping") return json({ ok: true, name: "kai-brain", version: "18.0", hands: { github_token: Boolean(GH_TOKEN), gemini: Boolean(GEMINI_KEY), groq: Boolean(GROQ_KEY), openrouter: Boolean(OPENROUTER_KEY), deepseek: Boolean(DEEPSEEK_KEY), deepinfra: Boolean(DEEPINFRA_KEY), hf: Boolean(HF_KEY), cloudflare: Boolean(CF_TOKEN), resend: Boolean(RESEND_KEY), youtube_oauth: Boolean(YT_REFRESH), nowpayments: Boolean(NOW_KEY), oxapay: Boolean(OXA_KEY), web_browse: true, supabase_write: true, subagents: true, youtube_pulse: true, opportunity_radar: true, run_subagent: true, daily_brief: true, telegram_push: true, autonomous_cycle: true, partner_mode: true, skills: true, github_create_pr: true, web_search: true, verify_email: true, site_audit: true, research_free: true, tts: Boolean(GEMINI_KEY), live_search_grounding: Boolean(GEMINI_KEY), smart_radar: Boolean(GEMINI_KEY), forge_project: Boolean(GH_TOKEN), organizer_memory: true, action_first_executor: true, reference_vault: true } });
     if (action === "tts") {
-      const _t = String(body.text || "").slice(0, 900);
+      const _t = String(body.text || "").slice(0, 320);
       const _v = String(body.voice || "ar-LB-RamiNeural");
-      const _e = await edgeNeuralTTS(_t, _v);
-      if (_e.ok && _e.audio_b64) return json(_e);
-      const _g = await geminiTTS(_t);
-      return json(_g.ok ? _g : { ..._g, edge_error: _e.error });
+      const _withTimeout = <T,>(pr: Promise<T>, ms: number, fallback: T): Promise<T> =>
+        Promise.race([pr, new Promise<T>((res) => setTimeout(() => res(fallback), ms))]);
+      const _e = await _withTimeout(edgeNeuralTTS(_t, _v), 5000, { ok: false, error: "edge_timeout_5s" });
+      if (_e.ok && _e.audio_b64) return json({ ..._e, provider: "edge" });
+      const _g = await _withTimeout(geminiTTS(_t), 9000, { ok: false, error: "gemini_timeout_9s" });
+      if (_g.ok && _g.audio_b64) return json({ ..._g, provider: "gemini", edge_error: _e.error });
+      return json({ ..._g, edge_error: _e.error });
     }
     if (action === "save_task") {
       const text = String(body.text || body.title || "").trim().slice(0, 320);
