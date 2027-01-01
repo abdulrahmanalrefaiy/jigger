@@ -479,6 +479,25 @@ function pcmToWavB64(pcmB64: string, sampleRate = 24000): string {
   for (let i = 0; i < bytes.length; i += 8192) out += String.fromCharCode(...bytes.subarray(i, i + 8192));
   return btoa(out);
 }
+async function edgeNeuralTTS(rawText: string, voice = "ar-LB-RamiNeural"): Promise<{ ok: boolean; audio_b64?: string; mime?: string; voice?: string; error?: string }> {
+  const clean = String(rawText || "").replace(/```[\s\S]*?```/g, " ").replace(/[`*_#>|]+/g, " ").replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").trim().slice(0, 260);
+  if (!clean) return { ok: false, error: "empty text" };
+  try {
+    const mod: any = await import("npm:edge-tts-universal@latest");
+    const TTS = mod.UniversalEdgeTTS || mod.EdgeTTS;
+    if (!TTS) return { ok: false, error: "edge-tts-universal missing export" };
+    const tts = new TTS(clean, voice, { rate: "-3%", pitch: "-1Hz" });
+    const res = await tts.synthesize();
+    const buf = new Uint8Array(await res.audio.arrayBuffer());
+    if (!buf.length) return { ok: false, error: "empty edge audio" };
+    let bin = "";
+    for (let i = 0; i < buf.length; i += 8192) bin += String.fromCharCode(...buf.subarray(i, i + 8192));
+    return { ok: true, voice, mime: "audio/mpeg", audio_b64: btoa(bin) };
+  } catch (e: any) {
+    return { ok: false, error: "edge: " + String(e?.message || e).slice(0, 100) };
+  }
+}
+
 async function geminiTTS(text: string): Promise<{ ok: boolean; audio_b64?: string; mime?: string; error?: string }> {
   if (!GEMINI_KEY) return { ok: false, error: "GEMINI_KEY missing" };
   try {
@@ -736,7 +755,14 @@ serve(async (req) => {
   try {
     if (action === "sync_status") return json({ ok: true, version: "12.0", ts: new Date().toISOString(), channels: ["dashboard", "telegram", "memory"] });
     if (action === "ping") return json({ ok: true, name: "kai-brain", version: "18.0", hands: { github_token: Boolean(GH_TOKEN), gemini: Boolean(GEMINI_KEY), groq: Boolean(GROQ_KEY), openrouter: Boolean(OPENROUTER_KEY), deepseek: Boolean(DEEPSEEK_KEY), deepinfra: Boolean(DEEPINFRA_KEY), hf: Boolean(HF_KEY), cloudflare: Boolean(CF_TOKEN), resend: Boolean(RESEND_KEY), youtube_oauth: Boolean(YT_REFRESH), nowpayments: Boolean(NOW_KEY), oxapay: Boolean(OXA_KEY), web_browse: true, supabase_write: true, subagents: true, youtube_pulse: true, opportunity_radar: true, run_subagent: true, daily_brief: true, telegram_push: true, autonomous_cycle: true, partner_mode: true, skills: true, github_create_pr: true, web_search: true, verify_email: true, site_audit: true, research_free: true, tts: Boolean(GEMINI_KEY), live_search_grounding: Boolean(GEMINI_KEY), smart_radar: Boolean(GEMINI_KEY), forge_project: Boolean(GH_TOKEN), organizer_memory: true, action_first_executor: true, reference_vault: true } });
-    if (action === "tts") return json(await geminiTTS(String(body.text || "").slice(0, 900)));
+    if (action === "tts") {
+      const _t = String(body.text || "").slice(0, 900);
+      const _v = String(body.voice || "ar-LB-RamiNeural");
+      const _e = await edgeNeuralTTS(_t, _v);
+      if (_e.ok && _e.audio_b64) return json(_e);
+      const _g = await geminiTTS(_t);
+      return json(_g.ok ? _g : { ..._g, edge_error: _e.error });
+    }
     if (action === "save_task") {
       const text = String(body.text || body.title || "").trim().slice(0, 320);
       const area = String(body.area || "general").toLowerCase().replace(/[^a-z0-9_-]/g, "") || "general";
