@@ -1,5 +1,5 @@
 {
-  "name": "Captain Kai Desk (Free Cloud PC)",
+  "name": "Captain Kai Desk",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
   "features": {
     "ghcr.io/devcontainers/features/desktop-lite:1": {
@@ -15,23 +15,20 @@
       "version": "20"
     }
   },
-  "forwardPorts": [6080, 5901, 8787],
+  "forwardPorts": [
+    6080,
+    5901,
+    8787
+  ],
   "portsAttributes": {
     "6080": {
       "label": "Kai Live Browser (noVNC)",
       "onAutoForward": "openPreview"
     },
     "8787": {
-      "label": "Kai Local Worker API",
+      "label": "Kai Worker API",
       "onAutoForward": "silent"
     }
   },
-  "postCreateCommand": "bash .devcontainer/post-create.sh",
-  "customizations": {
-    "vscode": {
-      "settings": {
-        "terminal.integrated.defaultProfile.linux": "bash"
-      }
-    }
-  }
+  "postCreateCommand": "bash .devcontainer/post-create.sh"
 }
