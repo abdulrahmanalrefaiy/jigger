@@ -13,7 +13,7 @@ const json = (data: unknown, status = 200) =>
     headers: { ...cors, "Content-Type": "application/json; charset=utf-8" },
   });
 
-const DIAG_KEY = Deno.env.get("KAI_DIAG_KEY") || "";
+const DIAG_KEY = Deno.env.get("DIAG_KAY") || Deno.env.get("KAI_DIAG_KEY") || "";
 const OWNER_EMAIL = "abedrefaiy5@gmail.com";
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
 const SB_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
