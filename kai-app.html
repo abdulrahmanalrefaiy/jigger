@@ -354,5 +354,6 @@ function frame(now){const target=RGB[root.dataset.coreState];col=col.map((c,i)=>
  if(view=='hub')drawHub();if(view=='voice')drawKai();raf=requestAnimationFrame(frame)}
 document.onvisibilitychange=()=>{cancelAnimationFrame(raf);if(!document.hidden)raf=requestAnimationFrame(frame)};
 addEventListener('resize',resize);
+try{const _k=new URLSearchParams(location.search).get('k');if(_k){store.set('kai_token',_k.trim());history.replaceState({},'','/kai-app')}}catch{}
 state('idle');go('hub');raf=requestAnimationFrame(frame);ping();
 </script></body></html>
