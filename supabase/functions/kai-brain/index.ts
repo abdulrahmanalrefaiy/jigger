@@ -810,6 +810,49 @@ async function kaiWebResearch(query: string) {
   }
 }
 
+
+// === KAI v19.9 BROADER KEYLESS TOOLS ===
+async function kaiWeather(lat = 33.41, lon = 35.48) {
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(String(lat))}&longitude=${encodeURIComponent(String(lon))}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=3`;
+  const r = await fetch(url);
+  if (!r.ok) return { ok: false, error: `meteo_http_${r.status}` };
+  return { ok: true, provider: "open-meteo", data: await r.json() };
+}
+
+async function kaiFx(from = "USD", to = "EUR", amount = 1) {
+  const f = String(from || "USD").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 3);
+  const t = String(to || "EUR").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 3);
+  const a = Number(amount) || 1;
+  const r = await fetch(`https://api.frankfurter.app/latest?amount=${encodeURIComponent(String(a))}&from=${f}&to=${t}`);
+  if (!r.ok) return { ok: false, error: `fx_http_${r.status}` };
+  return { ok: true, provider: "frankfurter", data: await r.json() };
+}
+
+async function kaiCrypto(ids = "bitcoin,ethereum,solana", vs = "usd") {
+  const i = encodeURIComponent(String(ids || "bitcoin,ethereum").toLowerCase());
+  const v = encodeURIComponent(String(vs || "usd").toLowerCase());
+  const r = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${i}&vs_currencies=${v}&include_24hr_change=true`);
+  if (!r.ok) return { ok: false, error: `coingecko_http_${r.status}` };
+  return { ok: true, provider: "coingecko", data: await r.json() };
+}
+
+async function kaiCocktail(query = "negroni") {
+  const q = encodeURIComponent(String(query || "negroni").trim());
+  const r = await fetch(`https://www.thecocktaildb.com/api/json/v1/1/search.php?s=${q}`);
+  if (!r.ok) return { ok: false, error: `cocktail_http_${r.status}` };
+  const j = await r.json();
+  const drinks = (j?.drinks || []).slice(0, 3).map((d: any) => ({
+    name: d.strDrink, category: d.strCategory, glass: d.strGlass,
+    instructions: d.strInstructions,
+    ingredients: Array.from({ length: 10 }, (_, k) => {
+      const ing = d[`strIngredient${k + 1}`];
+      const m = d[`strMeasure${k + 1}`] || "";
+      return ing ? `${m} ${ing}`.trim() : null;
+    }).filter(Boolean),
+  }));
+  return { ok: true, provider: "thecocktaildb", count: drinks.length, drinks };
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   const sb = createClient(SB_URL, SB_KEY);
@@ -832,6 +875,11 @@ serve(async (req) => {
   if (_act === "chart") return json(kaiChart(body?.config, body?.qr));
   if (_act === "image") return json(kaiKeylessImage(String(body?.prompt || "")));
   if (_act === "web_search") return json(await kaiWebResearch(String(body?.query || "")));
+
+  if (_act === "weather") return json(await kaiWeather(Number(body?.lat ?? 33.41), Number(body?.lon ?? 35.48)));
+  if (_act === "fx") return json(await kaiFx(body?.from, body?.to, body?.amount));
+  if (_act === "crypto") return json(await kaiCrypto(body?.ids, body?.vs));
+  if (_act === "cocktail") return json(await kaiCocktail(body?.query));
 
   } catch {
     body = {};
