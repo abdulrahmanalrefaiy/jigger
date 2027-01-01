@@ -95,6 +95,21 @@ nav button.on::after{content:"";position:absolute;bottom:2px;width:4px;height:4p
 <a class="field" href="https://drive.google.com/drive/folders/1fsM92MbtBw_1lY_dW_8llubvPQBuXVKt" target="_blank" rel="noopener" style="color:var(--t);font-size:13px;text-decoration:none">🧠 Memory</a>
 <a class="field" href="https://drive.google.com/drive/folders/1iA8tAWCcRX8n6gZqAHJ29fRgFXQpoBu9" target="_blank" rel="noopener" style="color:var(--t);font-size:13px;text-decoration:none">📦 Assets</a>
 </div></div>
+<div class="glass card" id="ktBox">
+<div class="row" style="margin-bottom:8px"><h3 class="grow">مختبر الأدوات المجانية (8)</h3></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px" id="ktBtns">
+<button type="button" class="field" data-kt="weather" style="padding:6px 10px;border-radius:12px;font-size:12px">الطقس</button>
+<button type="button" class="field" data-kt="fx" style="padding:6px 10px;border-radius:12px;font-size:12px">صرف عملات</button>
+<button type="button" class="field" data-kt="crypto" style="padding:6px 10px;border-radius:12px;font-size:12px">كريبتو</button>
+<button type="button" class="field" data-kt="cocktail" style="padding:6px 10px;border-radius:12px;font-size:12px">كوكتيل</button>
+<button type="button" class="field" data-kt="diagram" style="padding:6px 10px;border-radius:12px;font-size:12px">مخطط</button>
+<button type="button" class="field" data-kt="chart" style="padding:6px 10px;border-radius:12px;font-size:12px">QR/رسم</button>
+<button type="button" class="field" data-kt="image" style="padding:6px 10px;border-radius:12px;font-size:12px">صورة</button>
+<button type="button" class="field" data-kt="web_search" style="padding:6px 10px;border-radius:12px;font-size:12px">بحث ويب</button>
+</div>
+<input id="ktIn" class="field" placeholder="اكتب بحثك / رابط QR / وصف الصورة / اسم الكوكتيل / USD:EUR:10" style="width:100%;margin-bottom:8px;padding:9px 12px;border-radius:12px;box-sizing:border-box"/>
+<div id="ktOut" class="muted" style="font-size:13px;word-break:break-word"></div>
+</div>
 <form class="glass card" id="runForm">
 <div class="row"><h3 class="grow">المشغّل السحابي</h3><button aria-label="تشغيل"><svg class="i"><use href="#s-run"/></svg></button></div>
 <div class="field"><select id="mode" aria-label="الوضع"><option value="repo_check">repo_check</option><option value="exec">exec</option><option value="screenshot">screenshot</option></select></div>
@@ -251,6 +266,33 @@ const picture=j=>{let s=j.screenshot||j.screenshot_url||j.image||j.result?.scree
 async function tool(body,out){out.textContent='جارٍ التنفيذ…';state('thinking');
  try{const j=await api(body),i=picture(j);const p=el('pre','',JSON.stringify(j,(k,v)=>typeof v=='string'&&v.length>2000?v.slice(0,200)+'…':v,2));out.replaceChildren(...(i?[i,p]:[p]))}
  catch(e){out.textContent=e.message}state('idle')}
+
+/* مختبر الأدوات الـ 8 (v20.0) */
+if($('ktBtns')){
+ $('ktBtns').onclick=async e=>{
+  const b=e.target.closest('button[data-kt]');if(!b)return;
+  const t=b.dataset.kt,v=($('ktIn').value||'').trim(),out=$('ktOut');
+  out.textContent='جارٍ التنفيذ…';state('thinking');
+  try{
+   let body={action:t};
+   if(t==='weather'){body={action:'weather',lat:33.41,lon:35.48}}
+   else if(t==='fx'){const[f='USD',to='EUR',a='1']=(v||'USD:EUR:1').split(':');body={action:'fx',from:f,to,amount:Number(a)||1}}
+   else if(t==='crypto'){body={action:'crypto',ids:v||'bitcoin,ethereum,solana',vs:'usd'}}
+   else if(t==='cocktail'){body={action:'cocktail',query:v||'negroni'}}
+   else if(t==='diagram'){body={action:'diagram',kind:'mermaid',code:v||'graph TD; A[فكرة]-->B[خطة]; B-->C[تنفيذ];'}}
+   else if(t==='chart'){body=/^https?:\/\//i.test(v)?{action:'chart',qr:v}:{action:'chart',qr:v||'https://barmx.pages.dev/kai-app'}}
+   else if(t==='image'){body={action:'image',prompt:v||'minimal dark obsidian luxury workspace'}}
+   else if(t==='web_search'){body={action:'web_search',query:v||'latest free AI developer tools'}}
+   const j=await api(body);
+   if(j.svg){out.innerHTML=j.svg;const sg=out.querySelector('svg');if(sg){sg.style.maxWidth='100%';sg.style.height='auto'}}
+   else if(j.url){const im=el('img','');im.src=j.url;im.alt=t;im.style.cssText='max-width:100%;border-radius:12px;margin-top:6px';out.replaceChildren(im)}
+   else if(t==='weather'&&j.data?.current){const c=j.data.current;out.textContent=`الحرارة: ${c.temperature_2m}°C | الرطوبة: ${c.relative_humidity_2m}% | الرياح: ${c.wind_speed_10m} km/h`}
+   else if(t==='cocktail'&&j.drinks?.length){const d=j.drinks[0];out.textContent=`${d.name} (${d.glass}) — ${(d.ingredients||[]).join('، ')} | ${d.instructions||''}`}
+   else{out.replaceChildren(el('pre','',JSON.stringify(j,null,2).slice(0,2500)))}
+  }catch(err){out.textContent=err.message||'خطأ'}
+  state('idle');
+ };
+}
 $('runForm').onsubmit=e=>{e.preventDefault();tool({action:'run_cloud_task',mode:$('mode').value,payload:$('payload').value},$('runOut'))};
 $('webForm').onsubmit=e=>{e.preventDefault();tool({action:'cloud_browser',url:$('url').value,mode:'screenshot'},$('webOut'))};
 async function ping(){try{await api({action:'ping'});$('health').style.background='#10B981';return true}catch(e){$('health').style.background='#F87171';toast(e.message=='Failed to fetch'?'لا يوجد اتصال بالخادم':e.message);return false}}
