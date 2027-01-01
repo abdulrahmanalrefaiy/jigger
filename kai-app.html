@@ -69,6 +69,21 @@ nav button.on::after{content:"";position:absolute;bottom:2px;width:4px;height:4p
 <div class="stage" id="stage"><canvas id="hubCore" aria-label="النواة المركزية"></canvas></div>
 <div class="status"><span class="dot"></span><span id="live">جاهز</span></div>
 <button id="quick" class="glass" aria-label="أمر سريع" title="أمر سريع"><svg class="i"><use href="#s-voice"/></svg></button>
+<div id="v21Deck" class="glass card" style="width:min(92vw,420px);margin-top:12px;padding:12px 14px;text-align:center">
+<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:10px;font-size:11px">
+<span class="field" style="padding:3px 9px;border-radius:999px">v21.0</span>
+<span class="field" id="v21Auth" style="padding:3px 9px;border-radius:999px">Google OAuth ✓</span>
+<span class="field" style="padding:3px 9px;border-radius:999px">8 أدوات ✓</span>
+<span class="field" style="padding:3px 9px;border-radius:999px">صوت مدمج ✓</span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">
+<button type="button" class="field" data-go="voice" style="padding:8px;border-radius:12px;font-size:12px">فستق (صوت)</button>
+<button type="button" class="field" data-go="tools" style="padding:8px;border-radius:12px;font-size:12px">مختبر الأدوات</button>
+<button type="button" class="field" data-go="tasks" style="padding:8px;border-radius:12px;font-size:12px">المهام</button>
+<a class="field" href="https://drive.google.com/drive/folders/1mx9JNJTzXzvfWycEMPzkAy9tZEaUxgAb" target="_blank" rel="noopener" style="padding:8px;border-radius:12px;font-size:12px;text-decoration:none;color:inherit;display:flex;align-items:center;justify-content:center">Kai Workspace</a>
+</div>
+</div>
+
 </section>
 <section class="view" id="tab-voice">
 <div id="persona"><canvas id="kaiPersonaCore" role="button" tabindex="0" aria-label="تحدث أو أوقف الصوت"></canvas></div>
@@ -298,6 +313,12 @@ $('webForm').onsubmit=e=>{e.preventDefault();tool({action:'cloud_browser',url:$(
 async function ping(){try{await api({action:'ping'});$('health').style.background='#10B981';return true}catch(e){$('health').style.background='#F87171';toast(e.message=='Failed to fetch'?'لا يوجد اتصال بالخادم':e.message);return false}}
 $('keyForm').onsubmit=async e=>{e.preventDefault();const v=$('token').value.trim();if(!v)return toast('أدخل الرمز أولاً');store.set('kai_token',v);$('token').value='';if(await ping())toast('تم الاتصال')};
 $('googleBtn').onclick=()=>{const red=encodeURIComponent(location.origin+'/kai-app');location.href='https://gwhwevsjfrqewvoeaquz.supabase.co/auth/v1/authorize?provider=google&redirect_to='+red};
+
+/* v21.0 Command Deck shortcuts */
+if($('v21Deck')){
+ $('v21Deck').querySelectorAll('button[data-go]').forEach(b=>b.onclick=()=>{go(b.dataset.go);if(b.dataset.go==='tools')setTimeout(()=>$('ktIn')?.focus(),120)});
+ const _au=$('v21Auth');if(_au){_au.textContent=store.get('kai_google_jwt')?'Google متصل ✓':(token()?'رمز متصل ✓':'Google جاهز');}
+}
 $('reload').onclick=()=>location.href='/kai-app?v='+Date.now();
 
 /* النواتان */
