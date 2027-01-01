@@ -1,44 +1,24 @@
 {
-  "updated": "2026-12-31",
+  "updated": "2027-01-01",
   "title": "Daily Gaming IQ Quiz",
   "questions": [
     {
-      "q": "Higher server tickrate (e.g., 128 tick vs 64 tick) means:",
+      "q": "What does 'V-Sync OFF' usually reduce?",
       "options": [
-        "More frequent state updates",
-        "Larger download size",
-        "Brighter lighting",
-        "Lower audio bitrate"
+        "Input latency",
+        "Monitor brightness",
+        "Mouse weight",
+        "Headset volume"
       ],
       "answer": 0
     },
     {
-      "q": "If you double DPI and halve in-game sens, your eDPI:",
+      "q": "Why do some CS2 pros play stretched 4:3?",
       "options": [
-        "Doubles",
-        "Halves",
-        "Stays the same",
-        "Becomes zero"
-      ],
-      "answer": 2
-    },
-    {
-      "q": "In Overwatch 2, what is the mouse yaw value?",
-      "options": [
-        "0.022",
-        "0.07",
-        "0.0066",
-        "0.05"
-      ],
-      "answer": 2
-    },
-    {
-      "q": "What is a strong average visual reaction time for gamers?",
-      "options": [
-        "50–80 ms",
-        "180–230 ms",
-        "450–600 ms",
-        "900 ms"
+        "Better audio",
+        "Wider-looking enemy models",
+        "Higher internet speed",
+        "More skins"
       ],
       "answer": 1
     },
@@ -53,6 +33,16 @@
       "answer": 1
     },
     {
+      "q": "What is a strong average visual reaction time for gamers?",
+      "options": [
+        "50–80 ms",
+        "180–230 ms",
+        "450–600 ms",
+        "900 ms"
+      ],
+      "answer": 1
+    },
+    {
       "q": "What is 'TTK' in shooter games?",
       "options": [
         "Total Team Kills",
@@ -61,16 +51,6 @@
         "Tap To Kick"
       ],
       "answer": 1
-    },
-    {
-      "q": "Which refresh rate gives the lowest motion blur?",
-      "options": [
-        "60 Hz",
-        "120 Hz",
-        "144 Hz",
-        "240 Hz"
-      ],
-      "answer": 3
     },
     {
       "q": "Which game genre favors LOWER sensitivity for precision?",
@@ -83,12 +63,22 @@
       "answer": 0
     },
     {
-      "q": "What does 'TTL' or high ping mainly hurt in online FPS?",
+      "q": "In Apex Legends, which yaw matches CS2?",
       "options": [
-        "Texture quality",
-        "Hit registration timing",
-        "Speaker volume",
-        "Mouse RGB"
+        "0.022",
+        "0.07",
+        "0.00555",
+        "0.10"
+      ],
+      "answer": 0
+    },
+    {
+      "q": "What does 'cm/360' measure in FPS games?",
+      "options": [
+        "Monitor width",
+        "Mousepad distance for a 360° turn",
+        "Frame render time",
+        "Network ping"
       ],
       "answer": 1
     },
@@ -99,6 +89,16 @@
         "Mouse DPI × In-Game Sens",
         "Polling Rate ÷ DPI",
         "Sens ÷ Monitor Hz"
+      ],
+      "answer": 1
+    },
+    {
+      "q": "What is 'raw input' on a gaming mouse?",
+      "options": [
+        "No wireless lag",
+        "Ignores OS pointer tweaks",
+        "Maxes out DPI",
+        "Locks crosshair color"
       ],
       "answer": 1
     }

@@ -1,14 +1,14 @@
 {
-  "date": "2026-12-31",
-  "title": "Only 1% Know This FPS Question! (2026-12-31) #shorts #gaming",
-  "question": "Higher server tickrate (e.g., 128 tick vs 64 tick) means:",
+  "date": "2027-01-01",
+  "title": "Only 1% Know This FPS Question! (2027-01-01) #shorts #gaming",
+  "question": "What does 'V-Sync OFF' usually reduce?",
   "options": [
-    "More frequent state updates",
-    "Larger download size",
-    "Brighter lighting",
-    "Lower audio bitrate"
+    "Input latency",
+    "Monitor brightness",
+    "Mouse weight",
+    "Headset volume"
   ],
-  "answer": "More frequent state updates",
+  "answer": "Input latency",
   "cta": "Play all 10 questions free — link in bio: barmx.pages.dev/quiz",
   "pinned_comment": "Can you score 10/10 on today's Daily Gaming IQ Quiz? Play free (no signup): https://barmx.pages.dev/quiz"
 }
