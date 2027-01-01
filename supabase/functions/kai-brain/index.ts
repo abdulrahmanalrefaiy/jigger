@@ -1077,6 +1077,31 @@ serve(async (req) => {
       return json({ ok: true, approval: data });
     }
 
+    // --- Kai Codespace Worker API bridge (v14.1) ---
+    if (action === "worker_health" || action === "worker_files" || action === "worker_exec" || action === "worker_write_file" || action === "worker_read_file" || action === "worker_screenshot") {
+      const workerUrl = (Deno.env.get("KAI_WORKER_URL") || "").trim().replace(/\/+$/, "");
+      const workerToken = (Deno.env.get("KAI_WORKER_TOKEN") || "").trim();
+      if (!workerUrl) return json({ ok: false, error: "KAI_WORKER_URL not set in Supabase Secrets" }, 400);
+      const isGet = action === "worker_health" || action === "worker_files";
+      const pathMap: Record<string, string> = {
+        worker_health: "/health",
+        worker_files: "/files",
+        worker_exec: "/exec",
+        worker_write_file: "/file/write",
+        worker_read_file: "/file/read",
+        worker_screenshot: "/browser/screenshot",
+      };
+      const reqHeaders: Record<string, string> = { "Content-Type": "application/json" };
+      if (workerToken) reqHeaders["x-kai-worker-token"] = workerToken;
+      const r = await fetch(workerUrl + pathMap[action], {
+        method: isGet ? "GET" : "POST",
+        headers: reqHeaders,
+        body: isGet ? undefined : JSON.stringify(body),
+      });
+      const data = await r.json().catch(() => ({ ok: false, error: "non_json_worker_response", status: r.status }));
+      return json(data, r.ok ? 200 : (r.status || 502));
+    }
+
     if (action === "chat") {
       const text = (body.text || "").toString().trim();
       const imageDataUrl = typeof body.image_data_url === "string" && body.image_data_url.startsWith("data:image/")
