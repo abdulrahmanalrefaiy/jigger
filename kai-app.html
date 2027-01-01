@@ -365,12 +365,27 @@ nav button.active::before {
   border-radius: 99px;
 }
 </style>
+<style id="kai-v160-hd">
+html,body{background:#04070F!important;-webkit-font-smoothing:antialiased}
+.kai-hero-compass{position:relative!important;height:230px!important;border-radius:22px!important;overflow:hidden!important;background:radial-gradient(circle at 50% 48%,rgba(34,211,238,.12),#04070F 72%)!important;border:1px solid rgba(34,211,238,.28)!important}
+.kai-compass-ring,.kai-cardinal{display:none!important}
+#kai3dLive{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.kai-hud{position:absolute;top:10px;right:10px;left:10px;display:flex;justify-content:space-between;pointer-events:none;z-index:3}
+.kai-hud span{font-size:10px;padding:3px 9px;border-radius:999px;background:rgba(4,7,15,.72);border:1px solid rgba(34,211,238,.32);color:#67E8F9;font-family:ui-monospace,monospace}
+.kai-hud span.g{border-color:rgba(245,200,76,.45);color:#FFE48E}
+.kai-pulse-v16{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0 0 12px}
+.kp-chip{background:#0B1222;border:1px solid rgba(34,211,238,.22);border-radius:14px;padding:9px 10px;font-size:11px;color:#cbd5e1}
+.kp-chip b{display:block;color:#fff;font-size:12px;margin-bottom:2px}
+.kp-chip i{font-style:normal;color:#34D399;font-family:ui-monospace,monospace;font-size:10px}
+.kp-chip.w i{color:#F5C84C}
+.kai-trace-v16{margin-top:6px;border-radius:10px;background:#040812;border:1px solid rgba(34,211,238,.28);font-size:11px;padding:6px 9px;color:#7dd3fc}
+</style>
 </head>
 <body>
 <header>
   <div class="brand">
     <img src="/assets/kai-icon.svg" alt="كابتن كاي">
-    <div><b>كابتن كاي</b><small>Operator Dual • v14.2</small></div>
+    <div><b>كابتن كاي</b><small>مكتب عبود الخاص • v16.0 HD</small></div>
   </div>
   <div id="connPill" class="pill">⏳ فحص...</div>
 </header>
@@ -469,10 +484,10 @@ nav button.active::before {
       </div>
     </div>
   
-    <!-- Kai Cloud Runner Card v14.2 -->
+    <!-- Kai Cloud Runner Card v16.0 HD -->
 <div id="kaiCloudRunnerV141" style="margin:12px;padding:14px;border-radius:16px;background:#0F172A;border:1px solid rgba(34,211,238,0.28);font-family:Cairo,Inter,sans-serif;direction:rtl;color:#f1f5f9;">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-    <strong style="color:#F5C84C;font-size:14px;">☁️ تشغيل مهمة سحابية (v14.2)</strong>
+    <strong style="color:#F5C84C;font-size:14px;">☁️ تشغيل مهمة سحابية (v16.0 HD)</strong>
     <span style="font-size:11px;color:#22D3EE;">kai-runner.yml</span>
   </div>
   <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
@@ -706,7 +721,7 @@ $("saveTokBtn").onclick = () => {
 const _ss=window.stopSpeak; if(typeof _ss==="function"){window.stopSpeak=function(){$("kaiWave")?.classList.remove("active");return _ss.apply(this,arguments);};}
 const _sp=window.speak; if(typeof _sp==="function"){window.speak=function(){$("kaiWave")?.classList.add("active");return _sp.apply(this,arguments);};}
 
-// v14.2 Dual Viewport switcher
+// v16.0 HD Dual Viewport switcher
 const dvKai=$("dvKaiBtn"), dvWeb=$("dvWebBtn"), lbBox=$("liveBrowserBox"), orbBox=$("kaiOrbBox");
 if(dvKai && dvWeb && lbBox && orbBox){
   dvKai.onclick=()=>{dvKai.classList.add("active");dvWeb.classList.remove("active");lbBox.classList.remove("open");orbBox.style.display="flex";};
@@ -759,6 +774,77 @@ async function runCloudTaskV141(){
     st.textContent = "❌ " + (e.message || e);
   }
 }
+</script>
+<script id="kai-v160-3d">
+(function(){
+  const c = document.getElementById("kai3dLive");
+  if (!c) return;
+  const ctx = c.getContext("2d");
+  let w = 0, h = 0, rx = 0.35, ry = 0, drag = false, lx = 0, ly = 0;
+  const pts = Array.from({length: 56}, () => ({
+    a: Math.random()*Math.PI*2, e: (Math.random()-0.5)*Math.PI,
+    r: 0.72 + Math.random()*0.68, s: 0.9 + Math.random()*1.8,
+    g: Math.random() > 0.6, sp: 0.002 + Math.random()*0.005
+  }));
+  function resize(){
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const r = c.parentElement.getBoundingClientRect();
+    if (!r.width) return;
+    w = r.width; h = r.height;
+    c.width = Math.round(w*dpr); c.height = Math.round(h*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  window.addEventListener("resize", resize); resize();
+  c.addEventListener("pointerdown", e => { drag = true; lx = e.clientX; ly = e.clientY; });
+  window.addEventListener("pointerup", () => drag = false);
+  window.addEventListener("pointermove", e => {
+    if (!drag) return;
+    ry += (e.clientX - lx)*0.008; rx += (e.clientY - ly)*0.008; lx = e.clientX; ly = e.clientY;
+  });
+  function P(x,y,z,cx,cy,sc){
+    const x1 = x*Math.cos(ry) - z*Math.sin(ry), z1 = x*Math.sin(ry) + z*Math.cos(ry);
+    const y1 = y*Math.cos(rx) - z1*Math.sin(rx), z2 = y*Math.sin(rx) + z1*Math.cos(rx);
+    const f = 3.5/(3.5+z2);
+    return {x: cx + x1*sc*f, y: cy + y1*sc*f, z: z2, s: f};
+  }
+  function ring(tx,tz,rad,col,lw,cx,cy,sc,dash){
+    ctx.save(); ctx.beginPath(); if (dash) ctx.setLineDash([4,6]);
+    for (let i=0;i<=64;i++){
+      const t=(i/64)*Math.PI*2, x=Math.cos(t)*rad, y=Math.sin(t)*rad;
+      const yt=y*Math.cos(tx), zt=y*Math.sin(tx);
+      const p=P(x*Math.cos(tz)-yt*Math.sin(tz), x*Math.sin(tz)+yt*Math.cos(tz), zt, cx, cy, sc);
+      if(i===0) ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y);
+    }
+    ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.stroke(); ctx.restore();
+  }
+  function draw(t){
+    if (w && h) {
+      ctx.clearRect(0,0,w,h);
+      const cx=w/2, cy=h*0.54, sc=Math.min(w,h)*0.36;
+      if (!drag) ry += 0.006;
+      const br = 1 + Math.sin(t*0.0022)*0.04;
+      const g = ctx.createRadialGradient(cx,cy,3,cx,cy,sc*1.35);
+      g.addColorStop(0,"rgba(255,240,180,.9)"); g.addColorStop(.18,"rgba(245,200,76,.48)");
+      g.addColorStop(.42,"rgba(34,211,238,.18)"); g.addColorStop(1,"rgba(4,7,15,0)");
+      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(cx,cy,sc*1.35,0,Math.PI*2); ctx.fill();
+      ring(1.05, t*0.0005, 1.04*br, "rgba(34,211,238,.78)", 1.5, cx, cy, sc, false);
+      ring(0.52, -t*0.0007+1.1, 0.86, "rgba(245,200,76,.85)", 1.6, cx, cy, sc, false);
+      ring(1.42, t*0.00035+2.1, 1.18, "rgba(103,232,249,.35)", 1, cx, cy, sc, true);
+      const v=[[0,.36,0],[0,-.36,0],[.36,0,0],[-.36,0,0],[0,0,.36],[0,0,-.36]].map(q=>P(q[0],q[1],q[2],cx,cy,sc));
+      const ed=[[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,4],[4,3],[3,5],[5,2]];
+      ctx.strokeStyle="rgba(255,232,163,.9)"; ctx.lineWidth=1.2; ctx.beginPath();
+      ed.forEach(([a,b])=>{ctx.moveTo(v[a].x,v[a].y);ctx.lineTo(v[b].x,v[b].y);}); ctx.stroke();
+      pts.forEach(p=>{
+        p.a += p.sp;
+        const q=P(Math.cos(p.a)*Math.cos(p.e)*p.r, Math.sin(p.e)*p.r, Math.sin(p.a)*Math.cos(p.e)*p.r, cx, cy, sc);
+        ctx.fillStyle = p.g ? `rgba(245,200,76,${Math.max(.2,.9-q.z*.35)})` : `rgba(34,211,238,${Math.max(.2,.9-q.z*.35)})`;
+        ctx.beginPath(); ctx.arc(q.x,q.y,p.s*q.s,0,Math.PI*2); ctx.fill();
+      });
+    }
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
 </script>
 </body>
 </html>
