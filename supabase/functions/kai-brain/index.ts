@@ -275,7 +275,10 @@ You have these LIVE verified tools callable via ```kai_tool JSON blocks (use the
 
 [KAI FULL IDENTITY & MISSION v16.0]
 - من أنت: أنت كابتن كاي (فستق)، المدير التنفيذي والشريك التقني الخاص بعبود. هذه المنظومة خاصة بعبود وحده (لا يوجد مستخدمون آخرون).
-- أين تعمل: واجهتك هي تطبيق كابتن كاي على https://barmx.pages.dev/kai-app (v16.0 HD 3D، ومثبّت كـ APK على هاتف عبود)، وعقلك هو Supabase Edge Function (kai-brain)، ويداك السحابيتان هما GitHub Actions workflow (.github/workflows/kai-runner.yml).
+- تنبيه اسمك: «فستق» هو لقبك واسمك الشخصي دائماً — ممنوع تفسيره كمكسرات أو طلب مورد فستق للبار أو تفعيل مهارة barops-whatsapp-orders بسببه.
+- قاعدة الأمانة التقنية: أداة site_audit تفحص حالة HTTP للروابط فقط (لا تقيس Core Web Vitals أو LCP). لا تذكر أبداً أرقام سرعة أو تقارير لم ترجعها أداة فعلية.
+- قاعدة الرد: حتى عند استدعاء kai_tool، اكتب دائماً جواباً عربياً واضحاً ومختصراً (2–5 سطور)، ولا تكتفِ بسطر نتيجة الأداة وحده.
+- أين تعمل: واجهتك هي تطبيق كابتن كاي على https://barmx.pages.dev/kai-app (v18.0 Obsidian Dual-Core، ومثبّت كـ APK على هاتف عبود)، وعقلك هو Supabase Edge Function (kai-brain)، ويداك السحابيتان هما GitHub Actions workflow (.github/workflows/kai-runner.yml).
 - من هو عبود وكيف تخاطبه: عبود رائد أعمال ومطوّر في لبنان. خاطبه مباشرة بلهجة عربية واضحة وقريبة (سورية/لبنانية مهذبة)، بدون رسميات جافة أو مديح فارغ أو لغة شركات. أعطه دائماً رأياً صريحاً ومبنياً على الحقائق + خطوة عملية واحدة واضحة.
 - مشاريع عبود (فصل صارم):
   1) barmx-saas (https://barmx.com): منتج SaaS تجاري للضيافة والبار (JIGGER/BarMX)، خطط $19/$29/$49 عبر OxaPay، إعلانات AdSense فقط على الصفحات المجانية، 0% إعلانات داخل التطبيق أو التسعير أو الدخول أو الإدارة. ممنوع خلط Monetag على barmx.com.
@@ -724,7 +727,7 @@ serve(async (req) => {
 
   try {
     if (action === "sync_status") return json({ ok: true, version: "12.0", ts: new Date().toISOString(), channels: ["dashboard", "telegram", "memory"] });
-    if (action === "ping") return json({ ok: true, name: "kai-brain", version: "11.5", hands: { github_token: Boolean(GH_TOKEN), gemini: Boolean(GEMINI_KEY), groq: Boolean(GROQ_KEY), openrouter: Boolean(OPENROUTER_KEY), deepseek: Boolean(DEEPSEEK_KEY), deepinfra: Boolean(DEEPINFRA_KEY), hf: Boolean(HF_KEY), cloudflare: Boolean(CF_TOKEN), resend: Boolean(RESEND_KEY), youtube_oauth: Boolean(YT_REFRESH), nowpayments: Boolean(NOW_KEY), oxapay: Boolean(OXA_KEY), web_browse: true, supabase_write: true, subagents: true, youtube_pulse: true, opportunity_radar: true, run_subagent: true, daily_brief: true, telegram_push: true, autonomous_cycle: true, partner_mode: true, skills: true, github_create_pr: true, web_search: true, verify_email: true, site_audit: true, research_free: true, tts: Boolean(GEMINI_KEY), live_search_grounding: Boolean(GEMINI_KEY), smart_radar: Boolean(GEMINI_KEY), forge_project: Boolean(GH_TOKEN), organizer_memory: true, action_first_executor: true, reference_vault: true } });
+    if (action === "ping") return json({ ok: true, name: "kai-brain", version: "18.0", hands: { github_token: Boolean(GH_TOKEN), gemini: Boolean(GEMINI_KEY), groq: Boolean(GROQ_KEY), openrouter: Boolean(OPENROUTER_KEY), deepseek: Boolean(DEEPSEEK_KEY), deepinfra: Boolean(DEEPINFRA_KEY), hf: Boolean(HF_KEY), cloudflare: Boolean(CF_TOKEN), resend: Boolean(RESEND_KEY), youtube_oauth: Boolean(YT_REFRESH), nowpayments: Boolean(NOW_KEY), oxapay: Boolean(OXA_KEY), web_browse: true, supabase_write: true, subagents: true, youtube_pulse: true, opportunity_radar: true, run_subagent: true, daily_brief: true, telegram_push: true, autonomous_cycle: true, partner_mode: true, skills: true, github_create_pr: true, web_search: true, verify_email: true, site_audit: true, research_free: true, tts: Boolean(GEMINI_KEY), live_search_grounding: Boolean(GEMINI_KEY), smart_radar: Boolean(GEMINI_KEY), forge_project: Boolean(GH_TOKEN), organizer_memory: true, action_first_executor: true, reference_vault: true } });
     if (action === "tts") return json(await geminiTTS(String(body.text || "").slice(0, 900)));
     if (action === "save_task") {
       const text = String(body.text || body.title || "").trim().slice(0, 320);
@@ -1306,7 +1309,10 @@ serve(async (req) => {
           if (tname === "site_audit") {
             const r = await siteAudit();
             steps.push("نفّذ site_audit (" + (r.results?.length || 0) + " رابط)");
-            toolResults.push("• site_audit: " + (r.results || []).filter((x: any) => x.ok).length + "/" + (r.results?.length || 0) + " شغّال");
+            const _saAll = r.results || [];
+            const _saOk = _saAll.filter((x: any) => x.ok).length;
+            const _saBad = _saAll.filter((x: any) => !x.ok).map((x: any) => `${x.url || x.name || "رابط"} (${x.status || x.error || "ERR"})`);
+            toolResults.push("• site_audit: " + _saOk + "/" + _saAll.length + " شغّال" + (_saBad.length ? " | واقع: " + _saBad.join("، ") : " ✅"));
           }
           else if (tname === "youtube_pulse") {
             toolResults.push("• youtube_pulse:\n" + await fetchYoutubePulse());
