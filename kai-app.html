@@ -164,7 +164,11 @@ async function speak(text,after){
  if(!/[\u0621-\u064A]/.test(ar)){state('idle');if(after)after();return}
  if(ar.length>280)ar=ar.slice(0,280).replace(/[^\s.,!?،؟؛:]*$/,'').trim();
  const id=++run,done=()=>{if(id==run){state('idle');if(after)after()}};state('speaking');
- const fb=()=>{if(id!=run)return;if(!window.speechSynthesis)return done();
+ const fb=async()=>{if(id!=run)return;
+  const ntts=window.Capacitor?.Plugins?.TextToSpeech;
+  if(ntts){try{await ntts.stop().catch(()=>{});await ntts.speak({text:ar,lang:'ar-LB',rate:1.0,pitch:1.0,volume:1.0,category:'ambient'});return done()}
+   catch{try{await ntts.speak({text:ar,lang:'ar',rate:1.0,pitch:1.0,volume:1.0});return done()}catch{}}}
+  if(!window.speechSynthesis)return done();
   speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(ar);
   const v=arVoice||pickArVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='ar-LB';
   u.rate=1.02;u.pitch=1.0;u.onend=u.onerror=done;speechSynthesis.speak(u)};
