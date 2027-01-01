@@ -1,313 +1,275 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>مكتب عبود الخاص — فستق v26</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.tailwindcss.com/3.4.17"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<style>
-:root{--bg:#06080d;--panel:rgba(13,18,30,.74);--line:rgba(255,255,255,.09);--text:#f8fafc;--muted:#94a3b8;--accent:#22d3ee;--accent-rgb:34,211,238;}
-[data-core-state="thinking"]{--accent:#a78bfa;--accent-rgb:167,139,250;}
-[data-core-state="speaking"]{--accent:#10b981;--accent-rgb:16,185,129;}
-[data-core-state="listening"]{--accent:#f59e0b;--accent-rgb:245,158,11;}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:hidden;}
-body{background:radial-gradient(circle at 12% 10%,rgba(var(--accent-rgb),.15),transparent 36%),radial-gradient(circle at 88% 18%,rgba(167,139,250,.12),transparent 38%),radial-gradient(circle at 75% 88%,rgba(16,185,129,.11),transparent 40%),#05070c;}
-.glass{background:var(--panel);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line);border-radius:20px;box-shadow:0 16px 40px rgba(0,0,0,.42);}
-.btn{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:13px;color:var(--text);transition:.18s ease;cursor:pointer;}
-.btn:hover{border-color:rgba(var(--accent-rgb),.55);background:rgba(var(--accent-rgb),.1);}
-.btn.active{border-color:rgba(var(--accent-rgb),.75);background:linear-gradient(135deg,rgba(var(--accent-rgb),.24),rgba(16,185,129,.14));color:#fff;}
-.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:13px;color:var(--muted);border:1px solid transparent;background:transparent;cursor:pointer;font-size:13.5px;width:100%;text-align:right;transition:.16s;}
-.nav-item.active{color:#fff;border-color:rgba(var(--accent-rgb),.45);background:rgba(var(--accent-rgb),.15);}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:11px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#e2e8f0;text-decoration:none;}
-.inp{width:100%;background:rgba(5,7,12,.75);border:1px solid var(--line);border-radius:13px;padding:10px 13px;color:#fff;font-size:13.5px;outline:none;}
-.inp:focus{border-color:rgba(var(--accent-rgb),.65);}
-.dot{width:8px;height:8px;border-radius:999px;display:inline-block;}
-.view{display:none;animation:up .22s ease;}.view.on{display:block;}
-@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-@keyframes spin{to{transform:rotate(360deg)}}
-.orb{position:relative;width:168px;height:168px;display:grid;place-items:center;animation:floatY 4.2s ease-in-out infinite;cursor:pointer;}
-.ring{position:absolute;inset:0;border-radius:999px;border:1.5px solid rgba(var(--accent-rgb),.55);border-top-color:transparent;animation:spin 8s linear infinite;}
-.ring.r2{inset:-14px;border-color:rgba(167,139,250,.32);border-bottom-color:rgba(16,185,129,.7);border-right-color:transparent;animation-duration:12s;animation-direction:reverse;}
-.core{width:118px;height:118px;border-radius:999px;display:grid;place-items:center;font-weight:700;font-size:38px;color:#fff;border:2px solid rgba(var(--accent-rgb),.75);background:radial-gradient(circle at 30% 25%,rgba(var(--accent-rgb),.6),#0a1222 68%);box-shadow:0 0 38px rgba(var(--accent-rgb),.32);}
-#toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%) translateY(14px);padding:9px 18px;border-radius:999px;font-size:12.5px;opacity:0;pointer-events:none;transition:.2s;z-index:90;background:rgba(10,15,26,.96);border:1px solid rgba(var(--accent-rgb),.5);color:#fff;}
-#toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
-.scroll::-webkit-scrollbar{width:5px;height:5px;}.scroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:999px;}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#05070c" />
+  <title>مكتب عبود الخاص — فستق (Captain Kai)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root{--bg:#05070c;--panel:rgba(14,19,30,.72);--line:rgba(166,190,220,.13);--muted:#8390a5;--accent:#22d3ee}
+    *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--bg);color:#e7edf7;font-family:"IBM Plex Sans Arabic",sans-serif;min-height:100vh}
+    body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 52% 22%,rgba(34,211,238,.09),transparent 34%),radial-gradient(ellipse at 85% 70%,rgba(16,185,129,.055),transparent 28%),linear-gradient(130deg,rgba(255,255,255,.018),transparent 35%);z-index:-1}
+    .glass{background:var(--panel);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 18px 55px rgba(0,0,0,.25);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+    .hairline{border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px rgba(255,255,255,.05)}
+    .muted{color:var(--muted)} .accent{color:var(--accent)} .btn{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.045);transition:.2s;cursor:pointer}.btn:hover{border-color:var(--accent);background:rgba(34,211,238,.09);transform:translateY(-1px)} .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+    .primary{background:linear-gradient(135deg,rgba(34,211,238,.2),rgba(16,185,129,.12));border:1px solid rgba(34,211,238,.38)}
+    .field{width:100%;background:rgba(3,7,14,.75);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:11px 13px;color:#edf4ff;outline:none}.field:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(34,211,238,.08)}
+    .navitem{display:flex;align-items:center;gap:11px;width:100%;padding:12px 14px;border-radius:13px;color:#9ba8ba;text-align:right;transition:.2s}.navitem:hover,.navitem.active{background:rgba(34,211,238,.09);color:#eafcff;border:1px solid rgba(34,211,238,.18)} .navitem{border:1px solid transparent}
+    .page{display:none}.page.active{display:block;animation:fade .3s ease}@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+    .dot{width:7px;height:7px;border-radius:50%;background:#10b981;box-shadow:0 0 12px #10b981;display:inline-block}
+    .pill{border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:5px 10px;font-size:11px;color:#aab6c7;background:rgba(255,255,255,.035)}
+    #kai3d{width:100%;height:100%;min-height:300px;display:block;touch-action:pan-y}.avatar-wrap{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 50%,rgba(34,211,238,.12),rgba(7,12,20,.15) 48%,transparent 75%)}
+    .avatar-wrap:after{content:"";position:absolute;inset:10% 8%;border:1px solid rgba(34,211,238,.08);border-radius:50%;transform:scaleY(.34);pointer-events:none}
+    .glowline{height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.55}
+    .tool-result{border:1px solid rgba(255,255,255,.1);background:rgba(4,9,16,.72);border-radius:15px;padding:12px;overflow:auto}
+    .chatbubble{max-width:88%;padding:11px 14px;border-radius:16px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}.userbubble{background:rgba(34,211,238,.11);border:1px solid rgba(34,211,238,.17);margin-right:auto;border-bottom-right-radius:4px}.kaibubble{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);margin-left:auto;border-bottom-left-radius:4px}
+    .eq i{display:block;width:4px;border-radius:5px;background:var(--accent);height:8px;animation:eq .7s ease-in-out infinite alternate}.eq i:nth-child(2n){animation-delay:.2s}.eq i:nth-child(3n){animation-delay:.4s}@keyframes eq{to{height:25px;opacity:.45}}
+    .toast{position:fixed;z-index:100;bottom:22px;left:22px;max-width:min(420px,calc(100vw - 44px));padding:12px 16px;border-radius:13px;background:#121b29;border:1px solid rgba(255,255,255,.15);box-shadow:0 15px 45px #0009;opacity:0;transform:translateY(12px);pointer-events:none;transition:.25s}.toast.show{opacity:1;transform:none}
+    .terminal{font-family:ui-monospace,monospace;direction:ltr;text-align:left;background:#03060b;border:1px solid rgba(255,255,255,.09);border-radius:13px;padding:14px;min-height:100px;white-space:pre-wrap;overflow-wrap:anywhere;color:#9fe8bf}
+    .checkrow{display:flex;gap:10px;align-items:center;padding:10px;border-bottom:1px solid rgba(255,255,255,.055)}input[type=checkbox]{accent-color:#22d3ee;width:16px;height:16px}
+    .dock{display:none}
+    @media(max-width:900px){.sidebar{display:none}.mainarea{margin-right:0!important;padding:16px 14px 100px!important}.topbar{right:12px!important;left:12px!important}.dock{display:flex;position:fixed;z-index:50;bottom:10px;left:10px;right:10px;overflow-x:auto;gap:5px;padding:7px;border-radius:18px}.dock button{flex:1;min-width:56px;font-size:10px;padding:8px 4px}.dock span{display:block;font-size:17px}.hero-grid{grid-template-columns:1fr!important}.desktop-only{display:none!important}}
+    @media(min-width:901px){.mainarea{margin-right:252px;padding:24px 30px 40px}.topbar{right:278px;left:30px}.sidebar{display:flex}}
+    @media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+  </style>
 </head>
-<body data-core-state="idle">
-<div class="min-h-screen flex flex-col lg:flex-row">
-  <aside class="hidden lg:flex lg:flex-col lg:w-60 shrink-0 p-4 border-l border-white/10 bg-[#060911]/85">
-    <div class="flex items-center gap-2.5 px-1 pb-4 mb-3 border-b border-white/10">
-      <div class="w-10 h-10 rounded-2xl grid place-items-center font-bold border border-cyan-400/50 bg-cyan-400/15 text-cyan-200">ف</div>
-      <div><div class="text-sm font-bold">مكتب عبود الخاص</div><div class="text-[11px] text-cyan-300">فستق v26 · لايف</div></div>
+<body>
+  <aside class="sidebar fixed right-0 top-0 bottom-0 w-[252px] p-5 border-l border-white/5 flex-col z-40 bg-[#070b12]/85 backdrop-blur-2xl">
+    <div class="flex items-center gap-3 mb-8 px-1">
+      <div class="w-10 h-10 rounded-2xl primary flex items-center justify-center text-xl">✦</div>
+      <div><div class="font-bold text-sm">مكتب عبود الخاص</div><div class="text-[10px] muted tracking-wider">فستق · CAPTAIN KAI</div></div>
     </div>
-    <nav class="space-y-1 flex-1" id="sideNav"></nav>
-    <div class="glass p-3 text-xs space-y-1.5 mt-3">
-      <div class="flex justify-between"><span class="text-slate-400">الاتصال</span><span id="healthLbl" class="text-amber-300">غير مفحوص</span></div>
-      <div class="flex justify-between"><span class="text-slate-400">الحالة</span><span id="sideLive" class="text-cyan-300">جاهز</span></div>
+    <div class="text-[10px] muted px-3 mb-2">مساحة القيادة</div>
+    <nav id="sideNav" class="space-y-1"></nav>
+    <div class="mt-auto glass rounded-2xl p-3">
+      <div class="flex justify-between items-center text-xs"><span class="muted">حالة فستق</span><span class="accent">متصل محلياً</span></div>
+      <div class="flex items-center gap-2 mt-3 text-xs"><span class="dot"></span><span id="sidebarStatus">بانتظار الاتصال</span></div>
+      <div class="glowline my-3"></div><div class="text-[10px] muted">KAI CORE / SECURE SESSION</div>
     </div>
   </aside>
 
-  <main class="flex-1 min-w-0 pb-24 lg:pb-8">
-    <header class="sticky top-0 z-30 backdrop-blur-xl bg-[#05070c]/80 border-b border-white/10 px-4 lg:px-7 py-2.5 flex items-center justify-between gap-2">
-      <div><h1 id="pageTitle" class="text-sm lg:text-base font-bold">مركز القيادة</h1><div class="text-[11px] text-slate-400 flex items-center gap-1.5"><span class="dot" id="health" style="background:#94a3b8"></span><span id="live">جاهز</span></div></div>
-      <div class="flex gap-2">
-        <button id="reload" class="btn px-3 py-1.5 text-xs">تحديث</button>
-        <button id="quick" class="btn active px-3 py-1.5 text-xs">كلّم فستق</button>
+  <header class="topbar fixed top-3 z-30 h-14 glass rounded-2xl px-4 flex items-center justify-between">
+    <div class="flex items-center gap-3"><div class="w-2 h-2 rounded-full" id="stateDot" style="background:#22d3ee;box-shadow:0 0 12px #22d3ee"></div><div><div class="text-xs font-semibold" id="stateLabel">فستق · جاهز</div><div class="text-[10px] muted" id="clock">مكتب القيادة الخاص</div></div></div>
+    <div class="flex items-center gap-2"><span class="pill hidden sm:inline-flex" id="connectionPill">● غير متحقق</span><button class="btn rounded-xl px-3 py-2 text-xs" onclick="pingBackend()">فحص الاتصال ↻</button></div>
+  </header>
+
+  <main class="mainarea pt-20">
+    <!-- HUB -->
+    <section id="page-hub" class="page active">
+      <div class="flex justify-between items-end mb-5"><div><div class="text-xs accent mb-1">EXECUTIVE AI COMMAND CENTER</div><h1 class="text-2xl md:text-3xl font-bold">مركز القيادة</h1><p class="muted text-xs mt-2">كل أدواتك، في مساحة واحدة.</p></div><span class="pill">نسخة تشغيلية · KAI</span></div>
+      <div class="grid hero-grid grid-cols-1 lg:grid-cols-[1.45fr_.8fr] gap-4">
+        <div class="glass rounded-3xl p-3 md:p-5">
+          <div class="flex justify-between items-center px-2"><div><div class="font-semibold">KAI / CORE ENTITY</div><div class="text-[10px] muted">واجهة فستق الحيّة</div></div><span class="pill" id="hubMood">IDLE · CYAN</span></div>
+          <div class="avatar-wrap h-[330px] md:h-[390px] rounded-2xl mt-2"><canvas id="kai3d"></canvas><div class="absolute bottom-3 right-4 text-[10px] muted z-10">LIVE 3D · POINTER TRACKING</div><img id="portrait" src="./kai-avatar.jpg" alt="Kai portrait" class="hidden absolute top-3 left-3 w-16 h-16 rounded-xl object-cover border border-white/20" onerror="this.style.display='none'"></div>
+          <div class="flex flex-wrap gap-2 mt-3"><button class="btn primary rounded-xl px-4 py-2 text-xs" onclick="go('chat')">ابدأ محادثة مع فستق</button><button class="btn rounded-xl px-4 py-2 text-xs" onclick="setKaiState('thinking')">وضع التفكير</button><button class="btn rounded-xl px-4 py-2 text-xs" onclick="toggleMotion()" id="motionBtn">إيقاف حركة 3D</button></div>
+        </div>
+        <div class="space-y-4">
+          <div class="glass rounded-3xl p-5"><div class="flex justify-between"><span class="text-sm font-semibold">مؤشرات التشغيل</span><span class="pill">LIVE</span></div>
+            <div class="grid grid-cols-2 gap-3 mt-4"><div class="hairline rounded-2xl p-3"><div class="text-[10px] muted">جاهزية YouTube QA</div><div class="text-2xl font-bold mt-1" id="qaKpi">0%</div><div class="h-1 bg-white/10 rounded-full mt-2 overflow-hidden"><div id="qaKpiBar" class="h-full bg-cyan-400" style="width:0%"></div></div></div><div class="hairline rounded-2xl p-3"><div class="text-[10px] muted">الأدوات المتاحة</div><div class="text-2xl font-bold mt-1">08</div><div class="text-[10px] text-emerald-400 mt-2">مربوطة بالـ API</div></div></div>
+            <div class="glowline my-4"></div><div class="text-xs muted mb-2">قفزات سريعة</div><div class="grid grid-cols-2 gap-2"><button class="btn rounded-xl p-3 text-xs" onclick="go('tools')">⌘ مختبر الأدوات</button><button class="btn rounded-xl p-3 text-xs" onclick="go('browser')">◉ المتصفح والسحابة</button><button class="btn rounded-xl p-3 text-xs" onclick="go('sites')">▣ المواقع و QA</button><button class="btn rounded-xl p-3 text-xs" onclick="go('tasks')">✓ المهام والموافقات</button></div>
+          </div>
+          <div class="glass rounded-3xl p-4"><div class="text-xs font-semibold mb-3">نشاط الجلسة</div><canvas id="activityChart" height="115"></canvas></div>
+        </div>
       </div>
-    </header>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+        <div class="glass rounded-3xl p-4"><div class="text-xs font-semibold mb-3">توزيع الأدوات</div><div class="max-w-[230px] mx-auto"><canvas id="toolChart"></canvas></div></div>
+        <div class="glass rounded-3xl p-4"><div class="text-xs font-semibold mb-3">مشغّل الأدوات · 8 LIVE</div><div id="launcher" class="grid grid-cols-4 gap-2 mt-4"></div></div>
+      </div>
+    </section>
 
-    <div class="max-w-6xl mx-auto px-4 lg:px-7 py-5 space-y-5">
-      <section class="view on" id="tab-hub">
-        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
-          <div class="xl:col-span-6 glass p-6 flex flex-col items-center justify-between text-center gap-4 min-h-[340px]">
-            <div class="flex flex-wrap gap-1.5 justify-center"><span class="chip">v26 لايف</span><span class="chip" id="authBadge">Google جاهز</span><span class="chip">8 أدوات ✓</span><span class="chip">صوت مدمج ✓</span></div>
-            <div class="orb" id="hubOrb"><div class="ring"></div><div class="ring r2"></div><div class="core">ف</div></div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full">
-              <button class="btn active py-2 text-xs" data-go="voice">فستق</button>
-              <button class="btn py-2 text-xs" data-go="tools">الأدوات</button>
-              <button class="btn py-2 text-xs" data-go="accounts">الحسابات</button>
-              <button class="btn py-2 text-xs" data-go="ops">المواقع</button>
-            </div>
-          </div>
-          <div class="xl:col-span-6 glass p-5 space-y-4">
-            <div class="grid grid-cols-2 gap-3">
-              <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10"><div class="text-[11px] text-slate-400">الأدوات المتصلة</div><div class="text-2xl font-bold mt-1">8 <span class="text-xs text-emerald-300">لايف</span></div></div>
-              <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10"><div class="text-[11px] text-slate-400">جودة يوتيوب</div><div class="text-2xl font-bold mt-1" id="hubQaPct">0%</div></div>
-            </div>
-            <div class="relative h-44"><canvas id="hubChart"></canvas></div>
-          </div>
+    <!-- CHAT -->
+    <section id="page-chat" class="page">
+      <div class="mb-5"><div class="text-xs accent mb-1">LIVE VOICE & CHAT</div><h1 class="text-2xl font-bold">فستق</h1><p class="muted text-xs mt-2">محادثة عربية مباشرة مع أدوات المكتب.</p></div>
+      <div class="grid grid-cols-1 xl:grid-cols-[.8fr_1.2fr] gap-4">
+        <div class="glass rounded-3xl p-3"><div class="avatar-wrap h-[270px] rounded-2xl"><canvas id="kai3dChat"></canvas></div><div class="flex items-center justify-between px-2 mt-3"><div><div class="text-sm font-semibold">فستق · Captain Kai</div><div class="text-[10px] muted" id="voiceStatus">جاهز للاستماع</div></div><div class="eq flex items-center gap-1 h-8" id="equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          <div class="mt-4"><label class="text-xs muted">المزاج</label><div class="grid grid-cols-4 gap-2 mt-2" id="moodButtons"><button class="btn rounded-xl p-2 text-xs" onclick="setMood('هادئ')">هادئ</button><button class="btn rounded-xl p-2 text-xs" onclick="setMood('ودود')">ودود</button><button class="btn rounded-xl p-2 text-xs" onclick="setMood('مركّز')">مركّز</button><button class="btn rounded-xl p-2 text-xs" onclick="setMood('طاقة')">طاقة</button></div></div>
+          <div class="flex gap-2 mt-4"><button class="btn primary rounded-xl flex-1 py-3 text-xs" onclick="startMic()">🎙️ تحدث بالعربية</button><button class="btn rounded-xl px-4 py-3 text-xs" onclick="stopVoice()">■ إيقاف الصوت</button></div>
         </div>
-      </section>
+        <div class="glass rounded-3xl p-3 flex flex-col min-h-[560px]"><div class="flex justify-between items-center px-2 pb-3 border-b border-white/5"><div class="text-sm font-semibold">المحادثة</div><span class="pill">AR · LEVANTINE</span></div><div id="chatLog" class="flex-1 overflow-y-auto p-2 space-y-3 max-h-[470px]"><div class="chatbubble kaibubble text-sm">أهلاً عبود، أنا فستق. شو بتحب ننجز اليوم؟</div></div><div class="flex gap-2 mt-3"><input id="chatInput" class="field text-sm" placeholder="اكتب لفستق..." onkeydown="if(event.key==='Enter')sendChat()"><button class="btn primary rounded-xl px-4 text-sm" onclick="sendChat()">إرسال</button></div><div class="text-[10px] muted px-1 mt-2">الردود الصوتية قصيرة وباللهجة الشامية عند توفر خدمة TTS.</div></div>
+      </div>
+    </section>
 
-      <section class="view" id="tab-voice">
-        <div class="glass p-4 flex flex-col h-[72vh] max-h-[640px]">
-          <div class="flex items-center justify-between pb-2.5 border-b border-white/10"><div class="text-sm font-bold">فستق — محادثة وصوت حقيقي</div><button id="stopBtn" class="btn px-3 py-1 text-[11px]">إيقاف الصوت</button></div>
-          <div id="feed" class="flex-1 overflow-y-auto scroll py-3 space-y-2.5"></div>
-          <form id="form" class="flex gap-2 pt-2.5 border-t border-white/10">
-            <button type="button" id="mic" class="btn px-3.5 text-xs">مايك</button>
-            <input id="text" class="inp flex-1" placeholder="قل لفستق…" autocomplete="off">
-            <button class="btn active px-4 text-xs font-semibold">إرسال</button>
-          </form>
-        </div>
-      </section>
+    <!-- TOOLS -->
+    <section id="page-tools" class="page">
+      <div class="mb-5"><div class="text-xs accent mb-1">8 LIVE KEYLESS TOOLS</div><h1 class="text-2xl font-bold">مختبر الأدوات</h1><p class="muted text-xs mt-2">تنفيذ مباشر عبر Kai Brain API — لا توجد نتائج تجريبية.</p></div>
+      <div class="flex flex-wrap gap-2 mb-4" id="toolFilters"><button class="btn primary rounded-xl px-3 py-2 text-xs" data-filter="all">الكل</button><button class="btn rounded-xl px-3 py-2 text-xs" data-filter="visual">مرئي</button><button class="btn rounded-xl px-3 py-2 text-xs" data-filter="data">بيانات</button><button class="btn rounded-xl px-3 py-2 text-xs" data-filter="life">يومي</button></div>
+      <div id="toolGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <article class="tool-card glass rounded-3xl p-4" data-group="visual"><div class="flex justify-between"><b>◇ مخططات Diagram</b><span class="pill">KROKI SVG</span></div><select id="diagramKind" class="field mt-3"><option value="mermaid">Mermaid</option><option value="plantuml">PlantUML</option><option value="erd">ERD</option><option value="gantt">Gantt</option></select><textarea id="diagramCode" class="field mt-2 h-24" dir="ltr">flowchart TD
+ A[Start] --> B{Decision}
+ B -->|Yes| C[Done]
+ B -->|No| A</textarea><button class="btn primary rounded-xl px-4 py-2 text-xs mt-2" onclick="runTool('diagram')">إنشاء المخطط</button><div id="diagramOut" class="tool-result mt-3 hidden"></div></article>
+        <article class="tool-card glass rounded-3xl p-4" data-group="visual"><div class="flex justify-between"><b>◉ Chart / QR</b><span class="pill">QUICKCHART</span></div><label class="text-xs muted block mt-3">نوع المخرج</label><select id="chartQr" class="field mt-1"><option value="false">Chart.js config</option><option value="true">QR Code</option></select><textarea id="chartConfig" class="field mt-2 h-24" dir="ltr">{"type":"bar","data":{"labels":["A","B","C"],"datasets":[{"label":"Usage","data":[12,19,8]}]}}</textarea><button class="btn primary rounded-xl px-4 py-2 text-xs mt-2" onclick="runTool('chart')">إنشاء</button><div id="chartOut" class="tool-result mt-3 hidden"></div></article>
+        <article class="tool-card glass rounded-3xl p-4" data-group="visual"><div class="flex justify-between"><b>✧ توليد صورة</b><span class="pill">POLLINATIONS</span></div><input id="imagePrompt" class="field mt-3" placeholder="صف الصورة المطلوبة..."><button class="btn primary rounded-xl px-4 py-2 text-xs mt-2" onclick="runTool('image')">ولّد الصورة</button><div id="imageOut" class="tool-result mt-3 hidden"></div></article>
+        <article class="tool-card glass rounded-3xl p-4" data-group="data"><div class="flex justify-between"><b>⌕ بحث الويب</b><span class="pill">TAVILY / CONTEXT</span></div><input id="webQuery" class="field mt-3" placeholder="ما الذي تريد البحث عنه؟"><button class="btn primary rounded-xl px-4 py-2 text-xs mt-2" onclick="runTool('web_search')">ابحث الآن</button><div id="webOut" class="tool-result mt-3 hidden"></div></article>
+        <article class="tool-card glass rounded-3xl p-4" data-group="life"><div class="flex justify-between"><b>☼ الطقس</b><span class="pill">OPEN-METEO</span></div><div class="grid grid-cols-2 gap-2 mt-3"><input id="weatherLat" class="field" value="33.41" aria-label="Latitude"><input id="weatherLon" class="field" value="35.48" aria-label="Longitude"></div><button class="btn primary rounded-xl px-4 py-2 text-xs mt-2" onclick="runTool('weather')">حالة الطقس</button><div id="weatherOut" class="tool-result mt-3 hidden"></div></article>
+        <article class="tool-card glass rounded-3xl p-4" data-group="data"><div class="flex justify-between"><b>⇄ تحويل العملات</b><span class="pill">FRANKFURTER</span></div><div class="grid grid-cols-3 gap-2 mt-3"><input id="fxAmount" class="field" type="number" value="100"><select id="fxFrom" class="field"><option>USD</option><option>EUR</option><option>LBP</option><option>GBP</option></select><select id="fxTo" class="field"><option>EUR</option><option>USD</option><option>LBP</option><option>GBP</option></select></div><button class="btn primary rounded-xl px-4 py-2 text-xs mt-2" onclick="runTool('fx')">حوّل المبلغ</button><div id="fxOut" class="tool-result mt-3 hidden"></div></article>
+        <article class="tool-card glass rounded-3xl p-4" data-group="data"><div class="flex justify-between"><b>₿ سوق الكريبتو</b><span class="pill">COINGECKO</span></div><input id="cryptoIds" class="field mt-3" value="bitcoin,ethereum,solana" placeholder="coin IDs separated by commas"><select id="cryptoVs" class="field mt-2"><option value="usd">USD</option><option value="eur">EUR</option><option value="lbp">LBP</option></select><button class="btn primary rounded-xl px-4 py-2 text-xs mt-2" onclick="runTool('crypto')">تحديث السوق</button><div id="cryptoOut" class="tool-result mt-3 hidden"></div></article>
+        <article class="tool-card glass rounded-3xl p-4" data-group="life"><div class="flex justify-between"><b>♨ وصفات الكوكتيل</b><span class="pill">COCKTAIL DB</span></div><input id="cocktailQuery" class="field mt-3" placeholder="مثلاً Paloma أو Gin Tonic"><button class="btn primary rounded-xl px-4 py-2 text-xs mt-2" onclick="runTool('cocktail')">اعثر على الوصفة</button><div id="cocktailOut" class="tool-result mt-3 hidden"></div></article>
+      </div>
+    </section>
 
-      <section class="view" id="tab-tools">
-        <div class="glass p-4 space-y-3">
-          <div class="flex justify-between items-center"><h2 class="text-sm font-bold">مختبر الأدوات المجانية (8 لايف)</h2></div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="ktBtns">
-            <button type="button" class="btn py-2 text-xs" data-kt="weather">الطقس</button>
-            <button type="button" class="btn py-2 text-xs" data-kt="fx">صرف عملات</button>
-            <button type="button" class="btn py-2 text-xs" data-kt="crypto">كريبتو</button>
-            <button type="button" class="btn py-2 text-xs" data-kt="cocktail">كوكتيل</button>
-            <button type="button" class="btn py-2 text-xs" data-kt="diagram">مخطط</button>
-            <button type="button" class="btn py-2 text-xs" data-kt="chart">QR/رسم</button>
-            <button type="button" class="btn py-2 text-xs" data-kt="image">صورة</button>
-            <button type="button" class="btn py-2 text-xs" data-kt="web_search">بحث ويب</button>
-          </div>
-          <input id="ktIn" class="inp" placeholder="بحث / رابط QR / وصف صورة / اسم كوكتيل / USD:EUR:10">
-          <div id="ktOut" class="p-3 rounded-2xl bg-[#05070c] border border-white/10 text-xs overflow-auto scroll"></div>
-        </div>
-      </section>
+    <!-- BROWSER -->
+    <section id="page-browser" class="page">
+      <div class="mb-5"><div class="text-xs accent mb-1">LIVE BROWSER & RUNNER</div><h1 class="text-2xl font-bold">المتصفح والسحابة</h1></div>
+      <div class="glass rounded-3xl p-4 mb-4"><div class="flex justify-between items-center mb-3"><b>Cloud Browser</b><span class="pill">REMOTE SCREENSHOT</span></div><div class="flex flex-wrap gap-2 mb-3"><button class="btn rounded-xl px-3 py-2 text-xs" onclick="setBrowserUrl('https://barmx.pages.dev')">barmx.pages.dev</button><button class="btn rounded-xl px-3 py-2 text-xs" onclick="setBrowserUrl('https://barmx.com')">barmx.com</button><button class="btn rounded-xl px-3 py-2 text-xs" onclick="setBrowserUrl('https://barmx.pages.dev/kai-app')">Kai Workspace</button></div><div class="flex gap-2"><input id="browserUrl" class="field" dir="ltr" placeholder="https://example.com"><button class="btn primary rounded-xl px-4 text-xs" onclick="runBrowser()">التقاط</button></div><div class="flex gap-2 mt-3"><button class="btn rounded-xl px-3 py-2 text-xs" onclick="setViewport('desktop')">Desktop</button><button class="btn rounded-xl px-3 py-2 text-xs" onclick="setViewport('mobile')">Mobile</button><button class="btn rounded-xl px-3 py-2 text-xs" onclick="sendScreenshotToKai()">أرسل لقطة الشاشة لفستق</button></div><div id="browserOut" class="tool-result mt-3 hidden"></div></div>
+      <div class="glass rounded-3xl p-4"><div class="flex justify-between items-center"><b>Cloud Runner</b><span class="pill">REMOTE EXECUTION</span></div><div class="grid grid-cols-1 md:grid-cols-[.6fr_1.4fr] gap-2 mt-3"><select id="runnerMode" class="field"><option value="repo_check">repo_check</option><option value="exec">exec</option><option value="screenshot">screenshot</option></select><input id="runnerPayload" class="field" dir="ltr" placeholder="أدخل الأمر أو المسار المطلوب"></div><button class="btn primary rounded-xl px-4 py-2 text-xs mt-3" onclick="runCloudTask()">تشغيل المهمة</button><div id="runnerOut" class="terminal mt-3">kai-runner@cloud:~$ بانتظار المهمة...</div></div>
+    </section>
 
-      <section class="view" id="tab-browser">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <form class="glass p-4 space-y-3" id="webForm">
-            <h2 class="text-sm font-bold">المتصفح السحابي (لقطة حيّة)</h2>
-            <div class="flex gap-2"><input id="url" type="url" dir="ltr" class="inp flex-1" placeholder="https://barmx.pages.dev" required><button class="btn active px-4 text-xs">فتح</button></div>
-            <div id="webOut" class="text-xs text-slate-300 overflow-auto"></div>
-          </form>
-          <form class="glass p-4 space-y-3" id="runForm">
-            <h2 class="text-sm font-bold">المشغّل السحابي</h2>
-            <select id="mode" class="inp"><option value="repo_check">repo_check</option><option value="exec">exec</option><option value="screenshot">screenshot</option></select>
-            <textarea id="payload" rows="2" dir="auto" class="inp" placeholder="الأمر أو الرابط"></textarea>
-            <button class="btn active w-full py-2 text-xs font-semibold">تشغيل</button>
-            <pre id="runOut" class="p-3 rounded-xl bg-[#05070c] border border-white/10 text-[11px] overflow-auto max-h-56"></pre>
-          </form>
-        </div>
-      </section>
+    <!-- SITES -->
+    <section id="page-sites" class="page">
+      <div class="mb-5"><div class="text-xs accent mb-1">WEBSITE OPERATIONS</div><h1 class="text-2xl font-bold">المواقع ويوتيوب · QA Gate</h1></div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="glass rounded-3xl p-5"><div class="flex justify-between"><b>barmx.com</b><span class="pill">COMMERCIAL SaaS</span></div><p class="text-xs muted mt-3">الموقع التجاري — إعلانات AdSense على الصفحات المجانية فقط.</p><div class="hairline rounded-xl p-3 mt-4 text-xs"><div class="flex justify-between py-1"><span>/app</span><span class="text-emerald-400">0% Ads</span></div><div class="flex justify-between py-1"><span>/account</span><span class="text-emerald-400">0% Ads</span></div><div class="flex justify-between py-1"><span>/pricing</span><span class="text-emerald-400">0% Ads</span></div></div><a href="https://barmx.com" target="_blank" rel="noopener" class="btn inline-block rounded-xl px-4 py-2 text-xs mt-4">فتح الموقع ↗</a></div>
+        <div class="glass rounded-3xl p-5"><div class="flex justify-between"><b>barmx.pages.dev</b><span class="pill">PERSONAL HUB</span></div><p class="text-xs muted mt-3">المركز الشخصي مع Monetag وحماية مسار Service Worker.</p><div class="hairline rounded-xl p-3 mt-4 text-xs"><div class="flex justify-between py-1"><span>Monetag</span><span class="text-amber-300">Personal hub</span></div><div class="flex justify-between py-1"><span>/sw.js</span><span class="text-emerald-400">Protected</span></div><div class="flex justify-between py-1"><span>Workspace</span><span class="accent">Kai</span></div></div><a href="https://barmx.pages.dev" target="_blank" rel="noopener" class="btn inline-block rounded-xl px-4 py-2 text-xs mt-4">فتح الموقع ↗</a></div>
+      </div>
+      <div class="glass rounded-3xl p-5 mt-4"><div class="flex justify-between items-center"><div><b>YouTube QA Gate</b><p class="text-[10px] muted mt-1">أكمل الفحوصات قبل فتح YouTube Studio.</p></div><div class="text-2xl font-bold accent" id="qaPercent">0%</div></div><div class="h-2 rounded-full bg-white/10 overflow-hidden mt-4"><div id="qaBar" class="h-full rounded-full bg-gradient-to-l from-emerald-400 to-cyan-400" style="width:0%"></div></div><div id="qaList" class="mt-4"></div><button id="studioBtn" class="btn primary rounded-xl px-4 py-3 text-xs mt-4" onclick="openStudio()" disabled>فتح YouTube Studio ↗</button></div>
+    </section>
 
-      <section class="view" id="tab-accounts">
-        <div class="glass p-4 space-y-3">
-          <div class="flex justify-between items-center"><h2 class="text-sm font-bold">الحسابات والهاتف (بدون حفظ كلمات سر)</h2><span class="chip text-emerald-200">آمن ✓</span></div>
-          <textarea id="socTxt" rows="3" class="inp" placeholder="اكتب رسالة أو منشور لواتساب / تيليجرام / إنستا / تيك توك…"></textarea>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" class="btn px-3.5 py-2 text-xs" id="socWa">WhatsApp</button>
-            <button type="button" class="btn px-3.5 py-2 text-xs" id="socTg">Telegram</button>
-            <button type="button" class="btn px-3.5 py-2 text-xs" id="socShare">مشاركة الهاتف</button>
-            <button type="button" class="btn px-3.5 py-2 text-xs" id="socCopy">نسخ</button>
-            <button type="button" class="btn active px-3.5 py-2 text-xs" id="socKai">حسّنها مع فستق</button>
-          </div>
-        </div>
-      </section>
+    <!-- BRIDGES -->
+    <section id="page-bridges" class="page">
+      <div class="mb-5"><div class="text-xs accent mb-1">SECURE BRIDGES · ZERO PASSWORDS</div><h1 class="text-2xl font-bold">الحسابات والهاتف</h1><p class="muted text-xs mt-2">مشاركة آمنة عبر تطبيقاتك — لا نخزّن كلمات مرور.</p></div>
+      <div class="glass rounded-3xl p-5 max-w-3xl"><label class="text-xs muted">مسودة الرسالة</label><textarea id="shareDraft" class="field mt-2 min-h-[170px]" placeholder="اكتب رسالتك هنا..."></textarea><div class="flex flex-wrap gap-2 mt-3"><button class="btn primary rounded-xl px-4 py-2 text-xs" onclick="shareWhatsApp()">WhatsApp ↗</button><button class="btn rounded-xl px-4 py-2 text-xs" onclick="shareTelegram()">Telegram ↗</button><button class="btn rounded-xl px-4 py-2 text-xs" onclick="nativeShare()">مشاركة الهاتف</button><button class="btn rounded-xl px-4 py-2 text-xs" onclick="copyDraft()">نسخ</button><button class="btn rounded-xl px-4 py-2 text-xs" onclick="improveDraft()">حسّنها مع فستق ✦</button></div><div class="hairline rounded-xl p-3 mt-5 text-xs muted">الأمان: لا توجد حقول بريد أو كلمة مرور. تسجيل Google يتم عبر OAuth الرسمي، والمشاركة تستخدم Share Intent.</div></div>
+    </section>
 
-      <section class="view" id="tab-ops">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div class="glass p-4 space-y-3">
-            <h2 class="text-sm font-bold">المواقع والمساحات</h2>
-            <div class="grid grid-cols-2 gap-2">
-              <a class="btn p-3 text-center text-xs" href="https://barmx.com" target="_blank" rel="noopener">barmx.com (AdSense)</a>
-              <a class="btn p-3 text-center text-xs" href="https://barmx.pages.dev" target="_blank" rel="noopener">barmx.pages.dev</a>
-              <a class="btn p-3 text-center text-xs" href="https://drive.google.com/drive/folders/1mx9JNJTzXzvfWycEMPzkAy9tZEaUxgAb" target="_blank" rel="noopener">Kai Workspace</a>
-              <a class="btn p-3 text-center text-xs" href="https://studio.youtube.com" target="_blank" rel="noopener">YouTube Studio</a>
-            </div>
-          </div>
-          <div class="glass p-4 space-y-3">
-            <div class="flex justify-between items-center"><h2 class="text-sm font-bold">بوابة جودة يوتيوب (QA Gate)</h2><span id="ytQaPct" class="text-sm font-bold text-amber-300">0%</span></div>
-            <div id="ytQaChecks" class="space-y-2 text-xs">
-              <label class="flex gap-2 items-center"><input type="checkbox" data-qa="script" class="accent-emerald-400"> سكربت بشري نظيف ومختصر</label>
-              <label class="flex gap-2 items-center"><input type="checkbox" data-qa="voice" class="accent-emerald-400"> صوت واضح بدون نبرة آلية</label>
-              <label class="flex gap-2 items-center"><input type="checkbox" data-qa="visual" class="accent-emerald-400"> جودة فيديو وغلاف عالية</label>
-              <label class="flex gap-2 items-center"><input type="checkbox" data-qa="seo" class="accent-emerald-400"> عنوان ووصف SEO جاهزين</label>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="view" id="tab-tasks">
-        <div class="glass p-4 space-y-3">
-          <div class="flex justify-between items-center"><h2 class="text-sm font-bold">المهام والموافقات (لايف)</h2><button id="sync" class="btn px-3 py-1.5 text-xs">مزامنة</button></div>
-          <div id="cards" class="space-y-2 text-xs"></div>
-        </div>
-      </section>
-
-      <section class="view" id="tab-auth">
-        <form class="glass p-5 space-y-3 max-w-md" id="keyForm">
-          <h2 class="text-sm font-bold">الاتصال والحماية</h2>
-          <button type="button" id="googleBtn" class="btn active w-full py-2.5 text-xs font-semibold">دخول عبر Google (للمالك فقط)</button>
-          <div class="flex gap-2"><input id="token" type="password" dir="ltr" class="inp flex-1" placeholder="DIAG_KAY (احتياطي)"><button class="btn px-4 text-xs">حفظ</button></div>
-          <button type="button" id="pingBtn" class="btn w-full py-2 text-xs">فحص الاتصال الآن</button>
-        </form>
-      </section>
-    </div>
+    <!-- TASKS -->
+    <section id="page-tasks" class="page">
+      <div class="mb-5"><div class="text-xs accent mb-1">TASKS · APPROVALS · AUTH</div><h1 class="text-2xl font-bold">المهام والدخول</h1></div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="glass rounded-3xl p-5"><div class="flex justify-between items-center"><b>تسجيل الدخول الآمن</b><span class="pill">OAUTH</span></div><p class="text-xs muted mt-3">استخدم Google OAuth الرسمي لربط جلستك.</p><button class="btn primary rounded-xl px-4 py-3 text-xs mt-4 w-full" onclick="googleLogin()">الدخول بواسطة Google</button><div class="glowline my-4"></div><label class="text-xs muted">DIAG_KAY · بديل اختياري</label><input id="diagToken" type="password" autocomplete="off" class="field mt-2" placeholder="أدخل رمز التشخيص"><button class="btn rounded-xl px-4 py-2 text-xs mt-2" onclick="saveDiagToken()">حفظ الرمز محلياً</button><div class="text-[10px] muted mt-2">يحفظ في localStorage على هذا الجهاز فقط.</div></div>
+        <div class="glass rounded-3xl p-5"><div class="flex justify-between items-center"><b>مزامنة المهام</b><span class="pill">LIVE SYNC</span></div><p class="text-xs muted mt-3">سحب الموافقات والمهام والمنظّم من الخادم.</p><button class="btn primary rounded-xl px-4 py-3 text-xs mt-4 w-full" onclick="syncTasks()">مزامنة الآن ↻</button><div id="taskOut" class="tool-result mt-3 hidden"></div></div>
+      </div>
+    </section>
   </main>
 
-  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 px-2 pb-2 pt-1"><div class="glass px-1.5 py-1.5 flex overflow-x-auto scroll gap-1" id="mobileNav"></div></nav>
-</div>
-<div id="toast" role="status"></div>
+  <nav id="mobileDock" class="dock glass"></nav>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
+(() => {
+'use strict';
 const API='https://gwhwevsjfrqewvoeaquz.supabase.co/functions/v1/kai-brain';
-const $=id=>document.getElementById(id),root=document.documentElement;
-const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
-const token=()=>['kai_token','kai_diag_token','kai_admin_token','kai_key'].map(store.get).find(Boolean)||'';
-try{const _k=new URLSearchParams(location.search).get('k');if(_k){store.set('kai_token',_k.trim());history.replaceState({},'','/kai-app')}}catch{}
-try{const _at=new URLSearchParams(location.hash.slice(1)).get('access_token');if(_at){store.set('kai_google_jwt',_at);history.replaceState({},'','/kai-app')}}catch{}
-
-let timer,audio=new Audio(),run=0,rec=null,busy=false;
-const TABS=[['hub','القيادة'],['voice','فستق'],['tools','الأدوات'],['browser','المتصفح'],['accounts','الحسابات'],['ops','المواقع'],['tasks','المهام'],['auth','الدخول']];
-function toast(m){$('toast').textContent=m;$('toast').classList.add('on');clearTimeout(timer);timer=setTimeout(()=>$('toast').classList.remove('on'),2400)}
-function state(s){root.dataset.coreState=s;document.body.dataset.coreState=s;const t={idle:'جاهز',listening:'أسمعك',thinking:'أفكر',speaking:'أتحدث'}[s]||'جاهز';$('live').textContent=t;$('sideLive').textContent=t}
-function go(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='tab-'+v));document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===v));const m=TABS.find(x=>x[0]===v);$('pageTitle').textContent=m?m[1]:'مركز القيادة';if(v==='tasks')loadTasks()}
-TABS.forEach(([id,lbl])=>{
-  const b1=document.createElement('button');b1.className='nav-item'+(id==='hub'?' active':'');b1.dataset.tab=id;b1.textContent=lbl;b1.onclick=()=>go(id);$('sideNav').append(b1);
-  const b2=document.createElement('button');b2.className='btn px-3 py-2 text-[11px] shrink-0'+(id==='hub'?' active':'');b2.dataset.tab=id;b2.textContent=lbl;b2.onclick=()=>go(id);$('mobileNav').append(b2);
-});
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
-$('hubOrb').onclick=()=>go('voice');$('quick').onclick=()=>{go('voice');$('text').focus()};
-$('reload').onclick=()=>location.href='/kai-app?v='+Date.now();
-$('authBadge').textContent=store.get('kai_google_jwt')?'Google متصل ✓':(token()?'رمز متصل ✓':'Google جاهز');
-
-async function post(body){
-  const h={'Content-Type':'application/json'};
-  const jwt=store.get('kai_google_jwt');if(jwt)h['Authorization']='Bearer '+jwt;
-  if(token())h['x-kai-diag']=token();
-  const r=await fetch(API,{method:'POST',headers:h,body:JSON.stringify(body)});
-  if(!r.ok)throw Error(r.status===401||r.status===403?'سجّل دخول عبر Google أو أدخل الرمز':'خطأ خادم '+r.status);
-  return r;
-}
-async function api(body){const j=await(await post(body)).json();if(j.ok===false)throw Error(j.error||'فشل الطلب');return j}
-function stop(){run++;audio.pause();window.speechSynthesis?.cancel();rec?.abort();rec=null;if(!busy)state('idle')}
-$('stopBtn').onclick=stop;
-async function speak(text){
-  const ar=String(text||'').replace(/[^\u0600-\u06FF0-9\s.,!?،؟؛:]/g,' ').trim().slice(0,260);
-  if(!/[\u0621-\u064A]/.test(ar))return state('idle');
-  const id=++run,done=()=>id===run&&state('idle');state('speaking');
+const tabs=[['hub','مركز القيادة','⌂'],['chat','فستق','✦'],['tools','مختبر الأدوات','⌘'],['browser','المتصفح والسحابة','◉'],['sites','المواقع ويوتيوب','▣'],['bridges','الحسابات والهاتف','⇄'],['tasks','المهام والدخول','✓']];
+const toolNames=[['diagram','مخطط'],['chart','Chart / QR'],['image','صورة'],['web_search','بحث'],['weather','طقس'],['fx','عملات'],['crypto','كريبتو'],['cocktail','كوكتيل']];
+let kaiState='idle',kaiMood='هادئ',motionOn=true,viewport='desktop',lastScreenshot=null,recognition=null,ttsAudio=null,activityCount=0,chartsReady=false;
+const $=id=>document.getElementById(id);
+function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),3300)}
+function storageGet(k){try{return localStorage.getItem(k)}catch(e){toast('تعذّر الوصول إلى التخزين المحلي.');return null}}
+function storageSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){toast('تعذّر حفظ البيانات على هذا الجهاز.');return false}}
+function storageRemove(k){try{localStorage.removeItem(k)}catch(e){toast('تعذّر تحديث التخزين المحلي.')}}
+async function api(payload){
   try{
-    const r=await post({action:'tts',text:ar});let src;
-    if((r.headers.get('content-type')||'').startsWith('audio'))src=URL.createObjectURL(await r.blob());
-    else{const j=await r.json(),a=j.audio_b64||j.audio_url||j.url||j.audio||j.audio_base64;if(!a)throw 0;src=/^(https?|data):/.test(a)?a:`data:${j.mime||'audio/wav'};base64,`+a}
-    if(id!==run)return;audio.src=src;audio.onended=done;await audio.play();
-  }catch{if(id!==run)return;done()}
+    const headers={'Content-Type':'application/json'};
+    const jwt=storageGet('kai_google_jwt'),token=storageGet('kai_token');
+    if(jwt)headers.Authorization='Bearer '+jwt;
+    if(token)headers['x-kai-diag']=token;
+    const res=await fetch(API,{method:'POST',headers,body:JSON.stringify(payload)});
+    const ct=(res.headers.get('content-type')||'').toLowerCase();
+    if(!res.ok){let msg='خطأ من الخادم ('+res.status+')';try{const t=await res.text();if(t)msg=t.slice(0,500)}catch(_){}throw new Error(msg)}
+    if(ct.includes('image/')||ct.includes('audio/')||ct.includes('application/octet-stream'))return {__blob:await res.blob(),mime:ct};
+    if(ct.includes('image/svg')||ct.includes('text/plain'))return {__text:await res.text(),mime:ct};
+    return await res.json();
+  }catch(e){throw new Error(e.message||'تعذّر الاتصال بالخادم. تحقق من الإنترنت ثم أعد المحاولة.')}
 }
-function el(tag,cls,txt){const e=document.createElement(tag);e.className=cls;if(txt!=null)e.textContent=txt;return e}
-const show=x=>typeof x==='string'?x:x.title||x.name||x.summary||x.text||JSON.stringify(x);
-function say(t,me){const m=el('div','px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed border '+(me?'mr-auto bg-cyan-500/20 border-cyan-400/35 text-white':'ml-auto bg-white/[0.04] border-white/10 text-slate-100'),t);$('feed').append(m);$('feed').scrollTop=1e9}
-async function send(text){
-  text=(text||'').trim();if(!text||busy)return;stop();busy=true;say(text,true);state('thinking');
-  try{
-    const j=await api({action:'chat',conversation_id:store.get('kai_conv_id')||undefined,text});
-    if(j.conversation_id)store.set('kai_conv_id',j.conversation_id);
-    say(j.answer||'لا يوجد رد',false);busy=false;speak(j.answer||'');
-  }catch(e){busy=false;state('idle');toast(e.message);$('text').value=text}
-}
-$('form').onsubmit=e=>{e.preventDefault();const t=$('text').value;$('text').value='';send(t)};
-$('mic').onclick=()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return toast('الإملاء غير مدعوم هنا');rec=new R();rec.lang='ar';rec.onresult=e=>send(e.results[0][0].transcript);rec.onend=()=>{rec=null;state('idle')};state('listening');rec.start()};
-
-$('ktBtns').onclick=async e=>{
-  const b=e.target.closest('button[data-kt]');if(!b)return;
-  const t=b.dataset.kt,v=($('ktIn').value||'').trim(),out=$('ktOut');out.textContent='جارٍ التنفيذ…';state('thinking');
-  try{
-    let body={action:t};
-    if(t==='weather')body={action:'weather',lat:33.41,lon:35.48};
-    else if(t==='fx'){const[f='USD',to='EUR',a='1']=(v||'USD:EUR:1').split(':');body={action:'fx',from:f,to,amount:Number(a)||1}}
-    else if(t==='crypto')body={action:'crypto',ids:v||'bitcoin,ethereum,solana',vs:'usd'};
-    else if(t==='cocktail')body={action:'cocktail',query:v||'negroni'};
-    else if(t==='diagram')body={action:'diagram',kind:'mermaid',code:v||'graph TD; A[فكرة]-->B[خطة]; B-->C[تنفيذ];'};
-    else if(t==='chart')body={action:'chart',qr:v||'https://barmx.pages.dev/kai-app'};
-    else if(t==='image')body={action:'image',prompt:v||'minimal dark obsidian luxury workspace'};
-    else if(t==='web_search')body={action:'web_search',query:v||'latest free AI developer tools'};
-    const j=await api(body);
-    if(j.svg){out.innerHTML=j.svg;const sg=out.querySelector('svg');if(sg){sg.style.maxWidth='100%';sg.style.height='auto'}}
-    else if(j.url){const im=el('img','max-w-full rounded-xl mt-2');im.src=j.url;out.replaceChildren(im)}
-    else if(t==='weather'&&j.data?.current){const c=j.data.current;out.textContent=`الحرارة: ${c.temperature_2m}°C | الرطوبة: ${c.relative_humidity_2m}% | الرياح: ${c.wind_speed_10m} km/h`}
-    else if(t==='cocktail'&&j.drinks?.length){const d=j.drinks[0];out.textContent=`${d.name} (${d.glass}) — ${(d.ingredients||[]).join('، ')} | ${d.instructions||''}`}
-    else out.replaceChildren(el('pre','',JSON.stringify(j,null,2).slice(0,2500)));
-  }catch(err){out.textContent=err.message}
-  state('idle');
+function safeText(v){if(v==null)return '';if(typeof v==='string')return v;try{return JSON.stringify(v,null,2)}catch(e){return String(v)}}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showOut(id,html){const el=$(id);el.classList.remove('hidden');el.innerHTML=html}
+function go(id){tabs.forEach(([key])=>{$('page-'+key).classList.toggle('active',key===id)});document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='chat')setKaiState('listening');window.scrollTo({top:0,behavior:'smooth'})}
+window.go=go;
+function buildNav(){const make=([id,label,ico])=>`<button class="navitem" data-tab="${id}" onclick="go('${id}')"><span class="text-lg w-6">${ico}</span><span class="text-xs">${label}</span></button>`;$('sideNav').innerHTML=tabs.map(make).join('');$('mobileDock').innerHTML=tabs.map(([id,label,ico])=>`<button class="navitem" data-tab="${id}" onclick="go('${id}')"><span>${ico}</span>${label.split(' ')[0]}</button>`).join('');$('launcher').innerHTML=toolNames.map(([id,n])=>`<button class="btn rounded-xl p-2 text-[10px]" onclick="go('tools');setTimeout(()=>document.querySelector('[onclick*=\\'${id}\\']')?.scrollIntoView({behavior:'smooth',block:'center'}),100)"><span class="block text-lg mb-1">${({diagram:'◇',chart:'◉',image:'✧',web_search:'⌕',weather:'☼',fx:'⇄',crypto:'₿',cocktail:'♨'})[id]}</span>${n}</button>`).join('')}
+window.setKaiState=function(s){kaiState=s;const map={idle:['#22d3ee','فستق · جاهز','IDLE · CYAN'],thinking:['#a78bfa','فستق · يفكّر','THINKING · VIOLET'],speaking:['#10b981','فستق · يتحدث','SPEAKING · EMERALD'],listening:['#f59e0b','فستق · يستمع','LISTENING · AMBER']};const [c,l,h]=map[s]||map.idle;document.documentElement.style.setProperty('--accent',c);$('stateDot').style.background=c;$('stateDot').style.boxShadow=`0 0 12px ${c}`;$('stateLabel').textContent=l;$('hubMood').textContent=h};
+window.setMood=function(m){kaiMood=m;toast('تم ضبط مزاج فستق: '+m);setKaiState(m==='مركّز'?'listening':m==='طاقة'?'speaking':'idle')};
+window.toggleMotion=function(){motionOn=!motionOn;$('motionBtn').textContent=motionOn?'إيقاف حركة 3D':'تشغيل حركة 3D';if(window.kaiWorlds)window.kaiWorlds.forEach(w=>w.setMotion(motionOn))};
+window.pingBackend=async function(){try{setKaiState('thinking');const r=await api({action:'ping'});$('connectionPill').textContent='● متصل';$('connectionPill').style.color='#10b981';$('sidebarStatus').textContent='الخادم يستجيب';toast('الاتصال بخادم فستق ناجح.');setKaiState('idle');return r}catch(e){$('connectionPill').textContent='● تعذّر الاتصال';$('connectionPill').style.color='#fb7185';$('sidebarStatus').textContent='تعذّر الاتصال';toast('فشل الاتصال: '+e.message);setKaiState('idle')}};
+window.runTool=async function(name){
+ try{
+  setKaiState('thinking');let p={action:name},outId={diagram:'diagramOut',chart:'chartOut',image:'imageOut',web_search:'webOut',weather:'weatherOut',fx:'fxOut',crypto:'cryptoOut',cocktail:'cocktailOut'}[name];
+  if(name==='diagram'){p.kind=$('diagramKind').value;p.code=$('diagramCode').value}
+  if(name==='chart'){if($('chartQr').value==='true'){p.qr=$('chartConfig').value.trim();if(!p.qr)throw new Error('أدخل النص أو الرابط لتحويله لـ QR.')}else{try{p.config=JSON.parse($('chartConfig').value)}catch(e){throw new Error('صيغة Chart config غير صحيحة؛ أدخل JSON صالحاً.')}}}
+  if(name==='image'){p.prompt=$('imagePrompt').value.trim();if(!p.prompt)throw new Error('اكتب وصف الصورة أولاً.')}
+  if(name==='web_search'){p.query=$('webQuery').value.trim();if(!p.query)throw new Error('اكتب عبارة البحث أولاً.')}
+  if(name==='weather'){p.lat=Number($('weatherLat').value);p.lon=Number($('weatherLon').value);if(!Number.isFinite(p.lat)||!Number.isFinite(p.lon))throw new Error('الإحداثيات غير صحيحة.')}
+  if(name==='fx'){p.from=$('fxFrom').value;p.to=$('fxTo').value;p.amount=Number($('fxAmount').value);if(!Number.isFinite(p.amount))throw new Error('أدخل مبلغاً صحيحاً.')}
+  if(name==='crypto'){p.ids=$('cryptoIds').value.split(',').map(x=>x.trim()).filter(Boolean);p.vs=$('cryptoVs').value;if(!p.ids.length)throw new Error('أدخل معرف عملة واحداً على الأقل.')}
+  if(name==='cocktail'){p.query=$('cocktailQuery').value.trim();if(!p.query)throw new Error('اكتب اسم مشروب للبحث.')}
+  const r=await api(p);renderTool(name,r,outId);activityCount++;setKaiState('idle');
+ }catch(e){toast('تعذّر تنفيذ الأداة: '+e.message);setKaiState('idle')}
 };
-
-async function tool(body,out){out.textContent='جارٍ التنفيذ…';state('thinking');try{const j=await api(body);const s=j.screenshot||j.screenshot_url||j.image||j.result?.screenshot;if(s){const im=el('img','max-w-full rounded-xl mb-2');im.src=/^(https?|data):/.test(s)?s:'data:image/png;base64,'+s;out.replaceChildren(im,el('pre','',JSON.stringify(j,null,2).slice(0,1200)))}else out.textContent=JSON.stringify(j,null,2).slice(0,2000)}catch(e){out.textContent=e.message}state('idle')}
-$('runForm').onsubmit=e=>{e.preventDefault();tool({action:'run_cloud_task',mode:$('mode').value,payload:$('payload').value},$('runOut'))};
-$('webForm').onsubmit=e=>{e.preventDefault();tool({action:'cloud_browser',url:$('url').value,mode:'screenshot'},$('webOut'))};
-
-async function loadTasks(){
-  const box=$('cards');box.replaceChildren(el('p','text-slate-400','جارٍ التحميل…'));
-  const sets=[['get_approvals','الموافقات'],['get_missions','المهمات'],['list_organizer','المنظّم']];
-  const res=await Promise.allSettled(sets.map(s=>api({action:s[0]})));box.replaceChildren();
-  res.forEach((r,n)=>{box.append(el('div','font-bold text-white mt-2',sets[n][1]));
-    if(r.status!=='fulfilled')return box.append(el('div','text-rose-300',r.reason.message));
-    const list=Object.values(r.value).find(Array.isArray)||[];
-    if(!list.length)return box.append(el('div','text-slate-400','لا شيء هنا'));
-    list.forEach(it=>box.append(el('div','p-2.5 rounded-xl bg-white/[0.03] border border-white/10',show(it))));
-  });
+function renderTool(name,r,id){
+ const el=$(id);el.classList.remove('hidden');
+ if(r&&r.__blob){const url=URL.createObjectURL(r.__blob);if(name==='diagram'||(r.mime||'').includes('svg'))el.innerHTML=`<img class="max-w-full mx-auto rounded-xl" src="${url}" alt="نتيجة الأداة">`;else el.innerHTML=`<img class="max-w-full mx-auto rounded-xl" src="${url}" alt="نتيجة الأداة">`;return}
+ if(r&&r.__text){if(name==='diagram'||String(r.__text).includes('<svg'))el.innerHTML=r.__text;else el.textContent=r.__text;return}
+ const data=r?.data??r?.result??r;
+ if(name==='diagram'){
+   const svg=typeof data==='string'?data:(data.svg||data.content||'');
+   if(svg&&String(svg).trim().startsWith('<svg'))el.innerHTML=svg;else el.innerHTML=`<pre class="text-xs whitespace-pre-wrap">${esc(safeText(data))}</pre>`;
+ }else if(name==='image'||name==='chart'){
+   const url=typeof data==='string'?data:(data.url||data.image_url||data.qr_url||data.chart_url||data.svg_url);
+   if(url&&/^https?:\/\//i.test(url))el.innerHTML=`<img class="max-w-full rounded-xl mx-auto" src="${esc(url)}" alt="نتيجة ${name}">`;else if(data?.svg)el.innerHTML=data.svg;else el.innerHTML=`<pre class="text-xs whitespace-pre-wrap">${esc(safeText(data))}</pre>`;
+ }else if(name==='web_search'){
+   const items=Array.isArray(data)?data:(data.results||data.sources||[]);
+   el.innerHTML=items.length?items.map(x=>`<a class="block border-b border-white/10 py-2" href="${esc(x.url||'#')}" target="_blank" rel="noopener"><b class="text-sm">${esc(x.title||x.name||'مصدر')}</b><p class="text-xs muted mt-1">${esc(x.content||x.snippet||x.description||'')}</p><span class="text-[10px] accent">${esc(x.url||'')}</span></a>`).join(''):`<pre class="text-xs whitespace-pre-wrap">${esc(safeText(data))}</pre>`;
+ }else if(name==='weather'){
+   const cur=data.current||data.current_weather||data;el.innerHTML=`<div class="flex justify-between items-center"><div><div class="text-xs muted">الطقس الحالي</div><div class="text-3xl font-bold mt-2">${esc(cur.temperature_2m??cur.temperature??cur.temp??'—')}°</div><div class="text-xs muted mt-1">رياح ${esc(cur.wind_speed_10m??cur.windspeed??'—')}</div></div><div class="text-5xl">☁</div></div><pre class="text-[10px] muted mt-3 whitespace-pre-wrap">${esc(safeText(data))}</pre>`;
+ }else if(name==='fx'){
+   const rate=data.rates?.[Object.keys(data.rates||{})[0]]??data.rate??data.result??'—';el.innerHTML=`<div class="text-xs muted">نتيجة التحويل</div><div class="text-3xl font-bold accent mt-2">${esc(rate)} <span class="text-sm">${esc(data.to||$('fxTo').value)}</span></div><div class="text-xs muted mt-2">${esc($('fxAmount').value)} ${esc($('fxFrom').value)} → ${esc(safeText(data))}</div>`;
+ }else if(name==='crypto'){
+   const entries=Array.isArray(data)?data:Object.entries(data).map(([k,v])=>({id:k,...v}));el.innerHTML=entries.map(c=>`<div class="flex justify-between items-center py-2 border-b border-white/10"><b class="text-xs">${esc(c.name||c.id||c.symbol||'Coin')}</b><div class="text-left"><div class="text-sm font-semibold">${esc(c.current_price??c.price??'—')} ${esc($('cryptoVs').value.toUpperCase())}</div><div class="text-[10px] ${Number(c.price_change_percentage_24h??c.change_24h??0)>=0?'text-emerald-400':'text-rose-400'}">${esc(c.price_change_percentage_24h??c.change_24h??'—')}% / 24h</div></div></div>`).join('')||`<pre>${esc(safeText(data))}</pre>`;
+ }else if(name==='cocktail'){
+   const c=Array.isArray(data)?data[0]:(data.drinks?.[0]||data);el.innerHTML=`<div class="flex gap-3">${c.strDrinkThumb?`<img src="${esc(c.strDrinkThumb)}" class="w-24 h-24 object-cover rounded-xl">`:''}<div><b>${esc(c.strDrink||c.name||'وصفة كوكتيل')}</b><p class="text-xs muted mt-1">${esc(c.strCategory||c.category||'')}</p></div></div><div class="text-xs mt-3 whitespace-pre-wrap">${Array.isArray(c.ingredients)&&c.ingredients.length?'<div class="muted mt-2">'+esc(c.ingredients.join(' · '))+'</div>':''}${esc(c.strInstructions||c.instructions||safeText(data))}</div>`;
+ }else el.textContent=safeText(data);
 }
-$('sync').onclick=loadTasks;
-
-const stxt=()=>$('socTxt').value.trim();
-$('socWa').onclick=()=>{const t=stxt();if(!t)return toast('اكتب النص أولاً');window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener')};
-$('socTg').onclick=()=>{const t=stxt();if(!t)return toast('اكتب النص أولاً');window.open('https://t.me/share/url?url='+encodeURIComponent(location.origin)+'&text='+encodeURIComponent(t),'_blank','noopener')};
-$('socShare').onclick=async()=>{const t=stxt();if(!t)return toast('اكتب النص أولاً');if(navigator.share){try{await navigator.share({text:t})}catch{}}else toast('المشاركة الأصلية غير متاحة')};
-$('socCopy').onclick=async()=>{const t=stxt();if(!t)return toast('اكتب النص أولاً');try{await navigator.clipboard.writeText(t);toast('تم النسخ')}catch{toast('تعذّر النسخ')}};
-$('socKai').onclick=()=>{const t=stxt()||'مسودة قصيرة';go('voice');$('text').value='حسّن هالنص ليكون بشري ومختصر: '+t;$('text').focus()};
-
-const KEY='kai_yt_qa_v26';let qa={};try{qa=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{}
-const qbs=[...$('ytQaChecks').querySelectorAll('input[data-qa]')];
-function updQa(){const d=qbs.filter(c=>c.checked).length,pct=Math.round(d/qbs.length*100);$('ytQaPct').textContent=pct===100?'100% جاهز ✓':pct+'%';$('hubQaPct').textContent=pct+'%';$('ytQaPct').style.color=pct===100?'#10b981':'#fbbf24';try{localStorage.setItem(KEY,JSON.stringify(qa))}catch{}}
-qbs.forEach(c=>{c.checked=Boolean(qa[c.dataset.qa]);c.onchange=()=>{qa[c.dataset.qa]=c.checked;updQa()}});updQa();
-
-async function ping(){try{await api({action:'ping'});$('health').style.background='#10b981';$('healthLbl').textContent='متصل ✓';$('healthLbl').className='text-emerald-300';return true}catch(e){$('health').style.background='#fb7185';$('healthLbl').textContent='غير متصل';toast(e.message);return false}}
-$('googleBtn').onclick=()=>{const red=encodeURIComponent(location.origin+'/kai-app');location.href='https://gwhwevsjfrqewvoeaquz.supabase.co/auth/v1/authorize?provider=google&redirect_to='+red};
-$('keyForm').onsubmit=async e=>{e.preventDefault();const v=$('token').value.trim();if(!v)return toast('أدخل الرمز');store.set('kai_token',v);$('token').value='';if(await ping())toast('تم الاتصال')};
-$('pingBtn').onclick=ping;
-
-if(window.Chart){new Chart($('hubChart').getContext('2d'),{type:'doughnut',data:{labels:['إبداع ومخططات','بيانات وبحث','بار وضيافة','تواصل'],datasets:[{data:[3,4,1,2],backgroundColor:['#22d3ee','#a78bfa','#fb7185','#10b981'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{position:'bottom',labels:{color:'#cbd5e1',boxWidth:8,font:{size:10}}}}}})}
-state('idle');ping();
+window.sendChat=async function(prefill){const input=$('chatInput');const text=(prefill??input.value).trim();if(!text)return;input.value='';addBubble(text,'user');setKaiState('thinking');try{const conv=storageGet('kai_conv_id');const payload={action:'chat',text};if(conv)payload.conversation_id=conv;const r=await api(payload);if(r.conversation_id)storageSet('kai_conv_id',r.conversation_id);const answer=String(r.answer??r.reply??r.text??r.message??r.response??safeText(r));addBubble(answer,'kai',r);activityCount++;if(r.audio||r.audio_url||r.audio_b64)playTTSResult(r);else speak(answer);setKaiState('idle')}catch(e){addBubble('صار في مشكلة بالاتصال: '+e.message,'kai');toast('تعذّرت المحادثة مع الخادم.');setKaiState('idle')}};
+window.sendChatPrefill=window.sendChat;
+function addBubble(text,who,result){const log=$('chatLog'),b=document.createElement('div');b.className='chatbubble '+(who==='user'?'userbubble':'kaibubble');b.textContent=text;log.appendChild(b);if(result){const extra=result.tool_result||result.toolResult||result.data;if(extra){const card=document.createElement('div');card.className='tool-result text-xs mt-2';card.textContent=safeText(extra);b.appendChild(card)}}log.scrollTop=log.scrollHeight}
+function stripForSpeech(s){return String(s).replace(/https?:\/\/\S+/g,'').replace(/[*_`#>\[\]()]/g,' ').replace(/\s+/g,' ').trim().slice(0,700)}
+async function speak(text){const clean=stripForSpeech(text);if(!clean)return;try{setKaiState('speaking');const r=await api({action:'tts',text:clean});await playTTSResult(r);setKaiState('idle')}catch(e){setKaiState('idle');toast('الصوت غير متاح حالياً؛ يمكنك متابعة القراءة. '+e.message)}}
+async function playTTSResult(r){try{let blob=null;if(r.__blob)blob=r.__blob;else if(r.audio_b64){const raw=atob(r.audio_b64),arr=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)arr[i]=raw.charCodeAt(i);blob=new Blob([arr],{type:r.mime||'audio/mpeg'})}else if(r.audio_url||r.audio){const u=r.audio_url||r.audio;if(typeof u==='string'&&/^https?:\/\//.test(u)){const res=await fetch(u);if(!res.ok)throw new Error('تعذّر تحميل الملف الصوتي');blob=await res.blob()}else if(typeof u==='string'){const raw=atob(u),arr=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)arr[i]=raw.charCodeAt(i);blob=new Blob([arr],{type:r.mime||'audio/mpeg'})}}if(blob){stopVoice();ttsAudio=new Audio(URL.createObjectURL(blob));ttsAudio.onended=()=>setKaiState('idle');await ttsAudio.play();setKaiState('speaking')}else if(r.ok===false)throw new Error('خدمة الصوت لم تُكمل الطلب')}catch(e){toast('تعذّر تشغيل الصوت.');setKaiState('idle')}}
+window.stopVoice=function(){try{if(ttsAudio){ttsAudio.pause();ttsAudio.currentTime=0;ttsAudio=null}if(recognition){recognition.stop();recognition=null}setKaiState('idle');$('voiceStatus').textContent='تم إيقاف الصوت'}catch(e){toast('تعذّر إيقاف الصوت بشكل كامل.')}}
+window.startMic=function(){try{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast('التعرّف الصوتي غير مدعوم في هذا المتصفح.');return}if(recognition)recognition.stop();recognition=new SR();recognition.lang='ar-LB';recognition.interimResults=true;recognition.continuous=false;recognition.onstart=()=>{$('voiceStatus').textContent='عم اسمعك…';setKaiState('listening')};recognition.onresult=e=>{let t='';for(let i=e.resultIndex;i<e.results.length;i++)t+=e.results[i][0].transcript;if(e.results[e.results.length-1].isFinal){$('chatInput').value=t;sendChat()}};recognition.onerror=()=>toast('ما قدرت التقط الصوت. جرّب السماح للميكروفون.');recognition.onend=()=>{$('voiceStatus').textContent='جاهز للاستماع';recognition=null;if(kaiState==='listening')setKaiState('idle')};recognition.start()}catch(e){toast('تعذّر تشغيل الميكروفون: '+e.message)}};
+window.setBrowserUrl=function(url){$('browserUrl').value=url};
+window.setViewport=function(v){viewport=v;toast('وضع العرض: '+(v==='mobile'?'هاتف':'سطح المكتب'))};
+window.runBrowser=async function(){const url=$('browserUrl').value.trim();if(!/^https?:\/\//i.test(url)){toast('أدخل رابطاً يبدأ بـ https:// أو http://');return}try{setKaiState('thinking');const r=await api({action:'cloud_browser',url,mode:'screenshot',viewport});lastScreenshot=r;const d=r.data??r.result??r;const imageUrl=typeof d==='string'?d:(d.screenshot_url||d.image_url||d.screenshot||d.url);if(imageUrl&&typeof imageUrl==='string')showOut('browserOut',`<img class="w-full rounded-xl" src="${esc(imageUrl)}" alt="لقطة المتصفح"><div class="text-xs muted mt-2">${esc(url)}</div>`);else if(r.__blob){const u=URL.createObjectURL(r.__blob);showOut('browserOut',`<img class="w-full rounded-xl" src="${u}" alt="لقطة المتصفح">`)}else showOut('browserOut',`<pre class="text-xs whitespace-pre-wrap">${esc(safeText(d))}</pre>`);setKaiState('idle')}catch(e){toast('فشل تشغيل المتصفح السحابي: '+e.message);setKaiState('idle')}};
+window.sendScreenshotToKai=function(){if(!lastScreenshot){toast('التقط لقطة شاشة أولاً.');return}go('chat');const d=lastScreenshot.data??lastScreenshot.result??lastScreenshot;const url=typeof d==='string'?d:(d.screenshot_url||d.image_url||d.screenshot||'');$('chatInput').value='حلّل لقطة الشاشة التالية وأخبرني بالملاحظات: '+(typeof url==='string'?url:safeText(d));toast('أضفت تفاصيل لقطة الشاشة إلى المحادثة؛ اضغط إرسال.')};
+window.runCloudTask=async function(){const mode=$('runnerMode').value,payload=$('runnerPayload').value.trim();if(mode==='exec'&&!payload){toast('أدخل الأمر المطلوب.');return}try{$('runnerOut').textContent='kai-runner@cloud:~$ جاري التنفيذ…';const r=await api({action:'run_cloud_task',mode,payload});$('runnerOut').textContent='kai-runner@cloud:~$ '+mode+'\n'+safeText(r.data??r.result??r);$('runnerOut').style.color='#9fe8bf'}catch(e){$('runnerOut').textContent='ERROR: '+e.message;$('runnerOut').style.color='#fda4af';toast('تعذّر تنفيذ المهمة السحابية.')}};
+const qaItems=[['script','جودة النص والسيناريو'],['voice','صوت بشري طبيعي'],['visual','وضوح الصورة والمونتاج'],['seo','عنوان ووصف SEO']];
+function qaLoad(){let state={};try{state=JSON.parse(storageGet('kai_youtube_qa')||'{}')}catch(e){state={}}return state}
+function qaSave(state){storageSet('kai_youtube_qa',JSON.stringify(state));renderQA()}
+function renderQA(){const state=qaLoad(),count=qaItems.filter(([k])=>!!state[k]).length,p=Math.round(count/qaItems.length*100);$('qaPercent').textContent=p+'%';$('qaBar').style.width=p+'%';$('qaKpi').textContent=p+'%';$('qaKpiBar').style.width=p+'%';$('qaList').innerHTML=qaItems.map(([k,l])=>`<label class="checkrow text-xs"><input type="checkbox" ${state[k]?'checked':''} data-qa="${k}"><span>${l}</span><span class="mr-auto ${state[k]?'text-emerald-400':'muted'}">${state[k]?'جاهز':'بانتظار الفحص'}</span></label>`).join('');$('qaList').querySelectorAll('[data-qa]').forEach(c=>c.addEventListener('change',()=>{const s=qaLoad();s[c.dataset.qa]=c.checked;qaSave(s)}));$('studioBtn').disabled=p!==100}
+window.openStudio=function(){const state=qaLoad();if(qaItems.some(([k])=>!state[k])){toast('أكمل جميع فحوصات الجودة قبل فتح YouTube Studio.');return}window.open('https://studio.youtube.com','_blank','noopener')};
+function getDraft(){return $('shareDraft').value.trim()}
+window.shareWhatsApp=function(){const t=getDraft();if(!t){toast('اكتب الرسالة أولاً.');return}try{window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener')}catch(e){toast('تعذّرت مشاركة WhatsApp.')}}
+window.shareTelegram=function(){const t=getDraft();if(!t){toast('اكتب الرسالة أولاً.');return}try{window.open('https://t.me/share/url?url=&text='+encodeURIComponent(t),'_blank','noopener')}catch(e){toast('تعذّرت مشاركة Telegram.')}}
+window.nativeShare=async function(){const t=getDraft();if(!t){toast('اكتب الرسالة أولاً.');return}try{if(!navigator.share){toast('المشاركة الأصلية غير مدعومة؛ استخدم النسخ.');return}await navigator.share({text:t,title:'مشاركة من مكتب عبود'});}catch(e){if(e.name!=='AbortError')toast('تعذّرت المشاركة من الهاتف.')}}
+window.copyDraft=async function(){const t=getDraft();if(!t){toast('لا يوجد نص لنسخه.');return}try{await navigator.clipboard.writeText(t);toast('تم نسخ الرسالة.')}catch(e){toast('تعذّر النسخ؛ تحقق من صلاحية الحافظة أو استخدم المشاركة.')}}
+window.improveDraft=function(){const t=getDraft();if(!t){toast('اكتب مسودة أولاً.');return}go('chat');$('chatInput').value='حسّن صياغة هذه الرسالة مع الحفاظ على معناها ونبرتها:\n'+t;$('chatInput').focus()};
+window.googleLogin=function(){try{const redirect=location.origin+'/kai-app';location.href='https://gwhwevsjfrqewvoeaquz.supabase.co/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(redirect)}catch(e){toast('تعذّر بدء تسجيل Google OAuth.')}}
+window.saveDiagToken=function(){const v=$('diagToken').value.trim();if(!v){toast('أدخل رمز التشخيص أولاً.');return}if(storageSet('kai_token',v)){$('diagToken').value='';toast('تم حفظ رمز التشخيص محلياً.')}};
+window.syncTasks=async function(){try{setKaiState('thinking');const [a,m,o]=await Promise.all([api({action:'get_approvals'}),api({action:'get_missions'}),api({action:'list_organizer'})]);showOut('taskOut',`<div class="space-y-3"><div><b class="text-xs accent">الموافقات</b><pre class="text-[11px] whitespace-pre-wrap mt-1">${esc(safeText(a))}</pre></div><div><b class="text-xs accent">المهام</b><pre class="text-[11px] whitespace-pre-wrap mt-1">${esc(safeText(m))}</pre></div><div><b class="text-xs accent">المنظّم</b><pre class="text-[11px] whitespace-pre-wrap mt-1">${esc(safeText(o))}</pre></div></div>`);toast('اكتملت مزامنة بيانات المهام.');setKaiState('idle')}catch(e){toast('فشلت مزامنة المهام: '+e.message);setKaiState('idle')}};
+function captureOAuth(){try{const hash=new URLSearchParams(location.hash.replace(/^#/,'')).get('access_token');const q=new URLSearchParams(location.search).get('k');if(hash)storageSet('kai_google_jwt',hash);if(q)storageSet('kai_token',q);if(hash||q)history.replaceState({},'', '/kai-app')}catch(e){toast('تعذّر إكمال تهيئة جلسة الدخول.')}}
+function initCharts(){try{if(!window.Chart)return;Chart.defaults.color='#8290a5';Chart.defaults.font.family='"IBM Plex Sans Arabic"';new Chart($('activityChart'),{type:'line',data:{labels:['1','2','3','4','5','6','7'],datasets:[{data:[2,4,3,7,5,8,6],borderColor:'#22d3ee',backgroundColor:'rgba(34,211,238,.09)',fill:true,tension:.42,pointRadius:0,borderWidth:2}]},options:{plugins:{legend:{display:false}},scales:{x:{display:false},y:{display:false}},maintainAspectRatio:false}});new Chart($('toolChart'),{type:'doughnut',data:{labels:['مرئي','بيانات','يومي'],datasets:[{data:[3,3,2],backgroundColor:['#22d3ee','#a78bfa','#10b981'],borderWidth:0}]},options:{plugins:{legend:{position:'bottom',labels:{boxWidth:8,usePointStyle:true}}},cutout:'72%'}});chartsReady=true}catch(e){toast('تعذّر تحميل الرسوم البيانية.')}}
+function init3D(canvasId){const canvas=$(canvasId);if(!canvas||!window.THREE)return null;try{const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x05070c,.055);const camera=new THREE.PerspectiveCamera(38,1,.1,100);camera.position.set(0,0,7);const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));renderer.setClearColor(0x000000,0);const root=new THREE.Group();scene.add(root);
+ const hemi=new THREE.HemisphereLight(0x8bdfff,0x101522,1.25);scene.add(hemi);const key=new THREE.PointLight(0x22d3ee,2.3,10);key.position.set(3,3,4);scene.add(key);const rim=new THREE.PointLight(0x10b981,1.7,10);rim.position.set(-3,-2,3);scene.add(rim);
+ const shell=new THREE.Mesh(new THREE.IcosahedronGeometry(1.08,4),new THREE.MeshPhysicalMaterial({color:0x111b2a,metalness:.86,roughness:.22,transparent:true,opacity:.86,clearcoat:1,clearcoatRoughness:.12,emissive:0x071b26,emissiveIntensity:.45}));root.add(shell);
+ const inner=new THREE.Mesh(new THREE.SphereGeometry(.83,48,48),new THREE.MeshStandardMaterial({color:0x07111c,metalness:.45,roughness:.3,emissive:0x071c2a,emissiveIntensity:.5}));root.add(inner);
+ const eyeMat=new THREE.MeshStandardMaterial({color:0x22d3ee,emissive:0x22d3ee,emissiveIntensity:2.5,metalness:.25,roughness:.18});const eye2=eyeMat.clone();eye2.color.set(0x10b981);eye2.emissive.set(0x10b981);
+ const eyes=[];[-.36,.36].forEach((x,i)=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.105,24,24),i?eye2:eyeMat);e.position.set(x,.13,.81);e.scale.set(1,1.25,.48);root.add(e);eyes.push(e)});
+ const rings=[];[1.48,1.7,1.92].forEach((r,i)=>{const ring=new THREE.Mesh(new THREE.TorusGeometry(r,.008,8,140),new THREE.MeshBasicMaterial({color:i===1?0x10b981:0x22d3ee,transparent:true,opacity:.45}));ring.rotation.x=Math.PI/2+(i-1)*.3;ring.rotation.y=(i-1)*.45;root.add(ring);rings.push(ring)});
+ const particles=new THREE.BufferGeometry(),pos=[];for(let i=0;i<360;i++){pos.push((Math.random()-.5)*10,(Math.random()-.5)*7,(Math.random()-.5)*7)}particles.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));const stars=new THREE.Points(particles,new THREE.PointsMaterial({color:0x6edff2,size:.018,transparent:true,opacity:.6}));scene.add(stars);
+ let pointer={x:0,y:0},target={x:0,y:0},motion=true,blink=0,blinkAt=Date.now()+2600;canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width-.5)*2;pointer.y=((e.clientY-r.top)/r.height-.5)*2});canvas.addEventListener('pointerleave',()=>{pointer={x:0,y:0}});
+ const resize=()=>{const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};new ResizeObserver(resize).observe(canvas);resize();
+ let raf;const start=()=>{const tick=()=>{raf=requestAnimationFrame(tick);if(motion){const t=Date.now()*.001;target.x+=(pointer.y*.22-target.x)*.035;target.y+=(pointer.x*.3-target.y)*.035;root.rotation.x=target.x+Math.sin(t*.45)*.045;root.rotation.y=target.y+Math.sin(t*.32)*.12;root.position.y=Math.sin(t*.8)*.08; shell.rotation.x+=.0018;shell.rotation.y+=.0026;rings.forEach((r,i)=>{r.rotation.z+=.001*(i+1)});stars.rotation.y+=.00025;const speaking=kaiState==='speaking';key.intensity=speaking?3.8:2.1;rim.intensity=speaking?2.8:1.4;const pulse=speaking?1+Math.sin(t*13)*.09:1+Math.sin(t*2)*.025;root.scale.setScalar(pulse);if(Date.now()>blinkAt){blink=1;blinkAt=Date.now()+2600+Math.random()*2500}if(blink>0){eyes.forEach(e=>e.scale.y=.04);blink-=.12}else eyes.forEach((e,i)=>e.scale.y=1.25+(i*.02));}renderer.render(scene,camera)};tick()};start();return {setMotion(v){motion=v},destroy(){cancelAnimationFrame(raf);renderer.dispose()}}}catch(e){return null}}
+function initWorlds(){window.kaiWorlds=[];['kai3d','kai3dChat'].forEach(id=>{const w=init3D(id);if(w)window.kaiWorlds.push(w)})}
+function clock(){try{$('clock').textContent=new Intl.DateTimeFormat('ar-LB',{dateStyle:'medium',timeStyle:'short'}).format(new Date())}catch(e){}}
+function initFilters(){document.querySelectorAll('#toolFilters button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#toolFilters button').forEach(x=>x.classList.remove('primary'));b.classList.add('primary');document.querySelectorAll('.tool-card').forEach(c=>c.style.display=b.dataset.filter==='all'||c.dataset.group===b.dataset.filter?'':'none')}))}
+captureOAuth();buildNav();initCharts();initWorlds();renderQA();initFilters();clock();setInterval(clock,30000);setKaiState('idle');
+setTimeout(()=>pingBackend(),700);
+})();
 </script>
 </body>
 </html>
