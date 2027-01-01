@@ -129,14 +129,24 @@ $('quick').onclick=()=>{go('voice');$('text').focus()};
 let audio=new Audio(),run=0,rec=null,busy=false;
 function stop(){run++;audio.pause();window.speechSynthesis?.cancel();rec?.abort();rec=null;if(!busy)state('idle')}
 async function speak(text){
- const ar=text.replace(/[^\u0600-\u06FF0-9\s.,!?،؟؛:]/g,' ').trim();if(!/[\u0621-\u064A]/.test(ar))return state('idle');
- const id=++run,done=()=>id==run&&state('idle');state('speaking');
- try{const r=await post({action:'tts',text:ar});let src;
-  if((r.headers.get('content-type')||'').startsWith('audio'))src=URL.createObjectURL(await r.blob());
-  else{const j=await r.json(),a=j.audio_url||j.url||j.audio||j.audio_base64;if(!a)throw 0;src=/^(https?|data):/.test(a)?a:'data:audio/mpeg;base64,'+a}
-  if(id!=run)return;audio.src=src;audio.onended=done;await audio.play();
- }catch(e){if(id!=run)return;if(!window.speechSynthesis)return done();
-  const u=new SpeechSynthesisUtterance(ar);u.lang='ar';u.onend=u.onerror=done;speechSynthesis.speak(u)}}
+ let ar=text.replace(/\*\*|`|#/g,'').replace(/[^\u0600-\u06FF0-9\s.,!?،؟؛:]/g,' ').replace(/\s+/g,' ').trim();
+ if(!/[\u0621-\u064A]/.test(ar))return state('idle');
+ if(ar.length>260)ar=ar.slice(0,260).replace(/[^\s.,!?،؟؛:]*$/,'').trim();
+ const id=++run,done=()=>{if(id==run)state('idle')};state('speaking');
+ const fb=()=>{if(id!=run)return;if(!window.speechSynthesis)return done();
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(ar);u.lang='ar';u.rate=1.08;u.onend=u.onerror=done;speechSynthesis.speak(u)};
+ const ac=new AbortController(),to=setTimeout(()=>ac.abort(),6000);
+ try{
+  const hdr={'Content-Type':'application/json'};if(token())hdr['x-kai-diag']=token();
+  const r=await fetch(API,{method:'POST',headers:hdr,body:JSON.stringify({action:'tts',text:ar}),signal:ac.signal});
+  clearTimeout(to);if(!r.ok)throw Error('tts '+r.status);
+  let src;const ct=(r.headers.get('content-type')||'').toLowerCase();
+  if(ct.startsWith('audio'))src=URL.createObjectURL(await r.blob());
+  else{const j=await r.json();const a=j.audio_url||j.url||j.audio_b64||j.audio_base64||j.audio||j.b64;
+   if(!a)throw Error('no audio');const mime=j.mime||j.mime_type||'audio/wav';
+   src=/^(https?|data):/.test(a)?a:`data:${mime};base64,${a}`;}
+  if(id!=run)return;audio.src=src;audio.onended=done;audio.onerror=fb;await audio.play();
+ }catch(e){clearTimeout(to);fb()}}
 function listen(){
  if(busy)return;if(root.dataset.coreState!='idle')return stop();
  const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return toast('الإملاء غير مدعوم هنا، اكتب رسالتك');
