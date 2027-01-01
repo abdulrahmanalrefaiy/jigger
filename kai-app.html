@@ -141,14 +141,14 @@ function speakFast(text,after){
  u.onend=u.onerror=()=>{if(id!=run)return;state('idle');if(after)after()};
  speechSynthesis.speak(u)}
 function stop(){liveCall=false;run++;audio.pause();window.speechSynthesis?.cancel();rec?.abort();rec=null;if(!busy)state('idle')}
-async function speak(text){
+async function speak(text,after){
  let ar=text.replace(/\*\*|`|#/g,'').replace(/[^\u0600-\u06FF0-9\s.,!?،؟؛:]/g,' ').replace(/\s+/g,' ').trim();
  if(!/[\u0621-\u064A]/.test(ar))return state('idle');
  if(ar.length>260)ar=ar.slice(0,260).replace(/[^\s.,!?،؟؛:]*$/,'').trim();
- const id=++run,done=()=>{if(id==run)state('idle')};state('speaking');
+ const id=++run,done=()=>{if(id==run){state('idle');if(after)after()}};state('speaking');
  const fb=()=>{if(id!=run)return;if(!window.speechSynthesis)return done();
   speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(ar);u.lang='ar';u.rate=1.08;u.onend=u.onerror=done;speechSynthesis.speak(u)};
- const ac=new AbortController(),to=setTimeout(()=>ac.abort(),6000);
+ const ac=new AbortController(),to=setTimeout(()=>ac.abort(),12000);
  try{
   const hdr={'Content-Type':'application/json'};if(token())hdr['x-kai-diag']=token();
   const r=await fetch(API,{method:'POST',headers:hdr,body:JSON.stringify({action:'tts',text:ar}),signal:ac.signal});
@@ -183,7 +183,7 @@ async function send(text){
   if(j.approval){const c=el('div','glass card'),r=el('div','row');c.append(el('div','',show(j.approval)),r);
    for(const[i,l,t]of[['ok','موافقة','موافق'],['no','رفض','مرفوض']]){const b=el('button','');b.ariaLabel=l;b.title=l;b.innerHTML=icon(i);b.onclick=()=>{if(busy)return;c.remove();send(t)};r.append(b)}
    $('feed').append(c);$('feed').scrollTop=1e9}
-  busy=false;const _ans=j.answer||'';if(liveCall){speakFast(_ans,()=>{if(liveCall&&!busy)setTimeout(()=>{if(liveCall&&!busy&&root.dataset.coreState=='idle')listen()},250)})}else{speak(_ans)}
+  busy=false;const _ans=j.answer||'';if(liveCall){speak(_ans,()=>{if(liveCall&&!busy)setTimeout(()=>{if(liveCall&&!busy&&root.dataset.coreState=='idle')listen()},300)})}else{speak(_ans)}
  }catch(e){busy=false;state('idle');toast(e.message);$('text').value=text}}
 $('clipBtn').onclick=()=>$('fileInp').click();
 $('fileInp').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;e.target.value='';
