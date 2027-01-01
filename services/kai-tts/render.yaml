@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: kai-tts
+    runtime: docker
+    plan: free
+    rootDir: services/kai-tts
+    healthCheckPath: /health
+    envVars:
+      - key: DEFAULT_VOICE
+        value: ar-LB-RamiNeural
