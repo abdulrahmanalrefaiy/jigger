@@ -154,6 +154,217 @@ body{
 #lbOut{margin-top:8px;max-height:140px;overflow:auto;font-size:11.5px;color:#CBD5E1;white-space:pre-wrap;background:#070C18;border:1px solid rgba(148,163,184,.2);border-radius:12px;padding:8px}
 </style>
 <style id="kai-v142-pad">#tab-tools{padding-bottom:92px!important;}#kaiCloudRunnerV141{margin:10px 0 0 0!important;}</style>
+<style id="kai-v142-proto-skin">
+:root {
+  --bg: #060A14 !important;
+  --card: #0F172A !important;
+  --card2: #111c33 !important;
+  --gold: #F5C84C !important;
+  --cyan: #22D3EE !important;
+  --line: rgba(34, 211, 238, 0.18) !important;
+}
+html, body {
+  background: radial-gradient(circle at 50% 0%, rgba(34,211,238,0.12) 0%, rgba(6,10,20,1) 46%), #060A14 !important;
+  color: #f1f5f9 !important;
+  font-family: "Cairo", "Inter", system-ui, sans-serif !important;
+}
+header {
+  background: rgba(6,10,20,0.96) !important;
+  border-bottom: 1px solid rgba(34,211,238,0.14) !important;
+}
+.pill {
+  background: rgba(245,200,76,0.10) !important;
+  border: 1px solid rgba(245,200,76,0.45) !important;
+  color: #F5C84C !important;
+}
+/* Hero 3D Compass Orb (Screen 1) */
+.kai-hero-compass {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 196px;
+  margin: 4px 0 12px;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(245,200,76,0.18) 0%, rgba(34,211,238,0.10) 36%, rgba(6,10,20,0) 72%);
+  overflow: hidden;
+}
+.kai-compass-ring {
+  position: relative;
+  width: 152px;
+  height: 152px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(34,211,238,0.45);
+  box-shadow: 0 0 32px rgba(34,211,238,0.22), inset 0 0 26px rgba(245,200,76,0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: kaiSlowSpin 28s linear infinite;
+}
+.kai-compass-ring::before {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border-radius: 50%;
+  border: 1px dashed rgba(245,200,76,0.42);
+}
+.kai-compass-ring::after {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  border: 1px solid rgba(34,211,238,0.16);
+  transform: rotateX(62deg);
+}
+.kai-compass-svg {
+  width: 108px;
+  height: 108px;
+  animation: kaiCounterSpin 28s linear infinite;
+  filter: drop-shadow(0 0 14px rgba(245,200,76,0.45));
+}
+.kai-cardinal {
+  position: absolute;
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(245,200,76,0.85);
+  letter-spacing: 1px;
+}
+.kai-n { top: 8px; } .kai-s { bottom: 8px; }
+.kai-e { right: 16%; } .kai-w { left: 16%; }
+@keyframes kaiSlowSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes kaiCounterSpin { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+
+/* KPI Stats Row */
+.stats {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 8px !important;
+  margin-bottom: 12px !important;
+}
+.stat {
+  background: #0F172A !important;
+  border: 1px solid rgba(34,211,238,0.22) !important;
+  border-radius: 16px !important;
+  padding: 12px 8px !important;
+  text-align: center !important;
+}
+.stat b { color: #22D3EE !important; font-size: 19px !important; }
+.stat:last-child b { color: #F5C84C !important; }
+
+/* Cards */
+.card {
+  background: #0F172A !important;
+  border: 1px solid rgba(34,211,238,0.16) !important;
+  border-radius: 18px !important;
+}
+.card.gold {
+  border-color: rgba(245,200,76,0.34) !important;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.35), inset 0 1px 0 rgba(245,200,76,0.14) !important;
+}
+
+/* Dual Viewport Switcher (Screen 2) */
+.dv-tabs {
+  background: #060A14 !important;
+  border: 1px solid rgba(34,211,238,0.20) !important;
+  border-radius: 999px !important;
+  padding: 4px !important;
+}
+.dv-tabs button.active {
+  background: linear-gradient(135deg, rgba(245,200,76,0.22), rgba(34,211,238,0.14)) !important;
+  border: 1px solid rgba(245,200,76,0.55) !important;
+  color: #F5C84C !important;
+}
+
+/* Voice Orb + Wave Bars */
+.orb {
+  border: 2px solid rgba(34,211,238,0.65) !important;
+  box-shadow: 0 0 28px rgba(34,211,238,0.32), 0 0 14px rgba(245,200,76,0.28) !important;
+}
+.wave i {
+  background: linear-gradient(180deg, #22D3EE, #F5C84C) !important;
+  border-radius: 99px !important;
+}
+
+/* Live Browser & Terminal Frame (Screen 3) */
+#liveBrowserBox {
+  background: #060A14 !important;
+  border: 1px solid rgba(34,211,238,0.22) !important;
+  border-radius: 16px !important;
+  padding: 8px !important;
+}
+#lbFrame {
+  border: 1px solid rgba(255,255,255,0.10) !important;
+  border-radius: 12px !important;
+  background: #0b1220 !important;
+}
+#lbOut {
+  background: #04070f !important;
+  border: 1px solid rgba(34,211,238,0.20) !important;
+  border-radius: 10px !important;
+  padding: 8px 10px !important;
+  margin-top: 8px !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  font-size: 11px !important;
+  color: #7dd3fc !important;
+}
+
+/* Cloud Runner Card (Screen 4) */
+#kaiCloudRunnerV141 {
+  background: #0F172A !important;
+  border: 1px solid rgba(34,211,238,0.32) !important;
+  border-radius: 18px !important;
+  margin: 12px 0 0 !important;
+  padding: 14px !important;
+}
+#kaiCloudRunnerV141 button {
+  width: 100% !important;
+  padding: 11px 16px !important;
+  border-radius: 12px !important;
+  background: linear-gradient(135deg, #F5C84C, #eab308) !important;
+  color: #060A14 !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.2px;
+}
+.kai-eco-chips {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+.kai-eco-chip {
+  background: #060A14;
+  border: 1px solid rgba(34,211,238,0.20);
+  border-radius: 12px;
+  padding: 8px 6px;
+  text-align: center;
+  font-size: 11px;
+  color: #cbd5e1;
+}
+.kai-eco-chip b { display: block; color: #22D3EE; font-size: 12px; margin-bottom: 2px; }
+.kai-eco-chip.gold b { color: #F5C84C; }
+
+/* Bottom 4-Tab Nav */
+nav {
+  background: rgba(6,10,20,0.97) !important;
+  border-top: 1px solid rgba(34,211,238,0.18) !important;
+}
+nav button.active {
+  color: #F5C84C !important;
+  position: relative;
+}
+nav button.active::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 24%;
+  right: 24%;
+  height: 2px;
+  background: #F5C84C;
+  border-radius: 99px;
+}
+</style>
 </head>
 <body>
 <header>
