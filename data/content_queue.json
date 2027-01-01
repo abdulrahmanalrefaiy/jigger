@@ -1,8 +1,28 @@
 {
-  "updated_at": "2027-01-01 06:47 UTC",
-  "blocked_duplicates_total": 78,
+  "updated_at": "2027-01-01 19:48 UTC",
+  "blocked_duplicates_total": 80,
   "new_today": 2,
   "items": [
+    {
+      "id": "barmx_2027-01-01_1_886957",
+      "hash": "886957b4624b9d1f",
+      "channel": "barmx",
+      "channel_label": "BarMX / JIGGER",
+      "source": "google_trends",
+      "title": "jeff bezos ai workweek predictions",
+      "schedule_utc": "2027-01-01 08:00",
+      "status": "planned"
+    },
+    {
+      "id": "gaming_2027-01-01_1_63a79e",
+      "hash": "63a79ea8dd964f09",
+      "channel": "gaming",
+      "channel_label": "AI Gaming",
+      "source": "google_trends",
+      "title": "jeff bezos ai workweek predictions",
+      "schedule_utc": "2027-01-01 08:00",
+      "status": "planned"
+    },
     {
       "id": "barmx_2027-01-01_1_634dc6",
       "hash": "634dc6fb1492ce79",
