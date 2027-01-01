@@ -1,0 +1,76 @@
+name: Kai Cloud Runner
+
+on:
+  workflow_dispatch:
+    inputs:
+      task_id:
+        description: "Task ID (optional)"
+        required: false
+        default: "manual"
+      mode:
+        description: "Mode: repo_check | exec | screenshot"
+        required: true
+        default: "repo_check"
+      payload:
+        description: "Command (for exec) or URL (for screenshot)"
+        required: false
+        default: "https://barmx.pages.dev/kai-app"
+
+permissions:
+  contents: read
+
+jobs:
+  run-task:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run Kai Task
+        id: task
+        shell: bash
+        env:
+          TASK_ID: ${{ github.event.inputs.task_id }}
+          MODE: ${{ github.event.inputs.mode }}
+          PAYLOAD: ${{ github.event.inputs.payload }}
+        run: |
+          mkdir -p kai_out
+          if [ "$MODE" = "repo_check" ]; then
+            echo "=== Kai Repo Check ===" > kai_out/result.txt
+            echo "Commit: $(git rev-parse --short HEAD)" >> kai_out/result.txt
+            echo "Files: $(git ls-files | wc -l)" >> kai_out/result.txt
+            curl -s -o /dev/null -w "kai-app HTTP: %{http_code}\n" https://barmx.pages.dev/kai-app >> kai_out/result.txt
+            curl -s -o /dev/null -w "barmx.com HTTP: %{http_code}\n" https://barmx.com >> kai_out/result.txt
+          elif [ "$MODE" = "exec" ]; then
+            bash -c "$PAYLOAD" > kai_out/result.txt 2>&1 || true
+          elif [ "$MODE" = "screenshot" ]; then
+            pip install --quiet playwright
+            python -m playwright install chromium
+            python - << 'PY'
+          import os
+          from playwright.sync_api import sync_playwright
+          url = os.environ.get("PAYLOAD", "https://barmx.pages.dev/kai-app")
+          with sync_playwright() as p:
+              b = p.chromium.launch()
+              page = b.new_page(viewport={"width": 1280, "height": 720})
+              page.goto(url, timeout=30000, wait_until="domcontentloaded")
+              page.wait_for_timeout(1500)
+              page.screenshot(path="kai_out/screenshot.png")
+              b.close()
+          PY
+            echo "Screenshot saved for $PAYLOAD" > kai_out/result.txt
+          fi
+          cat kai_out/result.txt
+
+      - name: Upload Kai Result
+        uses: actions/upload-artifact@v4
+        with:
+          name: kai-run-${{ github.event.inputs.task_id || 'manual' }}
+          path: kai_out/
+          retention-days: 7
