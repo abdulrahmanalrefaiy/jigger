@@ -385,7 +385,7 @@ html,body{background:#04070F!important;-webkit-font-smoothing:antialiased}
 <header>
   <div class="brand">
     <img src="/assets/kai-icon.svg" alt="كابتن كاي">
-    <div><b>كابتن كاي</b><small>مكتب عبود الخاص • v16.0 HD</small></div>
+    <div><b>كابتن كاي</b><small>مكتب عبود الخاص • v16.1 3D</small></div>
   </div>
   <div id="connPill" class="pill">⏳ فحص...</div>
 </header>
@@ -395,6 +395,14 @@ html,body{background:#04070F!important;-webkit-font-smoothing:antialiased}
 <main>
   <!-- TAB 1: Command Hub -->
   <section id="tab-hub" class="tab active">
+    <div class="kai-hero-compass" style="position:relative;height:240px;border-radius:22px;overflow:hidden;margin:2px 0 12px;background:radial-gradient(circle at 50% 50%,rgba(34,211,238,.18),#04070F 72%);border:1px solid rgba(34,211,238,.36);box-shadow:0 16px 42px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12);">
+      <div class="kai-hud" style="position:absolute;top:10px;right:10px;left:10px;display:flex;justify-content:space-between;pointer-events:none;z-index:3;">
+        <span style="font-size:10px;padding:3px 9px;border-radius:999px;background:rgba(4,7,15,.72);border:1px solid rgba(34,211,238,.4);color:#67E8F9;font-family:ui-monospace,monospace;">3D CORE • 60FPS</span>
+        <span style="font-size:10px;padding:3px 9px;border-radius:999px;background:rgba(4,7,15,.72);border:1px solid rgba(245,200,76,.45);color:#FFE48E;font-family:ui-monospace,monospace;">v16.1 LIVE</span>
+      </div>
+      <canvas id="kai3dLive" style="position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;"></canvas>
+      <div style="position:absolute;bottom:10px;left:0;right:0;text-align:center;pointer-events:none;z-index:3;font-size:11.5px;color:#cbd5e1;text-shadow:0 0 14px rgba(34,211,238,.6);">اسحب النواة 3D بإصبعك • مكتب عبود الخاص</div>
+    </div>
     <div class="stats">
       <div class="stat"><b id="sPing">--</b><span>السرعة ms</span></div>
       <div class="stat"><b id="sLive">4</b><span>مشاريع نشطة</span></div>
@@ -484,10 +492,10 @@ html,body{background:#04070F!important;-webkit-font-smoothing:antialiased}
       </div>
     </div>
   
-    <!-- Kai Cloud Runner Card v16.0 HD -->
+    <!-- Kai Cloud Runner Card v16.1 3D -->
 <div id="kaiCloudRunnerV141" style="margin:12px;padding:14px;border-radius:16px;background:#0F172A;border:1px solid rgba(34,211,238,0.28);font-family:Cairo,Inter,sans-serif;direction:rtl;color:#f1f5f9;">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-    <strong style="color:#F5C84C;font-size:14px;">☁️ تشغيل مهمة سحابية (v16.0 HD)</strong>
+    <strong style="color:#F5C84C;font-size:14px;">☁️ تشغيل مهمة سحابية (v16.1 3D)</strong>
     <span style="font-size:11px;color:#22D3EE;">kai-runner.yml</span>
   </div>
   <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
@@ -721,7 +729,7 @@ $("saveTokBtn").onclick = () => {
 const _ss=window.stopSpeak; if(typeof _ss==="function"){window.stopSpeak=function(){$("kaiWave")?.classList.remove("active");return _ss.apply(this,arguments);};}
 const _sp=window.speak; if(typeof _sp==="function"){window.speak=function(){$("kaiWave")?.classList.add("active");return _sp.apply(this,arguments);};}
 
-// v16.0 HD Dual Viewport switcher
+// v16.1 3D Dual Viewport switcher
 const dvKai=$("dvKaiBtn"), dvWeb=$("dvWebBtn"), lbBox=$("liveBrowserBox"), orbBox=$("kaiOrbBox");
 if(dvKai && dvWeb && lbBox && orbBox){
   dvKai.onclick=()=>{dvKai.classList.add("active");dvWeb.classList.remove("active");lbBox.classList.remove("open");orbBox.style.display="flex";};
