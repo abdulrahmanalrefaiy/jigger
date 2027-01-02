@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>ZYNX — Neon Pulse Runner</title>
+<style>
+  :root {
+    --bg: #07090e;
+    --surface: rgba(14, 19, 30, 0.88);
+    --border: rgba(255, 255, 255, 0.12);
+    --accent: #00e5ff;
+    --gold: #f5b942;
+    --emerald: #10f0a0;
+    --danger: #ff3b6b;
+    --text: #f3f7ff;
+    --muted: #93a4be;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: var(--bg); color: var(--text);
+    font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  }
+  #game-wrap {
+    position: relative; width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 25%, #0f172a 0%, #07090e 65%);
+  }
+  canvas {
+    display: block; width: 100%; height: 100%;
+    touch-action: none;
+  }
+  /* Top HUD */
+  #hud {
+    position: absolute; top: 0; left: 0; right: 0;
+    padding: 12px 16px; display: flex; align-items: flex-start; justify-content: space-between;
+    pointer-events: none; z-index: 5; gap: 8px;
+  }
+  .hud-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    background: rgba(8, 12, 20, 0.72); border: 1px solid var(--border);
+    backdrop-filter: blur(8px); border-radius: 999px;
+    padding: 6px 12px; font-size: 13px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 6px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.35);
+  }
+  .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+  .pill.gold { color: var(--gold); border-color: rgba(245, 185, 66, 0.35); }
+  .icon-btn {
+    pointer-events: auto; cursor: pointer;
+    background: rgba(8, 12, 20, 0.76); border: 1px solid var(--border);
+    color: var(--text); border-radius: 999px; width: 36px; height: 36px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 16px; transition: transform 0.15s ease, border-color 0.2s ease;
+  }
+  .icon-btn:hover { transform: scale(1.06); border-color: var(--accent); }
+  .icon-btn:active { transform: scale(0.94); }
+
+  /* Progress Bar */
+  #stage-bar-wrap {
+    position: absolute; top: 58px; left: 50%; transform: translateX(-50%);
+    width: min(360px, 76vw); pointer-events: none; z-index: 5;
+    opacity: 0; transition: opacity 0.25s ease;
+  }
+  #stage-bar-wrap.show { opacity: 1; }
+  .stage-meta {
+    display: flex; justify-content: space-between; font-size: 11px;
+    font-weight: 700; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 4px;
+    text-transform: uppercase;
+  }
+  .stage-track {
+    height: 6px; border-radius: 999px; background: rgba(255,255,255,0.12);
+    overflow: hidden; border: 1px solid rgba(255,255,255,0.08);
+  }
+  .stage-fill {
+    height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--emerald));
+    box-shadow: 0 0 12px var(--accent); transition: width 0.08s linear;
+  }
+
+  /* Dash / Touch Controls */
+  #controls {
+    position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 12px; z-index: 6;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+  }
+  #controls.show { opacity: 1; pointer-events: auto; }
+  .ctrl-btn {
+    cursor: pointer; border: 1px solid var(--border);
+    background: rgba(10, 15, 26, 0.8); color: var(--text);
+    backdrop-filter: blur(8px); font-weight: 800;
+    border-radius: 16px; transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .ctrl-arrow { width: 64px; height: 52px; font-size: 22px; }
+  .ctrl-dash {
+    height: 52px; padding: 0 20px; font-size: 13px; letter-spacing: 0.08em;
+    border-color: rgba(0, 229, 255, 0.5); color: var(--accent);
+    box-shadow: 0 0 18px rgba(0, 229, 255, 0.2);
+  }
+  .ctrl-dash.ready { background: rgba(0, 229, 255, 0.16); color: #fff; }
+  .ctrl-dash.cooldown { opacity: 0.45; }
+  .ctrl-btn:active { transform: scale(0.92); }
+
+  /* Overlays */
+  .overlay {
+    position: absolute; inset: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: center;
+    padding: 18px; background: rgba(5, 7, 12, 0.62);
+    backdrop-filter: blur(6px);
+    opacity: 1; transition: opacity 0.25s ease;
+  }
+  .overlay.hidden { opacity: 0; pointer-events: none; }
+  .card {
+    width: min(440px, 94vw); max-height: 92vh; overflow-y: auto;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 24px; padding: 26px 24px; text-align: center;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.65), 0 0 40px rgba(0,229,255,0.08);
+  }
+  .logo-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 5px 12px; border-radius: 999px;
+    background: rgba(0, 229, 255, 0.12); border: 1px solid rgba(0, 229, 255, 0.35);
+    color: var(--accent); font-size: 11px; font-weight: 800; letter-spacing: 0.14em;
+    text-transform: uppercase; margin-bottom: 10px;
+  }
+  .title-zynx {
+    margin: 0; font-size: clamp(44px, 11vw, 62px); font-weight: 900;
+    letter-spacing: 0.14em; line-height: 1;
+    background: linear-gradient(135deg, #ffffff 10%, #00e5ff 55%, #f5b942 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    text-shadow: 0 0 36px rgba(0,229,255,0.28);
+  }
+  .subtitle {
+    margin: 8px 0 18px; color: var(--muted); font-size: 14px; line-height: 1.5;
+  }
+  .btn-primary {
+    width: 100%; cursor: pointer; border: none; border-radius: 16px;
+    padding: 15px 20px; font-size: 16px; font-weight: 900; letter-spacing: 0.08em;
+    color: #05080d;
+    background: linear-gradient(135deg, #00e5ff 0%, #10f0a0 100%);
+    box-shadow: 0 10px 28px rgba(0,229,255,0.32);
+    transition: transform 0.14s ease, filter 0.14s ease;
+  }
+  .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
+  .btn-primary:active { transform: scale(0.97); }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .btn-secondary {
+    cursor: pointer; border: 1px solid var(--border);
+    background: rgba(255,255,255,0.06); color: var(--text);
+    border-radius: 14px; padding: 11px 14px; font-size: 13px; font-weight: 700;
+    transition: background 0.15s ease, border-color 0.15s ease;
+    text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-secondary:hover { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.28); }
+  .btn-gold {
+    border-color: rgba(245, 185, 66, 0.42); color: var(--gold);
+    background: rgba(245, 185, 66, 0.1);
+  }
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    margin: 16px 0;
+  }
+  .stat-box {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px; padding: 10px 6px;
+  }
+  .stat-val { font-size: 19px; font-weight: 900; color: var(--text); }
+  .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .stage-pills {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 14px 0 16px;
+  }
+  .st-btn {
+    cursor: pointer; border: 1px solid var(--border); border-radius: 12px;
+    padding: 8px 4px; background: rgba(255,255,255,0.04); color: var(--muted);
+    font-size: 12px; font-weight: 800; transition: all 0.15s ease;
+  }
+  .st-btn.active { border-color: var(--accent); color: #fff; background: rgba(0,229,255,0.18); }
+  .st-btn.cleared { border-color: rgba(16, 240, 160, 0.5); color: var(--emerald); }
+  .st-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .shop-list { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; text-align: left; }
+  .shop-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px; border-radius: 14px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09);
+  }
+  .shop-item h4 { margin: 0; font-size: 14px; }
+  .shop-item p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  .shop-buy {
+    cursor: pointer; border: none; border-radius: 10px;
+    padding: 8px 12px; font-size: 12px; font-weight: 800;
+    background: var(--gold); color: #0b0d12; white-space: nowrap;
+  }
+  .shop-buy.equipped { background: rgba(16,240,160,0.2); color: var(--emerald); border: 1px solid rgba(16,240,160,0.45); }
+  .shop-buy:disabled { opacity: 0.45; cursor: not-allowed; }
+  .ad-slot {
+    margin: 12px 0 4px; padding: 10px 12px; border-radius: 14px;
+    background: rgba(245, 185, 66, 0.08); border: 1px solid rgba(245, 185, 66, 0.28);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    text-align: left; text-decoration: none; color: var(--text);
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .ad-slot:hover { background: rgba(245, 185, 66, 0.15); border-color: rgba(245, 185, 66, 0.5); }
+  .ad-slot .ad-tag {
+    font-size: 10px; font-weight: 800; letter-spacing: 0.1em; color: var(--gold);
+    text-transform: uppercase;
+  }
+  .ad-slot .ad-copy { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .ad-slot .ad-cta {
+    background: var(--gold); color: #090b10; font-size: 11px; font-weight: 900;
+    padding: 6px 10px; border-radius: 8px; white-space: nowrap;
+  }
+  .promo-links {
+    margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08);
+    display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;
+    font-size: 12px;
+  }
+  .promo-links a {
+    color: var(--accent); text-decoration: none; font-weight: 700;
+    padding: 4px 8px; border-radius: 8px; background: rgba(0,229,255,0.08);
+  }
+  .promo-links a:hover { background: rgba(0,229,255,0.18); }
+  .stars { font-size: 28px; letter-spacing: 6px; margin: 6px 0; color: var(--gold); }
+  #toast {
+    position: absolute; bottom: 86px; left: 50%; transform: translateX(-50%) translateY(10px);
+    background: rgba(16, 240, 160, 0.95); color: #05100c; font-weight: 800;
+    padding: 8px 16px; border-radius: 999px; font-size: 13px;
+    opacity: 0; pointer-events: none; transition: all 0.22s ease; z-index: 20;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .keys-hint { font-size: 11px; color: var(--muted); margin-top: 10px; }
+  @media (max-width: 480px) {
+    .card { padding: 20px 16px; border-radius: 20px; }
+    .ctrl-arrow { width: 58px; height: 48px; }
+    .ctrl-dash { height: 48px; padding: 0 16px; }
+  }
+</style>
+</head>
+<body>
+<div id="game-wrap">
+  <canvas id="game"></canvas>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-group">
+      <div class="pill"><span class="dot" id="hud-dot"></span><span id="hud-score">0</span></div>
+      <div class="pill gold">◆ <span id="hud-coins">0</span></div>
+      <div class="pill" id="hud-combo-pill" style="display:none;color:#f5b942;">×<span id="hud-combo">1</span></div>
+    </div>
+    <div class="hud-group">
+      <button class="icon-btn" id="btn-mute" title="Toggle Sound">🔊</button>
+      <button class="icon-btn" id="btn-pause" title="Pause" style="display:none;">⏸</button>
+    </div>
+  </div>
+
+  <!-- Stage Progress -->
+  <div id="stage-bar-wrap">
+    <div class="stage-meta">
+      <span id="stage-label">STAGE 1 · IGNITION</span>
+      <span id="stage-pct">0%</span>
+    </div>
+    <div class="stage-track"><div class="stage-fill" id="stage-fill"></div></div>
+  </div>
+
+  <!-- Mobile & Mouse Controls -->
+  <div id="controls">
+    <button class="ctrl-btn ctrl-arrow" id="btn-left" aria-label="Move Left">◀</button>
+    <button class="ctrl-btn ctrl-dash ready" id="btn-dash" aria-label="Phase Dash">DASH</button>
+    <button class="ctrl-btn ctrl-arrow" id="btn-right" aria-label="Move Right">▶</button>
+  </div>
+
+  <!-- Start Menu Overlay -->
+  <div class="overlay" id="overlay-menu">
+    <div class="card">
+      <div class="logo-badge">⚡ OFFICIAL FLAGSHIP GAME</div>
+      <h1 class="title-zynx">ZYNX</h1>
+      <p class="subtitle">Dodge neon barriers, chain Z-Shards for ×8 combos, and clear all 5 stages with Phase Dash.</p>
+
+      <div class="stage-pills" id="stage-pills"></div>
+
+      <button class="btn-primary" id="btn-play">▶ PLAY STAGE <span id="play-stage-num">1</span></button>
+      <div class="btn-row">
+        <button class="btn-secondary" id="btn-endless">∞ Endless Mode</button>
+        <button class="btn-secondary btn-gold" id="btn-shop">★ Hangar & Skins</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-val" id="stat-best">0</div><div class="stat-lbl">Best Score</div></div>
+        <div class="stat-box"><div class="stat-val" id="stat-wins">0</div><div class="stat-lbl">Stages Won</div></div>
+        <div class="stat-box"><div class="stat-val" id="stat-wallet" style="color:var(--gold);">0</div><div class="stat-lbl">Z-Coins</div></div>
+      </div>
+
+      <div class="keys-hint">Controls: ← / → or A / D · Space = Phase Dash · Swipe on mobile</div>
+
+      <div class="promo-links">
+        <a href="https://barmx.pages.dev/games/" target="_blank" rel="noopener">🌐 ZYNX Hub</a>
+        <a href="https://github.com/abdulrahmanalrefaiy/jigger/releases/latest/download/ZYNX.apk" target="_blank" rel="noopener">⬇ Get ZYNX.apk</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shop / Hangar Overlay -->
+  <div class="overlay hidden" id="overlay-shop">
+    <div class="card">
+      <div class="logo-badge">★ ZYNX HANGAR</div>
+      <h2 style="margin:0 0 4px;">Skins & Upgrades</h2>
+      <p class="subtitle" style="margin-bottom:10px;">Wallet: <strong style="color:var(--gold);">◆ <span id="shop-coins">0</span></strong> Z-Coins</p>
+      <div class="shop-list" id="shop-list"></div>
+      <button class="btn-secondary" id="btn-shop-close" style="width:100%;">← Back to Menu</button>
+    </div>
+  </div>
+
+  <!-- Result Overlay (Stage Clear / Game Over / Champion) -->
+  <div class="overlay hidden" id="overlay-result">
+    <div class="card">
+      <div class="logo-badge" id="res-badge">RUN COMPLETE</div>
+      <h2 id="res-title" style="margin:0;font-size:30px;font-weight:900;">STAGE CLEARED</h2>
+      <div class="stars" id="res-stars" style="display:none;">★★★</div>
+      <p class="subtitle" id="res-sub" style="margin-bottom:12px;">Clean run! Ready for the next pulse?</p>
+
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-val" id="res-score">0</div><div class="stat-lbl">Score</div></div>
+        <div class="stat-box"><div class="stat-val" id="res-earned" style="color:var(--gold);">+0</div><div class="stat-lbl">Z-Coins</div></div>
+        <div class="stat-box"><div class="stat-val" id="res-maxcombo" style="color:var(--emerald);">×1</div><div class="stat-lbl">Max Combo</div></div>
+      </div>
+
+      <button class="btn-primary" id="btn-res-primary">▶ NEXT STAGE</button>
+      <div class="btn-row">
+        <button class="btn-secondary" id="btn-res-share">📋 Share Score</button>
+        <button class="btn-secondary" id="btn-res-menu">⌂ Menu</button>
+      </div>
+
+      <a class="ad-slot" id="res-ad-slot" href="https://uplcm.com/4/12592003" target="_blank" rel="noopener sponsored">
+        <div>
+          <div class="ad-tag">SPONSORED · BETWEEN RUNS</div>
+          <div class="ad-copy">Support free ZYNX games with one quick tap</div>
+        </div>
+        <span class="ad-cta">OPEN →</span>
+      </a>
+      <div class="promo-links">
+        <a href="https://barmx.pages.dev/games/" target="_blank" rel="noopener">🎮 More Games on ZYNX</a>
+        <a href="https://github.com/abdulrahmanalrefaiy/jigger/releases/latest/download/ZYNX.apk" target="_blank" rel="noopener">⬇ ZYNX.apk</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast">Score copied!</div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // --- Stage Definitions ---
+  const STAGES = [
+    { id: 1, name: 'IGNITION',   color: '#00e5ff', bg2: '#0b2233', target: 1000, speed: 360, spawnRate: 0.92, bonus: 60 },
+    { id: 2, name: 'OVERDRIVE',  color: '#10f0a0', bg2: '#092920', target: 1450, speed: 430, spawnRate: 0.78, bonus: 90 },
+    { id: 3, name: 'PULSE GRID', color: '#f5b942', bg2: '#2a2009', target: 1950, speed: 500, spawnRate: 0.68, bonus: 130 },
+    { id: 4, name: 'VOID STORM', color: '#c084fc', bg2: '#1f1033', target: 2500, speed: 575, spawnRate: 0.60, bonus: 180 },
+    { id: 5, name: 'ZYNX APEX',  color: '#ff3b8d', bg2: '#2b0d1f', target: 3100, speed: 645, spawnRate: 0.53, bonus: 260 }
+  ];
+
+  const SKINS = [
+    { id: 'cyan',  name: 'Cyber Cyan',   desc: 'Signature ZYNX core',      cost: 0,   primary: '#00e5ff', glow: '#00e5ff' },
+    { id: 'gold',  name: 'Solar Gold',   desc: 'Molten champion finish',   cost: 220, primary: '#f5b942', glow: '#ffdf7e' },
+    { id: 'apex',  name: 'Phantom Apex', desc: 'Neon magenta overdrive',   cost: 500, primary: '#ff3b8d', glow: '#ff7ec4' }
+  ];
+
+  // --- Persistence (sandbox-safe) ---
+  const STORE_KEY = 'zynx_neon_save_v1';
+  const defaultSave = {
+    coins: 0, best: 0, unlockedStage: 1, cleared: {},
+    skins: ['cyan'], activeSkin: 'cyan', dashLvl: 1, magnetLvl: 1
+  };
+  let save = loadSave();
+
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return { ...defaultSave, cleared: {}, skins: ['cyan'] };
+      const parsed = JSON.parse(raw);
+      return {
+        coins: Number(parsed.coins) || 0,
+        best: Number(parsed.best) || 0,
+        unlockedStage: Math.max(1, Math.min(5, Number(parsed.unlockedStage) || 1)),
+        cleared: parsed.cleared && typeof parsed.cleared === 'object' ? parsed.cleared : {},
+        skins: Array.isArray(parsed.skins) && parsed.skins.length ? parsed.skins : ['cyan'],
+        activeSkin: parsed.activeSkin || 'cyan',
+        dashLvl: Math.max(1, Math.min(3, Number(parsed.dashLvl) || 1)),
+        magnetLvl: Math.max(1, Math.min(3, Number(parsed.magnetLvl) || 1))
+      };
+    } catch {
+      return { ...defaultSave, cleared: {}, skins: ['cyan'] };
+    }
+  }
+  function persist() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(save)); } catch {}
+  }
+
+  // --- Audio Engine (Web Audio API, no external files) ---
+  let audioCtx = null;
+  let muted = false;
+  function unlockAudio() {
+    if (muted) return;
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  }
+  function playTone(freq, dur, type = 'triangle', vol = 0.09, slideTo = null) {
+    if (muted || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + dur);
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + dur);
+  }
+  const sfx = {
+    lane: () => playTone(290, 0.06, 'sine', 0.06, 420),
+    coin: (combo) => playTone(520 + Math.min(combo, 12) * 35, 0.09, 'triangle', 0.08, 780 + Math.min(combo, 12) * 45),
+    dash: () => { playTone(160, 0.22, 'sawtooth', 0.07, 680); playTone(440, 0.16, 'sine', 0.06, 880); },
+    smash: () => playTone(180, 0.15, 'square', 0.08, 65),
+    crash: () => { playTone(130, 0.38, 'sawtooth', 0.11, 36); playTone(95, 0.32, 'square', 0.07, 28); },
+    win: () => {
+      [523, 659, 784, 1046].forEach((n, i) => setTimeout(() => playTone(n, 0.22, 'triangle', 0.1), i * 85));
+    }
+  };
+
+  // --- DOM refs ---
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const overlayMenu = document.getElementById('overlay-menu');
+  const overlayShop = document.getElementById('overlay-shop');
+  const overlayResult = document.getElementById('overlay-result');
+  const hudScore = document.getElementById('hud-score');
+  const hudCoins = document.getElementById('hud-coins');
+  const hudCombo = document.getElementById('hud-combo');
+  const hudComboPill = document.getElementById('hud-combo-pill');
+  const hudDot = document.getElementById('hud-dot');
+  const btnPause = document.getElementById('btn-pause');
+  const btnMute = document.getElementById('btn-mute');
+  const stageBarWrap = document.getElementById('stage-bar-wrap');
+  const stageLabel = document.getElementById('stage-label');
+  const stagePct = document.getElementById('stage-pct');
+  const stageFill = document.getElementById('stage-fill');
+  const controlsEl = document.getElementById('controls');
+  const btnDash = document.getElementById('btn-dash');
+  const toastEl = document.getElementById('toast');
+
+  // --- Sizing ---
+  let W = 0, H = 0, DPR = 1;
+  let trackLeft = 0, trackWidth = 0, laneWidth = 0, playerY = 0;
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.floor(W * DPR);
+    canvas.height = Math.floor(H * DPR);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+    trackWidth = Math.min(440, Math.max(270, W * 0.86));
+    trackLeft = (W - trackWidth) / 2;
+    laneWidth = trackWidth / 3;
+    playerY = H - Math.min(155, H * 0.22);
+  }
+  window.addEventListener('resize', resize);
+
+  // --- Game State ---
+  let state = 'menu'; // 'menu' | 'playing' | 'paused' | 'result'
+  let mode = 'stage'; // 'stage' | 'endless'
+  let selectedStageIdx = save.unlockedStage - 1;
+  let currentStageIdx = 0;
+  let rafId = 0;
+  let lastTime = 0;
+
+  let lane = 1; // 0, 1, 2
+  let visualLane = 1;
+  let score = 0;
+  let runCoins = 0;
+  let progress = 0;
+  let combo = 0;
+  let maxCombo = 1;
+  let comboTimer = 0;
+  let speed = 360;
+  let scrollY = 0;
+  let spawnTimer = 0;
+  let dashActive = 0;
+  let dashCooldown = 0;
+  let shieldActive = false;
+  let hitStop = 0;
+  let shake = 0;
+  let flash = 0;
+
+  let obstacles = [];
+  let coins = [];
+  let pickups = [];
+  let particles = [];
+  let starsBg = [];
+  let touchStartX = null, touchStartY = null;
+
+  for (let i = 0; i < 65; i++) {
+    starsBg.push({ x: Math.random(), y: Math.random(), s: 1 + Math.random() * 2, v: 0.2 + Math.random() * 0.8 });
+  }
+
+  function getActiveSkin() {
+    return SKINS.find(s => s.id === save.activeSkin) || SKINS[0];
+  }
+  function getDashMaxCooldown() {
+    return [4.0, 3.0, 2.2][save.dashLvl - 1] || 4.0;
+  }
+  function getMagnetRadius() {
+    return [56, 110, 175][save.magnetLvl - 1] || 56;
+  }
+  function laneCenterX(l) {
+    return trackLeft + (l + 0.5) * laneWidth;
+  }
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    setTimeout(() => toastEl.classList.remove('show'), 1800);
+  }
+
+  // --- UI Renderers ---
+  function renderMenu() {
+    document.getElementById('stat-best').textContent = save.best.toLocaleString();
+    document.getElementById('stat-wins').textContent = Object.keys(save.cleared).length + '/5';
+    document.getElementById('stat-wallet').textContent = save.coins.toLocaleString();
+    hudCoins.textContent = save.coins.toLocaleString();
+    document.getElementById('play-stage-num').textContent = (selectedStageIdx + 1);
+
+    const wrap = document.getElementById('stage-pills');
+    wrap.innerHTML = '';
+    STAGES.forEach((st, idx) => {
+      const btn = document.createElement('button');
+      const unlocked = idx + 1 <= save.unlockedStage;
+      const isCleared = Boolean(save.cleared[st.id]);
+      btn.className = 'st-btn' + (idx === selectedStageIdx ? ' active' : '') + (isCleared ? ' cleared' : '');
+      btn.disabled = !unlocked;
+      btn.textContent = isCleared ? `★ ${st.id}` : (unlocked ? `S${st.id}` : '🔒');
+      btn.addEventListener('click', () => {
+        selectedStageIdx = idx;
+        renderMenu();
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  function renderShop() {
+    document.getElementById('shop-coins').textContent = save.coins.toLocaleString();
+    const list = document.getElementById('shop-list');
+    list.innerHTML = '';
+
+    // Skins
+    SKINS.forEach(sk => {
+      const owned = save.skins.includes(sk.id);
+      const equipped = save.activeSkin === sk.id;
+      const row = document.createElement('div');
+      row.className = 'shop-item';
+      row.innerHTML = `
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:22px;height:22px;border-radius:6px;background:${sk.primary};box-shadow:0 0 12px ${sk.glow};"></div>
+          <div><h4>${sk.name}</h4><p>${sk.desc}</p></div>
+        </div>
+      `;
+      const btn = document.createElement('button');
+      btn.className = 'shop-buy' + (equipped ? ' equipped' : '');
+      if (equipped) { btn.textContent = 'EQUIPPED'; btn.disabled = true; }
+      else if (owned) { btn.textContent = 'EQUIP'; }
+      else { btn.textContent = `◆ ${sk.cost}`; btn.disabled = save.coins < sk.cost; }
+      btn.addEventListener('click', () => {
+        unlockAudio();
+        if (owned) {
+          save.activeSkin = sk.id;
+        } else if (save.coins >= sk.cost) {
+          save.coins -= sk.cost;
+          save.skins.push(sk.id);
+          save.activeSkin = sk.id;
+          sfx.win();
+        }
+        persist();
+        renderShop();
+        renderMenu();
+      });
+      row.appendChild(btn);
+      list.appendChild(row);
+    });
+
+    // Upgrades
+    const upgrades = [
+      { key: 'dashLvl', name: 'Phase Dash Charge', desc: `Level ${save.dashLvl}/3 · Cooldown ${getDashMaxCooldown().toFixed(1)}s`, cost: 120 * save.dashLvl, max: save.dashLvl >= 3 },
+      { key: 'magnetLvl', name: 'Z-Coin Magnet', desc: `Level ${save.magnetLvl}/3 · Pull radius ${getMagnetRadius()}px`, cost: 110 * save.magnetLvl, max: save.magnetLvl >= 3 }
+    ];
+    upgrades.forEach(up => {
+      const row = document.createElement('div');
+      row.className = 'shop-item';
+      row.innerHTML = `<div><h4>⚡ ${up.name}</h4><p>${up.desc}</p></div>`;
+      const btn = document.createElement('button');
+      btn.className = 'shop-buy' + (up.max ? ' equipped' : '');
+      if (up.max) { btn.textContent = 'MAXED'; btn.disabled = true; }
+      else { btn.textContent = `◆ ${up.cost}`; btn.disabled = save.coins < up.cost; }
+      btn.addEventListener('click', () => {
+        unlockAudio();
+        if (!up.max && save.coins >= up.cost) {
+          save.coins -= up.cost;
+          save[up.key] += 1;
+          sfx.coin(8);
+          persist();
+          renderShop();
+          renderMenu();
+        }
+      });
+      row.appendChild(btn);
+      list.appendChild(row);
+    });
+  }
+
+  // --- Gameplay Control ---
+  function startRun(runMode, stageIdx = 0) {
+    unlockAudio();
+    mode = runMode;
+    currentStageIdx = stageIdx;
+    const st = STAGES[currentStageIdx];
+
+    lane = 1; visualLane = 1;
+    score = 0; runCoins = 0; progress = 0;
+    combo = 0; maxCombo = 1; comboTimer = 0;
+    speed = st.speed;
+    spawnTimer = 0.5;
+    dashActive = 0; dashCooldown = 0;
+    shieldActive = false;
+    hitStop = 0; shake = 0; flash = 0;
+    obstacles = []; coins = []; pickups = []; particles = [];
+
+    hudDot.style.background = st.color;
+    hudDot.style.boxShadow = `0 0 8px ${st.color}`;
+    hudScore.textContent = '0';
+    hudCoins.textContent = save.coins.toLocaleString();
+    hudComboPill.style.display = 'none';
+    stageLabel.textContent = mode === 'endless' ? 'ENDLESS · OVERDRIVE' : `STAGE ${st.id} · ${st.name}`;
+    stagePct.textContent = mode === 'endless' ? '∞' : '0%';
+    stageFill.style.width = '0%';
+    stageFill.style.background = `linear-gradient(90deg, ${st.color}, #f5b942)`;
+
+    overlayMenu.classList.add('hidden');
+    overlayShop.classList.add('hidden');
+    overlayResult.classList.add('hidden');
+    stageBarWrap.classList.add('show');
+    controlsEl.classList.add('show');
+    btnPause.style.display = 'inline-flex';
+    btnPause.textContent = '⏸';
+
+    state = 'playing';
+    lastTime = performance.now();
+  }
+
+  function moveLane(dir) {
+    if (state !== 'playing') return;
+    unlockAudio();
+    const next = Math.max(0, Math.min(2, lane + dir));
+    if (next !== lane) {
+      lane = next;
+      sfx.lane();
+      burst(laneCenterX(lane), playerY + 10, getActiveSkin().primary, 6, 90);
+    }
+  }
+
+  function triggerDash() {
+    if (state !== 'playing' || dashCooldown > 0 || dashActive > 0) return;
+    unlockAudio();
+    dashActive = 1.05;
+    dashCooldown = getDashMaxCooldown();
+    shake = 6;
+    flash = 0.22;
+    sfx.dash();
+    burst(laneCenterX(visualLane), playerY, '#00e5ff', 18, 220);
+  }
+
+  function togglePause() {
+    if (state === 'playing') {
+      state = 'paused';
+      btnPause.textContent = '▶';
+    } else if (state === 'paused') {
+      state = 'playing';
+      btnPause.textContent = '⏸';
+      lastTime = performance.now();
+    }
+  }
+
+  function burst(x, y, color, count, spd) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const v = spd * (0.35 + Math.random() * 0.85);
+      particles.push({
+        x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+        life: 0.35 + Math.random() * 0.35, maxLife: 0.7,
+        size: 2.5 + Math.random() * 3.5, color
+      });
+    }
+  }
+
+  function spawnWave() {
+    const st = STAGES[currentStageIdx];
+    const dangerCount = Math.random() < (0.28 + currentStageIdx * 0.1) ? 2 : 1;
+    const lanes = [0, 1, 2];
+    // Shuffle
+    for (let i = lanes.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [lanes[i], lanes[j]] = [lanes[j], lanes[i]];
+    }
+    const blocked = lanes.slice(0, dangerCount);
+    const safeLane = lanes[dangerCount];
+
+    blocked.forEach(l => {
+      const moving = currentStageIdx >= 1 && dangerCount === 1 && Math.random() < 0.32;
+      obstacles.push({
+        lane: l, x: l, y: -50, h: 30,
+        moving, dir: Math.random() < 0.5 ? 1 : -1,
+        type: dangerCount === 2 ? 'gate' : 'bar',
+        color: st.color
+      });
+    });
+
+    // Spawn line of coins in the safe lane
+    const coinCount = 2 + Math.floor(Math.random() * 3);
+    for (let c = 0; c < coinCount; c++) {
+      coins.push({
+        x: laneCenterX(safeLane),
+        y: -70 - c * 46,
+        lane: safeLane,
+        r: 11,
+        val: 2
+      });
+    }
+
+    // Occasional shield pickup
+    if (!shieldActive && Math.random() < 0.11) {
+      pickups.push({ x: laneCenterX(safeLane), y: -115 - coinCount * 38, r: 13 });
+    }
+  }
+
+  function finishRun(won) {
+    state = 'result';
+    stageBarWrap.classList.remove('show');
+    controlsEl.classList.remove('show');
+    btnPause.style.display = 'none';
+
+    const st = STAGES[currentStageIdx];
+    let totalCoins = runCoins;
+    if (won && mode === 'stage') {
+      totalCoins += st.bonus;
+      save.cleared[st.id] = true;
+      if (st.id < 5 && save.unlockedStage <= st.id) save.unlockedStage = st.id + 1;
+      sfx.win();
+    } else {
+      sfx.crash();
+    }
+
+    save.coins += totalCoins;
+    if (Math.floor(score) > save.best) save.best = Math.floor(score);
+    persist();
+    hudCoins.textContent = save.coins.toLocaleString();
+
+    const resBadge = document.getElementById('res-badge');
+    const resTitle = document.getElementById('res-title');
+    const resStars = document.getElementById('res-stars');
+    const resSub = document.getElementById('res-sub');
+    const btnPrimary = document.getElementById('btn-res-primary');
+
+    document.getElementById('res-score').textContent = Math.floor(score).toLocaleString();
+    document.getElementById('res-earned').textContent = `+${totalCoins}`;
+    document.getElementById('res-maxcombo').textContent = `×${maxCombo}`;
+
+    if (won && currentStageIdx === 4 && mode === 'stage') {
+      resBadge.textContent = '👑 CHAMPION';
+      resTitle.textContent = 'ZYNX CONQUERED!';
+      resStars.style.display = 'block';
+      resStars.textContent = '★★★';
+      resSub.textContent = `You beat Stage 5 and earned a +${st.bonus} Z-Coin crown bonus!`;
+      btnPrimary.textContent = '∞ PLAY ENDLESS';
+      btnPrimary.onclick = () => startRun('endless', 4);
+    } else if (won && mode === 'stage') {
+      const starCount = maxCombo >= 6 ? 3 : (maxCombo >= 3 ? 2 : 1);
+      resBadge.textContent = `STAGE ${st.id} COMPLETE`;
+      resTitle.textContent = `${st.name} CLEARED`;
+      resStars.style.display = 'block';
+      resStars.textContent = '★'.repeat(starCount) + '☆'.repeat(3 - starCount);
+      resSub.textContent = `Bonus +${st.bonus} Z-Coins unlocked! Stage ${st.id + 1} is ready.`;
+      btnPrimary.textContent = `▶ STAGE ${st.id + 1}`;
+      btnPrimary.onclick = () => startRun('stage', currentStageIdx + 1);
+    } else {
+      resBadge.textContent = 'RUN ENDED';
+      resTitle.textContent = mode === 'endless' ? 'ENDLESS OVER' : 'SYSTEM BREACHED';
+      resStars.style.display = 'none';
+      resSub.textContent = mode === 'endless'
+        ? `Great rush! Best score: ${save.best.toLocaleString()}`
+        : `So close on Stage ${st.id}! Use Phase Dash to smash barriers.`;
+      btnPrimary.textContent = '↻ TRY AGAIN';
+      btnPrimary.onclick = () => startRun(mode, currentStageIdx);
+    }
+
+    if (window.ZYNX_ADS && typeof window.ZYNX_ADS.onGameOver === 'function') window.ZYNX_ADS.onGameOver(score);
+    overlayResult.classList.remove('hidden');
+  }
+
+  // --- Update Loop ---
+  function update(dt) {
+    scrollY += dt * (state === 'playing' ? speed : 160);
+
+    // Background stars
+    starsBg.forEach(s => {
+      s.y += dt * s.v * (state === 'playing' ? (0.35 + speed / 1200) : 0.14);
+      if (s.y > 1) { s.y = 0; s.x = Math.random(); }
+    });
+
+    // Particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= dt;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+
+    if (shake > 0) shake = Math.max(0, shake - dt * 28);
+    if (flash > 0) flash = Math.max(0, flash - dt * 1.4);
+
+    if (state !== 'playing') return;
+    if (hitStop > 0) { hitStop -= dt; return; }
+
+    const st = STAGES[currentStageIdx];
+    const dashMult = dashActive > 0 ? 1.55 : 1;
+    speed = mode === 'endless'
+      ? Math.min(820, st.speed + score * 0.05)
+      : st.speed + (progress / st.target) * 75;
+
+    if (dashActive > 0) dashActive = Math.max(0, dashActive - dt);
+    if (dashCooldown > 0) dashCooldown = Math.max(0, dashCooldown - dt);
+
+    // Dash button visual state
+    if (dashCooldown <= 0) {
+      btnDash.textContent = 'DASH ⚡';
+      btnDash.className = 'ctrl-btn ctrl-dash ready';
+    } else {
+      btnDash.textContent = `${dashCooldown.toFixed(1)}s`;
+      btnDash.className = 'ctrl-btn ctrl-dash cooldown';
+    }
+
+    // Smooth lane lerp
+    visualLane += (lane - visualLane) * Math.min(1, dt * 16);
+    const px = laneCenterX(visualLane);
+
+    // Score & stage progress
+    const distGain = dt * speed * 0.28 * dashMult;
+    score += distGain * (1 + Math.min(7, Math.floor(combo / 3)) * 0.25);
+    progress += distGain;
+
+    if (combo > 0) {
+      comboTimer -= dt;
+      if (comboTimer <= 0) combo = 0;
+    }
+
+    hudScore.textContent = Math.floor(score).toLocaleString();
+    const mult = Math.min(8, 1 + Math.floor(combo / 3));
+    if (combo >= 2) {
+      hudComboPill.style.display = 'inline-flex';
+      hudCombo.textContent = mult;
+    } else {
+      hudComboPill.style.display = 'none';
+    }
+
+    if (mode === 'stage') {
+      const pct = Math.min(100, (progress / st.target) * 100);
+      stageFill.style.width = pct.toFixed(1) + '%';
+      stagePct.textContent = Math.floor(pct) + '%';
+      if (progress >= st.target) {
+        burst(px, playerY, '#f5b942', 32, 280);
+        finishRun(true);
+        return;
+      }
+    }
+
+    // Spawner
+    spawnTimer -= dt * dashMult;
+    if (spawnTimer <= 0) {
+      spawnWave();
+      const rate = mode === 'endless' ? Math.max(0.42, st.spawnRate - score * 0.00004) : st.spawnRate;
+      spawnTimer = rate;
+    }
+
+    // Obstacles
+    for (let i = obstacles.length - 1; i >= 0; i--) {
+      const o = obstacles[i];
+      o.y += dt * speed * dashMult;
+      if (o.moving) {
+        o.x += o.dir * dt * 1.1;
+        if (o.x > 2) { o.x = 2; o.dir = -1; }
+        if (o.x < 0) { o.x = 0; o.dir = 1; }
+      }
+      const ox = laneCenterX(o.x);
+      const hitX = Math.abs(ox - px) < laneWidth * 0.42;
+      const hitY = Math.abs(o.y - playerY) < 28;
+      if (hitX && hitY) {
+        if (dashActive > 0) {
+          burst(ox, o.y, '#00e5ff', 16, 200);
+          score += 35;
+          shake = 8;
+          hitStop = 0.035;
+          sfx.smash();
+          obstacles.splice(i, 1);
+          continue;
+        } else if (shieldActive) {
+          shieldActive = false;
+          burst(px, playerY, '#10f0a0', 22, 240);
+          shake = 10;
+          hitStop = 0.05;
+          sfx.smash();
+          obstacles.splice(i, 1);
+          continue;
+        } else {
+          burst(px, playerY, '#ff3b6b', 34, 280);
+          shake = 14;
+          finishRun(false);
+          return;
+        }
+      }
+      if (o.y > H + 60) obstacles.splice(i, 1);
+    }
+
+    // Coins
+    const magR = getMagnetRadius();
+    for (let i = coins.length - 1; i >= 0; i--) {
+      const c = coins[i];
+      c.y += dt * speed * dashMult;
+      const dx = px - c.x, dy = playerY - c.y;
+      const d = Math.hypot(dx, dy);
+      if (d < magR && d > 1) {
+        c.x += (dx / d) * dt * 520;
+        c.y += (dy / d) * dt * 520;
+      }
+      if (d < 30) {
+        combo++;
+        comboTimer = 2.6;
+        maxCombo = Math.max(maxCombo, Math.min(8, 1 + Math.floor(combo / 3)));
+        runCoins += c.val;
+        score += 15 * Math.min(8, 1 + Math.floor(combo / 3));
+        hudCoins.textContent = (save.coins + runCoins).toLocaleString();
+        burst(c.x, c.y, '#f5b942', 7, 110);
+        sfx.coin(combo);
+        coins.splice(i, 1);
+        continue;
+      }
+      if (c.y > H + 40) coins.splice(i, 1);
+    }
+
+    // Shield Pickups
+    for (let i = pickups.length - 1; i >= 0; i--) {
+      const pk = pickups[i];
+      pk.y += dt * speed * dashMult;
+      if (Math.hypot(px - pk.x, playerY - pk.y) < 32) {
+        shieldActive = true;
+        burst(pk.x, pk.y, '#10f0a0', 14, 150);
+        sfx.coin(10);
+        showToast('🛡 Shield Activated!');
+        pickups.splice(i, 1);
+        continue;
+      }
+      if (pk.y > H + 40) pickups.splice(i, 1);
+    }
+  }
+
+  // --- Render Loop ---
+  function draw() {
+    const st = STAGES[currentStageIdx];
+    const skin = getActiveSkin();
+
+    ctx.save();
+    if (shake > 0) {
+      ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+    }
+
+    // Backdrop gradient
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, st.bg2);
+    bg.addColorStop(0.55, '#07090e');
+    bg.addColorStop(1, '#04060a');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Stars
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    starsBg.forEach(s => {
+      ctx.beginPath();
+      ctx.arc(s.x * W, s.y * H, s.s, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Track base
+    ctx.fillStyle = 'rgba(10, 14, 24, 0.72)';
+    ctx.fillRect(trackLeft, 0, trackWidth, H);
+
+    // Side neon rails
+    ctx.shadowColor = st.color;
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = st.color;
+    ctx.fillRect(trackLeft - 3, 0, 4, H);
+    ctx.fillRect(trackLeft + trackWidth - 1, 0, 4, H);
+    ctx.shadowBlur = 0;
+
+    // Animated lane grid lines
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    ctx.lineWidth = 2;
+    const gridGap = 64;
+    const offset = scrollY % gridGap;
+    for (let y = offset; y < H; y += gridGap) {
+      ctx.beginPath();
+      ctx.moveTo(trackLeft, y);
+      ctx.lineTo(trackLeft + trackWidth, y);
+      ctx.stroke();
+    }
+    ctx.setLineDash([18, 18]);
+    ctx.lineDashOffset = -scrollY;
+    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+    for (let i = 1; i < 3; i++) {
+      const lx = trackLeft + i * laneWidth;
+      ctx.beginPath();
+      ctx.moveTo(lx, 0);
+      ctx.lineTo(lx, H);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    // Subtle track watermark branding
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,255,255,0.035)';
+    ctx.font = `900 ${Math.floor(trackWidth * 0.24)}px Inter, system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('ZYNX', W / 2, H * 0.48);
+    ctx.restore();
+
+    // Obstacles
+    obstacles.forEach(o => {
+      const ox = laneCenterX(o.x);
+      const bw = laneWidth * 0.78;
+      ctx.save();
+      ctx.shadowColor = '#ff3b6b';
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = '#ff3b6b';
+      roundRect(ctx, ox - bw / 2, o.y - o.h / 2, bw, o.h, 8);
+      ctx.fill();
+      ctx.fillStyle = '#ffd1dc';
+      roundRect(ctx, ox - bw / 2 + 6, o.y - 4, bw - 12, 8, 4);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    // Coins
+    coins.forEach(c => {
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(scrollY * 0.015);
+      ctx.shadowColor = '#f5b942';
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = '#f5b942';
+      ctx.beginPath();
+      ctx.moveTo(0, -c.r);
+      ctx.lineTo(c.r, 0);
+      ctx.lineTo(0, c.r);
+      ctx.lineTo(-c.r, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#fff5cc';
+      ctx.beginPath();
+      ctx.arc(0, 0, c.r * 0.34, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    // Shield Pickups
+    pickups.forEach(pk => {
+      ctx.save();
+      ctx.shadowColor = '#10f0a0';
+      ctx.shadowBlur = 16;
+      ctx.strokeStyle = '#10f0a0';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(pk.x, pk.y, pk.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#10f0a0';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('🛡', pk.x, pk.y + 1);
+      ctx.restore();
+    });
+
+    // Player Craft (ZYNX Core)
+    const px = laneCenterX(visualLane);
+    ctx.save();
+    ctx.translate(px, playerY);
+
+    // Thruster tail
+    ctx.fillStyle = dashActive > 0 ? '#00e5ff' : skin.primary;
+    ctx.globalAlpha = dashActive > 0 ? 0.7 : 0.4;
+    ctx.beginPath();
+    ctx.moveTo(-11, 16);
+    ctx.lineTo(11, 16);
+    ctx.lineTo(0, 38 + Math.random() * 16 + (dashActive > 0 ? 28 : 0));
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // Shield halo
+    if (shieldActive || dashActive > 0) {
+      ctx.strokeStyle = dashActive > 0 ? '#00e5ff' : '#10f0a0';
+      ctx.shadowColor = ctx.strokeStyle;
+      ctx.shadowBlur = 18;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, 31, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Craft body
+    ctx.shadowColor = skin.glow;
+    ctx.shadowBlur = 20;
+    ctx.fillStyle = dashActive > 0 ? '#ffffff' : skin.primary;
+    ctx.beginPath();
+    ctx.moveTo(0, -24);
+    ctx.lineTo(20, 18);
+    ctx.lineTo(0, 10);
+    ctx.lineTo(-20, 18);
+    ctx.closePath();
+    ctx.fill();
+
+    // Inner core
+    ctx.fillStyle = '#07090e';
+    ctx.beginPath();
+    ctx.moveTo(0, -10);
+    ctx.lineTo(7, 7);
+    ctx.lineTo(-7, 7);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Particles
+    particles.forEach(p => {
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+    });
+    ctx.globalAlpha = 1;
+
+    // Dash Flash
+    if (flash > 0) {
+      ctx.fillStyle = `rgba(0, 229, 255, ${flash})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    ctx.restore();
+  }
+
+  function roundRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+
+  function loop(now) {
+    const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+    lastTime = now;
+    update(dt);
+    draw();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  // --- Event Listeners ---
+  document.getElementById('btn-play').addEventListener('click', () => startRun('stage', selectedStageIdx));
+  document.getElementById('btn-endless').addEventListener('click', () => startRun('endless', 0));
+  document.getElementById('btn-shop').addEventListener('click', () => {
+    overlayMenu.classList.add('hidden');
+    renderShop();
+    overlayShop.classList.remove('hidden');
+  });
+  document.getElementById('btn-shop-close').addEventListener('click', () => {
+    overlayShop.classList.add('hidden');
+    renderMenu();
+    overlayMenu.classList.remove('hidden');
+  });
+  document.getElementById('btn-res-menu').addEventListener('click', () => {
+    state = 'menu';
+    overlayResult.classList.add('hidden');
+    renderMenu();
+    overlayMenu.classList.remove('hidden');
+  });
+  document.getElementById('btn-res-share').addEventListener('click', () => {
+    const text = `I hit ${Math.floor(score).toLocaleString()} pts (Stage ${currentStageIdx + 1}, ×${maxCombo} combo) on ZYNX! Can you beat me? https://barmx.pages.dev/games/`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast('Challenge copied!')).catch(() => fallbackCopy(text));
+    } else fallbackCopy(text);
+  });
+  function fallbackCopy(txt) {
+    const ta = document.createElement('textarea');
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); showToast('Challenge copied!'); } catch {}
+    document.body.removeChild(ta);
+  }
+
+  btnMute.addEventListener('click', () => {
+    muted = !muted;
+    btnMute.textContent = muted ? '🔇' : '🔊';
+  });
+  btnPause.addEventListener('click', togglePause);
+  document.getElementById('btn-left').addEventListener('click', () => moveLane(-1));
+  document.getElementById('btn-right').addEventListener('click', () => moveLane(1));
+  btnDash.addEventListener('click', triggerDash);
+
+  window.addEventListener('keydown', (e) => {
+    if (['ArrowLeft', 'ArrowRight', 'Space', ' '].includes(e.key)) e.preventDefault();
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') moveLane(-1);
+    else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') moveLane(1);
+    else if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') triggerDash();
+    else if (e.key === 'p' || e.key === 'P') togglePause();
+  });
+
+  canvas.addEventListener('touchstart', (e) => {
+    if (state !== 'playing') return;
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+  canvas.addEventListener('touchend', (e) => {
+    if (state !== 'playing' || touchStartX === null) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) > 26 && Math.abs(dx) > Math.abs(dy)) moveLane(dx > 0 ? 1 : -1);
+    else if (dy < -32) triggerDash();
+    else moveLane(e.changedTouches[0].clientX < W / 2 ? -1 : 1);
+    touchStartX = null;
+  }, { passive: true });
+
+  window.onload = () => {
+    resize();
+    renderMenu();
+    lastTime = performance.now();
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(loop);
+  };
+})();
+</script>
+<script src="/games/zynx-ads.js" defer></script>
+</body>
+</html>
