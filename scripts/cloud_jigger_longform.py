@@ -23,7 +23,7 @@ def gen_script():
         try:
             prompt = f"Return JSON only: {{\"title\":\"...\",\"chapters\":[{{\"head\":\"...\",\"points\":[\"p1\",\"p2\"],\"vo\":\"75-95 words narration\"}}]}} with 6 chapters about: {TOPIC}. Language: {LANG}. Brand: BarMX (hospitality tech) & JIGGER (flagship ops app at barmx.com). Zero fake metrics or testimonials; use transparent hospitality math."
             req = urllib.request.Request("https://api.groq.com/openai/v1/chat/completions",
-                data=json.dumps({"model":"openai/gpt-oss-120b","messages":[{"role":"user","content":prompt}],"temperature":0.5}).encode(),
+                data=json.dumps({"model":"openai/gpt-oss-120b","messages":[{"role":"user","content":prompt}],"temperature":0.5,"response_format":{"type":"json_object"}}).encode(),
                 headers={"Authorization":f"Bearer {key}","Content-Type":"application/json","User-Agent":"BarMX-Longform/1.0"})
             with urllib.request.urlopen(req, timeout=45) as r:
                 raw = json.loads(r.read())["choices"][0]["message"]["content"]
@@ -79,7 +79,19 @@ async def main():
     for i, ch in enumerate(data["chapters"]):
         png, mp3, mp4 = WORK/f"s_{i}.png", WORK/f"a_{i}.mp3", WORK/f"c_{i}.mp4"
         make_slide(i, ch, png)
-        await edge_tts.Communicate(ch["vo"], VOICE).save(str(mp3))
+        voices = (["ar-LB-RamiNeural","ar-SY-LaithNeural","ar-EG-ShakirNeural"] if LANG.startswith("ar")
+                  else ["en-US-AndrewMultilingualNeural","en-US-GuyNeural","en-US-AriaNeural","en-GB-RyanNeural"])
+        ok_tts = False
+        for v in voices:
+            for att in range(2):
+                try:
+                    await edge_tts.Communicate(ch["vo"], v).save(str(mp3))
+                    if mp3.exists() and mp3.stat().st_size > 1000:
+                        ok_tts = True; break
+                except Exception as ex:
+                    print("TTS retry", v, att, ex); await asyncio.sleep(1.5)
+            if ok_tts: break
+        if not ok_tts: raise RuntimeError(f"All TTS voices failed for chapter {i}")
         dur = float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",str(mp3)]).decode().strip()) + 0.6
         frames = int(dur * FPS)
         subprocess.run(["ffmpeg","-y","-loop","1","-i",str(png),"-i",str(mp3),
