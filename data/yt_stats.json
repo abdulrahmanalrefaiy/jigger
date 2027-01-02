@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01 15:16 UTC",
+  "updated_at": "2027-01-02 13:59 UTC",
   "window_days": 350,
   "channels": [
     {
@@ -8,7 +8,7 @@
       "title": "أثر",
       "subscribers": 0,
       "total_views": 1009,
-      "video_count_350d": 65,
+      "video_count_350d": 66,
       "views_350d": 1009,
       "videos": [
         {
@@ -91,6 +91,13 @@
           "likes": 0
         },
         {
+          "id": "jkxpUiXQYrY",
+          "title": "كيف عبَرَت سفن الحصار فوق جبال القسطنطينية؟ | أثر #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
           "id": "BIclAXnnZeA",
           "title": "ليلة سقوط غرناطة وزفرة آخر ملوكها: حين التفت أبو عبد الله | أثر #Shorts",
           "published_at": "",
@@ -110,13 +117,6 @@
           "published_at": "",
           "views": 0,
           "likes": 0
-        },
-        {
-          "id": "OpX7_4lgABM",
-          "title": "سر مدينة البتراء المنحوتة في الصخر: كيف حوّل الأنباط صحراء | أثر #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
         }
       ],
       "key": "athar",
@@ -129,15 +129,22 @@
       "channel_id": "UCnRFomCfGaUZC37W98h6ouw",
       "title": "gigger app",
       "subscribers": 0,
-      "total_views": 384,
-      "video_count_350d": 43,
-      "views_350d": 384,
+      "total_views": 393,
+      "video_count_350d": 47,
+      "views_350d": 393,
       "videos": [
         {
           "id": "Jic3cepB5WE",
           "title": "Golden Crema & Velvet Milk Pour (Dec 29) #Shorts",
           "published_at": "2026-12-29T17:47:47+00:00",
           "views": 126,
+          "likes": 0
+        },
+        {
+          "id": "etdzWaHeTBQ",
+          "title": "Golden Crema & Velvet Milk Pour (Dec 31) #Shorts",
+          "published_at": "2026-12-31T23:59:51+00:00",
+          "views": 112,
           "likes": 0
         },
         {
@@ -148,17 +155,10 @@
           "likes": 0
         },
         {
-          "id": "etdzWaHeTBQ",
-          "title": "Golden Crema & Velvet Milk Pour (Dec 31) #Shorts",
-          "published_at": "2026-12-31T23:59:51+00:00",
-          "views": 40,
-          "likes": 0
-        },
-        {
-          "id": "MOR60QymkeU",
-          "title": "Quiet Cafe Moment: Latte Art Rosetta (Dec 28) #Shorts",
-          "published_at": "2026-12-28T20:40:32+00:00",
-          "views": 36,
+          "id": "rUEoaEqVgLc",
+          "title": "15ml Over‑Pour Costs $140/Week – Jigger Wins #Shorts",
+          "published_at": "2026-12-30T11:55:57+00:00",
+          "views": 27,
           "likes": 0
         },
         {
@@ -169,17 +169,10 @@
           "likes": 0
         },
         {
-          "id": "rUEoaEqVgLc",
-          "title": "15ml Over‑Pour Costs $140/Week – Jigger Wins #Shorts",
-          "published_at": "2026-12-30T11:55:57+00:00",
-          "views": 24,
-          "likes": 0
-        },
-        {
-          "id": "C_XhKRmMhBQ",
-          "title": "Jigger Beats Free‑Pour: Slash Ticket Time & Pour Cost #Shorts",
-          "published_at": "2026-12-29T00:25:24+00:00",
-          "views": 22,
+          "id": "qzWxjofztQ4",
+          "title": "Stop 15ml Bottle Mistakes: Train Barbacks in 10 Min #Shorts",
+          "published_at": "2026-12-31T11:48:19+00:00",
+          "views": 8,
           "likes": 0
         },
         {
@@ -190,54 +183,61 @@
           "likes": 0
         },
         {
-          "id": "n8FnmULyjRM",
-          "title": "The $380/Month Gin & Tequila Well Leak You’re Ignoring #Shorts",
-          "published_at": "2026-12-29T11:55:18+00:00",
-          "views": 8,
+          "id": "5jqGrJwbkMk",
+          "title": "Hidden $380/Month Well Bottle Leak Bleeds Bars #Shorts",
+          "published_at": "2026-12-29T22:04:06+00:00",
+          "views": 7,
           "likes": 0
         },
         {
-          "id": "qzWxjofztQ4",
-          "title": "Stop 15ml Bottle Mistakes: Train Barbacks in 10 Min #Shorts",
-          "published_at": "2026-12-31T11:48:19+00:00",
-          "views": 7,
+          "id": "eAK9HeMDDLc",
+          "title": "Slash Bottle Spec Errors: Train Barbacks in 10 Minutes #Shorts",
+          "published_at": "2026-12-30T21:49:14+00:00",
+          "views": 3,
+          "likes": 0
+        },
+        {
+          "id": "SObZAGdzMIo",
+          "title": "Cut Milk & Syrup Waste 18% with Recipe Cards #Shorts",
+          "published_at": "2027-01-01T22:00:51+00:00",
+          "views": 2,
           "likes": 0
         }
       ],
       "weak_videos": [
         {
+          "id": "me2yssO4Dec",
+          "title": "Why Your Iced Coffee Tastes Off Every Shift #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "mFE2IZHVWjQ",
+          "title": "Pure Coffee Calm: Smooth Espresso Pour (Jan 02) #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
+          "id": "SObZAGdzMIo",
+          "title": "Cut Milk & Syrup Waste 18% with Recipe Cards #Shorts",
+          "published_at": "",
+          "views": 2,
+          "likes": 0
+        },
+        {
+          "id": "v4f9vvtm3_A",
+          "title": "Silky Latte Art Pour to Calm Your Mind (Jan 01) #Shorts",
+          "published_at": "",
+          "views": 0,
+          "likes": 0
+        },
+        {
           "id": "YOr7UBkni9Q",
           "title": "Why Your Pour Cost Is 26% Instead of 19% – 4 Quick Fixes #Shorts",
           "published_at": "",
           "views": 0,
-          "likes": 0
-        },
-        {
-          "id": "etdzWaHeTBQ",
-          "title": "Golden Crema & Velvet Milk Pour (Dec 31) #Shorts",
-          "published_at": "",
-          "views": 40,
-          "likes": 0
-        },
-        {
-          "id": "p6GttSl2Pyw",
-          "title": "86 Seconds Lost on Friday? #Shorts",
-          "published_at": "",
-          "views": 0,
-          "likes": 0
-        },
-        {
-          "id": "qzWxjofztQ4",
-          "title": "Stop 15ml Bottle Mistakes: Train Barbacks in 10 Min #Shorts",
-          "published_at": "",
-          "views": 7,
-          "likes": 0
-        },
-        {
-          "id": "MSr6NF9Sdcg",
-          "title": "Pure Coffee Calm: Smooth Espresso Pour (Dec 31) #Shorts",
-          "published_at": "",
-          "views": 24,
           "likes": 0
         }
       ],
@@ -251,36 +251,15 @@
       "channel_id": "UCZcRKiIJDu33JlY2_sBYWDA",
       "title": "ai gaming",
       "subscribers": 0,
-      "total_views": 411,
-      "video_count_350d": 33,
-      "views_350d": 411,
+      "total_views": 190,
+      "video_count_350d": 40,
+      "views_350d": 190,
       "videos": [
         {
           "id": "yBwiLg90UpA",
           "title": "Minecraft Redstone Glitch Duplicates Items Instantly #Shorts",
           "published_at": "2026-12-27T18:24:41+00:00",
           "views": 131,
-          "likes": 0
-        },
-        {
-          "id": "ITtV6FY_ZHI",
-          "title": "Minecraft Echo NPC Mirrors You, Unlocks Prism Biome #Shorts",
-          "published_at": "2026-12-25T13:53:11+00:00",
-          "views": 88,
-          "likes": 0
-        },
-        {
-          "id": "8o_M_U-2t9U",
-          "title": "Sleep‑Cycle Hack: Why Battle Passes Reset Every 7.5 Hours #Shorts",
-          "published_at": "2026-12-26T07:19:49+00:00",
-          "views": 82,
-          "likes": 0
-        },
-        {
-          "id": "f9ZsgJhQkyI",
-          "title": "End City NPC Repairs Elytra Forever #Shorts",
-          "published_at": "2026-12-25T19:09:35+00:00",
-          "views": 59,
           "likes": 0
         },
         {
@@ -294,21 +273,42 @@
           "id": "ZlFPEoEUU1k",
           "title": "Infinite Crafting Glitch Exposed: Horizon’s Quantum Rift #Shorts",
           "published_at": "2026-12-28T23:08:45+00:00",
-          "views": 9,
-          "likes": 0
-        },
-        {
-          "id": "evZ3SonNAJw",
-          "title": "Why Bad Platformers Still Feel Awesome: Hitstop, Screen Shake & Coyote Time",
-          "published_at": "2026-12-24T11:24:21+00:00",
-          "views": 8,
+          "views": 13,
           "likes": 0
         },
         {
           "id": "ULN2sK_aUMU",
           "title": "Midnight AI NPC Unlocks Secret Dungeon in Zelda #Shorts",
           "published_at": "2026-12-30T20:01:41+00:00",
-          "views": 7,
+          "views": 8,
+          "likes": 0
+        },
+        {
+          "id": "jUmn9DNkFkU",
+          "title": "Can you beat my RideLoop 3D run? #shorts",
+          "published_at": "2027-01-02T01:52:42+00:00",
+          "views": 6,
+          "likes": 0
+        },
+        {
+          "id": "aHc5DCwFf6Y",
+          "title": "Can you beat my RideLoop 3D run? #shorts",
+          "published_at": "2027-01-02T01:46:09+00:00",
+          "views": 4,
+          "likes": 0
+        },
+        {
+          "id": "esAIfH9Auts",
+          "title": "Can you beat my RideLoop 3D run? #shorts",
+          "published_at": "2027-01-02T02:19:36+00:00",
+          "views": 3,
+          "likes": 0
+        },
+        {
+          "id": "0boyZRz_qdw",
+          "title": "Midnight Moonlight NPC Unlocks Unlimited Craft Materials #Shorts",
+          "published_at": "2027-01-02T01:41:25+00:00",
+          "views": 2,
           "likes": 0
         },
         {
@@ -319,10 +319,10 @@
           "likes": 0
         },
         {
-          "id": "D6uH8KOTfLU",
-          "title": "Valorant Hidden NPC Gives Unlimited Spike Plant #Shorts",
-          "published_at": "2026-12-24T11:39:49+00:00",
-          "views": 2,
+          "id": "dI_Kv_esUfQ",
+          "title": "Why 3‑Pixel Gravity Made 90s Games Feel Supernatural",
+          "published_at": "2026-12-27T19:22:43+00:00",
+          "views": 1,
           "likes": 0
         }
       ],
@@ -335,31 +335,31 @@
           "likes": 0
         },
         {
-          "id": "ULN2sK_aUMU",
-          "title": "Midnight AI NPC Unlocks Secret Dungeon in Zelda #Shorts",
+          "id": "V6KKreZ8uEg",
+          "title": "Can you beat my RideLoop 3D run? #shorts",
           "published_at": "",
-          "views": 7,
+          "views": 0,
           "likes": 0
         },
         {
-          "id": "9qroGRon0X0",
-          "title": "Infinite Elden Ring Boss Loop Glitch Exposed #Shorts",
+          "id": "YASyg_WsQdk",
+          "title": "Can you beat my RideLoop 3D run? #shorts",
           "published_at": "",
-          "views": 2,
+          "views": 0,
           "likes": 0
         },
         {
-          "id": "ZlFPEoEUU1k",
-          "title": "Infinite Crafting Glitch Exposed: Horizon’s Quantum Rift #Shorts",
+          "id": "jQjtJLYZXDA",
+          "title": "Only 1% of gamers know this! #shorts #gaming",
           "published_at": "",
-          "views": 9,
+          "views": 0,
           "likes": 0
         },
         {
-          "id": "yBwiLg90UpA",
-          "title": "Minecraft Redstone Glitch Duplicates Items Instantly #Shorts",
+          "id": "esAIfH9Auts",
+          "title": "Can you beat my RideLoop 3D run? #shorts",
           "published_at": "",
-          "views": 131,
+          "views": 3,
           "likes": 0
         }
       ],
