@@ -518,40 +518,14 @@ def _looks_blank(path: Path) -> bool:
 
 
 async def capture_app_screens():
-    # barmx.com/app.html keeps polling, so wait_until="networkidle" never
-    # settles and times out at 25s. The dead capture then poisoned the reel
-    # with a near-black frame and verify_media_qa rejected the whole render
-    # (mean=15.0). Wait for DOM instead, let the page paint, retry once, and
-    # drop any capture that is still blank so the scene falls back cleanly.
-    from playwright.async_api import async_playwright
-
-    targets = [
-        ("https://barmx.com/app.html", WORK / "app_screen.png", 1800),
-        ("https://barmx.com/#live-demo", WORK / "demo_screen.png", 1500),
-    ]
-
-    try:
-        async with async_playwright() as p:
-            b = await p.chromium.launch()
-            page = await b.new_page(viewport={"width": 430, "height": 932}, device_scale_factor=2)
-            for url, out, settle in targets:
-                for attempt in (1, 2):
-                    try:
-                        await page.goto(url, wait_until="domcontentloaded", timeout=30000)
-                        await page.wait_for_timeout(settle)
-                        await page.screenshot(path=str(out))
-                        if _looks_blank(out):
-                            raise RuntimeError("captured frame is near-black")
-                        print(f"Captured {url} -> {out.name} (attempt {attempt})")
-                        break
-                    except Exception as e:
-                        print(f"Playwright capture failed for {url} (attempt {attempt}): {e}")
-                        if attempt == 2 and out.exists():
-                            out.unlink(missing_ok=True)
-            await b.close()
-    except Exception as e:
-        print("Playwright fallback:", e)
-
+    import shutil
+    from render_jigger_ui import render_ui_shots
+    shots = await render_ui_shots(WORK, 1080, 1920)
+    if len(shots) >= 1:
+        shutil.copyfile(shots[0], WORK / "app_screen.png")
+    if len(shots) >= 2:
+        shutil.copyfile(shots[1], WORK / "demo_screen.png")
+    print("Rendered local JIGGER UI shots (zero Cloudflare bot challenge)")
 
 async def build_tts(beats):
     import edge_tts
