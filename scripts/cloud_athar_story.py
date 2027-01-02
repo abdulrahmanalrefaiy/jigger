@@ -994,6 +994,12 @@ def upload_athar(mp4: Path, title: str, desc: str, timestamps):
     if st in ("rejected", "failed", "deleted"):
         raise RuntimeError(f"YouTube post-upload check failed: {item}")
     import random as _tr; _cands = sorted(WORK.glob("scene_*.png")); _pick_th = _tr.choice(_cands) if _cands else (WORK / "scene_0.png"); create_and_upload_thumbnail(at, vid, _pick_th, title)
+    try:
+        from yt_comment_helper import post_first_comment
+        _tok = locals().get('at') or locals().get('access_token') or locals().get('token') or ''
+        post_first_comment(_tok, vid, 'athar')
+    except Exception as _ce:
+        print('[yt_comment] err:', _ce)
     return f"https://youtu.be/{vid}"
 
 

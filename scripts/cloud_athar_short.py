@@ -763,6 +763,12 @@ def upload_short(mp4: Path, title: str, desc: str):
     st = ((chk.get("items") or [{}])[0]).get("status", {}).get("uploadStatus", "unknown")
     if st in ("rejected", "failed", "deleted"):
         raise RuntimeError(f"YouTube check failed: {st}")
+    try:
+        from yt_comment_helper import post_first_comment
+        _tok = locals().get('at') or locals().get('access_token') or locals().get('token') or ''
+        post_first_comment(_tok, vid, 'athar')
+    except Exception as _ce:
+        print('[yt_comment] err:', _ce)
     return f"https://youtube.com/shorts/{vid}"
 
 

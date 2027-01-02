@@ -764,6 +764,12 @@ def upload_youtube(mp4: Path, title: str, description: str):
             print(f"THUMB_UPLOADED({_vid}): {_ok}")
         except Exception as _te:
             print(f"THUMB_WARN: {_te}")
+    try:
+        from yt_comment_helper import post_first_comment
+        _tok = locals().get('at') or locals().get('access_token') or locals().get('token') or ''
+        post_first_comment(_tok, up['id'], 'barmx')
+    except Exception as _ce:
+        print('[yt_comment] err:', _ce)
     return f"https://youtube.com/shorts/{up['id']}"
 
 

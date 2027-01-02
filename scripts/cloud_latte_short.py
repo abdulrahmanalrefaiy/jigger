@@ -309,6 +309,12 @@ def upload_short(token: str, mp4: Path, title: str, description: str) -> str:
     vid = body.get("id")
     if not vid:
         raise RuntimeError(f"YouTube upload failed: {put_res.stdout[:400]}")
+    try:
+        from yt_comment_helper import post_first_comment
+        _tok = locals().get('at') or locals().get('access_token') or locals().get('token') or ''
+        post_first_comment(_tok, vid, 'barmx')
+    except Exception as _ce:
+        print('[yt_comment] err:', _ce)
     return f"https://youtube.com/shorts/{vid}"
 
 

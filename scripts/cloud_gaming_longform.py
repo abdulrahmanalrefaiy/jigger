@@ -241,6 +241,12 @@ def upload_to_gaming_youtube(mp4: Path, title: str, description: str) -> str:
         up_url = r.headers["Location"]
     with urllib.request.urlopen(urllib.request.Request(up_url, data=mp4.read_bytes(), headers={"Authorization": f"Bearer {at}", "Content-Type": "video/mp4"}, method="PUT"), timeout=300) as r:
         vid = json.loads(r.read().decode("utf-8"))["id"]
+    try:
+        from yt_comment_helper import post_first_comment
+        _tok = locals().get('at') or locals().get('access_token') or locals().get('token') or ''
+        post_first_comment(_tok, vid, 'zynx')
+    except Exception as _ce:
+        print('[yt_comment] err:', _ce)
     return f"https://youtube.com/watch?v={vid}"
 
 def main():

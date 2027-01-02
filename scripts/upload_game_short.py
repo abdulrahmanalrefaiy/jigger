@@ -90,6 +90,12 @@ def upload_short(game: str, mp4_path: Path):
     with urllib.request.urlopen(up_req, timeout=180) as r:
         res = json.loads(r.read().decode())
     vid = res.get("id", "")
+    try:
+        from yt_comment_helper import post_first_comment
+        _tok = locals().get('at') or locals().get('access_token') or locals().get('token') or ''
+        post_first_comment(_tok, vid, 'zynx')
+    except Exception as _ce:
+        print('[yt_comment] err:', _ce)
     print(f"UPLOADED_SHORT: https://youtube.com/shorts/{vid} | game={game} | title={title}")
 
 if __name__ == "__main__":
