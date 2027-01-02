@@ -1,241 +1,90 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<meta name="theme-color" content="#060913" />
-<link rel="manifest" href="/games/manifest.json" />
-<link rel="icon" type="image/svg+xml" href="/games/icon.svg" />
-<title>Refaiy Arcade — Free Neon Browser & Telegram Games</title>
-<meta name="description" content="Play free instant neon browser and Telegram Mini App games: RideLoop 3D, Zunorik 3D, Neon Stack 3D, Aim Rush, Pocket RTS, and Daily Gaming Quiz." />
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZYNX — Play & Build Instant Games</title>
+<meta name="description" content="Play free neon arcade games, discover community games, and build your own game with AI on ZYNX.">
+<meta name="theme-color" content="#060913">
+<link rel="manifest" href="/games/manifest.json"><link rel="icon" href="/games/icon.svg" type="image/svg+xml">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://quge5.com/88/tag.min.js" data-zone="329227" async data-cfasync="false"></script>
 <style>
-  *{box-sizing:border-box}
-  html,body{margin:0;padding:0;min-height:100%;background:#060913;color:#eef4ff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-  .bg{position:fixed;inset:0;background:radial-gradient(circle at 20% 10%,rgba(0,229,255,.14),transparent 42%),radial-gradient(circle at 85% 80%,rgba(255,46,147,.12),transparent 40%);pointer-events:none;z-index:0}
-  .wrap{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:24px 16px 48px}
-  header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px}
-  .brand h1{margin:0;font-size:28px;font-weight:900;background:linear-gradient(90deg,#00e5ff,#7cffcb,#ff2e93);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-  .brand p{margin:4px 0 0;color:#9eb3d6;font-size:14px}
-  .lang-btn{cursor:pointer;background:rgba(16,24,48,.85);border:1px solid rgba(0,229,255,.4);color:#e6faff;border-radius:999px;padding:8px 16px;font-weight:800;font-size:13px}
-  .ad-slot{margin:16px 0 22px;padding:12px 16px;border-radius:16px;border:1px solid rgba(255,255,255,.1);background:rgba(12,18,36,.65);display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:#b8c7e0}
-  .ad-slot a{color:#7cffcb;font-weight:800;text-decoration:none;white-space:nowrap}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:16px}
-  .card{background:rgba(13,20,40,.88);border:1px solid rgba(0,229,255,.22);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;transition:transform .16s ease,border-color .16s ease}
-  .card:hover{transform:translateY(-3px);border-color:rgba(0,229,255,.65)}
-  .card-top{display:flex;align-items:center;gap:14px}
-  .logo{width:58px;height:58px;border-radius:15px;flex-shrink:0;display:grid;place-items:center;background:#0b1224;border:1px solid rgba(255,255,255,.12)}
-  .card h2{margin:0;font-size:18px;font-weight:900;color:#fff}
-  .tag{display:inline-block;margin-top:3px;font-size:11px;font-weight:800;color:#7cffcb;letter-spacing:.4px}
-  .desc{margin:0;color:#a9bddf;font-size:13.5px;line-height:1.45;flex:1}
-  .actions{display:flex;gap:8px;flex-wrap:wrap}
-  .btn{flex:1;min-width:110px;text-align:center;text-decoration:none;padding:10px 12px;border-radius:12px;font-size:13px;font-weight:800;background:linear-gradient(90deg,#00e5ff,#7cffcb);color:#040814}
-  .btn.tg{background:rgba(255,46,147,.18);border:1px solid rgba(255,46,147,.55);color:#ffd5e8}
-  footer{margin-top:34px;text-align:center;color:#7388ad;font-size:12px}
-</style>
-</head>
-<body>
-<div class="bg"></div>
-<div class="wrap">
-  <header>
-    <div class="brand">
-      <h1 id="h-title">REFAIY ARCADE</h1>
-      <p id="h-sub">Free instant neon games — no downloads, no signup.</p>
-    </div>
-    <div style="display:flex;gap:8px;align-items:center"><button class="lang-btn" id="btn-install" style="display:none;border-color:rgba(124,255,203,.65);color:#7cffcb">📲 Install</button><button class="lang-btn" id="btn-lang">AR</button></div>
-  </header>
-
-  <a href="/games/studio/" style="display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-radius:14px;margin:0 0 14px;text-decoration:none;background:linear-gradient(90deg,rgba(255,46,147,.22),rgba(0,229,255,.18));border:1px solid rgba(0,229,255,.45);color:#fff;font-weight:800;font-size:14px"><span>✨ AI Game Studio — اصنع وشارك لعبتك</span><span style="color:#7cffcb">افتح ←</span></a>
-  <div class="ad-slot">
-    <span id="sp-txt">⚡ Discover more free instant games & daily rewards</span>
-    <a href="https://uplcm.com/4/12592003" target="_blank" rel="sponsored noopener" id="sp-cta">EXPLORE →</a>
-  </div>
-
-  <div class="grid">
-    <!-- 1. RideLoop 3D -->
-    <article class="card">
-      <div class="card-top">
-        <div class="logo">
-          <svg width="38" height="38" viewBox="0 0 38 38" fill="none">
-            <rect x="3" y="3" width="32" height="32" rx="8" stroke="#00E5FF" stroke-width="2.5"/>
-            <path d="M19 9L28 29H22L19 21L16 29H10L19 9Z" fill="#7CFFB2"/>
-            <circle cx="19" cy="14" r="2.2" fill="#060913"/>
-          </svg>
-        </div>
-        <div><h2>RideLoop 3D</h2><span class="tag">ENDLESS RUNNER</span></div>
-      </div>
-      <p class="desc" data-en="High-speed one-hand neon rush. Dodge obstacles and beat your distance record." data-ar="سباق نيون سريع بيد وحدة. تفادى العقبات وحطّم رقمك القياسي.">High-speed one-hand neon rush. Dodge obstacles and beat your distance record.</p>
-      <div class="actions">
-        <a class="btn" href="/tideloop/" data-en="PLAY WEB" data-ar="العب ويب">PLAY WEB</a>
-        <a class="btn tg" href="/tideloop-tg/" data-en="TELEGRAM" data-ar="تلغرام">TELEGRAM</a>
-      </div>
-    </article>
-
-    <!-- 2. Zunorik 3D -->
-    <article class="card">
-      <div class="card-top">
-        <div class="logo">
-          <svg width="38" height="38" viewBox="0 0 38 38" fill="none">
-            <path d="M8 10H30L14 28H30" stroke="#FF2E93" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="29" cy="10" r="3" fill="#00E5FF"/>
-          </svg>
-        </div>
-        <div><h2>Zunorik 3D</h2><span class="tag">3-LANE DODGE</span></div>
-      </div>
-      <p class="desc" data-en="Snap across 3 glowing neon lanes at nonstop speed. One wrong swipe ends it." data-ar="تنقّل بين 3 مسارات نيون بسرعة متصاعدة. غلطة وحدة وبتخسر.">Snap across 3 glowing neon lanes at nonstop speed. One wrong swipe ends it.</p>
-      <div class="actions">
-        <a class="btn" href="/zunorik/" data-en="PLAY WEB" data-ar="العب ويب">PLAY WEB</a>
-        <a class="btn tg" href="/zunorik-tg/" data-en="TELEGRAM" data-ar="تلغرام">TELEGRAM</a>
-      </div>
-    </article>
-
-    <!-- 3. Neon Stack 3D -->
-    <article class="card">
-      <div class="card-top">
-        <div class="logo">
-          <svg width="38" height="38" viewBox="0 0 38 38" fill="none">
-            <rect x="6" y="25" width="26" height="6" rx="2" fill="#00E5FF"/>
-            <rect x="9" y="17" width="20" height="6" rx="2" fill="#7CFFB2"/>
-            <rect x="13" y="9" width="12" height="6" rx="2" fill="#FF2E93"/>
-          </svg>
-        </div>
-        <div><h2>Neon Stack 3D</h2><span class="tag">TIMING TOWER</span></div>
-      </div>
-      <p class="desc" data-en="Drop glowing blocks with pixel timing. Miss the edge and it slices right off." data-ar="ركّب مكعبات النيون بدقة عالية. أي زيادة بتنقصّ فوراً.">Drop glowing blocks with pixel timing. Miss the edge and it slices right off.</p>
-      <div class="actions">
-        <a class="btn" href="/neon-stack/" data-en="PLAY WEB" data-ar="العب ويب">PLAY WEB</a>
-        <a class="btn tg" href="/neon-stack-tg/" data-en="TELEGRAM" data-ar="تلغرام">TELEGRAM</a>
-      </div>
-    </article>
-
-    <!-- 4. Aim Rush -->
-    <article class="card">
-      <div class="card-top">
-        <div class="logo">
-          <svg width="38" height="38" viewBox="0 0 38 38" fill="none">
-            <circle cx="19" cy="19" r="11" stroke="#FF2E93" stroke-width="3"/>
-            <circle cx="19" cy="19" r="4" fill="#00E5FF"/>
-            <path d="M19 3V9M19 29V35M3 19H9M29 19H35" stroke="#7CFFB2" stroke-width="2.5" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <div><h2>Aim Rush</h2><span class="tag">FPS REFLEX</span></div>
-      </div>
-      <p class="desc" data-en="30-second shrinking target trainer. Tracks accuracy % and reaction time (ms)." data-ar="تدريب تصويب 30 ثانية يحسب دقتك وسرعة استجابتك بالملي ثانية.">30-second shrinking target trainer. Tracks accuracy % and reaction time (ms).</p>
-      <div class="actions">
-        <a class="btn" href="/aim-rush/" data-en="PLAY WEB" data-ar="العب ويب">PLAY WEB</a>
-        <a class="btn tg" href="/aim-rush-tg/" data-en="TELEGRAM" data-ar="تلغرام">TELEGRAM</a>
-      </div>
-    </article>
-
-    <!-- 5. Pocket RTS -->
-    <article class="card">
-      <div class="card-top">
-        <div class="logo">
-          <svg width="38" height="38" viewBox="0 0 38 38" fill="none">
-            <polygon points="19,5 32,12 32,26 19,33 6,26 6,12" stroke="#00E5FF" stroke-width="2.5" fill="rgba(0,229,255,0.12)"/>
-            <path d="M14 23L19 13L24 23H14Z" fill="#FF2E93"/>
-          </svg>
-        </div>
-        <div><h2>Pocket RTS</h2><span class="tag">60s STRATEGY</span></div>
-      </div>
-      <p class="desc" data-en="Deploy Scout, Striker & Tank units across 3 lanes and crush the AI core." data-ar="أطلق وحداتك على 3 مسارات ودمّر قاعدة الذكاء الاصطناعي بـ 60 ثانية.">Deploy Scout, Striker & Tank units across 3 lanes and crush the AI core.</p>
-      <div class="actions">
-        <a class="btn" href="/pocket-rts/" data-en="PLAY WEB" data-ar="العب ويب">PLAY WEB</a>
-        <a class="btn tg" href="/pocket-rts-tg/" data-en="TELEGRAM" data-ar="تلغرام">TELEGRAM</a>
-      </div>
-    </article>
-
-    <!-- 6. Daily Gaming IQ Quiz -->
-    <article class="card">
-      <div class="card-top">
-        <div class="logo">
-          <svg width="38" height="38" viewBox="0 0 38 38" fill="none">
-            <rect x="4" y="4" width="30" height="30" rx="8" stroke="#7CFFB2" stroke-width="2.5"/>
-            <text x="19" y="25" text-anchor="middle" fill="#00E5FF" font-size="20" font-weight="900">?</text>
-          </svg>
-        </div>
-        <div><h2>Gaming IQ Quiz</h2><span class="tag">DAILY 10Q</span></div>
-      </div>
-      <p class="desc" data-en="Fresh daily gaming trivia — can you score 10/10 today?" data-ar="كويز ألعاب يومي متجدد — بتقدر تجيب 10/10 اليوم؟">Fresh daily gaming trivia — can you score 10/10 today?</p>
-      <div class="actions">
-        <a class="btn" href="/quiz" data-en="PLAY QUIZ" data-ar="ابدأ الكويز">PLAY QUIZ</a>
-      </div>
-    </article>
-
-    <!-- 7. Reflex Game -->
-    <article class="card">
-      <div class="card-top">
-        <div class="logo">
-          <svg width="38" height="38" viewBox="0 0 38 38" fill="none">
-            <path d="M21 5L9 21H19L17 33L29 17H19L21 5Z" fill="#7CFFB2" stroke="#00E5FF" stroke-width="1.5"/>
-          </svg>
-        </div>
-        <div><h2>Reflex Game</h2><span class="tag">REACTION MS</span></div>
-      </div>
-      <p class="desc" data-en="Test your raw click reaction speed against pro gamer benchmarks." data-ar="اختبر سرعة رد فعلك مقارنة بأرقام اللاعبين المحترفين.">Test your raw click reaction speed against pro gamer benchmarks.</p>
-      <div class="actions">
-        <a class="btn" href="/reflex-game" data-en="PLAY" data-ar="العب">PLAY</a>
-      </div>
-    </article>
-
-    <!-- 8. FPS Sensitivity Tools -->
-    <article class="card">
-      <div class="card-top">
-        <div class="logo">
-          <svg width="38" height="38" viewBox="0 0 38 38" fill="none">
-            <path d="M8 12H30M8 19H30M8 26H30" stroke="#9EB3D6" stroke-width="2.5" stroke-linecap="round"/>
-            <circle cx="14" cy="12" r="3.5" fill="#00E5FF"/>
-            <circle cx="25" cy="19" r="3.5" fill="#FF2E93"/>
-            <circle cx="18" cy="26" r="3.5" fill="#7CFFB2"/>
-          </svg>
-        </div>
-        <div><h2>FPS Tools</h2><span class="tag">16 CONVERTERS</span></div>
-      </div>
-      <p class="desc" data-en="Convert mouse sensitivity between Valorant, CS2, Fortnite, Apex & OW2." data-ar="حوّل حساسية الماوس بين Valorant وCS2 وFortnite وApex.">Convert mouse sensitivity between Valorant, CS2, Fortnite, Apex & OW2.</p>
-      <div class="actions">
-        <a class="btn" href="/tools/" data-en="OPEN TOOLS" data-ar="افتح الأدوات">OPEN TOOLS</a>
-      </div>
-    </article>
-  </div>
-
-  <div class="ad-slot" style="margin-top:26px">
-    <span id="sp-bot">🎮 Want more instant challenges?</span>
-    <a href="https://uplcm.com/4/12592003" target="_blank" rel="sponsored noopener" id="sp-bot-cta">PLAY BONUS →</a>
-  </div>
-
-  <footer>Refaiy Arcade • Instant HTML5 & Telegram Mini Apps</footer>
-</div>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(circle at 20% 0%,#101d3b 0%,#060913 48%);color:#eef4ff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+.top{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:rgba(6,9,19,.86);backdrop-filter:blur(12px);border-bottom:1px solid #00e5ff28}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:#fff;font-weight:900;font-size:20px;letter-spacing:1.5px}
+.brand img{width:30px;height:30px;border-radius:8px}
+.top-r{display:flex;gap:8px;align-items:center}
+.dl{cursor:pointer;border:0;border-radius:999px;padding:8px 14px;font-size:12px;font-weight:800;background:linear-gradient(90deg,#00e5ff,#7cffcb);color:#040814;white-space:nowrap}
+.st-btn{text-decoration:none;border-radius:999px;padding:8px 13px;font-size:12px;font-weight:800;background:#ff2e9326;border:1px solid #ff2e9380;color:#fff;white-space:nowrap}
+.wrap{max-width:1040px;margin:0 auto;padding:18px 14px 56px}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px;border-radius:20px;background:linear-gradient(120deg,rgba(0,229,255,.14),rgba(255,46,147,.16));border:1px solid #00e5ff40;margin-bottom:16px;flex-wrap:wrap}
+.hero h1{margin:0 0 6px;font-size:24px;font-weight:900}
+.hero p{margin:0;color:#b8c7e0;font-size:14px;max-width:520px}
+.hero a{text-decoration:none;padding:12px 20px;border-radius:14px;font-weight:900;font-size:14px;background:linear-gradient(90deg,#ff2e93,#ff6b6b);color:#fff;box-shadow:0 8px 24px #ff2e9344}
+.nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
+.chip{cursor:pointer;border:1px solid #ffffff20;background:#0c1428;color:#b8c7e0;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;white-space:nowrap;text-decoration:none;transition:.2s}
+.chip.on,.chip:hover{border-color:#00e5ff;color:#fff;background:#00e5ff20}
+h2{font-size:17px;margin:18px 0 10px;display:flex;align-items:center;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.card{display:flex;flex-direction:column;text-decoration:none;color:#fff;background:#0c1428;border:1px solid #ffffff1a;border-radius:16px;overflow:hidden;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.card:hover,.card:active{transform:translateY(-3px);border-color:#00e5ff80;box-shadow:0 10px 26px #00e5ff22}
+.art{height:106px;display:flex;align-items:center;justify-content:center;font-size:38px;position:relative}
+.tag{position:absolute;top:8px;left:8px;font-size:10px;font-weight:800;padding:3px 7px;border-radius:999px;background:rgba(6,9,19,.72);color:#7cffcb;border:1px solid #7cffcb44}
+.body{padding:10px 11px 12px}
+.name{font-weight:800;font-size:14px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{font-size:11px;color:#9eb3d6;display:flex;justify-content:space-between}
+.ad{margin:20px 0;padding:10px 14px;border-radius:14px;background:#0a1020;border:1px dashed #ffffff22;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:#9eb3d6}
+.ad a{color:#7cffcb;font-weight:800;text-decoration:none}
+footer{text-align:center;color:#6e83a8;font-size:12px;margin-top:34px}
+</style></head><body>
+<header class="top">
+  <a class="brand" href="/games/"><img src="/games/icon.svg" alt="ZYNX">ZYNX</a>
+  <div class="top-r"><a class="st-btn" href="/games/studio/">✨ Studio</a><button class="dl" id="b-dl">⬇ App</button></div>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <div><h1>Play Fast. Build With AI.</h1><p>Instant arcade games on any device — or describe your idea in Arabic or English and publish your own link in seconds.</p></div>
+    <a href="/games/studio/">✨ Create Your Game</a>
+  </section>
+  <nav class="nav">
+    <a class="chip on" href="#official">🔥 Featured</a>
+    <a class="chip" href="#community">🌍 Community</a>
+    <a class="chip" href="/games/studio/">✨ AI Studio</a>
+    <a class="chip" href="/tools/">🎯 FPS Tools</a>
+  </nav>
+  <h2 id="official">🔥 Featured Games</h2>
+  <div class="grid" id="off-grid"></div>
+  <div class="ad"><span>Sponsored • Support free games on ZYNX</span><a href="https://uplcm.com/4/12592003" target="_blank" rel="noopener sponsored">Explore →</a></div>
+  <h2 id="community">🌍 Community Creations</h2>
+  <div class="grid" id="com-grid"><div style="color:#9eb3d6;font-size:13px">Loading community games...</div></div>
+  <footer>ZYNX Gaming Platform • Free instant play • No forced downloads</footer>
+</main>
 <script>
-(() => {
-  let lang = 'en';
-  const btn = document.getElementById('btn-lang');
-  btn.addEventListener('click', () => {
-    lang = lang === 'en' ? 'ar' : 'en';
-    document.body.dir = lang === 'ar' ? 'rtl' : 'ltr';
-    btn.textContent = lang === 'en' ? 'AR' : 'EN';
-    document.getElementById('h-sub').textContent = lang === 'en' ? 'Free instant neon games — no downloads, no signup.' : 'ألعاب نيون مجانية فورية — بدون تحميل وبدون تسجيل.';
-    document.getElementById('sp-txt').textContent = lang === 'en' ? '⚡ Discover more free instant games & daily rewards' : '⚡ اكتشف ألعاب فورية إضافية ومكافآت يومية';
-    document.getElementById('sp-cta').textContent = lang === 'en' ? 'EXPLORE →' : 'اكتشف ←';
-    document.getElementById('sp-bot').textContent = lang === 'en' ? '🎮 Want more instant challenges?' : '🎮 بدك تحديات سريعة تانية؟';
-    document.getElementById('sp-bot-cta').textContent = lang === 'en' ? 'PLAY BONUS →' : 'جرّب ←';
-    document.querySelectorAll('[data-en]').forEach(el => el.textContent = el.getAttribute('data-' + lang));
-  });
-
-  let deferredPrompt = null;
-  const instBtn = document.getElementById('btn-install');
-  window.addEventListener('beforeinstallprompt', e => {
-    e.preventDefault();
-    deferredPrompt = e;
-    instBtn.style.display = 'inline-block';
-  });
-  instBtn.addEventListener('click', async () => {
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    await deferredPrompt.userChoice;
-    deferredPrompt = null;
-    instBtn.style.display = 'none';
-  });
+(()=>{
+const GAMES=[
+  ["Neon Stack 3D","/neon-stack/","3D Timing","🧱","linear-gradient(135deg,#004e7c,#00e5ff)"],
+  ["Aim Rush","/aim-rush/","FPS Reflex","🎯","linear-gradient(135deg,#5a0b34,#ff2e93)"],
+  ["Pocket RTS","/pocket-rts/","Strategy","⚔️","linear-gradient(135deg,#0c3b2e,#7cffcb)"],
+  ["RideLoop 3D","/tideloop/","Runner","🏎️","linear-gradient(135deg,#1d2b64,#00c6ff)"],
+  ["Zunorik 3D","/zunorik/","Arcade 3D","⚡","linear-gradient(135deg,#3a1c71,#ff6b6b)"],
+  ["Daily Quiz","/quiz","Trivia","🧠","linear-gradient(135deg,#134e5e,#71b280)"],
+  ["Reflex Lab","/reflex-game","Speed","⏱️","linear-gradient(135deg,#4b134f,#c94b4b)"],
+  ["FPS Sens Tools","/tools/","Utility","🛠️","linear-gradient(135deg,#1f2937,#4b5563)"]
+];
+document.getElementById('off-grid').innerHTML=GAMES.map(([n,u,t,i,bg])=>
+  `<a class="card" href="${u}"><div class="art" style="background:${bg}"><span class="tag">${t}</span>${i}</div><div class="body"><div class="name">${n}</div><div class="meta"><span>Instant Play</span><span style="color:#7cffcb">PLAY →</span></div></div></a>`
+).join('');
+const sb=supabase.createClient("https://gwhwevsjfrqewvoeaquz.supabase.co","sb_publishable_7j9qE_gBJ7QmpTEw5bIJXg_NmuLvmur");
+sb.from('arcade_games').select('slug,title,plays').in('status',['unlisted','published']).order('plays',{ascending:false}).limit(12).then(({data,error})=>{
+  const g=document.getElementById('com-grid');
+  if(error||!data||!data.length){g.innerHTML='<a class="card" href="/games/studio/" style="grid-column:1/-1;padding:18px;text-align:center;color:#7cffcb;font-weight:800">Be the first to publish a game on ZYNX Studio →</a>';return}
+  g.innerHTML=data.map(x=>`<a class="card" href="/games/play/?slug=${encodeURIComponent(x.slug)}"><div class="art" style="background:linear-gradient(135deg,#141e30,#243b55)"><span class="tag">AI</span>🕹️</div><div class="body"><div class="name">${x.title.replace(/</g,'&lt;')}</div><div class="meta"><span>${x.plays||0} plays</span><span style="color:#7cffcb">PLAY →</span></div></div></a>`).join('');
+});
+let dp=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});
+document.getElementById('b-dl').onclick=async()=>{
+  if(dp){dp.prompt();await dp.userChoice;dp=null}
+  else alert('To install ZYNX: tap your browser menu (⋮ or Share) → Add to Home Screen.');
+};
 })();
-</script>
-</body>
-</html>
+</script></body></html>
