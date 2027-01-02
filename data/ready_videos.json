@@ -1,6 +1,19 @@
 {
-  "updated_at": "2027-01-02 01:44 UTC",
+  "updated_at": "2027-01-02 05:55 UTC",
   "videos": [
+    {
+      "id": "barmx_20270102_055540",
+      "channel": "barmx",
+      "title": "BarMX JIGGER Reel 2027-01-02",
+      "mp4_url": "https://gwhwevsjfrqewvoeaquz.supabase.co/storage/v1/object/public/videos/barmx/20270102_055540.mp4",
+      "telegram_sent": true,
+      "qa": {
+        "size_mb": 22.6,
+        "frame_mean": 17.7,
+        "frame_std": 46.0
+      },
+      "created_at": "2027-01-02 05:55 UTC"
+    },
     {
       "id": "gaming_20270102_014410",
       "channel": "gaming",
@@ -507,19 +520,6 @@
         "frame_std": 57.0
       },
       "created_at": "2026-12-24 21:02 UTC"
-    },
-    {
-      "id": "athar_20261224_160605",
-      "channel": "athar",
-      "title": "Athar Daily Short 2026-12-24",
-      "mp4_url": "",
-      "telegram_sent": false,
-      "qa": {
-        "size_mb": 78.19,
-        "frame_mean": 45.2,
-        "frame_std": 75.9
-      },
-      "created_at": "2026-12-24 16:06 UTC"
     }
   ]
 }
