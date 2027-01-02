@@ -313,7 +313,7 @@ def groq_short(topic: str, published_list: list):
     while len(beats) < 4:
         beats.append({
             "speaker": "narrator", "speaker_label": "الراوي",
-            "text": "القصة الكاملة في قناة أثر، تصبحون على سكينة.",
+            "text": "هذا المقطع برعاية منصة أثر، للاستماع إلى الكتب والروايات الهادئة، الرابط في الوصف. تصبحون على سكينة.",
             "visual_prompt": "wide atmospheric historical anime shot in an ancient Arab courtyard at dusk, no text",
         })
     res["beats"] = beats[:4]
@@ -720,7 +720,7 @@ def upload_short(mp4: Path, title: str, desc: str):
     meta = {
         "snippet": {
             "title": title[:98],
-            "description": (desc.rstrip() + "\n\nشو أكثر جملة أو فكرة لمستك بهذا المقطع؟ اكتبها بالتعليقات.\n\nروابطنا الرسمية:\nhttps://barmx.com/links\nhttps://barmx.com/store\n\n#أثر #قصص_قبل_النوم #تاريخ #فلسفة #shorts")[:4900],
+            "description": (desc.rstrip() + "\n\nشو أكثر جملة أو فكرة لمستك بهذا المقطع؟ اكتبها بالتعليقات.\n\nهذا المقطع برعاية منصة أثر — للاستماع إلى الكتب والروايات الهادئة:\nhttps://barmx.pages.dev/athar/\n\n#أثر #قصص_قبل_النوم #تاريخ #فلسفة #shorts")[:4900],
             "tags": ["أثر", "أنمي_تاريخي", "قصص_قبل_النوم", "حكايات_عربية", "قصص_تاريخية", "shorts", "تاريخ", "فلسفة", "هدوء", "تأمل"],
             "categoryId": "24",
             "defaultLanguage": "ar",
