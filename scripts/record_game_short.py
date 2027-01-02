@@ -138,10 +138,13 @@ def build_gaming_synthwave(duration: float, out_wav: Path):
         str(out_wav),
     ], check=True)
 
-def capture_gameplay(url: str, play_seconds: float, tmp_dir: Path, extra_wait_ms: int = 3200) -> Path:
+def capture_gameplay(url: str, play_seconds: float, tmp_dir: Path, extra_wait_ms: int = 3000) -> tuple[Path, float]:
+    """Starts REAL gameplay by clicking #btn-play, verifying #hud appears, and auto-retrying on Game Over.
+    Returns (raw_webm_path, start_offset_seconds) so home screen is trimmed out completely."""
     shutil.rmtree(tmp_dir, ignore_errors=True)
     tmp_dir.mkdir(parents=True, exist_ok=True)
     from playwright.sync_api import sync_playwright
+    start_offset = 0.0
     with sync_playwright() as p:
         browser = p.chromium.launch(
             headless=True,
@@ -162,36 +165,79 @@ def capture_gameplay(url: str, play_seconds: float, tmp_dir: Path, extra_wait_ms
             user_agent="Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36",
         )
         page = ctx.new_page()
+        t0 = time.time()
         page.goto(url, wait_until="domcontentloaded", timeout=60000)
         try:
             page.wait_for_selector("canvas", timeout=15000)
         except Exception:
             pass
         page.wait_for_timeout(extra_wait_ms)
+
+        # Switch UI to English if Arabic button is visible
+        try:
+            lang_btn = page.locator("#btn-lang")
+            if lang_btn.count() > 0:
+                txt = (lang_btn.first.inner_text() or "").strip().upper()
+                if txt == "EN":
+                    lang_btn.first.click(force=True)
+                    page.wait_for_timeout(250)
+        except Exception:
+            pass
+
+        # Click REAL #btn-play and wait until #screen-home is hidden
+        started = False
+        for _ in range(4):
+            try:
+                play_btn = page.locator("#btn-play")
+                if play_btn.count() > 0 and play_btn.first.is_visible():
+                    play_btn.first.click(force=True)
+                    page.wait_for_timeout(450)
+                home_hidden = page.evaluate("""() => {
+                    const h = document.getElementById('screen-home');
+                    const hud = document.getElementById('hud');
+                    return (!h || h.classList.contains('hidden')) && (!hud || !hud.classList.contains('hidden'));
+                }""")
+                if home_hidden:
+                    started = True
+                    break
+            except Exception:
+                pass
+            page.wait_for_timeout(350)
+        start_offset = max(0.0, (time.time() - t0) + 0.35)
+        print(f"GAME_STARTED: {started} | trim_offset={start_offset:.2f}s")
+
+        # Actively play real controls + auto-click #btn-retry if Game Over appears
         cx, cy = 360, 720
-        page.mouse.click(cx, cy)
-        page.wait_for_timeout(700)
-        end = time.time() + max(18.0, min(play_seconds, 42.0))
+        end = time.time() + max(20.0, min(play_seconds, 44.0))
         keys = ["ArrowLeft", "ArrowRight", "ArrowUp", "Space"]
         while time.time() < end:
-            act = random.choice(["left", "right", "up", "key", "tap"])
+            try:
+                retry_vis = page.evaluate("""() => {
+                    const ov = document.getElementById('screen-over');
+                    return Boolean(ov && !ov.classList.contains('hidden'));
+                }""")
+                if retry_vis:
+                    page.locator("#btn-retry").click(force=True)
+                    page.wait_for_timeout(350)
+                    continue
+            except Exception:
+                pass
+            act = random.choice(["left", "right", "up", "key"])
             if act == "left":
-                page.mouse.move(cx + 110, cy); page.mouse.down(); page.mouse.move(cx - 140, cy, steps=6); page.mouse.up()
+                page.mouse.move(cx + 120, cy); page.mouse.down(); page.mouse.move(cx - 150, cy, steps=6); page.mouse.up()
             elif act == "right":
-                page.mouse.move(cx - 110, cy); page.mouse.down(); page.mouse.move(cx + 140, cy, steps=6); page.mouse.up()
+                page.mouse.move(cx - 120, cy); page.mouse.down(); page.mouse.move(cx + 150, cy, steps=6); page.mouse.up()
             elif act == "up":
-                page.mouse.move(cx, cy + 120); page.mouse.down(); page.mouse.move(cx, cy - 150, steps=6); page.mouse.up()
-            elif act == "tap":
-                page.mouse.click(cx, cy)
+                page.mouse.move(cx, cy + 120); page.mouse.down(); page.mouse.move(cx, cy - 160, steps=6); page.mouse.up()
             else:
                 page.keyboard.press(random.choice(keys))
-            page.wait_for_timeout(random.randint(240, 540))
+            page.wait_for_timeout(random.randint(240, 520))
         ctx.close()
         browser.close()
     vids = sorted(tmp_dir.glob("*.webm"), key=lambda x: x.stat().st_mtime, reverse=True)
     if not vids:
         raise RuntimeError("No gameplay video recorded")
-    return vids[0]
+    return vids[0], start_offset
 
 def build_short(game: str = "rideloop", out_dir: str = "public/gameplay") -> Path:
     key = game.lower().strip()
@@ -219,8 +265,9 @@ def build_short(game: str = "rideloop", out_dir: str = "public/gameplay") -> Pat
     tmp_dir = out / "_tmp_vid"
     raw_webm = None
     luma = 0.0
-    for attempt, wait_ms in enumerate((3200, 6000), start=1):
-        cand = capture_gameplay(meta["url"], target_dur + 4.0, tmp_dir, extra_wait_ms=wait_ms)
+    start_offset = 0.0
+    for attempt, wait_ms in enumerate((3000, 5500), start=1):
+        cand, start_offset = capture_gameplay(meta["url"], target_dur + 5.0, tmp_dir, extra_wait_ms=wait_ms)
         luma = avg_brightness(cand)
         print(f"QA_LUMA attempt {attempt}: {luma:.2f}")
         if luma >= 12.0:
@@ -237,9 +284,11 @@ def build_short(game: str = "rideloop", out_dir: str = "public/gameplay") -> Pat
     src_dur = get_duration(final_webm)
     xf = 0.25
     seg_len = (target_dur + 2 * xf) / 3.0
-    s1_start = 0.0
-    s2_start = min(max(0.5, src_dur * 0.32), max(0.5, src_dur - seg_len - 0.5))
-    s3_start = min(max(1.0, src_dur * 0.62), max(1.0, src_dur - seg_len - 0.2))
+    base = min(start_offset, max(0.0, src_dur - target_dur - 1.0))
+    span = max(1.0, src_dur - base - seg_len)
+    s1_start = base
+    s2_start = min(base + span * 0.45, max(base, src_dur - seg_len - 0.3))
+    s3_start = min(base + span * 0.85, max(base, src_dur - seg_len - 0.1))
     o1 = seg_len - xf
     o2 = o1 + seg_len - xf
 

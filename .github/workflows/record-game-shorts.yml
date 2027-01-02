@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       game:
-        description: "Game to record (rideloop or zunorik)"
+        description: "Target (rideloop, zunorik, or quiz)"
         required: false
         default: ""
   schedule:
@@ -21,28 +21,36 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Ensure FFmpeg, edge-tts & Playwright
+      - name: Ensure FFmpeg, Pillow, edge-tts & Playwright
         run: |
           command -v ffmpeg >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
-          pip install edge-tts playwright
-          playwright install chromium
-          playwright install-deps chromium
+          pip install pillow edge-tts playwright
+          if [ "${{ github.event.inputs.game }}" != "quiz" ]; then
+            playwright install chromium
+            playwright install-deps chromium
+          fi
 
-      - name: Pick game (alternates daily)
+      - name: Pick target (rotates rideloop -> zunorik -> quiz)
         id: pick
         run: |
           G="${{ github.event.inputs.game }}"
           if [ -z "$G" ]; then
             DAY=$(date -u +%j)
-            if [ $((10#$DAY % 2)) -eq 0 ]; then G="rideloop"; else G="zunorik"; fi
+            M=$((10#$DAY % 3))
+            if [ "$M" -eq 0 ]; then G="rideloop"; elif [ "$M" -eq 1 ]; then G="zunorik"; else G="quiz"; fi
           fi
           echo "game=$G" >> "$GITHUB_OUTPUT"
-          echo "Selected game: $G"
+          echo "Selected target: $G"
 
-      - name: Record Full HD Gameplay Short + VO + Music + QA
-        run: python3 scripts/record_game_short.py --game "${{ steps.pick.outputs.game }}"
+      - name: Render Full HD Gameplay or Quiz Short
+        run: |
+          if [ "${{ steps.pick.outputs.game }}" = "quiz" ]; then
+            python3 scripts/record_quiz_short.py
+          else
+            python3 scripts/record_game_short.py --game "${{ steps.pick.outputs.game }}"
+          fi
 
-      - name: Upload Gameplay Short to YouTube
+      - name: Upload Short to YouTube
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}

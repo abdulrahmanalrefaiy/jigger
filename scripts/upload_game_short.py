@@ -26,6 +26,17 @@ GAMES = {
         ],
         "tags": "#zunorik #webgame #shorts",
     },
+    "quiz": {
+        "name": "Daily Gaming IQ Quiz",
+        "web": "https://barmx.pages.dev/quiz",
+        "tg": "https://barmx.pages.dev/tideloop-tg/",
+        "titles": [
+            "Only 1% of gamers know this! #shorts #gaming",
+            "Quick Gaming IQ Test — beat 10/10! #shorts",
+            "Can you solve this gamer question? #shorts",
+        ],
+        "tags": "#gamingquiz #gamer #shorts",
+    },
 }
 
 def get_access_token() -> str:
@@ -45,7 +56,7 @@ def upload_short(game: str, mp4_path: Path):
         raise FileNotFoundError(f"Missing video: {mp4_path}")
     day_idx = datetime.datetime.utcnow().toordinal()
     title = meta["titles"][day_idx % len(meta["titles"])]
-    desc = f"Play {meta['name']}: {meta['web']}\nTelegram: {meta['tg']}\n\n{meta['tags']}"
+    desc = (f"Play full 10-question quiz free: {meta['web']}\n\n{meta['tags']}" if game.lower()=="quiz" else f"Play {meta['name']}: {meta['web']}\nTelegram: {meta['tg']}\n\n{meta['tags']}")
     token = get_access_token()
     video_bytes = mp4_path.read_bytes()
     init_body = json.dumps({
