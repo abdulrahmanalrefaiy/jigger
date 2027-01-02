@@ -1,0 +1,41 @@
+name: BarMX JIGGER — Long-Form YouTube Explainers (16:9)
+on:
+  schedule:
+    - cron: '0 10 * * 2,5'
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: 'Video topic'
+        required: false
+        default: 'How Bars & Restaurants Cut Pour Cost Waste With JIGGER by BarMX'
+      lang:
+        description: 'Language (en or ar)'
+        required: false
+        default: 'en'
+
+jobs:
+  render-longform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install FFmpeg & fonts
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-dejavu-core
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install deps & Chromium
+        run: pip install -q pillow edge-tts playwright && playwright install chromium
+      - name: Render Long-Form 16:9 Video
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          VIDEO_TOPIC: ${{ github.event.inputs.topic || 'How Bars & Restaurants Cut Pour Cost Waste With JIGGER by BarMX' }}
+          VIDEO_LANG: ${{ github.event.inputs.lang || 'en' }}
+        run: python3 scripts/cloud_jigger_longform.py
+      - name: Upload MP4 + SEO metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: barmx-longform-${{ github.run_id }}
+          path: |
+            /tmp/jigger_longform/barmx_longform.mp4
+            /tmp/jigger_longform/metadata.json
+          retention-days: 14
