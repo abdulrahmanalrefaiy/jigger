@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>أثر — منصة الكتب والروايات والقصص الصوتية الهادئة</title>
+<title>أثر — مكتبة الكتب والروايات الصوتية الهادئة</title>
 <meta name="description" content="استمع واقرأ ملخصات الكتب والروايات والقصص الليلية الهادئة على منصة أثر.">
 <meta name="theme-color" content="#C99D66"><link rel="manifest" href="/athar/manifest.json">
 <style>
@@ -8,39 +8,45 @@
 body{background:#0E0F12;color:#EFE6D5;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.85;min-height:100vh}
 .top{position:sticky;top:0;z-index:20;background:rgba(14,15,18,.94);backdrop-filter:blur(10px);border-bottom:1px solid #ffffff12;padding:13px 18px;display:flex;justify-content:space-between;align-items:center}
 .brand{font-size:21px;font-weight:900;color:#C99D66}.brand small{color:#A99F90;font-weight:500;font-size:12px;margin-right:8px}
-.w{max-width:960px;margin:0 auto;padding:30px 16px 84px}
-.hero{text-align:center;padding:34px 16px 24px;background:radial-gradient(circle at 50% 0%,rgba(201,157,102,.14),transparent 62%)}
-h1{font-size:clamp(26px,4.5vw,42px);margin-bottom:10px}h2{font-size:19px;margin:28px 0 12px;color:#C99D66}
-.sub{color:#A99F90;font-size:15px;max-width:580px;margin:0 auto}
-.ad{margin:18px auto;background:#16171C;border:1px dashed #C99D6644;border-radius:14px;padding:11px 16px;text-align:center;font-size:12px;color:#A99F90}
+.w{max-width:980px;margin:0 auto;padding:28px 16px 96px}
+.hero{text-align:center;padding:30px 16px 20px;background:radial-gradient(circle at 50% 0%,rgba(201,157,102,.15),transparent 62%)}
+h1{font-size:clamp(26px,4.5vw,40px);margin-bottom:8px}h2{font-size:18px;margin:26px 0 12px;color:#C99D66}
+.sub{color:#A99F90;font-size:14px;max-width:560px;margin:0 auto}
+.ad{margin:16px auto;background:#15161B;border:1px solid #C99D6633;border-radius:14px;padding:10px 14px;text-align:center;font-size:12px;color:#A99F90}
+.ad a{color:#C99D66;text-decoration:none;font-weight:700}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:18px 0}
+.tb{cursor:pointer;border:1px solid #ffffff1a;background:#15161B;color:#C8BFAF;border-radius:99px;padding:6px 14px;font-size:13px;font-weight:700}
+.tb.on{background:#C99D66;color:#0E0F12;border-color:transparent}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:14px}
 .card{background:#15161B;border:1px solid #ffffff12;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px}
 .tag{font-size:11px;font-weight:700;color:#C99D66}.card p{color:#C8BFAF;font-size:14px}
-.btn{cursor:pointer;border:0;border-radius:11px;padding:9px 14px;background:#C99D66;color:#0E0F12;font-weight:800;font-size:13px;align-self:flex-start;text-decoration:none}
+.btn{cursor:pointer;border:0;border-radius:11px;padding:8px 14px;background:#C99D66;color:#0E0F12;font-weight:800;font-size:13px;align-self:flex-start;text-decoration:none}
 .btn.gh{background:#1E2027;color:#EFE6D5;border:1px solid #ffffff1a}
-#pl{position:fixed;bottom:14px;left:14px;right:14px;max-width:560px;margin:0 auto;background:#181920f0;border:1px solid #C99D6666;border-radius:16px;padding:12px 16px;display:none;align-items:center;justify-content:space-between;gap:10px;backdrop-filter:blur(10px)}
+#pl{position:fixed;bottom:14px;left:14px;right:14px;max-width:600px;margin:0 auto;background:#181920f2;border:1px solid #C99D6666;border-radius:16px;padding:11px 14px;display:none;align-items:center;justify-content:space-between;gap:8px;backdrop-filter:blur(10px)}
 #pl.on{display:flex}
+select{background:#0E0F12;color:#EFE6D5;border:1px solid #ffffff22;border-radius:8px;padding:4px 6px;font-size:12px}
 </style></head><body>
-<header class="top"><div class="brand">أثر <small>مكتبة الكتب والروايات</small></div><nav style="display:flex;gap:14px;font-size:13px"><a href="#library" style="color:#EFE6D5;text-decoration:none">المكتبة</a><a href="#archive" style="color:#C99D66;text-decoration:none">القصص المصوّرة</a></nav></header>
+<header class="top"><div class="brand">أثر <small>كتب وروايات صوتية</small></div><a href="#archive" style="color:#C99D66;text-decoration:none;font-size:13px;font-weight:700">الأرشيف ↓</a></header>
 <main class="w">
-<section class="hero"><h1>اسمع قصة تريح بالك قبل النوم</h1><p class="sub">مساحة عربية هادئة لملخصات الكتب، الروايات القصيرة، والحكايات التأملية — بلا ضجيج وبلا إعلانات مزعجة.</p></section>
-<div class="ad" data-athar-sponsor>هذا المحتوى برعاية منصة أثر — للاستماع إلى الكتب والروايات الهادئة</div>
-<h2 id="library">مختارات صوتية للّيل والهدوء</h2>
+<section class="hero"><h1>اسمع كتاباً أو قصة تريح بالك</h1><p class="sub">مكتبة عربية هادئة لملخصات الكتب، الروايات القصيرة، والقصص الليلية — مع تشغيل متواصل قبل النوم.</p></section>
+<div class="ad">رعاية هادئة · <a href="https://uplcm.com/4/12592003" target="_blank" rel="noopener sponsored">اكتشف اقتراحاً لطيفاً لدعم استمرار منصة أثر المجانية ←</a></div>
+<div class="tabs" id="tabs"></div>
 <section id="books" class="grid"></section>
-<h2 id="archive" style="display:none">من أرشيف أثر (قصص وحكايات جاهزة)</h2>
+<h2 id="archive" style="display:none">من أرشيف أثر المصوّر</h2>
 <section id="videos" class="grid"></section>
 </main>
-<div id="pl"><span id="pl-t" style="font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button class="btn gh" id="pl-s">إيقاف</button></div>
+<div id="pl"><span id="pl-t" style="font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1"></span>
+<select id="pl-r"><option value="0.85">0.85×</option><option value="0.95" selected>1×</option><option value="1.15">1.15×</option></select>
+<button class="btn gh" id="pl-s">إيقاف</button></div>
 <script>
-const BOOKS=[
-{tag:"قصة ليلية",title:"محطة القطار الأخيرة",txt:"في ليلة ماطرة بمحطة قديمة، جلس رجل ينتظر قطاراً تأخر ساعتين. وحين همّ بالمغادرة، لاحظ رسالة مطوية على المقعد تقول: الصبر لا يعني التوقف، بل أن تعطي اللحظة حقها لتفهم ما تخفيه لك."},
-{tag:"ملخص كتاب",title:"فن الهدوء في زمن الضجيج",txt:"الفكرة الجوهرية في كل كتب السكينة بسيطة: العقل لا يتعب من العمل بقدر ما يتعب من التشتت. خصص ثلاثين دقيقة يومياً للقراءة أو الاستماع الهادئ بعيداً عن الإشعارات."},
-{tag:"رواية قصيرة",title:"الرسالة التي وصلت متأخرة",txt:"بعد عشرين عاماً وصلت رسالة قديمة لم تُفتح. لم تغيّر الماضي، لكنها غيّرت تماماً كيف فهم أصحابها الحاضر. أحياناً تأتي الإجابات في الوقت الذي نصبح فيه مستعدين لسماعها."},
-{tag:"تأمل قصير",title:"ثلاث دقائق صمت قبل الفجر",txt:"قبل أن يبدأ اليوم بمتطلباته، ثلاث دقائق من الصمت الحقيقي تمنحك وضوحاً لا تجده في ساعات من الاستعجال. اسأل نفسك سؤالاً واحداً: ما الأمر الوحيد الذي يستحق طاقتي اليوم؟"}
-];
-document.getElementById('books').innerHTML=BOOKS.map((b,i)=>`<article class="card"><span class="tag">${b.tag}</span><h3>${b.title}</h3><p>${b.txt}</p><button class="btn" onclick="listen(${i})">▶ استمع الآن</button></article>`).join('');
-const pl=document.getElementById('pl'),plt=document.getElementById('pl-t');
-function listen(i){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(BOOKS[i].title+'. '+BOOKS[i].txt);u.lang='ar-SA';u.rate=0.92;plt.textContent=BOOKS[i].title;pl.classList.add('on');u.onend=()=>pl.classList.remove('on');speechSynthesis.speak(u);}catch(e){alert('المتصفح لا يدعم القراءة الصوتية هنا');}}
-document.getElementById('pl-s').onclick=()=>{speechSynthesis.cancel();pl.classList.remove('on');};
-(async()=>{for(const f of ['/data/ready_films.json','/data/ready_videos.json']){try{const r=await fetch(f);if(!r.ok)continue;const d=await r.json();const arr=(Array.isArray(d)?d:(d.videos||d.films||[])).filter(x=>JSON.stringify(x).toLowerCase().includes('athar'));if(arr.length){document.getElementById('archive').style.display='block';const box=document.getElementById('videos');arr.slice(0,12).forEach(v=>{const u=v.url||v.mp4_url||v.video_url||'#',t=v.title||'حكاية أثر';box.insertAdjacentHTML('beforeend',`<article class="card"><span class="tag">أرشيف أثر</span><h3>${t}</h3><a class="btn gh" href="${u}" target="_blank" rel="noopener">مشاهدة / استماع →</a></article>`);});}}catch(e){}}})();
+let BOOKS=[],cat='الكل',cur=-1;
+const tabs=document.getElementById('tabs'),box=document.getElementById('books'),pl=document.getElementById('pl'),plt=document.getElementById('pl-t'),plr=document.getElementById('pl-r');
+function draw(){const list=cat==='الكل'?BOOKS:BOOKS.filter(b=>b.cat===cat);
+box.innerHTML=list.map(b=>{const i=BOOKS.indexOf(b);return `<article class="card"><span class="tag">${b.cat}</span><h3>${b.title}</h3><p>${b.txt}</p><button class="btn" onclick="play(${i})">▶ استمع الآن</button></article>`;}).join('');}
+function play(i){if(i<0||i>=BOOKS.length)return;cur=i;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(BOOKS[i].title+'. '+BOOKS[i].txt);u.lang='ar-SA';u.rate=+plr.value;plt.textContent=BOOKS[i].title;pl.classList.add('on');u.onend=()=>{if(cur===i&&i+1<BOOKS.length)play(i+1);else pl.classList.remove('on');};speechSynthesis.speak(u);}catch(e){alert('المتصفح لا يدعم القراءة الصوتية');}}
+document.getElementById('pl-s').onclick=()=>{cur=-1;speechSynthesis.cancel();pl.classList.remove('on');};
+fetch('/athar/books.json').then(r=>r.json()).then(d=>{BOOKS=d;const cs=['الكل',...new Set(d.map(x=>x.cat))];
+tabs.innerHTML=cs.map(c=>`<button class="tb ${c===cat?'on':''}">${c}</button>`).join('');
+tabs.querySelectorAll('.tb').forEach(b=>b.onclick=()=>{cat=b.textContent;tabs.querySelectorAll('.tb').forEach(x=>x.classList.toggle('on',x===b));draw();});draw();});
+(async()=>{for(const f of ['/data/ready_films.json','/data/ready_videos.json']){try{const r=await fetch(f);if(!r.ok)continue;const d=await r.json();const arr=(Array.isArray(d)?d:(d.videos||d.films||[])).filter(x=>JSON.stringify(x).toLowerCase().includes('athar'));if(arr.length){document.getElementById('archive').style.display='block';const vb=document.getElementById('videos');arr.slice(0,12).forEach(v=>{const u=v.url||v.mp4_url||v.video_url||'#',t=v.title||'حكاية أثر';vb.insertAdjacentHTML('beforeend',`<article class="card"><span class="tag">أرشيف أثر</span><h3>${t}</h3><a class="btn gh" href="${u}" target="_blank" rel="noopener">مشاهدة / استماع →</a></article>`);});}}catch(e){}}})();
 </script></body></html>
