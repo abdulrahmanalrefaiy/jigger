@@ -64,7 +64,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          APK=$(find . -name "*.apk" | head -n 1)
+          APK=$(find . /tmp -maxdepth 6 -name "*.apk" 2>/dev/null | head -n 1); echo "Found APK: $APK"; test -n "$APK"
           [ -n "$APK" ] && cp "$APK" ZYNX.apk
           gh release view zynx-latest >/dev/null 2>&1 || gh release create zynx-latest --title "ZYNX Android App" --notes "Latest ZYNX Android APK build"
           gh release upload zynx-latest ZYNX.apk --clobber

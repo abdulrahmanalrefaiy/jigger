@@ -40,3 +40,7 @@ as $$
   set plays = plays + 1
   where slug = game_slug and status in ('unlisted','published');
 $$;
+
+grant select on public.arcade_games to anon, authenticated;
+grant insert, update, delete on public.arcade_games to authenticated;
+grant execute on function public.increment_arcade_plays(text) to anon, authenticated;
