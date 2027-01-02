@@ -42,19 +42,8 @@ def gen_script():
     ]}
 
 async def capture_shots():
-    try:
-        from playwright.async_api import async_playwright
-        async with async_playwright() as p:
-            b = await p.chromium.launch()
-            pg = await b.new_page(viewport={"width":W,"height":H})
-            for i, u in enumerate(URLS):
-                try:
-                    await pg.goto(u, wait_until="domcontentloaded", timeout=20000)
-                    await pg.wait_for_timeout(1500)
-                    await pg.screenshot(path=str(WORK / f"shot_{i}.png"))
-                except Exception as ex: print("shot skip", u, ex)
-            await b.close()
-    except Exception as ex: print("playwright skip:", ex)
+    from render_jigger_ui import render_ui_shots
+    await render_ui_shots(WORK, W, H)
 
 def make_slide(idx, ch, out_png):
     shot = WORK / f"shot_{idx % len(URLS)}.png"
