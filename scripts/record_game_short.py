@@ -1,27 +1,100 @@
 #!/usr/bin/env python3
-"""Records Full HD 1080x1920 real gameplay of RideLoop 3D / Zunorik 3D with English neural VO,
-royalty-free synthwave background music, and a black-screen QA gate."""
+"""Full HD 1080x1920 edited gameplay Short generator:
+720x1280 capture -> neon color grade & unsharp -> 3-cut zoom + xfade montage
+-> bold hook/CTA overlays -> English neural VO (old viral style + game promo)
+-> 120 BPM copyright-free synthwave beat -> black-screen QA gate."""
 import argparse, asyncio, datetime, random, shutil, subprocess, time
 from pathlib import Path
 
 GAME_META = {
     "rideloop": {
+        "label": "RIDELOOP 3D",
         "url": "https://barmx.pages.dev/tideloop/",
-        "scripts": [
-            "Forget waiting ten minutes to queue in Fortnite. If you have thirty seconds right now, try surviving RideLoop 3D. One hand, pure neon speed, zero downloads. How far can you push before crashing? Link is right in the description.",
-            "Minecraft players obsess over parkour timing, and RideLoop 3D tests that exact instinct in one lane. Blink once and your run is over. It runs straight in your browser and on Telegram. Beat my run — link below.",
-            "Every gamer says their reflexes are cracked until they touch RideLoop 3D. No bots, no massive updates, just instant high-speed dodging. Hit the link in the description and test your score right now.",
+        "episodes": [
+            {
+                "hook": "FORTNITE QUEUE? SKIP IT.",
+                "script": (
+                    "Did you know most Fortnite players waste over twenty minutes a day just waiting in lobby queues? "
+                    "Pro players keep their hands warm between matches with fast reflex drills. "
+                    "That is exactly why RideLoop 3D hits so hard. One hand, neon speed, zero downloads. "
+                    "If you survive twenty seconds on your first try, your reflexes are legit. "
+                    "Play free right now, link is in the description."
+                ),
+            },
+            {
+                "hook": "MINECRAFT REFLEX TEST",
+                "script": (
+                    "Minecraft speedrunners train their reaction time down to milliseconds because one late jump ruins the whole run. "
+                    "RideLoop 3D packs that exact high-stakes tension into a fifteen second browser game. "
+                    "No huge updates, no lobby wait, instant restart on phone or Telegram. "
+                    "Think you can beat my run? Hit the link in the description and prove it."
+                ),
+            },
+            {
+                "hook": "CAN YOU SURVIVE 20s?",
+                "script": (
+                    "Here is a wild gaming secret: your brain reacts faster under visual rhythm than random chaos. "
+                    "Watch how RideLoop 3D ramps the neon speed until one blink ends everything. "
+                    "It runs free in your browser and on Telegram with zero installs. "
+                    "Tap the link below and drop your highest score."
+                ),
+            },
         ],
     },
     "zunorik": {
+        "label": "ZUNORIK 3D",
         "url": "https://barmx.pages.dev/zunorik/",
-        "scripts": [
-            "Think Fortnite edits are fast? Try switching three neon lanes at full speed in Zunorik 3D. One wrong swipe and you are done. Zero install, straight from your phone or Telegram. Link is in the description.",
-            "Minecraft speedrunners love split-second jumps, so we built Zunorik 3D for pure reaction rush. Fast, clean, and addictive in under ten seconds. Play free right now — link in the description.",
-            "If you want a quick adrenaline break between ranked matches, Zunorik 3D is it. Three lanes, relentless pace, instant restart. Drop your high score after trying the link below.",
+        "episodes": [
+            {
+                "hook": "FASTER THAN FORTNITE EDITS",
+                "script": (
+                    "Top Fortnite players do not win just from aim, they win from clean muscle memory under pressure. "
+                    "Zunorik 3D trains that exact three-lane snap reflex in seconds. "
+                    "Swipe left, swipe right, dodge every neon gate — one mistake and it is game over. "
+                    "Zero downloads, instant play in your browser or Telegram. Link is right below."
+                ),
+            },
+            {
+                "hook": "PRO GAMER WARMUP",
+                "script": (
+                    "Ever notice how your very first ranked game of the day feels sluggish? "
+                    "Warming up your focus for thirty seconds changes everything. "
+                    "That is why we built Zunorik 3D — pure speed, crisp three-lane dodging, instant replay. "
+                    "Play free right now using the link in the description."
+                ),
+            },
+            {
+                "hook": "1 WRONG SWIPE = OVER",
+                "script": (
+                    "Minecraft parkour legends live for split-second timing, and Zunorik 3D pushes that feeling even faster. "
+                    "Watch the lanes tighten as the speed climbs nonstop. "
+                    "It is completely free on web and Telegram with zero installs. "
+                    "Hit the link below and see how long you last."
+                ),
+            },
         ],
     },
 }
+
+def find_font() -> str:
+    for candidate in (
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+        "/usr/share/fonts/truetype/freefont/FreeSansBold.ttf",
+    ):
+        if Path(candidate).exists():
+            return candidate
+    if shutil.which("fc-match"):
+        try:
+            p = subprocess.check_output(["fc-match", "-f", "%{file}", "DejaVu Sans:bold"], text=True).strip()
+            if p and Path(p).exists():
+                return p
+        except Exception:
+            pass
+    return ""
+
+def esc_dt(text: str) -> str:
+    return text.replace("\\", "\\\\").replace(":", "\\:").replace("'", "\\'").replace(",", "\\,")
 
 def get_duration(path: Path) -> float:
     out = subprocess.check_output([
@@ -31,10 +104,9 @@ def get_duration(path: Path) -> float:
     return float(out)
 
 def avg_brightness(video_path: Path) -> float:
-    """Checks 3 sample timestamps and returns average pixel luma (0-255)."""
     dur = max(1.0, get_duration(video_path))
     samples = []
-    for frac in (0.25, 0.5, 0.75):
+    for frac in (0.2, 0.5, 0.8):
         raw = subprocess.check_output([
             "ffmpeg", "-v", "error", "-ss", f"{dur * frac:.2f}",
             "-i", str(video_path), "-frames:v", "1",
@@ -46,26 +118,27 @@ def avg_brightness(video_path: Path) -> float:
 
 async def make_vo(text: str, out_mp3: Path):
     import edge_tts
-    comm = edge_tts.Communicate(text, "en-US-BrianMultilingualNeural", rate="+4%", pitch="+0Hz")
+    comm = edge_tts.Communicate(text, "en-US-BrianMultilingualNeural", rate="+6%", pitch="+0Hz")
     await comm.save(str(out_mp3))
 
-def build_royalty_free_music(duration: float, out_wav: Path):
-    """Generates a clean, 100% copyright-free neon synth pad + subtle pulse via ffmpeg math."""
+def build_gaming_synthwave(duration: float, out_wav: Path):
+    """120 BPM copyright-free gaming synthwave beat (kick pulse + bassline + neon arp + pad)."""
     dur = f"{duration + 1.5:.2f}"
+    # Beat = 0.5s (120 BPM). Kick envelope, pulsing bass, subtle neon arp
     expr = (
-        "0.16*sin(2*PI*110*t)*(0.6+0.4*sin(2*PI*2*t))"
-        "+0.10*sin(2*PI*165*t)*(0.5+0.5*sin(2*PI*0.5*t))"
-        "+0.08*sin(2*PI*220*t)*(0.5+0.5*cos(2*PI*1*t))"
-        "+0.05*sin(2*PI*330*t)*(0.4+0.6*sin(2*PI*4*t))"
+        "0.30*sin(2*PI*(55+65*exp(-18*mod(t,0.5)))*t)*exp(-7*mod(t,0.5))"
+        "+0.18*sin(2*PI*if(lt(mod(t,4),2),55,if(lt(mod(t,4),3),65.41,73.42))*t)*(0.55+0.45*sin(2*PI*4*t))"
+        "+0.10*sin(2*PI*if(lt(mod(t,1),0.25),220,if(lt(mod(t,1),0.5),261.63,if(lt(mod(t,1),0.75),329.63,392.0)))*t)*exp(-5*mod(t,0.25))"
+        "+0.06*sin(2*PI*440*t)*(0.5+0.5*sin(2*PI*0.5*t))"
     )
     subprocess.run([
         "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
         "-f", "lavfi", "-i", f"aevalsrc={expr}:s=48000:d={dur}",
-        "-af", "lowpass=f=1800,highpass=f=55,volume=0.38",
+        "-af", "lowpass=f=2400,highpass=f=42,acompressor=threshold=-16dB:ratio=2.5,volume=0.45",
         str(out_wav),
     ], check=True)
 
-def capture_gameplay(url: str, play_seconds: float, tmp_dir: Path, extra_wait_ms: int = 2600) -> Path:
+def capture_gameplay(url: str, play_seconds: float, tmp_dir: Path, extra_wait_ms: int = 3200) -> Path:
     shutil.rmtree(tmp_dir, ignore_errors=True)
     tmp_dir.mkdir(parents=True, exist_ok=True)
     from playwright.sync_api import sync_playwright
@@ -83,9 +156,9 @@ def capture_gameplay(url: str, play_seconds: float, tmp_dir: Path, extra_wait_ms
             ],
         )
         ctx = browser.new_context(
-            viewport={"width": 540, "height": 960},
+            viewport={"width": 720, "height": 1280},
             record_video_dir=str(tmp_dir),
-            record_video_size={"width": 540, "height": 960},
+            record_video_size={"width": 720, "height": 1280},
             user_agent="Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36",
         )
         page = ctx.new_page()
@@ -95,24 +168,24 @@ def capture_gameplay(url: str, play_seconds: float, tmp_dir: Path, extra_wait_ms
         except Exception:
             pass
         page.wait_for_timeout(extra_wait_ms)
-        cx, cy = 270, 560
+        cx, cy = 360, 720
         page.mouse.click(cx, cy)
-        page.wait_for_timeout(800)
-        end = time.time() + max(14.0, min(play_seconds, 38.0))
+        page.wait_for_timeout(700)
+        end = time.time() + max(18.0, min(play_seconds, 42.0))
         keys = ["ArrowLeft", "ArrowRight", "ArrowUp", "Space"]
         while time.time() < end:
             act = random.choice(["left", "right", "up", "key", "tap"])
             if act == "left":
-                page.mouse.move(cx + 80, cy); page.mouse.down(); page.mouse.move(cx - 105, cy, steps=6); page.mouse.up()
+                page.mouse.move(cx + 110, cy); page.mouse.down(); page.mouse.move(cx - 140, cy, steps=6); page.mouse.up()
             elif act == "right":
-                page.mouse.move(cx - 80, cy); page.mouse.down(); page.mouse.move(cx + 105, cy, steps=6); page.mouse.up()
+                page.mouse.move(cx - 110, cy); page.mouse.down(); page.mouse.move(cx + 140, cy, steps=6); page.mouse.up()
             elif act == "up":
-                page.mouse.move(cx, cy + 90); page.mouse.down(); page.mouse.move(cx, cy - 115, steps=6); page.mouse.up()
+                page.mouse.move(cx, cy + 120); page.mouse.down(); page.mouse.move(cx, cy - 150, steps=6); page.mouse.up()
             elif act == "tap":
                 page.mouse.click(cx, cy)
             else:
                 page.keyboard.press(random.choice(keys))
-            page.wait_for_timeout(random.randint(280, 620))
+            page.wait_for_timeout(random.randint(240, 540))
         ctx.close()
         browser.close()
     vids = sorted(tmp_dir.glob("*.webm"), key=lambda x: x.stat().st_mtime, reverse=True)
@@ -132,21 +205,22 @@ def build_short(game: str = "rideloop", out_dir: str = "public/gameplay") -> Pat
     final_mp4 = out / f"{key}_short.mp4"
 
     day_idx = datetime.datetime.utcnow().toordinal()
-    script_text = meta["scripts"][day_idx % len(meta["scripts"])]
-    print(f"SCRIPT ({key}):", script_text)
+    ep = meta["episodes"][day_idx % len(meta["episodes"])]
+    print(f"HOOK ({key}):", ep["hook"])
+    print(f"SCRIPT ({key}):", ep["script"])
 
-    asyncio.run(make_vo(script_text, vo_mp3))
+    asyncio.run(make_vo(ep["script"], vo_mp3))
     vo_dur = get_duration(vo_mp3)
-    target_dur = max(16.0, vo_dur + 1.0)
+    target_dur = max(18.0, vo_dur + 1.1)
     print(f"VO_DURATION: {vo_dur:.2f}s -> TARGET_VIDEO: {target_dur:.2f}s")
 
-    build_royalty_free_music(target_dur, music_wav)
+    build_gaming_synthwave(target_dur, music_wav)
 
     tmp_dir = out / "_tmp_vid"
     raw_webm = None
     luma = 0.0
-    for attempt, wait_ms in enumerate((3000, 5500), start=1):
-        cand = capture_gameplay(meta["url"], target_dur + 2.0, tmp_dir, extra_wait_ms=wait_ms)
+    for attempt, wait_ms in enumerate((3200, 6000), start=1):
+        cand = capture_gameplay(meta["url"], target_dur + 4.0, tmp_dir, extra_wait_ms=wait_ms)
         luma = avg_brightness(cand)
         print(f"QA_LUMA attempt {attempt}: {luma:.2f}")
         if luma >= 12.0:
@@ -159,11 +233,46 @@ def build_short(game: str = "rideloop", out_dir: str = "public/gameplay") -> Pat
     shutil.move(str(raw_webm), str(final_webm))
     shutil.rmtree(tmp_dir, ignore_errors=True)
 
+    # 3-cut dynamic montage with subtle zoom punch-ins + xfade transitions
+    src_dur = get_duration(final_webm)
+    xf = 0.25
+    seg_len = (target_dur + 2 * xf) / 3.0
+    s1_start = 0.0
+    s2_start = min(max(0.5, src_dur * 0.32), max(0.5, src_dur - seg_len - 0.5))
+    s3_start = min(max(1.0, src_dur * 0.62), max(1.0, src_dur - seg_len - 0.2))
+    o1 = seg_len - xf
+    o2 = o1 + seg_len - xf
+
+    grade = "eq=contrast=1.12:saturation=1.24:brightness=0.02,unsharp=5:5:0.75:5:5:0.0,fps=30,format=yuv420p"
+    font = find_font()
+    overlays = ""
+    if font:
+        fp = esc_dt(font)
+        hk = esc_dt(ep["hook"])
+        lb = esc_dt(meta["label"])
+        cta_start = max(1.0, target_dur - 3.6)
+        overlays = (
+            f",drawtext=fontfile={fp}:text='{hk}':fontsize=58:fontcolor=white:borderw=5:bordercolor=black@0.85:"
+            f"box=1:boxcolor=#00E5FF@0.32:boxborderw=18:x=(w-text_w)/2:y=190:enable='between(t,0,3.2)'"
+            f",drawtext=fontfile={fp}:text='{lb}':fontsize=34:fontcolor=#7CFFB2:borderw=3:bordercolor=black@0.8:"
+            f"x=(w-text_w)/2:y=115:enable='between(t,3.2,{cta_start:.2f})'"
+            f",drawtext=fontfile={fp}:text='PLAY FREE  •  LINK BELOW':fontsize=50:fontcolor=white:borderw=5:bordercolor=black@0.9:"
+            f"box=1:boxcolor=#FF2E93@0.42:boxborderw=16:x=(w-text_w)/2:y=h-330:enable='gte(t,{cta_start:.2f})'"
+        )
+
     fade_start = max(1.0, target_dur - 1.2)
     filter_complex = (
-        f"[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,format=yuv420p[v];"
-        f"[1:a]aresample=48000,highpass=f=70,acompressor=threshold=-18dB:ratio=2.8:attack=10:release=150:makeup=3[vo];"
-        f"[2:a]volume=0.22,afade=t=out:st={fade_start:.2f}:d=1.2[bg];"
+        f"[0:v]trim={s1_start:.2f}:{s1_start+seg_len:.2f},setpts=PTS-STARTPTS,"
+        f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,{grade}[v1];"
+        f"[0:v]trim={s2_start:.2f}:{s2_start+seg_len:.2f},setpts=PTS-STARTPTS,"
+        f"scale=1160:2062:force_original_aspect_ratio=increase,crop=1080:1920,{grade}[v2];"
+        f"[0:v]trim={s3_start:.2f}:{s3_start+seg_len:.2f},setpts=PTS-STARTPTS,"
+        f"scale=1120:1990:force_original_aspect_ratio=increase,crop=1080:1920,{grade}[v3];"
+        f"[v1][v2]xfade=transition=smoothleft:duration={xf}:offset={o1:.2f}[v12];"
+        f"[v12][v3]xfade=transition=fadeblack:duration={xf}:offset={o2:.2f}{overlays},"
+        f"fade=t=out:st={fade_start:.2f}:d=1.0[v];"
+        f"[1:a]aresample=48000,highpass=f=70,acompressor=threshold=-18dB:ratio=3.0:attack=10:release=150:makeup=3.5[vo];"
+        f"[2:a]volume=0.20,afade=t=out:st={fade_start:.2f}:d=1.2[bg];"
         f"[vo][bg]amix=inputs=2:duration=first:dropout_transition=2,alimiter=limit=0.92[a]"
     )
     subprocess.run([
@@ -174,13 +283,13 @@ def build_short(game: str = "rideloop", out_dir: str = "public/gameplay") -> Pat
         "-filter_complex", filter_complex,
         "-map", "[v]", "-map", "[a]",
         "-t", f"{target_dur:.2f}",
-        "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
+        "-c:v", "libx264", "-profile:v", "high", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-ar", "48000", "-b:a", "192k",
         "-movflags", "+faststart",
         str(final_mp4),
     ], check=True)
     out_luma = avg_brightness(final_mp4)
-    print(f"RECORDED_FULLHD_MP4: {final_mp4} ({final_mp4.stat().st_size} bytes, luma={out_luma:.2f}, dur={target_dur:.2f}s)")
+    print(f"EDITED_FULLHD_MP4: {final_mp4} ({final_mp4.stat().st_size} bytes, luma={out_luma:.2f}, dur={target_dur:.2f}s, font={'YES' if font else 'NONE'})")
     if out_luma < 12.0:
         raise RuntimeError(f"Final MP4 failed black-screen QA (luma={out_luma:.2f})")
     return final_mp4
