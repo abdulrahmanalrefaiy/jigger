@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#060913">
 <link rel="manifest" href="/games/manifest.json"><link rel="icon" href="/games/icon.svg" type="image/svg+xml">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://quge5.com/88/tag.min.js" data-zone="329227" async data-cfasync="false"></script>
+
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
@@ -84,7 +84,7 @@ let dp=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});
 document.getElementById('b-dl').onclick=async()=>{
   if(dp){dp.prompt();await dp.userChoice;dp=null}
-  else alert('To install ZYNX: tap your browser menu (⋮ or Share) → Add to Home Screen.');
+  else location.href='https://github.com/abdulrahmanalrefaiy/jigger/releases/latest/download/ZYNX.apk';
 };
 })();
 </script></body></html>

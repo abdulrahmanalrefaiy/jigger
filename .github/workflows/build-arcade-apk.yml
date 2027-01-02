@@ -3,6 +3,8 @@ name: Build ZYNX APK
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -58,3 +60,11 @@ jobs:
           name: ZYNX-APK
           path: /tmp/Refaiy-Arcade.apk
           retention-days: 30
+      - name: Publish ZYNX.apk release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK=$(find . -name "*.apk" | head -n 1)
+          [ -n "$APK" ] && cp "$APK" ZYNX.apk
+          gh release view zynx-latest >/dev/null 2>&1 || gh release create zynx-latest --title "ZYNX Android App" --notes "Latest ZYNX Android APK build"
+          gh release upload zynx-latest ZYNX.apk --clobber

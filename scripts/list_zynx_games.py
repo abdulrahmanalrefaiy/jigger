@@ -20,7 +20,7 @@ def load_games():
         try:
             req = urllib.request.Request(
                 f"{mu.group(1)}/rest/v1/arcade_games?select=slug,title&status=in.(unlisted,published)&order=created_at.desc&limit=5",
-                headers={"apikey": mk.group(1), "Authorization": f"Bearer {mk.group(1)}"},
+                headers={"apikey": mk.group(1)} if mk.group(1).startswith("sb_") else {"apikey": mk.group(1), "Authorization": f"Bearer {mk.group(1)}"},
             )
             with urllib.request.urlopen(req, timeout=8) as r:
                 for row in json.loads(r.read().decode("utf-8")):
