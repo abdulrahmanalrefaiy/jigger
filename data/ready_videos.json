@@ -1,6 +1,19 @@
 {
-  "updated_at": "2027-01-02 06:12 UTC",
+  "updated_at": "2027-01-02 07:13 UTC",
   "videos": [
+    {
+      "id": "athar_20270102_071329",
+      "channel": "athar",
+      "title": "Athar Daily Short 2027-01-02",
+      "mp4_url": "",
+      "telegram_sent": false,
+      "qa": {
+        "size_mb": 68.69,
+        "frame_mean": 47.0,
+        "frame_std": 31.5
+      },
+      "created_at": "2027-01-02 07:13 UTC"
+    },
     {
       "id": "barmx_20270102_061233",
       "channel": "barmx",
@@ -507,19 +520,6 @@
         "frame_std": 57.6
       },
       "created_at": "2026-12-25 11:22 UTC"
-    },
-    {
-      "id": "athar_20261224_233409",
-      "channel": "athar",
-      "title": "Athar Bedtime Story 2026-12-24",
-      "mp4_url": "",
-      "telegram_sent": false,
-      "qa": {
-        "size_mb": 1607.74,
-        "frame_mean": 19.3,
-        "frame_std": 56.4
-      },
-      "created_at": "2026-12-24 23:34 UTC"
     }
   ]
 }
