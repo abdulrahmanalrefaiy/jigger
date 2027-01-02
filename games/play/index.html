@@ -31,4 +31,5 @@ sb.from('arcade_games').select('title,html_code,plays').eq('slug',slug).in('stat
   fr.srcdoc=data.html_code;sb.rpc('increment_arcade_plays',{game_slug:slug}).catch(()=>{});
 });
 sh.onclick=()=>navigator.share?navigator.share({title:document.title,url:location.href}).catch(()=>{}):navigator.clipboard?.writeText(location.href);
-})();</script></body></html>
+})();</script><script src="/games/zynx-ads.js" defer></script>
+</body></html>
