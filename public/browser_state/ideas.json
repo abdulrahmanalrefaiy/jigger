@@ -1,17 +1,17 @@
 {
   "conversion_ideas": [
-    "Launch a hyper‑targeted LinkedIn outreach sequence to bar owners in the top 3 metropolitan markets, sending a personalized 10‑minute margin‑check link that auto‑creates a $29 audit order when they click ‘Upgrade Now’ – track clicks and close the first sale within 48 hours.",
-    "Send a 3‑email drip to the existing BarMX newsletter list offering a limited‑time $5 discount on the 24‑Hour Menu Cost Audit if they schedule the free 2‑drink margin check within the next 72 hours, using a one‑click ‘Claim My Audit’ button that pre‑fills the checkout.",
-    "Partner with a local POS provider (e.g., Toast or Square) to embed a JIGGER ‘Free Margin Check’ widget in their bar‑owner dashboard; the widget instantly generates a 2‑drink report and routes the user to a $29 audit checkout, with revenue‑share incentive for the POS partner."
+    "Run a 48‑hour Facebook/Instagram story ad campaign targeting bar owners (interest: bartending, cocktail recipes) that promises an instant free 2‑drink margin check; embed a one‑click ‘Get My Free Audit’ button that creates a $29 checkout session and redirects to a thank‑you page after the audit is generated, then follow up with a personal DM to close the sale.",
+    "Launch a ‘Zero‑Waste Challenge’ landing page offering a 7‑day free JIGGER trial plus a $50 credit if the bar reduces waste by 10% or more; collect email/phone, give them a quick onboarding video, and automate a post‑challenge email with a $29 24‑Hour Menu Cost Audit upsell.",
+    "Host a live 30‑minute virtual workshop titled ‘Stop Losing $1,000 a Month to Blind Pours’ where you demo the sandbox pour, walk through the AI audit, and give the first 10 attendees an exclusive coupon for the $29 audit; capture registrations via Calendly and send a personalized checkout link immediately after the demo."
   ],
   "reel_ideas": [
-    "Hook: \"Every 45 ml pour costs you $1.44. Multiply that by 120 drinks a night and watch $950 disappear. See how JIGGER stops the leak in 25 seconds!\" (show live demo of the sandbox pour).",
-    "Hook: \"Your spreadsheet is silently stealing $0.07 per pour. One tap, zero drift, profit spikes instantly. Watch the magic happen!\" (quick split‑screen of spreadsheet vs. JIGGER UI).",
-    "Hook: \"Low‑par alert on your phone, one‑tap WhatsApp restock, zero stock‑outs. This is the future of bar shifts—see it in action now!\" (show mobile PWA alert and instant WhatsApp export)."
+    "Hook: “Every 45 ml pour silently steals $1.44 – that’s $950 a month for a 120‑drink night. Watch JIGGER slash that loss in 25 seconds!” (fast split‑screen of manual pour vs. JIGGER auto‑deduction).",
+    "Hook: “Your spreadsheet is rounding away profit – $0.07 per drink, $200 a week. One tap, zero drift, profit spikes instantly. See the magic now!” (quick UI flash of spreadsheet errors vs. JIGGER’s integer‑scaled math).",
+    "Hook: “Low‑par alert pops on your phone, one‑tap WhatsApp restock, no stock‑outs. This is how a bar runs a flawless shift – watch the live PWA in action!” (mobile screen capture of alert and instant WhatsApp export)."
   ],
-  "offer_angle": "Get a free 2‑drink margin check in 10 minutes—then unlock a full 24‑hour menu cost audit for just $29.",
-  "next_code_task": "Add a sticky ‘Free 2‑Drink Margin Check’ CTA button to the homepage (index.html) that opens a modal with the audit form; pre‑populate the email field from a URL query param and track conversions via a hidden analytics event.",
+  "offer_angle": "Get a free 2‑drink margin check now and instantly see how a $29 24‑Hour Menu Cost Audit can stop your hidden waste.",
+  "next_code_task": "Add a sticky top banner on index.html that reads ‘Free 2‑Drink Margin Check – No Signup Needed’ with a CTA button; clicking the button should open the audit modal pre‑filled with a $29 checkout token and track clicks via a simple Google Analytics event.",
   "ai_source": "groq:openai/gpt-oss-120b",
-  "updated_at": "2027-01-01T16:10:52.499214+00:00",
+  "updated_at": "2027-01-02T03:51:55.424069+00:00",
   "source_url": "https://barmx.com"
 }
