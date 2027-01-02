@@ -1,6 +1,6 @@
 name: Athar — 4x Daily Arabic Shorts
 on:
-  # [PAUSED 2026-12-31] schedule:
+  schedule:
     - cron: '0 19 * * *'
   workflow_dispatch:
 
