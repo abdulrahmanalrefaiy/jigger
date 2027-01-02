@@ -1,0 +1,60 @@
+name: Build Refaiy Arcade APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Initialize Capacitor 6 wrapper for Refaiy Arcade
+        run: |
+          mkdir -p /tmp/arcade-app/www
+          cd /tmp/arcade-app
+          echo '<!doctype html><html><body style="background:#060913;color:#7cffcb;font-family:sans-serif;text-align:center;padding-top:40vh">Loading Refaiy Arcade...</body></html>' > www/index.html
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          cat > capacitor.config.json << 'CFG'
+          {
+            "appId": "com.refaiy.arcade",
+            "appName": "Refaiy Arcade",
+            "webDir": "www",
+            "server": {
+              "url": "https://barmx.pages.dev/games/",
+              "cleartext": false,
+              "allowNavigation": ["barmx.pages.dev", "*.uplcm.com", "*.quge5.com", "*.5gvci.com", "*.libtl.com"]
+            },
+            "android": {
+              "allowMixedContent": false
+            }
+          }
+          CFG
+          npx cap add android
+          npx cap sync android
+
+      - name: Build Refaiy-Arcade.apk (debug)
+        run: |
+          cd /tmp/arcade-app/android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk /tmp/Refaiy-Arcade.apk
+          ls -lh /tmp/Refaiy-Arcade.apk
+
+      - name: Upload Refaiy-Arcade.apk artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Refaiy-Arcade-APK
+          path: /tmp/Refaiy-Arcade.apk
+          retention-days: 30
