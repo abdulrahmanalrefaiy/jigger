@@ -1,11 +1,10 @@
 {
-  "name": "Refaiy Arcade",
-  "short_name": "Arcade",
-  "description": "Free instant neon browser and Telegram games — RideLoop 3D, Zunorik 3D, Neon Stack 3D, Aim Rush, Pocket RTS & Quiz.",
+  "name": "ZYNX \u2014 Play & Build Games",
+  "short_name": "ZYNX",
+  "description": "Play neon arcade games, discover community creations, and build your own games with AI.",
   "start_url": "/games/",
   "scope": "/games/",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#060913",
   "theme_color": "#060913",
   "icons": [

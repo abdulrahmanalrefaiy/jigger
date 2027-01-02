@@ -1,4 +1,4 @@
-name: Build Refaiy Arcade APK
+name: Build ZYNX APK
 
 on:
   workflow_dispatch:
@@ -19,17 +19,17 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Initialize Capacitor 6 wrapper for Refaiy Arcade
+      - name: Initialize Capacitor 6 wrapper for ZYNX
         run: |
           mkdir -p /tmp/arcade-app/www
           cd /tmp/arcade-app
-          echo '<!doctype html><html><body style="background:#060913;color:#7cffcb;font-family:sans-serif;text-align:center;padding-top:40vh">Loading Refaiy Arcade...</body></html>' > www/index.html
+          echo '<!doctype html><html><body style="background:#060913;color:#7cffcb;font-family:sans-serif;text-align:center;padding-top:40vh">Loading ZYNX...</body></html>' > www/index.html
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           cat > capacitor.config.json << 'CFG'
           {
-            "appId": "com.refaiy.arcade",
-            "appName": "Refaiy Arcade",
+            "appId": "com.zynx.games",
+            "appName": "ZYNX",
             "webDir": "www",
             "server": {
               "url": "https://barmx.pages.dev/games/",
@@ -55,6 +55,6 @@ jobs:
       - name: Upload Refaiy-Arcade.apk artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Refaiy-Arcade-APK
+          name: ZYNX-APK
           path: /tmp/Refaiy-Arcade.apk
           retention-days: 30

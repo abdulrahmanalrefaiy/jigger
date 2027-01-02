@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Play — Refaiy Arcade</title><meta name="theme-color" content="#060913">
+<title>Play — ZYNX</title><meta name="theme-color" content="#060913">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://quge5.com/88/tag.min.js" data-zone="329227" async data-cfasync="false"></script>
 <style>
@@ -15,7 +15,7 @@ iframe{flex:1;width:100%;border:0;background:#000}
 #err{display:none;padding:44px 18px;text-align:center;color:#ff8fa3}
 </style></head><body>
 <header>
-  <div style="min-width:0"><div class="t" id="gt">Loading...</div><div class="m" id="gm">Refaiy Arcade Community</div></div>
+  <div style="min-width:0"><div class="t" id="gt">Loading...</div><div class="m" id="gm">ZYNX Community</div></div>
   <div class="bs"><button class="b" id="sh">Share</button><a class="b" href="/games/">Games</a><a class="b hi" href="/games/studio/">✨ Build</a></div>
 </header>
 <iframe id="fr" sandbox="allow-scripts"></iframe><div id="err"></div>
@@ -26,8 +26,8 @@ const fail=t=>{fr.style.display='none';err.style.display='block';err.textContent
 if(!slug)return fail('Missing game slug.');
 sb.from('arcade_games').select('title,html_code,plays').eq('slug',slug).in('status',['unlisted','published']).single().then(({data,error})=>{
   if(error||!data)return fail('Game not found or removed.');
-  document.title=data.title+' — Refaiy Arcade';
-  gt.textContent=data.title;gm.textContent=((data.plays||0)+1)+' plays • Refaiy Arcade';
+  document.title=data.title+' — ZYNX';
+  gt.textContent=data.title;gm.textContent=((data.plays||0)+1)+' plays • ZYNX';
   fr.srcdoc=data.html_code;sb.rpc('increment_arcade_plays',{game_slug:slug}).catch(()=>{});
 });
 sh.onclick=()=>navigator.share?navigator.share({title:document.title,url:location.href}).catch(()=>{}):navigator.clipboard?.writeText(location.href);

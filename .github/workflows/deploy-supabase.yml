@@ -26,3 +26,7 @@ jobs:
         run: npx --yes supabase functions deploy kai-brain --remote=gwhwevsjfrqewvoeaquz --no-verify-jwt --yes
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.Kai_api }}
+      - name: Deploy arcade-generate
+        run: npx --yes supabase functions deploy arcade-generate --remote=gwhwevsjfrqewvoeaquz --no-verify-jwt --yes
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.Kai_api }}
