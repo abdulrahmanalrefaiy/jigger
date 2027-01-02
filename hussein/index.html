@@ -21,24 +21,26 @@
     .btn-g{background:linear-gradient(135deg,#edd074,#b89124);color:#090909;font-weight:700;border-radius:10px;border:0;cursor:pointer}
     .btn-s{background:rgba(255,255,255,.05);color:var(--t);border:1px solid rgba(255,255,255,.12);border-radius:10px;cursor:pointer}
     .btn-s:hover{border-color:rgba(212,175,55,.45);color:var(--gl)}
-    .inp{background:#0b0b0e;border:1px solid rgba(255,255,255,.13);color:var(--t);border-radius:10px;padding:10px 12px;width:100%;outline:none;font-size:14px}
+    .inp{background:#0b0b0e;border:1px solid rgba(255,255,255,.13);color:var(--t);border-radius:10px;padding:9px 12px;width:100%;outline:none;font-size:13.5px}
     .inp:focus{border-color:var(--g)}
     .nav-on{background:rgba(212,175,55,.14)!important;color:#edd074!important;border-color:rgba(212,175,55,.38)!important}
     .mnav{padding-bottom:max(10px,env(safe-area-inset-bottom));backdrop-filter:blur(16px)}
-    .pill{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid rgba(212,175,55,.32);color:#edd074;background:rgba(212,175,55,.1);cursor:pointer;white-space:nowrap}
+    .pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:600;border:1px solid rgba(212,175,55,.32);color:#edd074;background:rgba(212,175,55,.1);cursor:pointer;white-space:nowrap}
+    @media print{
+      body{background:#090909!important;color:#f5f2eb!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      aside,header,nav,.no-print{display:none!important}
+      main{padding:0!important;max-width:100%!important}
+      #tab-kit{display:block!important}
+      #compCard{border:1px solid #d4af37!important;box-shadow:none!important}
+    }
   </style>
 </head>
 <body class="antialiased">
 
-<!-- Login Gate -->
-<div id="hdGate" class="fixed inset-0 z-50 bg-[#090909] flex items-center justify-center p-5">
+<div id="hdGate" class="fixed inset-0 z-50 bg-[#090909] flex items-center justify-center p-5 no-print">
   <div class="cg max-w-sm w-full p-7 text-center space-y-4 shadow-2xl">
     <img src="./logo.svg" alt="HD" class="w-20 h-20 rounded-2xl border border-[#d4af37]/45 mx-auto" />
-    <div>
-      <div class="serif text-[11px] uppercase text-[#d4af37]">Private Access</div>
-      <h2 class="text-xl font-extrabold text-[#f5f2eb] m-0">Hussein Dirani Studio</h2>
-      <p class="text-xs text-[#b8b2a6] mt-1">Sign in with your authorized email</p>
-    </div>
+    <div><div class="serif text-[11px] uppercase text-[#d4af37]">Private Access</div><h2 class="text-xl font-extrabold m-0">Hussein Dirani Studio</h2><p class="text-xs text-[#b8b2a6] mt-1">Sign in with your authorized email</p></div>
     <input id="hdEmail" type="email" dir="ltr" placeholder="diranyhsn@gmail.com" class="inp text-center" />
     <button onclick="hdLogin()" class="btn-g w-full py-3 text-sm">Enter Studio / دخول</button>
     <div id="hdErr" class="text-xs text-rose-400 min-h-[16px]"></div>
@@ -46,42 +48,34 @@
 </div>
 
 <div class="min-h-screen flex flex-col lg:flex-row">
-  <!-- Desktop Sidebar -->
-  <aside class="hidden lg:flex lg:flex-col lg:w-72 shrink-0 border-e border-[#d4af37]/20 bg-[#0d0d10]/95 p-5 sticky top-0 h-screen">
-    <div class="flex items-center gap-3 pb-5 border-b border-white/10">
-      <img src="./logo.svg" alt="HD" class="w-11 h-11 rounded-xl border border-[#d4af37]/40 shrink-0" />
-      <div class="min-w-0">
-        <div class="font-extrabold text-sm truncate" id="sBrand">Hussein Dirani</div>
-        <div class="serif text-[10px] text-[#d4af37] uppercase">Editorial Studio</div>
-      </div>
+  <aside class="hidden lg:flex lg:flex-col lg:w-64 shrink-0 border-e border-[#d4af37]/20 bg-[#0d0d10]/95 p-5 sticky top-0 h-screen">
+    <div class="flex items-center gap-3 pb-4 border-b border-white/10">
+      <img src="./logo.svg" alt="HD" class="w-10 h-10 rounded-xl border border-[#d4af37]/40 shrink-0" />
+      <div class="min-w-0"><div class="font-extrabold text-sm truncate">Hussein Dirani</div><div class="serif text-[10px] text-[#d4af37] uppercase">Editorial Studio</div></div>
     </div>
-    <nav id="sideNav" class="mt-5 flex flex-col gap-1.5"></nav>
-    <div class="mt-auto cg p-3.5 text-xs text-[#d8d3c8] leading-relaxed">
-      <div class="font-bold text-[#edd074] mb-1">iOS App Ready</div>
-      Open in Safari → Share → <b>Add to Home Screen</b> for a full-screen iPhone app.
+    <nav id="sideNav" class="mt-4 flex flex-col gap-1 overflow-y-auto"></nav>
+    <div class="mt-auto cg p-3 text-[11px] text-[#d8d3c8] leading-relaxed">
+      <div class="font-bold text-[#edd074] mb-0.5">iOS App Ready</div>
+      Safari → Share → <b>Add to Home Screen</b>.
     </div>
   </aside>
 
-  <!-- Main -->
   <div class="flex-1 flex flex-col min-w-0">
-    <header class="sticky top-0 z-30 border-b border-[#d4af37]/15 bg-[#090909]/88 backdrop-blur-md px-4 lg:px-8 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <img src="./logo.svg" alt="HD" class="lg:hidden w-9 h-9 rounded-lg border border-[#d4af37]/40 shrink-0" />
-        <div class="min-w-0">
-          <h1 id="pgTitle" class="text-base lg:text-lg font-extrabold truncate m-0">Dashboard</h1>
-          <p id="pgSub" class="text-[11px] text-[#b8b2a6] truncate m-0">Hussein Dirani · Fashion Model &amp; Editorial Talent</p>
-        </div>
+    <header class="sticky top-0 z-30 border-b border-[#d4af37]/15 bg-[#090909]/88 backdrop-blur-md px-4 lg:px-7 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img src="./logo.svg" alt="HD" class="lg:hidden w-8 h-8 rounded-lg border border-[#d4af37]/40 shrink-0" />
+        <div class="min-w-0"><h1 id="pgTitle" class="text-base font-extrabold truncate m-0">Home</h1><p id="pgSub" class="text-[11px] text-[#b8b2a6] truncate m-0">Hussein Dirani · Fashion Model &amp; Editorial Talent</p></div>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="langBtn" onclick="toggleLang()" class="btn-s px-3 py-1.5 text-xs font-bold">عربي</button>
-        <button id="outBtn" onclick="hdLogout()" class="btn-s px-3 py-1.5 text-xs">Exit</button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="langBtn" onclick="toggleLang()" class="btn-s px-2.5 py-1.5 text-xs font-bold">عربي</button>
+        <button id="outBtn" onclick="hdLogout()" class="btn-s px-2.5 py-1.5 text-xs">Exit</button>
       </div>
     </header>
 
-    <main class="flex-1 px-4 lg:px-8 py-5 pb-28 lg:pb-10 max-w-6xl w-full mx-auto space-y-5">
-      <!-- DASHBOARD -->
-      <section id="tab-home" class="tab space-y-5">
-        <div class="cg p-5 lg:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5">
+    <main class="flex-1 px-4 lg:px-7 py-5 pb-28 lg:pb-10 max-w-6xl w-full mx-auto space-y-5">
+      <!-- HOME -->
+      <section id="tab-home" class="tab space-y-4">
+        <div class="cg p-5 lg:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div class="space-y-2 max-w-2xl">
             <div class="serif text-xs text-[#d4af37] uppercase">Fashion Model &amp; Editorial Talent</div>
             <h2 class="text-2xl lg:text-3xl font-extrabold m-0">Hussein Dirani</h2>
@@ -93,37 +87,38 @@
               <a href="https://www.facebook.com/share/1E1pktaZt3/?mibextid=wwXIfr" target="_blank" rel="noopener" class="pill no-underline">Facebook</a>
             </div>
           </div>
-          <div class="flex flex-col gap-2 min-w-[190px] shrink-0">
-            <button onclick="go('deals')" class="btn-g px-4 py-2.5 text-sm" id="qDeals">Add Brand Deal</button>
-            <button onclick="go('rates')" class="btn-s px-4 py-2.5 text-sm font-semibold" id="qRates">Package Calculator</button>
-            <button onclick="go('ai')" class="btn-s px-4 py-2 text-xs font-semibold" id="qAi">Ask Personal AI 🔊</button>
+          <div class="grid grid-cols-2 md:grid-cols-1 gap-2 min-w-[180px] shrink-0">
+            <button onclick="go('deals')" class="btn-g px-4 py-2 text-xs" id="qDeals">Add Brand Deal</button>
+            <button onclick="go('kit')" class="btn-s px-4 py-2 text-xs font-semibold" id="qKit">Comp Card / PDF</button>
+            <button onclick="go('photo')" class="btn-s px-4 py-2 text-xs font-semibold" id="qPhoto">Analyze Photo</button>
+            <button onclick="go('tools')" class="btn-s px-4 py-2 text-xs font-semibold" id="qTools">Creator Tools</button>
           </div>
         </div>
-
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="card p-4"><div class="text-xs text-[#b8b2a6]" id="k1l">Confirmed / Paid</div><div id="kOk" class="text-2xl font-extrabold text-emerald-400 mt-1" dir="ltr">$0</div></div>
-          <div class="card p-4"><div class="text-xs text-[#b8b2a6]" id="k2l">Pipeline Deals</div><div id="kPipe" class="text-2xl font-extrabold text-[#edd074] mt-1" dir="ltr">$0</div></div>
-          <div class="card p-4"><div class="text-xs text-[#b8b2a6]" id="k3l">Content Ideas</div><div id="kPosts" class="text-2xl font-extrabold mt-1" dir="ltr">0</div></div>
-          <div class="card p-4"><div class="text-xs text-[#b8b2a6]" id="k4l">Shoe Size</div><div class="text-2xl font-extrabold text-[#edd074] mt-1" dir="ltr">43</div></div>
+          <div class="card p-4"><div class="text-xs text-[#b8b2a6]" id="k2l">Remaining Due</div><div id="kRem" class="text-2xl font-extrabold text-amber-300 mt-1" dir="ltr">$0</div></div>
+          <div class="card p-4"><div class="text-xs text-[#b8b2a6]" id="k3l">Pipeline Deals</div><div id="kPipe" class="text-2xl font-extrabold text-[#edd074] mt-1" dir="ltr">$0</div></div>
+          <div class="card p-4"><div class="text-xs text-[#b8b2a6]" id="k4l">Content Ideas</div><div id="kPosts" class="text-2xl font-extrabold mt-1" dir="ltr">0</div></div>
         </div>
-
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div class="card p-4"><div class="text-xs text-[#b8b2a6]">Hair</div><div class="text-sm font-bold text-[#edd074] mt-1">Dark brown / black</div></div>
-          <div class="card p-4"><div class="text-xs text-[#b8b2a6]">Eyes</div><div class="text-sm font-bold text-[#edd074] mt-1">Dark brown w/ subtle hazel glint</div></div>
+          <div class="card p-4"><div class="text-xs text-[#b8b2a6]">Hair / Eyes</div><div class="text-sm font-bold text-[#edd074] mt-1">Dark brown-black · Hazel glint</div></div>
+          <div class="card p-4"><div class="text-xs text-[#b8b2a6]">Shoe Size</div><div class="text-sm font-bold text-[#edd074] mt-1" dir="ltr">43</div></div>
           <div class="card p-4"><div class="text-xs text-[#b8b2a6]">Base</div><div class="text-sm font-bold mt-1">Central Bekaa / South Lebanon</div></div>
         </div>
       </section>
 
-      <!-- DEALS -->
+      <!-- DEALS + DEPOSITS -->
       <section id="tab-deals" class="tab hidden space-y-4">
         <div class="card p-5 space-y-3">
-          <h2 id="hAddD" class="text-lg font-extrabold text-[#edd074] m-0">Add Partnership / Brand Deal</h2>
-          <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
-            <input id="dBrand" class="inp md:col-span-2" placeholder="Brand or agency name" />
-            <input id="dType" class="inp" placeholder="Reel / Shoot / UGC" />
-            <input id="dAmt" type="number" min="0" class="inp" placeholder="Amount ($)" />
+          <h2 id="hAddD" class="text-lg font-extrabold text-[#edd074] m-0">Partnerships, Deposits &amp; Due Dates</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <input id="dBrand" class="inp" placeholder="Brand / Agency name" />
+            <input id="dType" class="inp" placeholder="Deliverable (Reel, Shoot, UGC)" />
+            <input id="dDue" type="date" class="inp" />
+            <input id="dAmt" type="number" min="0" class="inp" placeholder="Total amount ($)" />
+            <input id="dDep" type="number" min="0" class="inp" placeholder="Deposit paid ($)" />
+            <button id="bAddD" onclick="addDeal()" class="btn-g py-2 text-sm">+ Save Deal</button>
           </div>
-          <button id="bAddD" onclick="addDeal()" class="btn-g px-5 py-2.5 text-sm">+ Save Deal</button>
         </div>
         <div class="card p-5 space-y-3">
           <h3 id="hLogD" class="font-bold text-base m-0">Deals Log</h3>
@@ -131,23 +126,79 @@
         </div>
       </section>
 
-      <!-- RATES -->
+      <!-- COMP CARD / MEDIA KIT PDF -->
+      <section id="tab-kit" class="tab hidden space-y-4">
+        <div class="card p-4 space-y-3 no-print">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base font-extrabold text-[#edd074] m-0" id="hKit">Comp Card / Media Kit (Print PDF)</h2>
+            <div class="flex gap-2">
+              <label class="btn-s px-3 py-1.5 text-xs font-semibold cursor-pointer">Upload Cover Photo<input type="file" accept="image/*" class="hidden" onchange="loadKitPhoto(this.files[0])" /></label>
+              <button onclick="window.print()" class="btn-g px-4 py-1.5 text-xs">Save / Print PDF</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 md:grid-cols-5 gap-2">
+            <input id="mHeight" class="inp text-xs" placeholder="Height (e.g. 184 cm)" oninput="saveKit()" />
+            <input id="mChest" class="inp text-xs" placeholder="Chest (cm)" oninput="saveKit()" />
+            <input id="mWaist" class="inp text-xs" placeholder="Waist (cm)" oninput="saveKit()" />
+            <input id="mSuit" class="inp text-xs" placeholder="Suit / Top (M / 48)" oninput="saveKit()" />
+            <input id="mShoe" class="inp text-xs" value="43" placeholder="Shoe (43)" oninput="saveKit()" />
+          </div>
+        </div>
+        <div id="compCard" class="cg p-6 lg:p-8 grid grid-cols-1 md:grid-cols-5 gap-6 items-center">
+          <div class="md:col-span-2 flex justify-center">
+            <img id="kitPhoto" src="./logo.svg" alt="Hussein Dirani" class="w-full max-w-[260px] aspect-[3/4] object-cover rounded-xl border border-[#d4af37]/50 bg-[#090909]" />
+          </div>
+          <div class="md:col-span-3 space-y-4">
+            <div>
+              <div class="serif text-xs text-[#d4af37] uppercase">Fashion Model &amp; Editorial Talent</div>
+              <h2 class="serif text-3xl lg:text-4xl font-bold text-[#f5f2eb] m-0 mt-1">HUSSEIN DIRANI</h2>
+              <div class="text-xs text-[#b8b2a6] mt-1">Central Bekaa / South Lebanon · Available for regional &amp; international bookings</div>
+            </div>
+            <div id="kitSpecs" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs"></div>
+            <div class="pt-3 border-t border-white/10 text-xs space-y-1 text-[#e1dcd2]">
+              <div><b>WhatsApp:</b> +961 70 842 526</div>
+              <div><b>Email:</b> diranyhsn@gmail.com</div>
+              <div><b>Instagram:</b> @hussein._dirany · <b>TikTok:</b> @husseun._.dirani</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PHOTO REVIEW LAB -->
+      <section id="tab-photo" class="tab hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="card p-5 space-y-3">
+          <h2 id="hPhoto" class="text-lg font-extrabold text-[#edd074] m-0">Photo Quality Lab</h2>
+          <p class="text-xs text-[#b8b2a6] m-0">Stays 100% private on your phone — checks real pixels, dimensions, brightness &amp; contrast.</p>
+          <label class="block border-2 border-dashed border-[#d4af37]/40 rounded-2xl p-6 text-center cursor-pointer bg-[#0b0b0e]">
+            <input type="file" accept="image/*" class="hidden" onchange="analyzePhoto(this.files[0])" />
+            <div class="text-2xl mb-1">📸</div>
+            <div class="text-sm font-bold">Choose photo from iPhone / device</div>
+          </label>
+          <img id="phPrev" class="hidden max-h-72 mx-auto rounded-xl border border-[#d4af37]/35 object-contain" alt="Preview" />
+          <canvas id="phCanvas" class="hidden"></canvas>
+        </div>
+        <div class="cg p-5 space-y-3">
+          <div class="flex justify-between items-center"><h3 class="font-bold text-base text-[#edd074] m-0">Analysis</h3><span id="phBadge" class="pill">Waiting</span></div>
+          <div id="phOut" class="text-sm text-[#dfd9ce] leading-relaxed space-y-2">Upload a photo to check 9:16 vs 4:5 fit, lighting balance, contrast, and best platform.</div>
+        </div>
+      </section>
+
+      <!-- RATES + CONTENT -->
       <section id="tab-rates" class="tab hidden">
         <div class="cg p-5 lg:p-6 max-w-2xl space-y-4">
           <h2 id="hRate" class="text-lg font-extrabold text-[#edd074] m-0">Package Rate Calculator</h2>
           <div class="grid grid-cols-2 gap-3">
-            <div><label class="text-xs text-[#b8b2a6]" id="lBase">Base Reel / Video ($)</label><input id="rBase" type="number" value="150" oninput="calc()" class="inp mt-1" /></div>
-            <div><label class="text-xs text-[#b8b2a6]" id="lVids">Videos Count</label><input id="rVids" type="number" value="1" min="0" oninput="calc()" class="inp mt-1" /></div>
-            <div><label class="text-xs text-[#b8b2a6]" id="lSt">Stories ($25 each)</label><input id="rSt" type="number" value="3" min="0" oninput="calc()" class="inp mt-1" /></div>
-            <div><label class="text-xs text-[#b8b2a6]" id="lAd">Paid Ad Rights (%)</label><input id="rAd" type="number" value="30" min="0" oninput="calc()" class="inp mt-1" /></div>
+            <div><label class="text-xs text-[#b8b2a6]">Base Reel / Video ($)</label><input id="rBase" type="number" value="150" oninput="calc()" class="inp mt-1" /></div>
+            <div><label class="text-xs text-[#b8b2a6]">Videos Count</label><input id="rVids" type="number" value="1" min="0" oninput="calc()" class="inp mt-1" /></div>
+            <div><label class="text-xs text-[#b8b2a6]">Stories ($25 each)</label><input id="rSt" type="number" value="3" min="0" oninput="calc()" class="inp mt-1" /></div>
+            <div><label class="text-xs text-[#b8b2a6]">Paid Ad Rights (%)</label><input id="rAd" type="number" value="30" min="0" oninput="calc()" class="inp mt-1" /></div>
           </div>
-          <div><label class="text-xs text-[#b8b2a6]" id="lTr">Travel / Expenses ($)</label><input id="rTr" type="number" value="0" min="0" oninput="calc()" class="inp mt-1" /></div>
-          <div class="card p-5 text-center"><div class="text-xs text-[#b8b2a6]" id="lTot">Suggested Package Total</div><div id="rOut" class="text-3xl font-extrabold text-[#edd074] mt-1" dir="ltr">$0</div></div>
-          <button id="bCopyR" onclick="copyRate()" class="btn-g w-full py-3 text-sm">Copy Quote for Brand</button>
+          <div><label class="text-xs text-[#b8b2a6]">Travel / Expenses ($)</label><input id="rTr" type="number" value="0" min="0" oninput="calc()" class="inp mt-1" /></div>
+          <div class="card p-5 text-center"><div class="text-xs text-[#b8b2a6]">Suggested Total</div><div id="rOut" class="text-3xl font-extrabold text-[#edd074] mt-1" dir="ltr">$0</div></div>
+          <button onclick="copyRate()" class="btn-g w-full py-3 text-sm">Copy Quote</button>
         </div>
       </section>
 
-      <!-- CONTENT -->
       <section id="tab-content" class="tab hidden space-y-4">
         <div class="card p-5 space-y-3">
           <h2 id="hAddP" class="text-lg font-extrabold text-[#edd074] m-0">Content Planner</h2>
@@ -155,129 +206,124 @@
             <input id="pTitle" class="inp" placeholder="Video or shoot title" />
             <select id="pPlat" class="inp"><option>TikTok (@husseun._.dirani)</option><option>Instagram (@hussein._dirany)</option><option>Facebook</option><option>YouTube Shorts</option></select>
             <input id="pWhen" class="inp" placeholder="Schedule (e.g. Sun 8:30 PM)" />
-            <input id="pHook" class="inp" placeholder="3-second opening Hook" />
+            <input id="pHook" class="inp" placeholder="3-second Hook" />
           </div>
-          <button id="bAddP" onclick="addPost()" class="btn-g px-5 py-2.5 text-sm">+ Add Content Idea</button>
+          <button onclick="addPost()" class="btn-g px-5 py-2.5 text-sm">+ Add Idea</button>
         </div>
         <div id="postsBox" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </section>
 
-      <!-- AI -->
-      <section id="tab-ai" class="tab hidden">
-        <div class="cg p-5 space-y-3 flex flex-col min-h-[460px]">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
-            <div>
-              <h2 id="hAi" class="text-lg font-extrabold text-[#edd074] m-0">Hussein Personal AI</h2>
-              <p id="lAiSub" class="text-xs text-[#b8b2a6] m-0">Dedicated assistant for Hussein Dirani with Arabic voice readout.</p>
-            </div>
-            <div class="flex gap-2">
-              <button onclick="speakLast()" class="btn-s px-3 py-1.5 text-xs font-semibold">🔊 Voice</button>
-              <button onclick="stopSpeak()" class="btn-s px-3 py-1.5 text-xs">■</button>
-            </div>
+      <!-- CREATOR TOOLS (Teleprompter + Real ER% + Backup) -->
+      <section id="tab-tools" class="tab hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Teleprompter -->
+          <div class="cg p-5 space-y-3">
+            <div class="flex justify-between items-center"><h2 class="text-base font-extrabold text-[#edd074] m-0">🎬 Reel Teleprompter</h2><div class="flex gap-1.5"><button onclick="tpStart()" class="btn-g px-3 py-1 text-xs">Play</button><button onclick="tpStop()" class="btn-s px-3 py-1 text-xs">Stop</button></div></div>
+            <textarea id="tpText" rows="3" class="inp text-xs" placeholder="Paste your Reel / TikTok script here...">Starting from zero is not the end — it is a stronger beginning. Only giving up ends a dream.</textarea>
+            <label class="text-xs text-[#b8b2a6] flex items-center gap-2">Speed <input id="tpSpd" type="range" min="1" max="5" value="2" class="flex-1 accent-[#d4af37]" /></label>
+            <div id="tpBox" class="h-36 overflow-hidden rounded-xl bg-[#090909] border border-white/10 p-4 text-center"><div id="tpInner" class="text-lg font-bold leading-relaxed text-[#f5f2eb] transition-transform"></div></div>
           </div>
-          <div id="chatBox" class="flex-1 overflow-y-auto space-y-2.5 max-h-[300px] py-1"></div>
-          <div class="flex gap-2 pt-2 border-t border-white/10">
-            <input id="aiIn" class="inp flex-1" placeholder="Ask for Reel hooks, brand pitches, or rates..." />
-            <button onclick="askAi()" id="bAsk" class="btn-g px-5 text-sm shrink-0">Send</button>
+
+          <!-- Real Engagement Rate Calculator -->
+          <div class="card p-5 space-y-3">
+            <h2 class="text-base font-extrabold text-[#edd074] m-0">📊 Real Engagement Rate (ER%)</h2>
+            <div class="grid grid-cols-2 gap-2.5">
+              <input id="erViews" type="number" min="1" class="inp" placeholder="Views" oninput="calcEr()" />
+              <input id="erLikes" type="number" min="0" class="inp" placeholder="Likes" oninput="calcEr()" />
+              <input id="erCom" type="number" min="0" class="inp" placeholder="Comments" oninput="calcEr()" />
+              <input id="erSh" type="number" min="0" class="inp" placeholder="Shares / Saves" oninput="calcEr()" />
+            </div>
+            <div class="card p-4 text-center bg-[#0b0b0e]"><div class="text-xs text-[#b8b2a6]">Calculated ER%</div><div id="erOut" class="text-2xl font-extrabold text-emerald-400 mt-0.5" dir="ltr">0.0%</div></div>
+          </div>
+        </div>
+
+        <!-- Backup / Restore -->
+        <div class="card p-5 flex flex-wrap items-center justify-between gap-3">
+          <div><div class="font-bold text-sm">Backup &amp; Restore Data (JSON)</div><div class="text-xs text-[#b8b2a6]">Keep a safe copy of your deals, measurements &amp; content plan when switching phones.</div></div>
+          <div class="flex gap-2">
+            <button onclick="exportData()" class="btn-g px-4 py-2 text-xs">Export JSON</button>
+            <label class="btn-s px-4 py-2 text-xs font-semibold cursor-pointer">Import JSON<input type="file" accept="application/json" class="hidden" onchange="importData(this.files[0])" /></label>
           </div>
         </div>
       </section>
 
-      <!-- PITCH -->
-      <section id="tab-pitch" class="tab hidden">
-        <div class="cg p-5 lg:p-6 max-w-3xl space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="hPitch" class="text-lg font-extrabold text-[#edd074] m-0">Ready Brand Pitch</h2>
-            <select id="ptLang" onchange="mkPitch()" class="inp !w-auto min-w-[140px]">
-              <option value="en">English</option>
-              <option value="ar">العربية</option>
-            </select>
+      <!-- AI -->
+      <section id="tab-ai" class="tab hidden">
+        <div class="cg p-5 space-y-3 flex flex-col min-h-[430px]">
+          <div class="flex justify-between items-center pb-3 border-b border-white/10">
+            <div><h2 class="text-lg font-extrabold text-[#edd074] m-0">Hussein Personal AI</h2><p class="text-xs text-[#b8b2a6] m-0">Arabic voice readout &amp; private studio guidance.</p></div>
+            <div class="flex gap-1.5"><button onclick="speakLast()" class="btn-s px-3 py-1.5 text-xs font-semibold">🔊 Voice</button><button onclick="stopSpeak()" class="btn-s px-3 py-1.5 text-xs">■</button></div>
           </div>
-          <pre id="ptBox" class="bg-[#090909] border border-white/10 rounded-xl p-4 text-xs leading-relaxed whitespace-pre-wrap m-0 font-sans"></pre>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="copyTxt(ptBox.textContent)" class="btn-g flex-1 py-2.5 text-sm">Copy Pitch</button>
-            <a href="mailto:diranyhsn@gmail.com" class="btn-s flex-1 py-2.5 text-sm text-center no-underline">Open Email</a>
-          </div>
+          <div id="chatBox" class="flex-1 overflow-y-auto space-y-2 max-h-[280px]"></div>
+          <div class="flex gap-2 pt-2 border-t border-white/10"><input id="aiIn" class="inp flex-1" placeholder="Ask for hooks, pricing, or pitches..." /><button onclick="askAi()" class="btn-g px-5 text-sm">Send</button></div>
         </div>
       </section>
     </main>
   </div>
 </div>
 
-<!-- Mobile Bottom Bar -->
-<nav id="mobNav" class="lg:hidden mnav fixed bottom-0 inset-x-0 z-40 bg-[#0c0c0f]/94 border-t border-[#d4af37]/20 grid grid-cols-6 gap-0.5 px-1 pt-2"></nav>
+<nav id="mobNav" class="lg:hidden mnav fixed bottom-0 inset-x-0 z-40 bg-[#0c0c0f]/94 border-t border-[#d4af37]/20 flex overflow-x-auto gap-1 px-2 pt-2 no-print"></nav>
 
 <script>
-const K='hd_luxury_v3',AK='hd_auth_ok',ALLOW='diranyhsn@gmail.com';
+const K='hd_luxury_v4',AK='hd_auth_ok',ALLOW='diranyhsn@gmail.com';
 const TABS=[
-  {id:'home',i:'✦',en:'Home',ar:'الرئيسية'},
-  {id:'deals',i:'💼',en:'Deals',ar:'الأرباح'},
-  {id:'rates',i:'🧮',en:'Rates',ar:'التسعير'},
-  {id:'content',i:'📅',en:'Content',ar:'المحتوى'},
-  {id:'ai',i:'🎙️',en:'AI',ar:'المساعد'},
-  {id:'pitch',i:'✉️',en:'Pitch',ar:'العروض'}
+  {id:'home',i:'✦',en:'Home',ar:'الرئيسية'},{id:'deals',i:'💼',en:'Deals',ar:'العقود'},
+  {id:'kit',i:'🪪',en:'Comp Card',ar:'ميديا كيت'},{id:'photo',i:'📸',en:'Photo Lab',ar:'الصور'},
+  {id:'rates',i:'🧮',en:'Rates',ar:'التسعير'},{id:'content',i:'📅',en:'Content',ar:'المحتوى'},
+  {id:'tools',i:'🛠️',en:'Tools',ar:'الأدوات'},{id:'ai',i:'🎙️',en:'AI',ar:'المساعد'}
 ];
-let S={lang:'en',tab:'home',deals:[],posts:[],chat:[{r:'a',t:'Welcome Hussein! Ask me for Reel hooks, editorial shoot ideas, or pricing strategy — tap 🔊 to hear my answer in Arabic.'}]};
+let S={lang:'en',tab:'home',deals:[],posts:[],kit:{h:'',c:'',w:'',s:'',sh:'43'},chat:[{r:'a',t:'Welcome Hussein! Your deals, Comp Card PDF, photo analyzer, teleprompter, and rate calculator are all ready. Tap 🔊 to hear responses in Arabic.'}]};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
 const sv=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const DS=['Lead','Negotiating','Confirmed','Paid'],PS=['Idea','Shoot','Ready','Posted'];
+let tpTimer=null,tpY=0;
 
 function hdCheck(){try{if((localStorage.getItem(AK)||'').toLowerCase()===ALLOW)hdGate.classList.add('hidden')}catch(e){}}
-function hdLogin(){const e=(hdEmail.value||'').trim().toLowerCase();if(e===ALLOW){try{localStorage.setItem(AK,e)}catch(x){}hdGate.classList.add('hidden');hdErr.textContent=''}else{hdErr.textContent='Access denied / هذا البريد غير مصرّح له'}}
+function hdLogin(){const e=(hdEmail.value||'').trim().toLowerCase();if(e===ALLOW){try{localStorage.setItem(AK,e)}catch(x){}hdGate.classList.add('hidden');hdErr.textContent=''}else{hdErr.textContent='Access denied / البريد غير مصرّح'}}
 function hdLogout(){try{localStorage.removeItem(AK)}catch(e){}hdGate.classList.remove('hidden')}
-
 function toggleLang(){S.lang=S.lang==='en'?'ar':'en';sv();applyLang()}
-function go(id){S.tab=id;sv();document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));document.getElementById('tab-'+id).classList.remove('hidden');renderNav();const t=TABS.find(x=>x.id===id);pgTitle.textContent=t?t[S.lang]:'Dashboard'}
+function go(id){S.tab=id;sv();document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));document.getElementById('tab-'+id).classList.remove('hidden');renderNav();const t=TABS.find(x=>x.id===id);pgTitle.textContent=t?t[S.lang]:'Home'}
 function renderNav(){
-  sideNav.innerHTML=TABS.map(t=>`<button onclick="go('${t.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-transparent text-sm font-semibold text-[#dfd9ce] hover:bg-white/5 text-start ${S.tab===t.id?'nav-on':''}"><span>${t.i}</span><span>${t[S.lang]}</span></button>`).join('');
-  mobNav.innerHTML=TABS.map(t=>`<button onclick="go('${t.id}')" class="flex flex-col items-center py-1 rounded-lg text-[9.5px] font-bold ${S.tab===t.id?'text-[#edd074] bg-[#d4af37]/12':'text-[#b8b2a6]'}"><span class="text-sm">${t.i}</span><span>${t[S.lang]}</span></button>`).join('');
+  sideNav.innerHTML=TABS.map(t=>`<button onclick="go('${t.id}')" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl border border-transparent text-xs font-semibold text-[#dfd9ce] hover:bg-white/5 text-start ${S.tab===t.id?'nav-on':''}"><span>${t.i}</span><span>${t[S.lang]}</span></button>`).join('');
+  mobNav.innerHTML=TABS.map(t=>`<button onclick="go('${t.id}')" class="flex flex-col items-center shrink-0 min-w-[60px] py-1 rounded-lg text-[9.5px] font-bold ${S.tab===t.id?'text-[#edd074] bg-[#d4af37]/12':'text-[#b8b2a6]'}"><span class="text-sm">${t.i}</span><span>${t[S.lang]}</span></button>`).join('');
 }
 function applyLang(){
   const ar=S.lang==='ar';document.documentElement.lang=S.lang;document.documentElement.dir=ar?'rtl':'ltr';
   langBtn.textContent=ar?'EN':'عربي';outBtn.textContent=ar?'خروج':'Exit';
-  pgSub.textContent=ar?'حسين الديراني · عارض أزياء وموهبة تحريرية':'Hussein Dirani · Fashion Model & Editorial Talent';
   heroQuote.textContent=ar?'«العودة إلى الصفر ليست نهاية، بل بداية جديدة لحلمٍ أقوى، فلا خسارة تقتل الحلم، بل الاستسلام وحده هو من يقتله.»':'“Starting from zero is not the end — it is a stronger beginning. Only giving up ends a dream.”';
-  qDeals.textContent=ar?'إضافة شراكة':'Add Brand Deal';qRates.textContent=ar?'حاسبة التسعير':'Package Calculator';qAi.textContent=ar?'اسأل المساعد 🔊':'Ask Personal AI 🔊';
-  k1l.textContent=ar?'المؤكّد / المدفوع':'Confirmed / Paid';k2l.textContent=ar?'محتمل / مفاوضات':'Pipeline Deals';k3l.textContent=ar?'أفكار المحتوى':'Content Ideas';k4l.textContent=ar?'مقاس الحذاء':'Shoe Size';
-  hAddD.textContent=ar?'إضافة شراكة / عرض براند':'Add Partnership / Brand Deal';bAddD.textContent=ar?'+ حفظ العرض':'+ Save Deal';hLogD.textContent=ar?'سجل الشراكات':'Deals Log';
-  hRate.textContent=ar?'حاسبة تسعير الباقة':'Package Rate Calculator';lBase.textContent=ar?'سعر الفيديو الأساسي ($)':'Base Reel / Video ($)';lVids.textContent=ar?'عدد الفيديوهات':'Videos Count';lSt.textContent=ar?'ستوريز ($25/واحد)':'Stories ($25 each)';lAd.textContent=ar?'حق استخدام إعلاني (%)':'Paid Ad Rights (%)';lTr.textContent=ar?'تنقّل / مصاريف ($)':'Travel / Expenses ($)';lTot.textContent=ar?'الإجمالي المقترح':'Suggested Package Total';bCopyR.textContent=ar?'نسخ عرض السعر':'Copy Quote for Brand';
-  hAddP.textContent=ar?'خطة المحتوى':'Content Planner';bAddP.textContent=ar?'+ إضافة فكرة':'+ Add Content Idea';
-  hAi.textContent=ar?'مساعد حسين الشخصي':'Hussein Personal AI';lAiSub.textContent=ar?'مساعد خاص بحسين الديراني مع نطق صوتي عربي.':'Dedicated assistant for Hussein Dirani with Arabic voice readout.';bAsk.textContent=ar?'إرسال':'Send';
-  hPitch.textContent=ar?'رسالة التعاون للبراندات':'Ready Brand Pitch';
-  go(S.tab||'home');render();mkPitch();
+  pgSub.textContent=ar?'حسين الديراني · عارض أزياء وموهبة تحريرية':'Hussein Dirani · Fashion Model & Editorial Talent';
+  go(S.tab||'home');render();renderKit();
 }
 function render(){
-  let ok=0,pipe=0;S.deals.forEach(d=>{const n=+d.amt||0;(d.st==='Confirmed'||d.st==='Paid')?ok+=n:pipe+=n});
-  kOk.textContent='$'+ok.toLocaleString('en-US');kPipe.textContent='$'+pipe.toLocaleString('en-US');kPosts.textContent=S.posts.length;
-  dealsBox.innerHTML=S.deals.length?S.deals.map((d,i)=>`<div class="bg-[#0b0b0e] border border-white/10 rounded-xl p-3.5 flex items-center justify-between gap-2"><div><div class="font-bold text-sm">${esc(d.b)}</div><div class="text-xs text-[#b8b2a6]">${esc(d.t)} · <span class="text-[#edd074]" dir="ltr">$${+d.amt||0}</span></div></div><div class="flex items-center gap-2"><span class="pill" onclick="S.deals[${i}].st=DS[(DS.indexOf(S.deals[${i}].st)+1)%4];sv();render()">${d.st}</span><button class="text-rose-400 text-xs font-bold" onclick="S.deals.splice(${i},1);sv();render()">✕</button></div></div>`).join(''):`<div class="text-xs text-[#b8b2a6]">${S.lang==='ar'?'لا توجد شراكات بعد — البداية الفعلية $0.':'No brand deals yet — starting at real $0.'}</div>`;
-  postsBox.innerHTML=S.posts.length?S.posts.map((p,i)=>`<div class="card p-4 space-y-2"><div class="flex items-center justify-between gap-2"><span class="text-xs text-[#edd074] font-semibold">${esc(p.pl)}</span><span class="pill" onclick="S.posts[${i}].st=PS[(PS.indexOf(S.posts[${i}].st)+1)%4];sv();render()">${p.st}</span></div><div class="font-bold text-sm">${esc(p.ti)}</div>${p.hk?`<div class="text-xs text-[#d8d3c8] bg-white/5 rounded-lg p-2">${esc(p.hk)}</div>`:''}<div class="flex justify-between text-[11px] text-[#b8b2a6]"><span>${esc(p.wh||'—')}</span><button class="text-rose-400 font-bold" onclick="S.posts.splice(${i},1);sv();render()">✕</button></div></div>`).join(''):`<div class="card p-5 text-xs text-[#b8b2a6] md:col-span-2">${S.lang==='ar'?'أضف أول فكرة فيديو بالأعلى.':'Add your first Reel or shoot idea above.'}</div>`;
-  chatBox.innerHTML=S.chat.map(m=>`<div class="flex ${m.r==='u'?'justify-end':'justify-start'}"><div class="max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-line ${m.r==='u'?'bg-[#d4af37]/18 border border-[#d4af37]/38':'bg-[#0b0b0e] border border-white/10'}">${esc(m.t)}</div></div>`).join('');chatBox.scrollTop=chatBox.scrollHeight;
+  let ok=0,pipe=0,rem=0;
+  S.deals.forEach(d=>{const a=+d.amt||0,dp=+d.dep||0;if(d.st==='Confirmed'||d.st==='Paid'){ok+=a;if(d.st!=='Paid')rem+=Math.max(0,a-dp)}else pipe+=a});
+  kOk.textContent='$'+ok.toLocaleString('en-US');kRem.textContent='$'+rem.toLocaleString('en-US');kPipe.textContent='$'+pipe.toLocaleString('en-US');kPosts.textContent=S.posts.length;
+  dealsBox.innerHTML=S.deals.length?S.deals.map((d,i)=>{const r=Math.max(0,(+d.amt||0)-(+d.dep||0));return `<div class="bg-[#0b0b0e] border border-white/10 rounded-xl p-3.5 space-y-2"><div class="flex items-center justify-between gap-2"><div><div class="font-bold text-sm">${esc(d.b)}</div><div class="text-xs text-[#b8b2a6]">${esc(d.t)} · Total <span class="text-[#edd074]" dir="ltr">$${+d.amt||0}</span> · Paid $${+d.dep||0} · Left <span class="text-amber-300" dir="ltr">$${r}</span>${d.due?' · Due '+esc(d.due):''}</div></div><span class="pill" onclick="S.deals[${i}].st=DS[(DS.indexOf(S.deals[${i}].st)+1)%4];sv();render()">${d.st}</span></div><div class="flex gap-2"><button class="btn-s px-2.5 py-1 text-[11px]" onclick="copyFollow(${i})">Copy Follow-up</button><button class="text-rose-400 text-[11px] font-bold px-2" onclick="S.deals.splice(${i},1);sv();render()">Delete</button></div></div>`}).join(''):`<div class="text-xs text-[#b8b2a6]">No deals logged yet — starting at real $0.</div>`;
+  postsBox.innerHTML=S.posts.length?S.posts.map((p,i)=>`<div class="card p-4 space-y-1.5"><div class="flex justify-between"><span class="text-xs text-[#edd074]">${esc(p.pl)}</span><span class="pill" onclick="S.posts[${i}].st=PS[(PS.indexOf(S.posts[${i}].st)+1)%4];sv();render()">${p.st}</span></div><div class="font-bold text-sm">${esc(p.ti)}</div>${p.hk?`<div class="text-xs text-[#d8d3c8]">${esc(p.hk)}</div>`:''}<div class="flex justify-between text-[11px] text-[#b8b2a6]"><span>${esc(p.wh||'—')}</span><button class="text-rose-400 font-bold" onclick="S.posts.splice(${i},1);sv();render()">✕</button></div></div>`).join(''):`<div class="card p-5 text-xs text-[#b8b2a6] md:col-span-2">Add your first Reel or shoot idea above.</div>`;
+  chatBox.innerHTML=S.chat.map(m=>`<div class="flex ${m.r==='u'?'justify-end':'justify-start'}"><div class="max-w-[85%] rounded-2xl px-4 py-2 text-sm leading-relaxed whitespace-pre-line ${m.r==='u'?'bg-[#d4af37]/18 border border-[#d4af37]/38':'bg-[#0b0b0e] border border-white/10'}">${esc(m.t)}</div></div>`).join('');chatBox.scrollTop=chatBox.scrollHeight;
 }
-function addDeal(){if(!dBrand.value.trim())return;S.deals.unshift({b:dBrand.value.trim(),t:dType.value.trim()||'Partnership',amt:+dAmt.value||0,st:'Lead'});dBrand.value=dType.value=dAmt.value='';sv();render()}
+function addDeal(){if(!dBrand.value.trim())return;S.deals.unshift({b:dBrand.value.trim(),t:dType.value.trim()||'Partnership',amt:+dAmt.value||0,dep:+dDep.value||0,due:dDue.value||'',st:'Lead'});dBrand.value=dType.value=dAmt.value=dDep.value=dDue.value='';sv();render()}
+function copyFollow(i){const d=S.deals[i],r=Math.max(0,(+d.amt||0)-(+d.dep||0));copyTxt(`Hello ${d.b} team, following up on our ${d.t} collaboration${d.due?' (scheduled '+d.due+')':''}. Remaining balance: $${r}. Looking forward to hearing from you — Hussein Dirani (+961 70 842 526)`)}
 function addPost(){if(!pTitle.value.trim())return;S.posts.unshift({ti:pTitle.value.trim(),pl:pPlat.value,wh:pWhen.value.trim(),hk:pHook.value.trim(),st:'Idea'});pTitle.value=pWhen.value=pHook.value='';sv();render()}
-function calc(){const base=(+rBase.value||0)*(+rVids.value||0)+(+rSt.value||0)*25,tot=Math.round(base+base*((+rAd.value||0)/100)+(+rTr.value||0));rOut.textContent='$'+tot.toLocaleString('en-US');return tot}
-function copyTxt(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>alert(S.lang==='ar'?'تم النسخ':'Copied')).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()})}
+function saveKit(){S.kit={h:mHeight.value,c:mChest.value,w:mWaist.value,s:mSuit.value,sh:mShoe.value||'43'};sv();renderKit()}
+function renderKit(){
+  const k=S.kit||{sh:'43'};mHeight.value=k.h||'';mChest.value=k.c||'';mWaist.value=k.w||'';mSuit.value=k.s||'';mShoe.value=k.sh||'43';
+  const rows=[['Height',k.h||'—'],['Chest',k.c||'—'],['Waist',k.w||'—'],['Suit / Top',k.s||'—'],['Shoe Size',k.sh||'43'],['Hair','Dark brown-black'],['Eyes','Dark brown / hazel']];
+  kitSpecs.innerHTML=rows.map(x=>`<div class="bg-[#0b0b0e] border border-white/10 rounded-xl p-2.5"><div class="text-[10px] text-[#b8b2a6]">${x[0]}</div><div class="font-bold text-[#edd074] mt-0.5">${esc(x[1])}</div></div>`).join('');
+}
+function loadKitPhoto(f){if(!f)return;const r=new FileReader();r.onload=()=>{kitPhoto.src=r.result};r.readAsDataURL(f)}
+function analyzePhoto(f){if(!f)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{phPrev.src=r.result;phPrev.classList.remove('hidden');const w=img.naturalWidth,h=img.naturalHeight,rat=w/h,cw=80,ch=Math.max(1,Math.round(80*h/w));phCanvas.width=cw;phCanvas.height=ch;const ctx=phCanvas.getContext('2d');ctx.drawImage(img,0,0,cw,ch);const d=ctx.getImageData(0,0,cw,ch).data;let s=0,q=0,n=cw*ch;for(let i=0;i<d.length;i+=4){const l=.299*d[i]+.587*d[i+1]+.114*d[i+2];s+=l;q+=l*l}const lum=Math.round(s/n),con=Math.round(Math.sqrt(Math.max(0,q/n-Math.pow(s/n,2))));const fit=rat<=.65?'TikTok / Reels (9:16)':rat>=1.25?'Landscape / Media Kit':'Instagram Feed (4:5)';phBadge.textContent=`${w}×${h}px`;phOut.innerHTML=`<div><b>Best fit:</b> ${fit}</div><div><b>Brightness:</b> ${lum}/255 — ${lum<70?'Slightly dark; raise exposure slightly.':lum>195?'Very bright; lower highlights.':'Balanced editorial lighting.'}</div><div><b>Contrast:</b> ${con} — ${con>50?'Strong cinematic depth.':'Soft; add a light contrast bump.'}</div>`};img.src=r.result};r.readAsDataURL(f)}
+function calc(){const b=(+rBase.value||0)*(+rVids.value||0)+(+rSt.value||0)*25,t=Math.round(b+b*((+rAd.value||0)/100)+(+rTr.value||0));rOut.textContent='$'+t.toLocaleString('en-US');return t}
+function calcEr(){const v=+erViews.value||0,e=((+erLikes.value||0)+(+erCom.value||0)+(+erSh.value||0));erOut.textContent=v?((e/v)*100).toFixed(2)+'%':'0.0%'}
+function copyTxt(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>alert('Copied')).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()})}
 function copyRate(){copyTxt(`Hussein Dirani — Package Quote\nVideos: ${rVids.value} | Stories: ${rSt.value} | Ad Rights: ${rAd.value}% | Travel: $${rTr.value}\nTotal: $${calc()}\nWA: +961 70 842 526 | diranyhsn@gmail.com`)}
-function mkPitch(){ptBox.textContent=ptLang.value==='ar'
-  ?'مرحباً، معكم حسين الديراني — عارض أزياء وموهبة تحريرية من البقاع الأوسط / جنوب لبنان (شعر أسود بني غامق، عيون بنية بلمعة عسلية، مقاس الحذاء 43). متاح لحملات التصوير التحريري والشراكات.\nواتساب: 70842526 | diranyhsn@gmail.com | IG: @hussein._dirany | TikTok: @husseun._.dirani'
-  :'Hello Team,\nI am Hussein Dirani, a fashion model & editorial talent based in Lebanon (Central Bekaa / South Lebanon). Hair: dark brown-black | Eyes: dark brown w/ hazel glint | Shoe: 43.\nAvailable for editorial shoots, commercial campaigns & brand partnerships.\nWA: +961 70 842 526 | diranyhsn@gmail.com | IG: @hussein._dirany | TikTok: @husseun._.dirani'}
-function askAi(){
-  const q=(aiIn.value||'').trim();if(!q)return;aiIn.value='';
-  S.chat.push({r:'u',t:q});const tot=calc(),ar=S.lang==='ar';
-  let a=ar?'هلا حسين! ':'Hi Hussein! ';
-  if(/سعر|باقة|rate|price|deal/i.test(q)) a+=ar?`حسب حاسبتك الحالية، الباقة المقترحة هي $${tot}. فصّل الفيديو + الستوريز + نسبة الاستخدام الإعلاني.`:`Based on your calculator, your package total is $${tot}. Itemize Videos, Stories, and Ad Usage Rights.`;
-  else if(/هوك|hook|فيديو|reel|tiktok|idea|فكر/i.test(q)) a+=ar?'3 Hooks جاهزة:\n1) «العودة من الصفر ليست نهاية… شوف النتيجة.»\n2) «تفصيل واحد بالإضاءة بيغيّر هيبة اللقطة.»\n3) «كواليس التصوير قبل وبعد الضبط.»':'3 clean hooks:\n1) "Starting from zero is not the end — watch this."\n2) "One lighting shift turns a basic shot editorial."\n3) "Behind the lens vs final frame."';
-  else a+=ar?'ركّز على الأصالة، الإضاءة الدافئة لإبراز اللمعة العسلية بالعينين، واختم بسؤال يفتح التعليقات.':'Lead with authentic movement, warm key lighting, and close with one simple question to drive comments.';
-  S.chat.push({r:'a',t:a});sv();render();
-}
-function speakLast(){
-  if(!('speechSynthesis' in window))return alert('Voice not supported');
-  speechSynthesis.cancel();const last=[...S.chat].reverse().find(m=>m.r==='a');
-  const txt=last?last.t:'أهلاً حسين، أنا مساعدك الخاص.';
-  const u=new SpeechSynthesisUtterance(txt);u.lang=/[\u0600-\u06FF]/.test(txt)?'ar-LB':'en-US';u.rate=0.95;
-  const v=speechSynthesis.getVoices().find(x=>x.lang.startsWith(u.lang.slice(0,2)));if(v)u.voice=v;speechSynthesis.speak(u);
-}
+function tpStart(){tpStop();tpInner.textContent=tpText.value||'';tpY=140;tpInner.style.transform=`translateY(${tpY}px)`;tpTimer=setInterval(()=>{tpY-=+tpSpd.value*0.8;tpInner.style.transform=`translateY(${tpY}px)`;if(tpY<-tpInner.offsetHeight-20)tpY=140},40)}
+function tpStop(){if(tpTimer){clearInterval(tpTimer);tpTimer=null}}
+function exportData(){const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hussein-studio-backup.json';a.click()}
+function importData(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{S=Object.assign(S,JSON.parse(r.result));sv();applyLang();alert('Backup restored!')}catch(e){alert('Invalid JSON file')}};r.readAsText(f)}
+function askAi(){const q=(aiIn.value||'').trim();if(!q)return;aiIn.value='';S.chat.push({r:'u',t:q});const tot=calc(),ar=S.lang==='ar';let a=ar?'هلا حسين! ':'Hi Hussein! ';if(/سعر|باقة|rate|price|deal/i.test(q))a+=ar?`حسب حاسبتك، الباقة $${tot}. اطلب عربون 50% قبل التصوير.`:`Your package total is $${tot}. Consider a 50% deposit upfront before shooting.`;else if(/هوك|hook|فيديو|reel|tiktok|idea|فكر/i.test(q))a+=ar?'1) «العودة من الصفر ليست نهاية…»\n2) «تفصيل واحد بالإضاءة بيغيّر اللقطة.»\n3) «كواليس التصوير قبل وبعد.»':'1) "Starting from zero is not the end."\n2) "One lighting shift turns a shot editorial."\n3) "Behind the lens vs final frame."';else a+=ar?'استخدم تبويب Comp Card لإرسال ملف PDF فخم للوكالات، وتبويب Tools للـ Teleprompter قبل التصوير.':'Use the Comp Card tab to send a luxury PDF to agencies, and Tools for the Teleprompter before filming.';S.chat.push({r:'a',t:a});sv();render()}
+function speakLast(){if(!('speechSynthesis' in window))return alert('Voice not supported');speechSynthesis.cancel();const last=[...S.chat].reverse().find(m=>m.r==='a'),txt=last?last.t:'أهلاً حسين.';const u=new SpeechSynthesisUtterance(txt);u.lang=/[\u0600-\u06FF]/.test(txt)?'ar-LB':'en-US';u.rate=.95;const v=speechSynthesis.getVoices().find(x=>x.lang.startsWith(u.lang.slice(0,2)));if(v)u.voice=v;speechSynthesis.speak(u)}
 function stopSpeak(){if('speechSynthesis' in window)speechSynthesis.cancel()}
 hdCheck();applyLang();calc();
 </script>
