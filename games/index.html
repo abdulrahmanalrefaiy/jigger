@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="theme-color" content="#060913" />
+<link rel="manifest" href="/games/manifest.json" />
+<link rel="icon" type="image/svg+xml" href="/games/icon.svg" />
 <title>Refaiy Arcade — Free Neon Browser & Telegram Games</title>
 <meta name="description" content="Play free instant neon browser and Telegram Mini App games: RideLoop 3D, Zunorik 3D, Neon Stack 3D, Aim Rush, Pocket RTS, and Daily Gaming Quiz." />
 <script src="https://quge5.com/88/tag.min.js" data-zone="329227" async data-cfasync="false"></script>
@@ -39,7 +42,7 @@
       <h1 id="h-title">REFAIY ARCADE</h1>
       <p id="h-sub">Free instant neon games — no downloads, no signup.</p>
     </div>
-    <button class="lang-btn" id="btn-lang">AR</button>
+    <div style="display:flex;gap:8px;align-items:center"><button class="lang-btn" id="btn-install" style="display:none;border-color:rgba(124,255,203,.65);color:#7cffcb">📲 Install</button><button class="lang-btn" id="btn-lang">AR</button></div>
   </header>
 
   <div class="ad-slot">
@@ -215,6 +218,21 @@
     document.getElementById('sp-bot').textContent = lang === 'en' ? '🎮 Want more instant challenges?' : '🎮 بدك تحديات سريعة تانية؟';
     document.getElementById('sp-bot-cta').textContent = lang === 'en' ? 'PLAY BONUS →' : 'جرّب ←';
     document.querySelectorAll('[data-en]').forEach(el => el.textContent = el.getAttribute('data-' + lang));
+  });
+
+  let deferredPrompt = null;
+  const instBtn = document.getElementById('btn-install');
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    instBtn.style.display = 'inline-block';
+  });
+  instBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    instBtn.style.display = 'none';
   });
 })();
 </script>
