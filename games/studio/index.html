@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Refaiy Arcade Studio</title><meta name="theme-color" content="#060913">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#060913;color:#eef4ff;font-family:system-ui,sans-serif}
+.w{max-width:920px;margin:0 auto;padding:16px 14px 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+h1{margin:0;font-size:22px;background:linear-gradient(90deg,#00e5ff,#7cffcb,#ff2e93);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.pill{padding:7px 14px;border-radius:999px;background:#101830;border:1px solid #00e5ff55;color:#dff8ff;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer}
+.card{background:#0c1224;border:1px solid #00e5ff38;border-radius:16px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:13px;color:#9eb3d6;margin:8px 0 4px;font-weight:700}
+input,textarea{width:100%;background:#070b18;border:1px solid #ffffff28;border-radius:10px;padding:11px;color:#fff;font-size:14px}
+textarea{min-height:92px;resize:vertical;font-family:inherit}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{cursor:pointer;border:0;border-radius:11px;padding:11px 18px;font-size:14px;font-weight:800;background:linear-gradient(90deg,#00e5ff,#7cffcb);color:#040814}
+.btn.pk{background:linear-gradient(90deg,#ff2e93,#ff6b6b);color:#fff}
+.btn.sc{background:#ffffff1a;border:1px solid #ffffff30;color:#fff}
+.btn:disabled{opacity:.45}.msg{margin-top:8px;font-size:13px;color:#7cffcb}.err{color:#ff8fa3}
+.tabs{display:flex;gap:8px;margin-bottom:8px}.tab{padding:7px 14px;border-radius:9px;background:#ffffff10;border:1px solid #ffffff20;color:#b8c7e0;cursor:pointer;font-weight:700;font-size:13px}
+.tab.on{background:#00e5ff28;border-color:#00e5ff;color:#fff}
+iframe{width:100%;height:500px;border:1px solid #00e5ff55;border-radius:12px;background:#000}
+.it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px;border-radius:10px;background:#ffffff0a;margin-top:7px;flex-wrap:wrap}
+.h{display:none!important}
+</style></head><body><div class="w">
+<header><h1>✨ REFAIY ARCADE STUDIO</h1><div style="display:flex;gap:8px"><a class="pill" href="/games/">← الألعاب</a><button class="pill h" id="out">خروج</button></div></header>
+<section class="card" id="c-auth">
+<h2 style="margin:0 0 6px;font-size:17px">سجّل دخولك لتصنع وتنشر ألعابك</h2>
+<p style="margin:0 0 12px;color:#9eb3d6;font-size:13px">لك 3 ألعاب مجانية يومياً — بتشارك رابطها فوراً.</p>
+<button class="btn" id="b-g" style="width:100%;margin-bottom:8px">الدخول بحساب Google</button>
+<label>البريد الإلكتروني</label><input id="em" type="email" placeholder="you@example.com">
+<label>كلمة السر</label><input id="pw" type="password" placeholder="••••••">
+<div class="row"><button class="btn" id="b-in">دخول</button><button class="btn sc" id="b-up">حساب جديد</button></div>
+<div class="msg" id="m-a"></div></section>
+<section class="card h" id="c-st">
+<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px"><span id="ub" style="color:#7cffcb"></span><span style="color:#9eb3d6">3 ألعاب / 24 ساعة</span></div>
+<div class="tabs"><button class="tab on" id="t-p">✨ وصف بالذكاء الاصطناعي</button><button class="tab" id="t-c">💻 كود HTML5</button></div>
+<label>اسم اللعبة</label><input id="ti" maxlength="60" placeholder="سباق النيون السريع">
+<div id="mp"><label>اوصف فكرة لعبتك (عربي أو إنجليزي)</label><textarea id="pr" placeholder="لعبة نيون بتتفادى الصخور باللمس وتجمع نجوم"></textarea></div>
+<div id="mc" class="h"><label>الصق كود HTML5 كامل</label><textarea id="co" dir="ltr" style="min-height:150px;font-family:monospace"></textarea></div>
+<div class="row"><button class="btn pk" id="b-gen">🚀 ولّد وانشر</button><button class="btn sc h" id="b-cp">📋 نسخ الرابط</button><a class="btn h" id="b-op" target="_blank" style="text-decoration:none">▶ افتح اللعبة</a></div>
+<div class="msg" id="m-s"></div></section>
+<section class="card h" id="c-pv"><iframe id="pf" sandbox="allow-scripts"></iframe></section>
+<section class="card h" id="c-my"><h3 style="margin:0 0 6px;font-size:15px">ألعابي</h3><div id="ml" style="font-size:13px;color:#9eb3d6">...</div></section>
+</div><script>
+(()=>{
+const U="https://gwhwevsjfrqewvoeaquz.supabase.co",K="sb_publishable_7j9qE_gBJ7QmpTEw5bIJXg_NmuLvmur",sb=supabase.createClient(U,K),$=i=>document.getElementById(i);
+let mode='p',ses=null,su='';
+const sm=(i,t,e)=>{const x=$(i);x.textContent=t||'';x.className=e?'msg err':'msg'};
+$('t-p').onclick=()=>{mode='p';$('t-p').classList.add('on');$('t-c').classList.remove('on');$('mp').classList.remove('h');$('mc').classList.add('h')};
+$('t-c').onclick=()=>{mode='c';$('t-c').classList.add('on');$('t-p').classList.remove('on');$('mc').classList.remove('h');$('mp').classList.add('h')};
+async function ld(){if(!ses)return;const{data,error}=await sb.from('arcade_games').select('slug,title,plays').eq('owner_id',ses.user.id).order('created_at',{ascending:false}).limit(20);
+if(error||!data||!data.length){$('ml').textContent=error?'تعذّر التحميل.':'ما عندك ألعاب بعد.';return}
+$('ml').innerHTML=data.map(g=>{const u=`https://barmx.pages.dev/games/play/?slug=${encodeURIComponent(g.slug)}`;return `<div class="it"><div><b>${g.title}</b> <span style="color:#7cffcb">(${g.plays})</span></div><div style="display:flex;gap:6px"><a class="pill" href="${u}" target="_blank">▶ العب</a><button class="pill" onclick="navigator.clipboard.writeText('${u}');this.textContent='✓'">نسخ</button></div></div>`}).join('')}
+function ap(s){ses=s;const ok=!!s?.user;$('c-auth').classList.toggle('h',ok);$('c-st').classList.toggle('h',!ok);$('c-my').classList.toggle('h',!ok);$('out').classList.toggle('h',!ok);if(ok){$('ub').textContent='✓ '+s.user.email;ld()}}
+sb.auth.getSession().then(({data})=>ap(data.session));sb.auth.onAuthStateChange((_,s)=>ap(s));
+$('b-g').onclick=()=>sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/games/studio/'}});
+$('b-in').onclick=async()=>{const{error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});sm('m-a',error?error.message:'تم!',!!error)};
+$('b-up').onclick=async()=>{const{error}=await sb.auth.signUp({email:$('em').value.trim(),password:$('pw').value});sm('m-a',error?error.message:'تم! راجع بريدك للتأكيد.',!!error)};
+$('out').onclick=async()=>{await sb.auth.signOut();$('c-pv').classList.add('h')};
+$('b-gen').onclick=async()=>{if(!ses)return;const title=$('ti').value.trim()||'Arcade Game',prompt=mode==='p'?$('pr').value.trim():'',html_code=mode==='c'?$('co').value.trim():'';
+if(!prompt&&!html_code)return sm('m-s','اكتب فكرة أو الصق كود.',1);
+$('b-gen').disabled=true;sm('m-s','جاري البناء والنشر...');
+try{const r=await fetch(U+'/functions/v1/arcade-generate',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ses.access_token},body:JSON.stringify({title,prompt,html_code})});
+const d=await r.json();if(!r.ok||!d.ok)sm('m-s',d.error||'HTTP '+r.status,1);
+else{su=d.share_url;$('c-pv').classList.remove('h');$('pf').srcdoc=d.html_code;$('b-cp').classList.remove('h');$('b-op').classList.remove('h');$('b-op').href=su;sm('m-s','✓ منشورة! '+su);ld()}
+}catch(e){sm('m-s','فشل الاتصال.',1)}finally{$('b-gen').disabled=false}};
+$('b-cp').onclick=()=>{if(su){navigator.clipboard?.writeText(su);sm('m-s','✓ تم النسخ!')}};
+})();</script></body></html>
