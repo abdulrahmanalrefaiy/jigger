@@ -1,7 +1,57 @@
 {
-  "updated": "2027-01-01",
+  "updated": "2027-01-02",
   "title": "Daily Gaming IQ Quiz",
   "questions": [
+    {
+      "q": "In Apex Legends, which yaw matches CS2?",
+      "options": [
+        "0.022",
+        "0.07",
+        "0.00555",
+        "0.10"
+      ],
+      "answer": 0
+    },
+    {
+      "q": "What is 'TTK' in shooter games?",
+      "options": [
+        "Total Team Kills",
+        "Time To Kill",
+        "Tickrate Transfer Key",
+        "Tap To Kick"
+      ],
+      "answer": 1
+    },
+    {
+      "q": "Which polling rate sends updates 1,000 times per second?",
+      "options": [
+        "125 Hz",
+        "500 Hz",
+        "1000 Hz",
+        "60 Hz"
+      ],
+      "answer": 2
+    },
+    {
+      "q": "What does 'FPS' stand for in performance stats?",
+      "options": [
+        "First Person Skill",
+        "Frames Per Second",
+        "Fast Ping Sync",
+        "Field Pixel Scale"
+      ],
+      "answer": 1
+    },
+    {
+      "q": "What does 'TTL' or high ping mainly hurt in online FPS?",
+      "options": [
+        "Texture quality",
+        "Hit registration timing",
+        "Speaker volume",
+        "Mouse RGB"
+      ],
+      "answer": 1
+    },
     {
       "q": "What does 'V-Sync OFF' usually reduce?",
       "options": [
@@ -9,6 +59,26 @@
         "Monitor brightness",
         "Mouse weight",
         "Headset volume"
+      ],
+      "answer": 0
+    },
+    {
+      "q": "What is 'jitter clicking' used for?",
+      "options": [
+        "Lowering ping",
+        "Higher CPS in click tests",
+        "Fixing screen tearing",
+        "Recording Shorts"
+      ],
+      "answer": 1
+    },
+    {
+      "q": "Which screen panel type is known for ultra-fast pixel response?",
+      "options": [
+        "OLED",
+        "Old CRT only",
+        "E-Ink",
+        "Projector canvas"
       ],
       "answer": 0
     },
@@ -23,84 +93,14 @@
       "answer": 1
     },
     {
-      "q": "What does 'FPS' stand for in performance stats?",
+      "q": "What does 'CPS' stand for in click-speed tests?",
       "options": [
-        "First Person Skill",
-        "Frames Per Second",
-        "Fast Ping Sync",
-        "Field Pixel Scale"
-      ],
-      "answer": 1
-    },
-    {
-      "q": "What is a strong average visual reaction time for gamers?",
-      "options": [
-        "50–80 ms",
-        "180–230 ms",
-        "450–600 ms",
-        "900 ms"
-      ],
-      "answer": 1
-    },
-    {
-      "q": "What is 'TTK' in shooter games?",
-      "options": [
-        "Total Team Kills",
-        "Time To Kill",
-        "Tickrate Transfer Key",
-        "Tap To Kick"
-      ],
-      "answer": 1
-    },
-    {
-      "q": "Which game genre favors LOWER sensitivity for precision?",
-      "options": [
-        "Tactical shooters (CS2/Valorant)",
-        "Flight sims",
-        "Turn-based RPGs",
-        "Card games"
+        "Clicks Per Second",
+        "CPU Power Score",
+        "Core Ping Speed",
+        "Crosshair Pixel Size"
       ],
       "answer": 0
-    },
-    {
-      "q": "In Apex Legends, which yaw matches CS2?",
-      "options": [
-        "0.022",
-        "0.07",
-        "0.00555",
-        "0.10"
-      ],
-      "answer": 0
-    },
-    {
-      "q": "What does 'cm/360' measure in FPS games?",
-      "options": [
-        "Monitor width",
-        "Mousepad distance for a 360° turn",
-        "Frame render time",
-        "Network ping"
-      ],
-      "answer": 1
-    },
-    {
-      "q": "In Valorant, what is the standard formula for eDPI?",
-      "options": [
-        "Mouse DPI + Sens",
-        "Mouse DPI × In-Game Sens",
-        "Polling Rate ÷ DPI",
-        "Sens ÷ Monitor Hz"
-      ],
-      "answer": 1
-    },
-    {
-      "q": "What is 'raw input' on a gaming mouse?",
-      "options": [
-        "No wireless lag",
-        "Ignores OS pointer tweaks",
-        "Maxes out DPI",
-        "Locks crosshair color"
-      ],
-      "answer": 1
     }
   ]
 }

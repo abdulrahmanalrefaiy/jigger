@@ -1,14 +1,14 @@
 {
-  "date": "2027-01-01",
-  "title": "Only 1% Know This FPS Question! (2027-01-01) #shorts #gaming",
-  "question": "What does 'V-Sync OFF' usually reduce?",
+  "date": "2027-01-02",
+  "title": "Only 1% Know This FPS Question! (2027-01-02) #shorts #gaming",
+  "question": "In Apex Legends, which yaw matches CS2?",
   "options": [
-    "Input latency",
-    "Monitor brightness",
-    "Mouse weight",
-    "Headset volume"
+    "0.022",
+    "0.07",
+    "0.00555",
+    "0.10"
   ],
-  "answer": "Input latency",
+  "answer": "0.022",
   "cta": "Play all 10 questions free — link in bio: barmx.pages.dev/quiz",
   "pinned_comment": "Can you score 10/10 on today's Daily Gaming IQ Quiz? Play free (no signup): https://barmx.pages.dev/quiz"
 }
