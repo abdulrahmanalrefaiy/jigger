@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>Aim Rush — 30s Reflex Trainer</title>
+<meta name="description" content="Fast 30-second neon aim & reflex trainer for FPS gamers. Free instant play — no signup." />
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="//libtl.com/sdk.js" data-zone="12600355" data-sdk="show_12600355"></script>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#070a14;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  canvas{display:block;width:100%;height:100%;cursor:crosshair;touch-action:manipulation}
+  .hud{position:fixed;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:5;gap:8px}
+  .pill{background:rgba(12,18,36,.78);border:1px solid rgba(0,229,255,.35);backdrop-filter:blur(8px);border-radius:999px;padding:7px 14px;font-weight:800;font-size:14px;color:#e6faff;pointer-events:auto}
+  .pill.pink{border-color:rgba(255,46,147,.5);color:#ffd1e8}
+  .icon-btn{pointer-events:auto;cursor:pointer;background:rgba(12,18,36,.78);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700}
+  .overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 35%,rgba(255,46,147,.16),rgba(5,8,18,.88));z-index:10;text-align:center}
+  .overlay.hidden{display:none !important}
+  .title{font-size:46px;font-weight:900;margin:0 0 8px;background:linear-gradient(90deg,#ff2e93,#00e5ff,#7cffcb);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .sub{font-size:15px;color:#b8c7e0;margin:0 0 24px;max-width:320px;line-height:1.5}
+  .btn{cursor:pointer;border:none;border-radius:16px;padding:15px 34px;font-size:18px;font-weight:800;color:#050814;background:linear-gradient(90deg,#00e5ff,#7cffcb);box-shadow:0 10px 30px rgba(0,229,255,.32);margin:6px;min-width:220px}
+  .btn.pink{color:#fff;background:linear-gradient(90deg,#ff2e93,#ff6b6b);box-shadow:0 10px 28px rgba(255,46,147,.32)}
+  .btn.sec{color:#e6faff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);box-shadow:none;padding:12px 24px;font-size:15px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;width:100%;max-width:300px}
+  .stat{background:rgba(12,18,36,.84);border:1px solid rgba(0,229,255,.28);border-radius:14px;padding:10px}
+  .stat b{display:block;font-size:24px;color:#7cffcb}
+  .stat span{font-size:11px;color:#9bb0d1}
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="hud">
+  <div style="display:flex;gap:8px;align-items:center">
+    <div class="pill" id="score-pill">0</div>
+    <div class="pill pink" id="time-pill">30s</div>
+    <div class="pill hidden" id="acc-pill">100%</div>
+  </div>
+  <div style="display:flex;gap:8px">
+    <button class="icon-btn" id="btn-lang">AR</button>
+    <button class="icon-btn" id="btn-mute">🔊</button>
+  </div>
+</div>
+
+<div class="overlay" id="screen-home">
+  <h1 class="title">AIM RUSH</h1>
+  <p class="sub" id="home-sub">Hit glowing targets fast before they shrink. 30 seconds to warm up your FPS reflexes.</p>
+  <button class="btn" id="btn-play">PLAY</button>
+  <a href="/tools/" style="margin-top:14px;color:#7cffcb;font-size:13px;text-decoration:none;font-weight:700" id="tools-link">FPS Sensitivity Converter →</a>
+</div>
+
+<div class="overlay hidden" id="screen-over">
+  <h1 class="title" id="over-title" style="font-size:36px">TIME UP</h1>
+  <div class="grid">
+    <div class="stat"><b id="s-score">0</b><span id="l-score">SCORE</span></div>
+    <div class="stat"><b id="s-best">0</b><span id="l-best">BEST</span></div>
+    <div class="stat"><b id="s-acc">100%</b><span id="l-acc">ACCURACY</span></div>
+    <div class="stat"><b id="s-rt">0ms</b><span id="l-rt">AVG REACTION</span></div>
+  </div>
+  <button class="btn pink" id="btn-extra">+10s EXTRA TIME</button>
+  <button class="btn" id="btn-retry">PLAY AGAIN</button>
+  <button class="btn sec" id="btn-share">SHARE SCORE</button>
+</div>
+
+<script>
+(() => {
+  const IS_TG = true;
+  if (IS_TG && window.Telegram && Telegram.WebApp) {
+    try { Telegram.WebApp.ready(); Telegram.WebApp.expand(); } catch (e) {}
+  }
+  const c = document.getElementById('c');
+  const ctx = c.getContext('2d');
+  const $ = id => document.getElementById(id);
+
+  let lang = 'en';
+  const I18N = {
+    en: { sub: 'Hit glowing targets fast before they shrink. 30 seconds to warm up your FPS reflexes.', play: 'PLAY', over: 'TIME UP', score: 'SCORE', best: 'BEST', acc: 'ACCURACY', rt: 'AVG REACTION', extra: '+10s EXTRA TIME', retry: 'PLAY AGAIN', share: 'SHARE SCORE', tools: 'FPS Sensitivity Converter →', langBtn: 'AR' },
+    ar: { sub: 'اضرب أهداف النيون قبل ما تتقلص. 30 ثانية لتسخين سرعة تصويبك ورد فعلك.', play: 'ابدأ اللعب', over: 'انتهى الوقت', score: 'النقاط', best: 'الأعلى', acc: 'الدقة', rt: 'متوسط الاستجابة', extra: '+10 ثواني إضافية', retry: 'العب مجدداً', share: 'شارك نتيجتك', tools: 'محوّل حساسية FPS →', langBtn: 'EN' },
+  };
+  function applyLang() {
+    const t = I18N[lang];
+    document.body.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    $('home-sub').textContent = t.sub;
+    $('btn-play').textContent = t.play;
+    $('over-title').textContent = t.over;
+    $('l-score').textContent = t.score;
+    $('l-best').textContent = t.best;
+    $('l-acc').textContent = t.acc;
+    $('l-rt').textContent = t.rt;
+    $('btn-extra').textContent = t.extra;
+    $('btn-retry').textContent = t.retry;
+    $('btn-share').textContent = t.share;
+    $('tools-link').textContent = t.tools;
+    $('btn-lang').textContent = t.langBtn;
+  }
+
+  let muted = false, audioCtx = null;
+  function tone(freq, dur=0.07, type='sine', vol=0.14) {
+    if (muted) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  let W = 0, H = 0, dpr = 1;
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    c.width = W * dpr; c.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize); resize();
+
+  const BEST_KEY = 'aim_rush_best_v1';
+  let best = Number(localStorage.getItem(BEST_KEY) || 0);
+  let state = 'home', score = 0, hits = 0, misses = 0, combo = 0, timeLeft = 30, extraUsed = false;
+  let rts = [], pops = [], target = null, lastTs = 0, lastLoseAd = 0;
+
+  function spawnTarget() {
+    const r = Math.max(24, Math.min(42, 42 - Math.min(18, score * 0.15)));
+    const padX = r + 24, padTop = 88 + r, padBot = r + 40;
+    const x = padX + Math.random() * Math.max(20, W - padX * 2);
+    const y = padTop + Math.random() * Math.max(20, H - padTop - padBot);
+    const hue = Math.random() < 0.5 ? 190 : 330;
+    target = { x, y, r, maxLife: Math.max(1.05, 1.85 - score * 0.012), life: 0, born: performance.now(), hue };
+    target.life = target.maxLife;
+  }
+
+  function showAd(cb) {
+    try {
+      if (typeof window.show_12600355 === 'function') {
+        Promise.resolve(window.show_12600355()).finally(cb);
+        return;
+      }
+    } catch (e) {}
+    cb();
+  }
+
+  function updateHud() {
+    $('score-pill').textContent = score;
+    $('time-pill').textContent = `${Math.max(0, Math.ceil(timeLeft))}s`;
+    const total = hits + misses;
+    const acc = total ? Math.round((hits / total) * 100) : 100;
+    $('acc-pill').textContent = `${acc}%`;
+  }
+
+  function startGame() {
+    score = 0; hits = 0; misses = 0; combo = 0; timeLeft = 30; extraUsed = false; rts = []; pops = [];
+    state = 'play';
+    $('screen-home').classList.add('hidden');
+    $('screen-over').classList.add('hidden');
+    $('acc-pill').classList.remove('hidden');
+    spawnTarget();
+    updateHud();
+    lastTs = performance.now();
+  }
+
+  function finishGame() {
+    state = 'over';
+    target = null;
+    if (score > best) { best = score; localStorage.setItem(BEST_KEY, String(best)); }
+    const total = hits + misses;
+    const acc = total ? Math.round((hits / total) * 100) : 100;
+    const avgRt = rts.length ? Math.round(rts.reduce((a, b) => a + b, 0) / rts.length) : 0;
+    $('s-score').textContent = score;
+    $('s-best').textContent = best;
+    $('s-acc').textContent = `${acc}%`;
+    $('s-rt').textContent = `${avgRt}ms`;
+    $('btn-extra').classList.toggle('hidden', extraUsed);
+    $('screen-over').classList.remove('hidden');
+    tone(160, 0.28, 'sawtooth', 0.14);
+    if (IS_TG && Date.now() - lastLoseAd > 60000) {
+      lastLoseAd = Date.now();
+      showAd(() => {});
+    }
+  }
+
+  c.addEventListener('pointerdown', e => {
+    if (state !== 'play' || !target) return;
+    const rect = c.getBoundingClientRect();
+    const x = e.clientX - rect.left, y = e.clientY - rect.top;
+    const dist = Math.hypot(x - target.x, y - target.y);
+    if (dist <= target.r + 10) {
+      const rt = Math.round(performance.now() - target.born);
+      rts.push(rt);
+      hits++; combo++;
+      const pts = 1 + (rt < 450 ? 1 : 0) + (combo >= 5 ? 1 : 0);
+      score += pts;
+      pops.push({ x: target.x, y: target.y, txt: `+${pts}`, hue: target.hue, alpha: 1, r: target.r });
+      tone(380 + Math.min(combo, 14) * 32, 0.08, 'triangle', 0.16);
+      spawnTarget();
+    } else {
+      misses++; combo = 0;
+      pops.push({ x, y, txt: '×', hue: 0, alpha: 0.9, r: 16 });
+      tone(140, 0.06, 'square', 0.08);
+    }
+    updateHud();
+  });
+
+  $('btn-play').addEventListener('click', e => { e.stopPropagation(); startGame(); });
+  $('btn-retry').addEventListener('click', e => { e.stopPropagation(); startGame(); });
+  $('btn-extra').addEventListener('click', e => {
+    e.stopPropagation();
+    extraUsed = true;
+    showAd(() => {
+      timeLeft = 10;
+      state = 'play';
+      $('screen-over').classList.add('hidden');
+      spawnTarget();
+      updateHud();
+      lastTs = performance.now();
+    });
+  });
+  $('btn-lang').addEventListener('click', e => {
+    e.stopPropagation();
+    lang = lang === 'en' ? 'ar' : 'en';
+    applyLang();
+  });
+  $('btn-mute').addEventListener('click', e => {
+    e.stopPropagation();
+    muted = !muted;
+    $('btn-mute').textContent = muted ? '🔇' : '🔊';
+  });
+  $('btn-share').addEventListener('click', e => {
+    e.stopPropagation();
+    const url = 'https://barmx.pages.dev/aim-rush/';
+    const txt = `I hit ${score} in Aim Rush (30s)! Beat my reflexes: ${url}`;
+    if (navigator.share) navigator.share({ title: 'Aim Rush', text: txt, url }).catch(() => {});
+    else navigator.clipboard?.writeText(txt);
+  });
+
+  function loop(ts) {
+    requestAnimationFrame(loop);
+    const dt = Math.min(0.1, Math.max(0, (ts - (lastTs || ts)) / 1000));
+    lastTs = ts;
+
+    ctx.fillStyle = '#070a14';
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(0,229,255,0.05)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 56) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y < H; y += 56) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+    if (state === 'play') {
+      timeLeft -= dt;
+      if (timeLeft <= 0) { timeLeft = 0; updateHud(); finishGame(); return; }
+      if (target) {
+        target.life -= dt;
+        if (target.life <= 0) { misses++; combo = 0; spawnTarget(); }
+        const pct = Math.max(0, target.life / target.maxLife);
+        // Outer shrinking ring
+        ctx.strokeStyle = `hsla(${target.hue},100%,62%,0.65)`;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(target.x, target.y, target.r + 16 * pct, 0, Math.PI * 2);
+        ctx.stroke();
+        // Glowing target orb
+        const grad = ctx.createRadialGradient(target.x, target.y, 4, target.x, target.y, target.r);
+        grad.addColorStop(0, '#fff');
+        grad.addColorStop(0.38, `hsl(${target.hue},100%,62%)`);
+        grad.addColorStop(1, `hsla(${target.hue},100%,45%,0.2)`);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(target.x, target.y, target.r, 0, Math.PI * 2);
+        ctx.fill();
+        // Bullseye dot
+        ctx.fillStyle = '#050814';
+        ctx.beginPath();
+        ctx.arc(target.x, target.y, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      updateHud();
+    }
+
+    for (let i = pops.length - 1; i >= 0; i--) {
+      const p = pops[i];
+      p.y -= 1.4; p.alpha -= 0.04;
+      if (p.alpha <= 0) pops.splice(i, 1);
+      else {
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.hue ? `hsl(${p.hue},100%,72%)` : '#ff5f6d';
+        ctx.font = '900 22px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText(p.txt, p.x, p.y);
+        ctx.restore();
+      }
+    }
+  }
+  applyLang();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
