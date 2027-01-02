@@ -1,7 +1,7 @@
 name: Refaiy Gaming — Viral English Shorts
 on:
-  schedule:
-  - cron: '0 13 * * *'
+  # [PAUSED 2027-01-02 gameplay-only] schedule:
+  # [PAUSED 2027-01-02 gameplay-only] - cron: '0 13 * * *'
   workflow_dispatch:
 
 concurrency:

@@ -1,17 +1,17 @@
-name: Auto Record Game Shorts (9:16)
+name: Auto Record & Upload Game Shorts (9:16)
 
 on:
   workflow_dispatch:
     inputs:
       game:
         description: "Game to record (rideloop or zunorik)"
-        required: true
-        default: "rideloop"
+        required: false
+        default: ""
   schedule:
-  - cron: "0 14 * * *"
+  - cron: "0 13 * * *"
 
 jobs:
-  record-short:
+  record-and-upload:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -21,25 +21,38 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install Playwright & Chromium
+      - name: Ensure FFmpeg & Playwright
         run: |
+          command -v ffmpeg >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
           pip install playwright
           playwright install chromium
           playwright install-deps chromium
 
-      - name: Record 9:16 Game Short
-        env:
-          TARGET_GAME: ${{ github.event.inputs.game || 'rideloop' }}
+      - name: Pick game (alternates daily)
+        id: pick
         run: |
-          python3 scripts/record_game_short.py --game "$TARGET_GAME" || python3 scripts/record_game_short.py
+          G="${{ github.event.inputs.game }}"
+          if [ -z "$G" ]; then
+            DAY=$(date -u +%j)
+            if [ $((10#$DAY % 2)) -eq 0 ]; then G="rideloop"; else G="zunorik"; fi
+          fi
+          echo "game=$G" >> "$GITHUB_OUTPUT"
+          echo "Selected game: $G"
 
-      - name: Upload recorded video artifact
+      - name: Record 9:16 Gameplay Short
+        run: python3 scripts/record_game_short.py --game "${{ steps.pick.outputs.game }}" --seconds 20
+
+      - name: Upload Gameplay Short to YouTube
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_VIRAL_REFRESH_TOKEN: ${{ secrets.YOUTUBE_VIRAL_REFRESH_TOKEN }}
+        run: python3 scripts/upload_game_short.py --game "${{ steps.pick.outputs.game }}"
+
+      - name: Save MP4 artifact backup
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: game-short-${{ github.run_number }}
-          path: |
-            *.mp4
-            output/*.mp4
-            tmp/*.mp4
+          name: game-short-${{ steps.pick.outputs.game }}-${{ github.run_number }}
+          path: public/gameplay/*.mp4
           if-no-files-found: warn
