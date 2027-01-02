@@ -345,6 +345,8 @@ def build_short(game: str = "rideloop", out_dir: str = "public/gameplay") -> Pat
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
+    ap.add_argument("--url", default="")
+    ap.add_argument("--label", default="")
     ap.add_argument("--game", default="rideloop")
     args = ap.parse_args()
     build_short(args.game)

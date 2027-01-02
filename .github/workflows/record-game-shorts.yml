@@ -1,10 +1,10 @@
-name: Auto Record & Upload Game Shorts (1080x1920)
+name: Auto Record & Upload ZYNX Game Shorts (1080x1920)
 
 on:
   workflow_dispatch:
     inputs:
       game:
-        description: "Target (rideloop, zunorik, or quiz)"
+        description: "Optional game slug (blank = auto-rotate ALL ZYNX + community games)"
         required: false
         default: ""
   schedule:
@@ -16,51 +16,35 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-
       - name: Ensure FFmpeg, Pillow, edge-tts & Playwright
         run: |
           command -v ffmpeg >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
           pip install pillow edge-tts playwright
-          if [ "${{ github.event.inputs.game }}" != "quiz" ]; then
-            playwright install chromium
-            playwright install-deps chromium
-          fi
-
-      - name: Pick target (rotates rideloop -> zunorik -> quiz)
+          playwright install chromium
+          playwright install-deps chromium
+      - name: Pick target from ALL live ZYNX games (official + community)
         id: pick
-        run: |
-          G="${{ github.event.inputs.game }}"
-          if [ -z "$G" ]; then
-            DAY=$(date -u +%j)
-            M=$((10#$DAY % 3))
-            if [ "$M" -eq 0 ]; then G="rideloop"; elif [ "$M" -eq 1 ]; then G="zunorik"; else G="quiz"; fi
-          fi
-          echo "game=$G" >> "$GITHUB_OUTPUT"
-          echo "Selected target: $G"
-
-      - name: Render Full HD Gameplay or Quiz Short
+        run: python3 scripts/list_zynx_games.py "${{ github.event.inputs.game }}"
+      - name: Render Full HD Gameplay Short
         run: |
           if [ "${{ steps.pick.outputs.game }}" = "quiz" ]; then
             python3 scripts/record_quiz_short.py
           else
-            python3 scripts/record_game_short.py --game "${{ steps.pick.outputs.game }}"
+            python3 scripts/record_game_short.py --game "${{ steps.pick.outputs.game }}" --label "${{ steps.pick.outputs.label }}" --url "${{ steps.pick.outputs.url }}"
           fi
-
       - name: Upload Short to YouTube
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_VIRAL_REFRESH_TOKEN: ${{ secrets.YOUTUBE_VIRAL_REFRESH_TOKEN }}
         run: python3 scripts/upload_game_short.py --game "${{ steps.pick.outputs.game }}"
-
       - name: Save MP4 artifact backup
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: game-short-hd-${{ steps.pick.outputs.game }}-${{ github.run_number }}
+          name: zynx-short-${{ steps.pick.outputs.game }}-${{ github.run_number }}
           path: public/gameplay/*.mp4
           if-no-files-found: warn
