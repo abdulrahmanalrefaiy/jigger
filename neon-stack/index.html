@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>Neon Stack 3D</title>
+<meta name="description" content="Stack moving neon blocks with pixel-perfect timing. Free instant play — no signup." />
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#070a14;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  canvas{display:block;width:100%;height:100%;touch-action:manipulation}
+  .top-bar{position:fixed;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:5}
+  .pill{pointer-events:auto;background:rgba(12,18,36,.72);border:1px solid rgba(0,229,255,.35);backdrop-filter:blur(8px);border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px;color:#e6faff}
+  .icon-btn{pointer-events:auto;cursor:pointer;background:rgba(12,18,36,.75);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700}
+  #hud-score-wrap{position:fixed;top:64px;left:0;right:0;text-align:center;pointer-events:none;z-index:4}
+  #hud-score{font-size:58px;font-weight:900;letter-spacing:1px;text-shadow:0 0 24px rgba(0,229,255,.65)}
+  #hud-combo{font-size:18px;font-weight:800;color:#7cffcb;min-height:24px;text-shadow:0 0 14px rgba(124,255,203,.7)}
+  .overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 35%,rgba(0,229,255,.14),rgba(5,8,18,.84));z-index:10;text-align:center;transition:opacity .2s}
+  .overlay.hidden{opacity:0;pointer-events:none}
+  .title{font-size:44px;font-weight:900;margin:0 0 8px;background:linear-gradient(90deg,#00e5ff,#7cffcb,#ff2e93);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .sub{font-size:15px;color:#b8c7e0;margin:0 0 26px;max-width:300px;line-height:1.5}
+  .btn{cursor:pointer;border:none;border-radius:16px;padding:15px 34px;font-size:18px;font-weight:800;color:#050814;background:linear-gradient(90deg,#00e5ff,#7cffcb);box-shadow:0 10px 30px rgba(0,229,255,.35);margin:6px;min-width:210px}
+  .btn.pink{color:#fff;background:linear-gradient(90deg,#ff2e93,#ff6b6b);box-shadow:0 10px 28px rgba(255,46,147,.35)}
+  .btn.sec{color:#e6faff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);box-shadow:none;padding:12px 24px;font-size:15px}
+  .stats{display:flex;gap:14px;margin-bottom:20px}
+  .stat{background:rgba(12,18,36,.8);border:1px solid rgba(0,229,255,.28);border-radius:14px;padding:10px 18px;min-width:104px}
+  .stat b{display:block;font-size:26px;color:#7cffcb}
+  .stat span{font-size:12px;color:#9bb0d1}
+  #tap-hint{position:fixed;bottom:34px;left:0;right:0;text-align:center;color:rgba(255,255,255,.55);font-size:13px;font-weight:700;letter-spacing:1.5px;pointer-events:none;z-index:4}
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="top-bar">
+  <div class="pill" id="best-pill">BEST: <span id="best-val">0</span></div>
+  <div style="display:flex;gap:8px">
+    <button class="icon-btn" id="btn-lang">AR</button>
+    <button class="icon-btn" id="btn-mute">🔊</button>
+  </div>
+</div>
+
+<div id="hud-score-wrap" class="hidden">
+  <div id="hud-score">0</div>
+  <div id="hud-combo"></div>
+</div>
+<div id="tap-hint" class="hidden">TAP TO DROP</div>
+
+<div class="overlay" id="screen-home">
+  <h1 class="title">NEON STACK 3D</h1>
+  <p class="sub" id="home-sub">Tap at the exact right moment to stack glowing blocks higher.</p>
+  <button class="btn" id="btn-play">PLAY</button>
+</div>
+
+<div class="overlay hidden" id="screen-over">
+  <h1 class="title" id="over-title" style="font-size:36px">GAME OVER</h1>
+  <div class="stats">
+    <div class="stat"><b id="over-score">0</b><span id="lbl-score">SCORE</span></div>
+    <div class="stat"><b id="over-best">0</b><span id="lbl-best">BEST</span></div>
+  </div>
+  <button class="btn pink" id="btn-revive">❤️ REVIVE</button>
+  <button class="btn" id="btn-retry">PLAY AGAIN</button>
+  <button class="btn sec" id="btn-share">SHARE SCORE</button>
+</div>
+
+<script>
+(() => {
+  const IS_TG = false;
+  if (IS_TG && window.Telegram && Telegram.WebApp) {
+    try { Telegram.WebApp.ready(); Telegram.WebApp.expand(); } catch (e) {}
+  }
+
+  const c = document.getElementById('c');
+  const ctx = c.getContext('2d');
+  const $ = id => document.getElementById(id);
+
+  let lang = 'en';
+  const I18N = {
+    en: { sub: 'Tap at the exact right moment to stack glowing blocks higher.', play: 'PLAY', over: 'GAME OVER', score: 'SCORE', best: 'BEST', revive: '❤️ REVIVE', retry: 'PLAY AGAIN', share: 'SHARE SCORE', hint: 'TAP TO DROP', perfect: 'PERFECT!', langBtn: 'AR' },
+    ar: { sub: 'اكبس بالثانية الصح لتركّب مكعبات النيون فوق بعض بأعلى برج.', play: 'ابدأ اللعب', over: 'انتهت اللعبة', score: 'النقاط', best: 'الأعلى', revive: '❤️ إنعاش', retry: 'العب مجدداً', share: 'شارك نتيجتك', hint: 'اكبس لإسقاط القطعة', perfect: 'مثالي!', langBtn: 'EN' },
+  };
+  function applyLang() {
+    const t = I18N[lang];
+    document.body.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    $('home-sub').textContent = t.sub;
+    $('btn-play').textContent = t.play;
+    $('over-title').textContent = t.over;
+    $('lbl-score').textContent = t.score;
+    $('lbl-best').textContent = t.best;
+    $('btn-revive').textContent = t.revive;
+    $('btn-retry').textContent = t.retry;
+    $('btn-share').textContent = t.share;
+    $('tap-hint').textContent = t.hint;
+    $('btn-lang').textContent = t.langBtn;
+  }
+
+  let muted = false, audioCtx = null;
+  function beep(freq, dur=0.09, type='triangle', vol=0.14) {
+    if (muted) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  let W = 0, H = 0, dpr = 1;
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    c.width = W * dpr; c.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize); resize();
+
+  const BEST_KEY = 'neon_stack_best_v1';
+  let best = Number(localStorage.getItem(BEST_KEY) || 0);
+  $('best-val').textContent = best;
+
+  let state = 'home'; // home | play | over
+  let blocks = [], slices = [], active = null;
+  let score = 0, combo = 0, camY = 0, targetCamY = 0, shake = 0;
+  let revivedOnce = false, lastLoseAd = 0;
+  const BLOCK_H = 34;
+
+  function blockColor(idx) {
+    const hue = (185 + idx * 11) % 360;
+    return {
+      top: `hsl(${hue}, 95%, 64%)`,
+      side: `hsl(${hue}, 85%, 42%)`,
+      glow: `hsla(${hue}, 100%, 60%, 0.45)`,
+    };
+  }
+
+  function resetGame() {
+    const baseW = Math.min(260, W * 0.62);
+    blocks = [{ x: -baseW/2, w: baseW, y: 0, idx: 0 }];
+    slices = [];
+    score = 0; combo = 0; camY = 0; targetCamY = 0; shake = 0;
+    revivedOnce = false;
+    $('hud-score').textContent = '0';
+    $('hud-combo').textContent = '';
+    spawnActive();
+  }
+
+  function spawnActive() {
+    const prev = blocks[blocks.length - 1];
+    const dir = (blocks.length % 2 === 0) ? 1 : -1;
+    const range = Math.min(W * 0.44, 240);
+    const speed = Math.min(6.4, 2.5 + blocks.length * 0.085);
+    active = {
+      x: dir > 0 ? -range - prev.w/2 : range - prev.w/2,
+      w: prev.w,
+      y: prev.y + BLOCK_H,
+      idx: blocks.length,
+      vx: dir * speed,
+      range,
+    };
+  }
+
+  function showAd(onDone) {
+    try {
+      if (typeof window.show_12600355 === 'function') {
+        Promise.resolve(window.show_12600355()).finally(onDone);
+        return;
+      }
+    } catch (e) {}
+    onDone();
+  }
+
+  function endGame() {
+    state = 'over';
+    beep(130, 0.25, 'sawtooth', 0.16);
+    if (score > best) {
+      best = score;
+      localStorage.setItem(BEST_KEY, String(best));
+      $('best-val').textContent = best;
+    }
+    $('over-score').textContent = score;
+    $('over-best').textContent = best;
+    $('btn-revive').classList.toggle('hidden', revivedOnce);
+    $('hud-score-wrap').classList.add('hidden');
+    $('tap-hint').classList.add('hidden');
+    $('screen-over').classList.remove('hidden');
+    if (IS_TG && Date.now() - lastLoseAd > 60000) {
+      lastLoseAd = Date.now();
+      showAd(() => {});
+    }
+  }
+
+  function dropBlock() {
+    if (state !== 'play' || !active) return;
+    const prev = blocks[blocks.length - 1];
+    const delta = active.x - prev.x;
+    const absD = Math.abs(delta);
+    const PERFECT_TOL = 6;
+
+    if (absD <= PERFECT_TOL) {
+      active.x = prev.x;
+      active.w = prev.w;
+      combo++;
+      shake = 7;
+      beep(340 + Math.min(combo, 12) * 38, 0.11, 'sine', 0.18);
+      beep(510 + Math.min(combo, 12) * 44, 0.14, 'triangle', 0.10);
+      $('hud-combo').textContent = `${I18N[lang].perfect} x${combo}`;
+    } else if (absD >= prev.w) {
+      slices.push({ x: active.x, w: active.w, y: active.y, vy: 0, vx: active.vx * 0.4, idx: active.idx, alpha: 1 });
+      active = null;
+      endGame();
+      return;
+    } else {
+      combo = 0;
+      $('hud-combo').textContent = '';
+      const newW = prev.w - absD;
+      const newX = delta > 0 ? active.x : prev.x;
+      const sliceW = absD;
+      const sliceX = delta > 0 ? prev.x + prev.w : active.x;
+      slices.push({ x: sliceX, w: sliceW, y: active.y, vy: 0, vx: delta > 0 ? 1.8 : -1.8, idx: active.idx, alpha: 1 });
+      active.x = newX;
+      active.w = newW;
+      beep(240 + Math.min(score, 25) * 14, 0.08, 'triangle', 0.14);
+    }
+
+    blocks.push({ x: active.x, w: active.w, y: active.y, idx: active.idx });
+    score++;
+    $('hud-score').textContent = score;
+    if (score > best) {
+      best = score;
+      localStorage.setItem(BEST_KEY, String(best));
+      $('best-val').textContent = best;
+    }
+    if (blocks.length > 6) targetCamY = (blocks.length - 6) * BLOCK_H;
+    spawnActive();
+  }
+
+  function startGame() {
+    resetGame();
+    state = 'play';
+    $('screen-home').classList.add('hidden');
+    $('screen-over').classList.add('hidden');
+    $('hud-score-wrap').classList.remove('hidden');
+    $('tap-hint').classList.remove('hidden');
+  }
+
+  $('btn-play').addEventListener('click', e => { e.stopPropagation(); startGame(); });
+  $('btn-retry').addEventListener('click', e => { e.stopPropagation(); startGame(); });
+  $('btn-revive').addEventListener('click', e => {
+    e.stopPropagation();
+    revivedOnce = true;
+    showAd(() => {
+      const prev = blocks[blocks.length - 1];
+      prev.w = Math.max(prev.w, 120);
+      prev.x = -prev.w / 2;
+      spawnActive();
+      state = 'play';
+      $('screen-over').classList.add('hidden');
+      $('hud-score-wrap').classList.remove('hidden');
+      $('tap-hint').classList.remove('hidden');
+    });
+  });
+  $('btn-lang').addEventListener('click', e => {
+    e.stopPropagation();
+    lang = lang === 'en' ? 'ar' : 'en';
+    applyLang();
+  });
+  $('btn-mute').addEventListener('click', e => {
+    e.stopPropagation();
+    muted = !muted;
+    $('btn-mute').textContent = muted ? '🔇' : '🔊';
+  });
+  $('btn-share').addEventListener('click', e => {
+    e.stopPropagation();
+    const url = 'https://barmx.pages.dev/neon-stack/';
+    const txt = `I scored ${score} in Neon Stack 3D! Can you beat it? ${url}`;
+    if (navigator.share) navigator.share({ title: 'Neon Stack 3D', text: txt, url }).catch(() => {});
+    else navigator.clipboard?.writeText(txt);
+  });
+
+  c.addEventListener('pointerdown', () => dropBlock());
+  window.addEventListener('keydown', e => {
+    if (e.code === 'Space' || e.code === 'ArrowDown' || e.code === 'Enter') {
+      if (state === 'play') dropBlock();
+      else if (state === 'home') startGame();
+    }
+  });
+
+  function drawIsoBlock(b, baseScreenY, alpha = 1) {
+    const col = blockColor(b.idx);
+    const x = W / 2 + b.x;
+    const y = baseScreenY - b.y;
+    const w = b.w;
+    const depth = 16;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    // Front face
+    ctx.fillStyle = col.side;
+    ctx.fillRect(x, y, w, BLOCK_H);
+    // Top glowing face
+    ctx.fillStyle = col.top;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + depth * 0.7, y - depth * 0.6);
+    ctx.lineTo(x + w + depth * 0.7, y - depth * 0.6);
+    ctx.lineTo(x + w, y);
+    ctx.closePath();
+    ctx.fill();
+    // Right bevel
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.beginPath();
+    ctx.moveTo(x + w, y);
+    ctx.lineTo(x + w + depth * 0.7, y - depth * 0.6);
+    ctx.lineTo(x + w + depth * 0.7, y + BLOCK_H - depth * 0.6);
+    ctx.lineTo(x + w, y + BLOCK_H);
+    ctx.closePath();
+    ctx.fill();
+    // Crisp top neon rim
+    ctx.strokeStyle = 'rgba(255,255,255,0.42)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + w, y);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function loop() {
+    requestAnimationFrame(loop);
+    // Rich dark neon gradient background
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    const bgHue = (225 + score * 2) % 360;
+    bg.addColorStop(0, `hsl(${bgHue}, 42%, 8%)`);
+    bg.addColorStop(1, '#05070f');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle perspective grid
+    ctx.strokeStyle = 'rgba(0,229,255,0.06)';
+    ctx.lineWidth = 1;
+    const gOff = (camY * 0.35) % 48;
+    for (let y = gOff; y < H; y += 48) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+
+    camY += (targetCamY - camY) * 0.08;
+    let sx = 0, sy = 0;
+    if (shake > 0.2) {
+      sx = (Math.random() - 0.5) * shake;
+      sy = (Math.random() - 0.5) * shake;
+      shake *= 0.85;
+    }
+    ctx.save();
+    ctx.translate(sx, sy);
+
+    const baseScreenY = H * 0.72 + camY;
+
+    // Update active block
+    if (state === 'play' && active) {
+      active.x += active.vx;
+      const limit = active.range;
+      if (active.x + active.w/2 > limit) active.vx = -Math.abs(active.vx);
+      if (active.x + active.w/2 < -limit) active.vx = Math.abs(active.vx);
+    }
+
+    // Draw stacked tower
+    for (let i = Math.max(0, blocks.length - 18); i < blocks.length; i++) {
+      drawIsoBlock(blocks[i], baseScreenY);
+    }
+    // Draw moving block
+    if (active) drawIsoBlock(active, baseScreenY);
+
+    // Falling cut slices
+    for (let i = slices.length - 1; i >= 0; i--) {
+      const s = slices[i];
+      s.vy -= 0.45;
+      s.y += s.vy;
+      s.x += s.vx;
+      s.alpha -= 0.025;
+      if (s.alpha <= 0) slices.splice(i, 1);
+      else drawIsoBlock(s, baseScreenY, s.alpha);
+    }
+    ctx.restore();
+  }
+
+  resetGame();
+  applyLang();
+  loop();
+})();
+</script>
+</body>
+</html>
