@@ -1,215 +1,285 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#090909">
-<link rel="icon" href="./logo.svg"><link rel="apple-touch-icon" href="./logo.svg"><link rel="manifest" href="./manifest.json">
-<title>Hussein Dirani Studio</title>
-<style>
-:root{--bg:#090909;--s:#121215;--g:#d4af37;--t:#f5f2eb;--m:#a8a296;--b:rgba(212,175,55,.28)}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 12% 0%,rgba(212,175,55,.12),transparent 38%),var(--bg);color:var(--t);font-family:system-ui,-apple-system,sans-serif;padding-bottom:78px;min-height:100vh}
-header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 14px;background:rgba(9,9,9,.94);border-bottom:1px solid var(--b);backdrop-filter:blur(12px)}
-.hbrand{display:flex;align-items:center;gap:10px;min-width:0}.hbrand img{width:38px;height:38px;border-radius:10px;border:1px solid var(--b)}
-h1{font-size:15px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header small{color:var(--m);font-size:11px;display:block}
-.hacts{display:flex;gap:6px;flex-shrink:0}
-main{max-width:860px;margin:0 auto;padding:14px;display:grid;gap:12px}
-.card{background:var(--s);border:1px solid rgba(255,255,255,.08);border-radius:15px;padding:14px}
-.cg{border-color:var(--b);background:linear-gradient(145deg,rgba(212,175,55,.11),var(--s) 60%)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.k{font-size:22px;font-weight:800;color:var(--g);direction:ltr;display:inline-block}
-.lbl{font-size:11px;color:var(--m);line-height:1.5}h2{font-size:15px;margin:0 0 10px;color:var(--g)}
-input,select{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#0b0b0e;color:var(--t);font-size:14px;margin-bottom:8px;outline:none}
-input:focus,select:focus{border-color:var(--g)}
-button,.btn{background:var(--g);color:#090909;border:0;border-radius:10px;padding:9px 13px;font-weight:700;font-size:12.5px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
-.bg{background:rgba(255,255,255,.06);color:var(--t);border:1px solid rgba(255,255,255,.14)}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:13px}
-.row:last-child{border-bottom:0}.badge{font-size:11px;padding:3px 9px;border-radius:99px;border:1px solid var(--b);color:var(--g);cursor:pointer;white-space:nowrap}
-.hide{display:none!important}.del{background:none;color:#fb7185;padding:4px 6px;font-size:12px}
-nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(12,12,15,.96);border-top:1px solid var(--b);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 2px max(8px,env(safe-area-inset-bottom))}
-nav button{background:none;color:var(--m);padding:6px 2px;font-size:10.5px;font-weight:600}nav button.on{color:var(--g)}
-.msg{padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.6;margin-bottom:8px;white-space:pre-line}
-.mu{background:rgba(212,175,55,.16);border:1px solid var(--b)}.ma{background:#0b0b0e;border:1px solid rgba(255,255,255,.1)}
-pre{white-space:pre-wrap;background:#090909;border:1px solid rgba(255,255,255,.1);padding:10px;border-radius:10px;font-size:12px;line-height:1.6;margin:8px 0}
-.links{display:flex;flex-wrap:wrap;gap:8px}
-</style></head><body>
-<div id="hdGate" style="position:fixed;inset:0;z-index:999;background:#090909;display:flex;align-items:center;justify-content:center;padding:20px">
-  <div style="width:100%;max-width:380px;background:#121215;border:1px solid rgba(212,175,55,.4);border-radius:18px;padding:26px;text-align:center">
-    <img src="./logo.svg" alt="HD" style="width:68px;height:68px;border-radius:14px;border:1px solid rgba(212,175,55,.45);margin-bottom:12px">
-    <h2 style="margin:0 0 6px;color:#d4af37;font-size:19px">Hussein Dirani Studio</h2>
-    <p class="lbl" style="margin:0 0 16px">Sign in with your authorized email / سجّل الدخول ببريدك</p>
-    <input id="hdEmail" type="email" dir="ltr" placeholder="diranyhsn@gmail.com" style="text-align:center">
-    <button onclick="hdLogin()" style="width:100%;padding:11px;font-size:14px">Enter Studio / دخول</button>
-    <div id="hdErr" style="color:#fb7185;font-size:12px;margin-top:10px;min-height:16px"></div>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#090909" />
+  <link rel="icon" type="image/svg+xml" href="./logo.svg" />
+  <link rel="apple-touch-icon" href="./logo.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Hussein Dirani Studio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Cormorant+Garamond:wght@500;600;700&display=swap');
+    :root{--bg:#090909;--sf:#121215;--g:#d4af37;--gl:#edd074;--t:#f5f2eb;--m:#b8b2a6}
+    *{box-sizing:border-box}
+    body{margin:0;color:var(--t);font-family:'Cairo',system-ui,sans-serif;background:radial-gradient(circle at 14% 0%,rgba(212,175,55,.15),transparent 38%),radial-gradient(circle at 90% 25%,rgba(212,175,55,.07),transparent 35%),var(--bg);min-height:100vh}
+    .serif{font-family:'Cormorant Garamond',Georgia,serif;letter-spacing:.12em}
+    .card{background:var(--sf);border:1px solid rgba(255,255,255,.08);border-radius:16px}
+    .cg{background:linear-gradient(145deg,rgba(212,175,55,.13),rgba(18,18,21,.98) 58%);border:1px solid rgba(212,175,55,.32);border-radius:16px}
+    .btn-g{background:linear-gradient(135deg,#edd074,#b89124);color:#090909;font-weight:700;border-radius:10px;border:0;cursor:pointer}
+    .btn-s{background:rgba(255,255,255,.05);color:var(--t);border:1px solid rgba(255,255,255,.12);border-radius:10px;cursor:pointer}
+    .btn-s:hover{border-color:rgba(212,175,55,.45);color:var(--gl)}
+    .inp{background:#0b0b0e;border:1px solid rgba(255,255,255,.13);color:var(--t);border-radius:10px;padding:10px 12px;width:100%;outline:none;font-size:14px}
+    .inp:focus{border-color:var(--g)}
+    .nav-on{background:rgba(212,175,55,.14)!important;color:#edd074!important;border-color:rgba(212,175,55,.38)!important}
+    .mnav{padding-bottom:max(10px,env(safe-area-inset-bottom));backdrop-filter:blur(16px)}
+    .pill{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid rgba(212,175,55,.32);color:#edd074;background:rgba(212,175,55,.1);cursor:pointer;white-space:nowrap}
+  </style>
+</head>
+<body class="antialiased">
+
+<!-- Login Gate -->
+<div id="hdGate" class="fixed inset-0 z-50 bg-[#090909] flex items-center justify-center p-5">
+  <div class="cg max-w-sm w-full p-7 text-center space-y-4 shadow-2xl">
+    <img src="./logo.svg" alt="HD" class="w-20 h-20 rounded-2xl border border-[#d4af37]/45 mx-auto" />
+    <div>
+      <div class="serif text-[11px] uppercase text-[#d4af37]">Private Access</div>
+      <h2 class="text-xl font-extrabold text-[#f5f2eb] m-0">Hussein Dirani Studio</h2>
+      <p class="text-xs text-[#b8b2a6] mt-1">Sign in with your authorized email</p>
+    </div>
+    <input id="hdEmail" type="email" dir="ltr" placeholder="diranyhsn@gmail.com" class="inp text-center" />
+    <button onclick="hdLogin()" class="btn-g w-full py-3 text-sm">Enter Studio / دخول</button>
+    <div id="hdErr" class="text-xs text-rose-400 min-h-[16px]"></div>
   </div>
 </div>
 
-<header>
-  <div class="hbrand"><img src="./logo.svg" alt="HD"><div><h1 id="tBrand">Hussein Dirani Studio</h1><small id="tSub">Model &amp; Brand Partnerships Dashboard</small></div></div>
-  <div class="hacts">
-    <button class="bg" id="langBtn" onclick="toggleLang()">عربي</button>
-    <button class="bg" id="outBtn" onclick="hdLogout()">Exit</button>
-  </div>
-</header>
-
-<main>
-<section id="t-money" class="tab">
-  <div class="grid2">
-    <div class="card cg"><div class="lbl" id="lOk">Confirmed / Paid</div><div id="sumOk" class="k">$0</div></div>
-    <div class="card"><div class="lbl" id="lPipe">Pipeline / Negotiating</div><div id="sumPipe" class="k" style="color:var(--t)">$0</div></div>
-  </div>
-  <div class="card" style="margin-top:12px"><h2 id="hAddDeal">Add Brand Deal</h2>
-    <input id="dBrand" placeholder="Brand or agency name">
-    <input id="dType" placeholder="Deliverable (Reel, Shoot, UGC)">
-    <input id="dAmt" type="number" min="0" placeholder="Real amount ($)">
-    <button id="bAddDeal" onclick="addDeal()" style="width:100%">+ Save Deal</button>
-  </div>
-  <div class="card" style="margin-top:12px"><h2 id="hDeals">Deals Log</h2><div id="dealsBox"></div></div>
-</section>
-
-<section id="t-rate" class="tab hide">
-  <div class="card cg"><h2 id="hRate">Package Rate Calculator</h2>
-    <label class="lbl" id="lrBase">Base Video / Reel ($)</label><input id="rBase" type="number" value="150" oninput="calc()">
-    <div class="grid2">
-      <div><label class="lbl" id="lrVids">Videos Count</label><input id="rVids" type="number" value="1" min="0" oninput="calc()"></div>
-      <div><label class="lbl" id="lrSt">Stories ($25 each)</label><input id="rSt" type="number" value="3" min="0" oninput="calc()"></div>
-    </div>
-    <div class="grid2">
-      <div><label class="lbl" id="lrAd">Paid Ad Rights (%)</label><input id="rAd" type="number" value="30" min="0" oninput="calc()"></div>
-      <div><label class="lbl" id="lrTr">Travel / Expenses ($)</label><input id="rTr" type="number" value="0" min="0" oninput="calc()"></div>
-    </div>
-    <div class="card" style="text-align:center"><div class="lbl" id="lrTot">Suggested Package Total</div><div id="rOut" class="k">$0</div></div>
-    <button id="bCopyRate" onclick="copyRate()" style="width:100%;margin-top:10px">Copy Quote</button>
-  </div>
-</section>
-
-<section id="t-content" class="tab hide">
-  <div class="card"><h2 id="hAddPost">Add Content Idea</h2>
-    <input id="pTitle" placeholder="Title (e.g. Editorial suit lookbook)">
-    <select id="pPlat"><option>TikTok (@husseun._.dirani)</option><option>Instagram (@hussein._dirany)</option><option>Facebook</option><option>YouTube Shorts</option></select>
-    <input id="pWhen" placeholder="Schedule (e.g. Sun 8:30 PM)">
-    <input id="pHook" placeholder="3-second Hook line">
-    <button id="bAddPost" onclick="addPost()" style="width:100%">+ Add to Planner</button>
-  </div>
-  <div class="card" style="margin-top:12px"><h2 id="hPosts">Content Plan</h2><div id="postsBox"></div></div>
-</section>
-
-<section id="t-ai" class="tab hide">
-  <div class="card cg">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
-      <h2 id="hAi" style="margin:0">Hussein Personal AI</h2>
-      <div style="display:flex;gap:6px">
-        <button class="bg" onclick="speakLast()" id="bSpeak">🔊 Voice</button>
-        <button class="bg" onclick="stopSpeak()">■</button>
+<div class="min-h-screen flex flex-col lg:flex-row">
+  <!-- Desktop Sidebar -->
+  <aside class="hidden lg:flex lg:flex-col lg:w-72 shrink-0 border-e border-[#d4af37]/20 bg-[#0d0d10]/95 p-5 sticky top-0 h-screen">
+    <div class="flex items-center gap-3 pb-5 border-b border-white/10">
+      <img src="./logo.svg" alt="HD" class="w-11 h-11 rounded-xl border border-[#d4af37]/40 shrink-0" />
+      <div class="min-w-0">
+        <div class="font-extrabold text-sm truncate" id="sBrand">Hussein Dirani</div>
+        <div class="serif text-[10px] text-[#d4af37] uppercase">Editorial Studio</div>
       </div>
     </div>
-    <div class="lbl" id="lAiNote">Private assistant built exclusively for Hussein Dirani — zero external data shared.</div>
-    <div id="chatBox" style="margin:10px 0;max-height:280px;overflow:auto"></div>
-    <div style="display:flex;gap:8px"><input id="aiIn" style="margin:0" placeholder="Ask for a hook, Reel idea, or brand pitch..."><button onclick="askAi()" id="bAsk">Send</button></div>
-  </div>
-</section>
-
-<section id="t-profile" class="tab hide">
-  <div class="card cg"><h2 id="hProf">Official Profile</h2>
-    <div class="lbl" id="lSpecs">Lebanon (Central Bekaa / South Lebanon) · Hair: Dark brown-black · Eyes: Dark brown w/ hazel glint · Shoe: 43</div>
-    <p id="lQuote" style="font-size:13px;line-height:1.7;margin:10px 0">“Starting from zero is not the end — it is a stronger beginning. Only giving up ends a dream.”</p>
-    <div class="links">
-      <a class="btn" target="_blank" href="https://wa.me/96170842526">WhatsApp 70842526</a>
-      <a class="btn bg" href="mailto:diranyhsn@gmail.com">diranyhsn@gmail.com</a>
-      <a class="btn bg" target="_blank" href="https://www.instagram.com/hussein._dirany?fqnt=MWRzMXR6eG1rNGU4dQ%3D%3D&utm_source=qr">Instagram</a>
-      <a class="btn bg" target="_blank" href="https://www.tiktok.com/@husseun._.dirani?_r=1&_t=ZS-9CY6sZoie6U">TikTok</a>
-      <a class="btn bg" target="_blank" href="https://www.facebook.com/share/1E1pktaZt3/?mibextid=wwXIfr">Facebook</a>
+    <nav id="sideNav" class="mt-5 flex flex-col gap-1.5"></nav>
+    <div class="mt-auto cg p-3.5 text-xs text-[#d8d3c8] leading-relaxed">
+      <div class="font-bold text-[#edd074] mb-1">iOS App Ready</div>
+      Open in Safari → Share → <b>Add to Home Screen</b> for a full-screen iPhone app.
     </div>
-  </div>
-  <div class="card" style="margin-top:12px"><h2 id="hPitch">Ready Brand Pitch</h2>
-    <pre id="ptBox"></pre>
-    <button id="bCopyPitch" onclick="copyTxt(ptBox.textContent)" style="width:100%">Copy Pitch</button>
-  </div>
-</section>
-</main>
+  </aside>
 
-<nav>
-  <button class="on" id="n-money" onclick="go('money',this)">💼 Deals</button>
-  <button id="n-rate" onclick="go('rate',this)">🧮 Rates</button>
-  <button id="n-content" onclick="go('content',this)">📅 Content</button>
-  <button id="n-ai" onclick="go('ai',this)">🎙️ AI</button>
-  <button id="n-profile" onclick="go('profile',this)">👤 Profile</button>
-</nav>
+  <!-- Main -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="sticky top-0 z-30 border-b border-[#d4af37]/15 bg-[#090909]/88 backdrop-blur-md px-4 lg:px-8 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <img src="./logo.svg" alt="HD" class="lg:hidden w-9 h-9 rounded-lg border border-[#d4af37]/40 shrink-0" />
+        <div class="min-w-0">
+          <h1 id="pgTitle" class="text-base lg:text-lg font-extrabold truncate m-0">Dashboard</h1>
+          <p id="pgSub" class="text-[11px] text-[#b8b2a6] truncate m-0">Hussein Dirani · Fashion Model &amp; Editorial Talent</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="langBtn" onclick="toggleLang()" class="btn-s px-3 py-1.5 text-xs font-bold">عربي</button>
+        <button id="outBtn" onclick="hdLogout()" class="btn-s px-3 py-1.5 text-xs">Exit</button>
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 lg:px-8 py-5 pb-28 lg:pb-10 max-w-6xl w-full mx-auto space-y-5">
+      <!-- DASHBOARD -->
+      <section id="tab-home" class="tab space-y-5">
+        <div class="cg p-5 lg:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div class="space-y-2 max-w-2xl">
+            <div class="serif text-xs text-[#d4af37] uppercase">Fashion Model &amp; Editorial Talent</div>
+            <h2 class="text-2xl lg:text-3xl font-extrabold m-0">Hussein Dirani</h2>
+            <p id="heroQuote" class="text-sm text-[#e1dcd2] leading-relaxed m-0">“Starting from zero is not the end — it is a stronger beginning. Only giving up ends a dream.”</p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <a href="https://wa.me/96170842526" target="_blank" rel="noopener" class="pill !border-emerald-400/35 !text-emerald-300 !bg-emerald-500/10 no-underline">WhatsApp 70842526</a>
+              <a href="https://www.instagram.com/hussein._dirany?fqnt=MWRzMXR6eG1rNGU4dQ%3D%3D&utm_source=qr" target="_blank" rel="noopener" class="pill no-underline">Instagram</a>
+              <a href="https://www.tiktok.com/@husseun._.dirani?_r=1&_t=ZS-9CY6sZoie6U" target="_blank" rel="noopener" class="pill no-underline">TikTok</a>
+              <a href="https://www.facebook.com/share/1E1pktaZt3/?mibextid=wwXIfr" target="_blank" rel="noopener" class="pill no-underline">Facebook</a>
+            </div>
+          </div>
+          <div class="flex flex-col gap-2 min-w-[190px] shrink-0">
+            <button onclick="go('deals')" class="btn-g px-4 py-2.5 text-sm" id="qDeals">Add Brand Deal</button>
+            <button onclick="go('rates')" class="btn-s px-4 py-2.5 text-sm font-semibold" id="qRates">Package Calculator</button>
+            <button onclick="go('ai')" class="btn-s px-4 py-2 text-xs font-semibold" id="qAi">Ask Personal AI 🔊</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="card p-4"><div class="text-xs text-[#b8b2a6]" id="k1l">Confirmed / Paid</div><div id="kOk" class="text-2xl font-extrabold text-emerald-400 mt-1" dir="ltr">$0</div></div>
+          <div class="card p-4"><div class="text-xs text-[#b8b2a6]" id="k2l">Pipeline Deals</div><div id="kPipe" class="text-2xl font-extrabold text-[#edd074] mt-1" dir="ltr">$0</div></div>
+          <div class="card p-4"><div class="text-xs text-[#b8b2a6]" id="k3l">Content Ideas</div><div id="kPosts" class="text-2xl font-extrabold mt-1" dir="ltr">0</div></div>
+          <div class="card p-4"><div class="text-xs text-[#b8b2a6]" id="k4l">Shoe Size</div><div class="text-2xl font-extrabold text-[#edd074] mt-1" dir="ltr">43</div></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="card p-4"><div class="text-xs text-[#b8b2a6]">Hair</div><div class="text-sm font-bold text-[#edd074] mt-1">Dark brown / black</div></div>
+          <div class="card p-4"><div class="text-xs text-[#b8b2a6]">Eyes</div><div class="text-sm font-bold text-[#edd074] mt-1">Dark brown w/ subtle hazel glint</div></div>
+          <div class="card p-4"><div class="text-xs text-[#b8b2a6]">Base</div><div class="text-sm font-bold mt-1">Central Bekaa / South Lebanon</div></div>
+        </div>
+      </section>
+
+      <!-- DEALS -->
+      <section id="tab-deals" class="tab hidden space-y-4">
+        <div class="card p-5 space-y-3">
+          <h2 id="hAddD" class="text-lg font-extrabold text-[#edd074] m-0">Add Partnership / Brand Deal</h2>
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+            <input id="dBrand" class="inp md:col-span-2" placeholder="Brand or agency name" />
+            <input id="dType" class="inp" placeholder="Reel / Shoot / UGC" />
+            <input id="dAmt" type="number" min="0" class="inp" placeholder="Amount ($)" />
+          </div>
+          <button id="bAddD" onclick="addDeal()" class="btn-g px-5 py-2.5 text-sm">+ Save Deal</button>
+        </div>
+        <div class="card p-5 space-y-3">
+          <h3 id="hLogD" class="font-bold text-base m-0">Deals Log</h3>
+          <div id="dealsBox" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- RATES -->
+      <section id="tab-rates" class="tab hidden">
+        <div class="cg p-5 lg:p-6 max-w-2xl space-y-4">
+          <h2 id="hRate" class="text-lg font-extrabold text-[#edd074] m-0">Package Rate Calculator</h2>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="text-xs text-[#b8b2a6]" id="lBase">Base Reel / Video ($)</label><input id="rBase" type="number" value="150" oninput="calc()" class="inp mt-1" /></div>
+            <div><label class="text-xs text-[#b8b2a6]" id="lVids">Videos Count</label><input id="rVids" type="number" value="1" min="0" oninput="calc()" class="inp mt-1" /></div>
+            <div><label class="text-xs text-[#b8b2a6]" id="lSt">Stories ($25 each)</label><input id="rSt" type="number" value="3" min="0" oninput="calc()" class="inp mt-1" /></div>
+            <div><label class="text-xs text-[#b8b2a6]" id="lAd">Paid Ad Rights (%)</label><input id="rAd" type="number" value="30" min="0" oninput="calc()" class="inp mt-1" /></div>
+          </div>
+          <div><label class="text-xs text-[#b8b2a6]" id="lTr">Travel / Expenses ($)</label><input id="rTr" type="number" value="0" min="0" oninput="calc()" class="inp mt-1" /></div>
+          <div class="card p-5 text-center"><div class="text-xs text-[#b8b2a6]" id="lTot">Suggested Package Total</div><div id="rOut" class="text-3xl font-extrabold text-[#edd074] mt-1" dir="ltr">$0</div></div>
+          <button id="bCopyR" onclick="copyRate()" class="btn-g w-full py-3 text-sm">Copy Quote for Brand</button>
+        </div>
+      </section>
+
+      <!-- CONTENT -->
+      <section id="tab-content" class="tab hidden space-y-4">
+        <div class="card p-5 space-y-3">
+          <h2 id="hAddP" class="text-lg font-extrabold text-[#edd074] m-0">Content Planner</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <input id="pTitle" class="inp" placeholder="Video or shoot title" />
+            <select id="pPlat" class="inp"><option>TikTok (@husseun._.dirani)</option><option>Instagram (@hussein._dirany)</option><option>Facebook</option><option>YouTube Shorts</option></select>
+            <input id="pWhen" class="inp" placeholder="Schedule (e.g. Sun 8:30 PM)" />
+            <input id="pHook" class="inp" placeholder="3-second opening Hook" />
+          </div>
+          <button id="bAddP" onclick="addPost()" class="btn-g px-5 py-2.5 text-sm">+ Add Content Idea</button>
+        </div>
+        <div id="postsBox" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- AI -->
+      <section id="tab-ai" class="tab hidden">
+        <div class="cg p-5 space-y-3 flex flex-col min-h-[460px]">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
+            <div>
+              <h2 id="hAi" class="text-lg font-extrabold text-[#edd074] m-0">Hussein Personal AI</h2>
+              <p id="lAiSub" class="text-xs text-[#b8b2a6] m-0">Dedicated assistant for Hussein Dirani with Arabic voice readout.</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="speakLast()" class="btn-s px-3 py-1.5 text-xs font-semibold">🔊 Voice</button>
+              <button onclick="stopSpeak()" class="btn-s px-3 py-1.5 text-xs">■</button>
+            </div>
+          </div>
+          <div id="chatBox" class="flex-1 overflow-y-auto space-y-2.5 max-h-[300px] py-1"></div>
+          <div class="flex gap-2 pt-2 border-t border-white/10">
+            <input id="aiIn" class="inp flex-1" placeholder="Ask for Reel hooks, brand pitches, or rates..." />
+            <button onclick="askAi()" id="bAsk" class="btn-g px-5 text-sm shrink-0">Send</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PITCH -->
+      <section id="tab-pitch" class="tab hidden">
+        <div class="cg p-5 lg:p-6 max-w-3xl space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="hPitch" class="text-lg font-extrabold text-[#edd074] m-0">Ready Brand Pitch</h2>
+            <select id="ptLang" onchange="mkPitch()" class="inp !w-auto min-w-[140px]">
+              <option value="en">English</option>
+              <option value="ar">العربية</option>
+            </select>
+          </div>
+          <pre id="ptBox" class="bg-[#090909] border border-white/10 rounded-xl p-4 text-xs leading-relaxed whitespace-pre-wrap m-0 font-sans"></pre>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="copyTxt(ptBox.textContent)" class="btn-g flex-1 py-2.5 text-sm">Copy Pitch</button>
+            <a href="mailto:diranyhsn@gmail.com" class="btn-s flex-1 py-2.5 text-sm text-center no-underline">Open Email</a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Mobile Bottom Bar -->
+<nav id="mobNav" class="lg:hidden mnav fixed bottom-0 inset-x-0 z-40 bg-[#0c0c0f]/94 border-t border-[#d4af37]/20 grid grid-cols-6 gap-0.5 px-1 pt-2"></nav>
 
 <script>
-const K='hd_studio_private_v2',AK='hd_auth_ok',ALLOW='diranyhsn@gmail.com';
-let S={lang:'en',deals:[],posts:[],chat:[{r:'a',t:'Welcome Hussein! I am your private studio assistant. Ask me for Reel hooks, fashion ideas, brand pitch angles, or tap 🔊 to listen in Arabic.'}]};
+const K='hd_luxury_v3',AK='hd_auth_ok',ALLOW='diranyhsn@gmail.com';
+const TABS=[
+  {id:'home',i:'✦',en:'Home',ar:'الرئيسية'},
+  {id:'deals',i:'💼',en:'Deals',ar:'الأرباح'},
+  {id:'rates',i:'🧮',en:'Rates',ar:'التسعير'},
+  {id:'content',i:'📅',en:'Content',ar:'المحتوى'},
+  {id:'ai',i:'🎙️',en:'AI',ar:'المساعد'},
+  {id:'pitch',i:'✉️',en:'Pitch',ar:'العروض'}
+];
+let S={lang:'en',tab:'home',deals:[],posts:[],chat:[{r:'a',t:'Welcome Hussein! Ask me for Reel hooks, editorial shoot ideas, or pricing strategy — tap 🔊 to hear my answer in Arabic.'}]};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
 const sv=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-const I18N={
-  en:{dir:'ltr',brand:'Hussein Dirani Studio',sub:'Model & Brand Partnerships Dashboard',lang:'عربي',exit:'Exit',
-    nm:'💼 Deals',nr:'🧮 Rates',nc:'📅 Content',na:'🎙️ AI',np:'👤 Profile',
-    lOk:'Confirmed / Paid',lPipe:'Pipeline / Negotiating',hAddDeal:'Add Brand Deal',bAddDeal:'+ Save Deal',hDeals:'Deals Log',
-    hRate:'Package Rate Calculator',lrBase:'Base Video / Reel ($)',lrVids:'Videos Count',lrSt:'Stories ($25 each)',lrAd:'Paid Ad Rights (%)',lrTr:'Travel / Expenses ($)',lrTot:'Suggested Package Total',bCopyRate:'Copy Quote',
-    hAddPost:'Add Content Idea',bAddPost:'+ Add to Planner',hPosts:'Content Plan',
-    hAi:'Hussein Personal AI',lAiNote:'Private assistant built exclusively for Hussein Dirani.',bSpeak:'🔊 Voice',bAsk:'Send',
-    hProf:'Official Profile',bCopyPitch:'Copy Pitch',hPitch:'Ready Brand Pitch',
-    emptyD:'No brand deals yet — starting at real $0.',emptyP:'Add your first Reel or shoot idea above.'},
-  ar:{dir:'rtl',brand:'حسين ستوديو — Hussein Dirani',sub:'إدارة الشراكات والأرباح والمحتوى',lang:'EN',exit:'خروج',
-    nm:'💼 الأرباح',nr:'🧮 التسعير',nc:'📅 المحتوى',na:'🎙️ المساعد',np:'👤 البروفايل',
-    lOk:'المؤكّد / المدفوع',lPipe:'محتمل / مفاوضات',hAddDeal:'تسجيل شراكة أو عرض براند',bAddDeal:'+ حفظ العرض',hDeals:'سجل الشراكات',
-    hRate:'حاسبة تسعير الباقة',lrBase:'سعر الفيديو الأساسي ($)',lrVids:'عدد الفيديوهات',lrSt:'عدد الستوريز ($25/واحد)',lrAd:'حق استخدام إعلاني (%)',lrTr:'تنقّل / مصاريف ($)',lrTot:'الإجمالي المقترح للباقة',bCopyRate:'نسخ عرض السعر',
-    hAddPost:'إضافة فكرة محتوى',bAddPost:'+ إضافة للخطة',hPosts:'خطة المحتوى',
-    hAi:'مساعد حسين الخاص',lAiNote:'مساعد خاص بحسين الديراني فقط — بدون مشاركة أي بيانات.',bSpeak:'🔊 صوت',bAsk:'إرسال',
-    hProf:'البروفايل الرسمي',bCopyPitch:'نسخ الرسالة',hPitch:'رسالة تعاون للبراندات',
-    emptyD:'لا توجد شراكات بعد — البداية الفعلية $0.',emptyP:'أضف أول فكرة فيديو أو جلسة تصوير بالأعلى.'}
-};
-function applyLang(){
-  const L=I18N[S.lang||'en'];document.documentElement.lang=S.lang;document.documentElement.dir=L.dir;
-  tBrand.textContent=L.brand;tSub.textContent=L.sub;langBtn.textContent=L.lang;outBtn.textContent=L.exit;
-  document.getElementById('n-money').textContent=L.nm;document.getElementById('n-rate').textContent=L.nr;
-  document.getElementById('n-content').textContent=L.nc;document.getElementById('n-ai').textContent=L.na;document.getElementById('n-profile').textContent=L.np;
-  lOk.textContent=L.lOk;lPipe.textContent=L.lPipe;hAddDeal.textContent=L.hAddDeal;bAddDeal.textContent=L.bAddDeal;hDeals.textContent=L.hDeals;
-  hRate.textContent=L.hRate;lrBase.textContent=L.lrBase;lrVids.textContent=L.lrVids;lrSt.textContent=L.lrSt;lrAd.textContent=L.lrAd;lrTr.textContent=L.lrTr;lrTot.textContent=L.lrTot;bCopyRate.textContent=L.bCopyRate;
-  hAddPost.textContent=L.hAddPost;bAddPost.textContent=L.bAddPost;hPosts.textContent=L.hPosts;
-  hAi.textContent=L.hAi;lAiNote.textContent=L.lAiNote;bSpeak.textContent=L.bSpeak;bAsk.textContent=L.bAsk;
-  hProf.textContent=L.hProf;hPitch.textContent=L.hPitch;bCopyPitch.textContent=L.bCopyPitch;
-  ptBox.textContent=S.lang==='ar'
-    ?'مرحباً، معكم حسين الديراني — عارض أزياء وموهبة تحريرية من البقاع الأوسط / جنوب لبنان (شعر أسود بني غامق، عيون بنية بلمعة عسلية، مقاس الحذاء 43). متاح لحملات التصوير والشراكات.\nواتساب: 70842526 | diranyhsn@gmail.com | IG: @hussein._dirany | TikTok: @husseun._.dirani'
-    :'Hello Team, I am Hussein Dirani, a fashion model & editorial talent based in Lebanon (Central Bekaa / South Lebanon). Hair: dark brown-black | Eyes: dark brown w/ hazel glint | Shoe: 43. Available for editorial shoots & brand partnerships.\nWA: +961 70 842 526 | diranyhsn@gmail.com | IG: @hussein._dirany | TikTok: @husseun._.dirani';
-  render();
-}
-function toggleLang(){S.lang=S.lang==='en'?'ar':'en';sv();applyLang();}
-function hdCheck(){try{if((localStorage.getItem(AK)||'').toLowerCase()===ALLOW)hdGate.style.display='none'}catch(e){}}
-function hdLogin(){const e=(hdEmail.value||'').trim().toLowerCase();if(e===ALLOW){try{localStorage.setItem(AK,e)}catch(x){}hdGate.style.display='none';hdErr.textContent=''}else{hdErr.textContent='Access denied / هذا البريد غير مصرّح له'}}
-function hdLogout(){try{localStorage.removeItem(AK)}catch(e){}hdGate.style.display='flex'}
-function go(id,b){document.querySelectorAll('.tab').forEach(x=>x.classList.add('hide'));document.getElementById('t-'+id).classList.remove('hide');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
-function copyTxt(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>alert(S.lang==='ar'?'تم النسخ':'Copied')).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()})}
 const DS=['Lead','Negotiating','Confirmed','Paid'],PS=['Idea','Shoot','Ready','Posted'];
+
+function hdCheck(){try{if((localStorage.getItem(AK)||'').toLowerCase()===ALLOW)hdGate.classList.add('hidden')}catch(e){}}
+function hdLogin(){const e=(hdEmail.value||'').trim().toLowerCase();if(e===ALLOW){try{localStorage.setItem(AK,e)}catch(x){}hdGate.classList.add('hidden');hdErr.textContent=''}else{hdErr.textContent='Access denied / هذا البريد غير مصرّح له'}}
+function hdLogout(){try{localStorage.removeItem(AK)}catch(e){}hdGate.classList.remove('hidden')}
+
+function toggleLang(){S.lang=S.lang==='en'?'ar':'en';sv();applyLang()}
+function go(id){S.tab=id;sv();document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));document.getElementById('tab-'+id).classList.remove('hidden');renderNav();const t=TABS.find(x=>x.id===id);pgTitle.textContent=t?t[S.lang]:'Dashboard'}
+function renderNav(){
+  sideNav.innerHTML=TABS.map(t=>`<button onclick="go('${t.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-transparent text-sm font-semibold text-[#dfd9ce] hover:bg-white/5 text-start ${S.tab===t.id?'nav-on':''}"><span>${t.i}</span><span>${t[S.lang]}</span></button>`).join('');
+  mobNav.innerHTML=TABS.map(t=>`<button onclick="go('${t.id}')" class="flex flex-col items-center py-1 rounded-lg text-[9.5px] font-bold ${S.tab===t.id?'text-[#edd074] bg-[#d4af37]/12':'text-[#b8b2a6]'}"><span class="text-sm">${t.i}</span><span>${t[S.lang]}</span></button>`).join('');
+}
+function applyLang(){
+  const ar=S.lang==='ar';document.documentElement.lang=S.lang;document.documentElement.dir=ar?'rtl':'ltr';
+  langBtn.textContent=ar?'EN':'عربي';outBtn.textContent=ar?'خروج':'Exit';
+  pgSub.textContent=ar?'حسين الديراني · عارض أزياء وموهبة تحريرية':'Hussein Dirani · Fashion Model & Editorial Talent';
+  heroQuote.textContent=ar?'«العودة إلى الصفر ليست نهاية، بل بداية جديدة لحلمٍ أقوى، فلا خسارة تقتل الحلم، بل الاستسلام وحده هو من يقتله.»':'“Starting from zero is not the end — it is a stronger beginning. Only giving up ends a dream.”';
+  qDeals.textContent=ar?'إضافة شراكة':'Add Brand Deal';qRates.textContent=ar?'حاسبة التسعير':'Package Calculator';qAi.textContent=ar?'اسأل المساعد 🔊':'Ask Personal AI 🔊';
+  k1l.textContent=ar?'المؤكّد / المدفوع':'Confirmed / Paid';k2l.textContent=ar?'محتمل / مفاوضات':'Pipeline Deals';k3l.textContent=ar?'أفكار المحتوى':'Content Ideas';k4l.textContent=ar?'مقاس الحذاء':'Shoe Size';
+  hAddD.textContent=ar?'إضافة شراكة / عرض براند':'Add Partnership / Brand Deal';bAddD.textContent=ar?'+ حفظ العرض':'+ Save Deal';hLogD.textContent=ar?'سجل الشراكات':'Deals Log';
+  hRate.textContent=ar?'حاسبة تسعير الباقة':'Package Rate Calculator';lBase.textContent=ar?'سعر الفيديو الأساسي ($)':'Base Reel / Video ($)';lVids.textContent=ar?'عدد الفيديوهات':'Videos Count';lSt.textContent=ar?'ستوريز ($25/واحد)':'Stories ($25 each)';lAd.textContent=ar?'حق استخدام إعلاني (%)':'Paid Ad Rights (%)';lTr.textContent=ar?'تنقّل / مصاريف ($)':'Travel / Expenses ($)';lTot.textContent=ar?'الإجمالي المقترح':'Suggested Package Total';bCopyR.textContent=ar?'نسخ عرض السعر':'Copy Quote for Brand';
+  hAddP.textContent=ar?'خطة المحتوى':'Content Planner';bAddP.textContent=ar?'+ إضافة فكرة':'+ Add Content Idea';
+  hAi.textContent=ar?'مساعد حسين الشخصي':'Hussein Personal AI';lAiSub.textContent=ar?'مساعد خاص بحسين الديراني مع نطق صوتي عربي.':'Dedicated assistant for Hussein Dirani with Arabic voice readout.';bAsk.textContent=ar?'إرسال':'Send';
+  hPitch.textContent=ar?'رسالة التعاون للبراندات':'Ready Brand Pitch';
+  go(S.tab||'home');render();mkPitch();
+}
 function render(){
-  const L=I18N[S.lang||'en'];let ok=0,pipe=0;
-  S.deals.forEach(d=>{const n=+d.amt||0;(d.st==='Confirmed'||d.st==='Paid')?ok+=n:pipe+=n});
-  sumOk.textContent='$'+ok.toLocaleString('en-US');sumPipe.textContent='$'+pipe.toLocaleString('en-US');
-  dealsBox.innerHTML=S.deals.length?S.deals.map((d,i)=>`<div class="row"><div><b>${esc(d.b)}</b><div class="lbl">${esc(d.t)} — $${+d.amt||0}</div></div><div style="display:flex;gap:6px"><span class="badge" onclick="S.deals[${i}].st=DS[(DS.indexOf(S.deals[${i}].st)+1)%4];sv();render()">${d.st}</span><button class="del" onclick="S.deals.splice(${i},1);sv();render()">✕</button></div></div>`).join(''):`<div class="lbl">${L.emptyD}</div>`;
-  postsBox.innerHTML=S.posts.length?S.posts.map((p,i)=>`<div class="row"><div><b>${esc(p.ti)}</b><div class="lbl">${esc(p.pl)} · ${esc(p.wh||'—')}${p.hk?' · '+esc(p.hk):''}</div></div><div style="display:flex;gap:6px"><span class="badge" onclick="S.posts[${i}].st=PS[(PS.indexOf(S.posts[${i}].st)+1)%4];sv();render()">${p.st}</span><button class="del" onclick="S.posts.splice(${i},1);sv();render()">✕</button></div></div>`).join(''):`<div class="lbl">${L.emptyP}</div>`;
-  chatBox.innerHTML=S.chat.map(m=>`<div class="msg ${m.r==='u'?'mu':'ma'}">${esc(m.t)}</div>`).join('');chatBox.scrollTop=chatBox.scrollHeight;
+  let ok=0,pipe=0;S.deals.forEach(d=>{const n=+d.amt||0;(d.st==='Confirmed'||d.st==='Paid')?ok+=n:pipe+=n});
+  kOk.textContent='$'+ok.toLocaleString('en-US');kPipe.textContent='$'+pipe.toLocaleString('en-US');kPosts.textContent=S.posts.length;
+  dealsBox.innerHTML=S.deals.length?S.deals.map((d,i)=>`<div class="bg-[#0b0b0e] border border-white/10 rounded-xl p-3.5 flex items-center justify-between gap-2"><div><div class="font-bold text-sm">${esc(d.b)}</div><div class="text-xs text-[#b8b2a6]">${esc(d.t)} · <span class="text-[#edd074]" dir="ltr">$${+d.amt||0}</span></div></div><div class="flex items-center gap-2"><span class="pill" onclick="S.deals[${i}].st=DS[(DS.indexOf(S.deals[${i}].st)+1)%4];sv();render()">${d.st}</span><button class="text-rose-400 text-xs font-bold" onclick="S.deals.splice(${i},1);sv();render()">✕</button></div></div>`).join(''):`<div class="text-xs text-[#b8b2a6]">${S.lang==='ar'?'لا توجد شراكات بعد — البداية الفعلية $0.':'No brand deals yet — starting at real $0.'}</div>`;
+  postsBox.innerHTML=S.posts.length?S.posts.map((p,i)=>`<div class="card p-4 space-y-2"><div class="flex items-center justify-between gap-2"><span class="text-xs text-[#edd074] font-semibold">${esc(p.pl)}</span><span class="pill" onclick="S.posts[${i}].st=PS[(PS.indexOf(S.posts[${i}].st)+1)%4];sv();render()">${p.st}</span></div><div class="font-bold text-sm">${esc(p.ti)}</div>${p.hk?`<div class="text-xs text-[#d8d3c8] bg-white/5 rounded-lg p-2">${esc(p.hk)}</div>`:''}<div class="flex justify-between text-[11px] text-[#b8b2a6]"><span>${esc(p.wh||'—')}</span><button class="text-rose-400 font-bold" onclick="S.posts.splice(${i},1);sv();render()">✕</button></div></div>`).join(''):`<div class="card p-5 text-xs text-[#b8b2a6] md:col-span-2">${S.lang==='ar'?'أضف أول فكرة فيديو بالأعلى.':'Add your first Reel or shoot idea above.'}</div>`;
+  chatBox.innerHTML=S.chat.map(m=>`<div class="flex ${m.r==='u'?'justify-end':'justify-start'}"><div class="max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-line ${m.r==='u'?'bg-[#d4af37]/18 border border-[#d4af37]/38':'bg-[#0b0b0e] border border-white/10'}">${esc(m.t)}</div></div>`).join('');chatBox.scrollTop=chatBox.scrollHeight;
 }
 function addDeal(){if(!dBrand.value.trim())return;S.deals.unshift({b:dBrand.value.trim(),t:dType.value.trim()||'Partnership',amt:+dAmt.value||0,st:'Lead'});dBrand.value=dType.value=dAmt.value='';sv();render()}
 function addPost(){if(!pTitle.value.trim())return;S.posts.unshift({ti:pTitle.value.trim(),pl:pPlat.value,wh:pWhen.value.trim(),hk:pHook.value.trim(),st:'Idea'});pTitle.value=pWhen.value=pHook.value='';sv();render()}
 function calc(){const base=(+rBase.value||0)*(+rVids.value||0)+(+rSt.value||0)*25,tot=Math.round(base+base*((+rAd.value||0)/100)+(+rTr.value||0));rOut.textContent='$'+tot.toLocaleString('en-US');return tot}
-function copyRate(){copyTxt(`Hussein Dirani — Package Quote\nVideos: ${rVids.value} | Stories: ${rSt.value} | Ad Rights: ${rAd.value}% | Travel: $${rTr.value}\nTotal: $${calc()}\nWhatsApp: +961 70 842 526 | diranyhsn@gmail.com`)}
+function copyTxt(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>alert(S.lang==='ar'?'تم النسخ':'Copied')).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()})}
+function copyRate(){copyTxt(`Hussein Dirani — Package Quote\nVideos: ${rVids.value} | Stories: ${rSt.value} | Ad Rights: ${rAd.value}% | Travel: $${rTr.value}\nTotal: $${calc()}\nWA: +961 70 842 526 | diranyhsn@gmail.com`)}
+function mkPitch(){ptBox.textContent=ptLang.value==='ar'
+  ?'مرحباً، معكم حسين الديراني — عارض أزياء وموهبة تحريرية من البقاع الأوسط / جنوب لبنان (شعر أسود بني غامق، عيون بنية بلمعة عسلية، مقاس الحذاء 43). متاح لحملات التصوير التحريري والشراكات.\nواتساب: 70842526 | diranyhsn@gmail.com | IG: @hussein._dirany | TikTok: @husseun._.dirani'
+  :'Hello Team,\nI am Hussein Dirani, a fashion model & editorial talent based in Lebanon (Central Bekaa / South Lebanon). Hair: dark brown-black | Eyes: dark brown w/ hazel glint | Shoe: 43.\nAvailable for editorial shoots, commercial campaigns & brand partnerships.\nWA: +961 70 842 526 | diranyhsn@gmail.com | IG: @hussein._dirany | TikTok: @husseun._.dirani'}
 function askAi(){
   const q=(aiIn.value||'').trim();if(!q)return;aiIn.value='';
   S.chat.push({r:'u',t:q});const tot=calc(),ar=S.lang==='ar';
-  let a=ar?'هلا حسين! ': 'Hi Hussein! ';
-  if(/سعر|باقة|rate|price|deal/i.test(q)) a+=ar?`حسب حاسبتك الحالية، الباقة المقترحة هي $${tot}. فصّل العرض: فيديو + ستوريز + نسبة إضافية للاستخدام الإعلاني.`:`Based on your calculator, your current package total is $${tot}. Break down Deliverables + Stories + Ad Usage Rights clearly.`;
-  else if(/هوك|hook|فيديو|reel|tiktok|idea|فكر/i.test(q)) a+=ar?'جرّب 3 Hooks سريعة:\n1) «العودة من الصفر ليست نهاية… شوف النتيجة.»\n2) «تفصيل واحد بالإضاءة بيغيّر هيبة اللقطة كلها.»\n3) «كواليس التصوير قبل وبعد الضبط النهائي.»':'Try 3 clean hooks:\n1) "Starting from zero is not the end — watch this."\n2) "One lighting shift turns a basic shot editorial."\n3) "Behind the lens vs final frame."';
-  else a+=ar?'كمودل وصانع محتوى من البقاع الأوسط، ركّز على الأصالة، الإضاءة الدافئة التي تبرز اللمعة العسلية، وختم الفيديو بسؤال يحفز التعليقات.':'As a fashion model & editorial talent from Lebanon, lead with authentic movement, warm key lighting, and end with one simple question to drive comments.';
+  let a=ar?'هلا حسين! ':'Hi Hussein! ';
+  if(/سعر|باقة|rate|price|deal/i.test(q)) a+=ar?`حسب حاسبتك الحالية، الباقة المقترحة هي $${tot}. فصّل الفيديو + الستوريز + نسبة الاستخدام الإعلاني.`:`Based on your calculator, your package total is $${tot}. Itemize Videos, Stories, and Ad Usage Rights.`;
+  else if(/هوك|hook|فيديو|reel|tiktok|idea|فكر/i.test(q)) a+=ar?'3 Hooks جاهزة:\n1) «العودة من الصفر ليست نهاية… شوف النتيجة.»\n2) «تفصيل واحد بالإضاءة بيغيّر هيبة اللقطة.»\n3) «كواليس التصوير قبل وبعد الضبط.»':'3 clean hooks:\n1) "Starting from zero is not the end — watch this."\n2) "One lighting shift turns a basic shot editorial."\n3) "Behind the lens vs final frame."';
+  else a+=ar?'ركّز على الأصالة، الإضاءة الدافئة لإبراز اللمعة العسلية بالعينين، واختم بسؤال يفتح التعليقات.':'Lead with authentic movement, warm key lighting, and close with one simple question to drive comments.';
   S.chat.push({r:'a',t:a});sv();render();
 }
 function speakLast(){
   if(!('speechSynthesis' in window))return alert('Voice not supported');
-  speechSynthesis.cancel();
-  const last=[...S.chat].reverse().find(m=>m.r==='a');
+  speechSynthesis.cancel();const last=[...S.chat].reverse().find(m=>m.r==='a');
   const txt=last?last.t:'أهلاً حسين، أنا مساعدك الخاص.';
   const u=new SpeechSynthesisUtterance(txt);u.lang=/[\u0600-\u06FF]/.test(txt)?'ar-LB':'en-US';u.rate=0.95;
-  const vs=speechSynthesis.getVoices(),v=vs.find(x=>x.lang.startsWith(u.lang.slice(0,2)));if(v)u.voice=v;
-  speechSynthesis.speak(u);
+  const v=speechSynthesis.getVoices().find(x=>x.lang.startsWith(u.lang.slice(0,2)));if(v)u.voice=v;speechSynthesis.speak(u);
 }
 function stopSpeak(){if('speechSynthesis' in window)speechSynthesis.cancel()}
 hdCheck();applyLang();calc();
-</script></body></html>
+</script>
+</body>
+</html>
