@@ -1,116 +1,241 @@
 {
-  "updated_at": "2027-01-01T15:12:59.183898+00:00",
-  "channel_target": "@refaiygaming2027",
-  "traffic_landing": "https://barmx.pages.dev/tideloop/",
-  "ideas_count": 12,
-  "ideas": [
-    {
-      "query": "gaming aim reflex test challenge shorts",
-      "id": "E7HOlJ_OhEo",
-      "title": "FPS Eye Training - Improve Reaction Time & Tracking",
-      "url": "https://www.youtube.com/watch?v=E7HOlJ_OhEo",
-      "channel": "Neurobuff",
-      "view_count": 3103269,
-      "duration": 229
+  "updated_at": "2027-01-02T13:56:53.127882+00:00",
+  "dedup_ledger": "data/published_ledger.json",
+  "total_unique_ideas": 24,
+  "channels": {
+    "gaming": {
+      "label": "ZYNX Gaming (@refaiygaming2027)",
+      "landing": "https://barmx.pages.dev/games/",
+      "ideas": [
+        {
+          "hash": "548dca98c3153d72",
+          "query": "gaming aim reflex test challenge shorts",
+          "id": "E7HOlJ_OhEo",
+          "title": "FPS Eye Training - Improve Reaction Time & Tracking",
+          "url": "https://www.youtube.com/watch?v=E7HOlJ_OhEo",
+          "channel": "Neurobuff",
+          "view_count": 3109029
+        },
+        {
+          "hash": "0d1e2415a401a652",
+          "query": "gaming aim reflex test challenge shorts",
+          "id": "29pQZZWdooY",
+          "title": "Advanced FPS Eye Training - Improve Reaction Time & Tracking",
+          "url": "https://www.youtube.com/watch?v=29pQZZWdooY",
+          "channel": "Neurobuff",
+          "view_count": 2356239
+        },
+        {
+          "hash": "c9ce0d874001f042",
+          "query": "gaming aim reflex test challenge shorts",
+          "id": "gCR5EbuNcIE",
+          "title": "DARKMODE FPS Eye Training Warmup 2025 (HIGH RES)",
+          "url": "https://www.youtube.com/watch?v=gCR5EbuNcIE",
+          "channel": "Incubator",
+          "view_count": 919416
+        },
+        {
+          "hash": "39637becbc2f49b9",
+          "query": "gaming aim reflex test challenge shorts",
+          "id": "RHGbg6B9UWM",
+          "title": "ADVANCED FPS EYE TRAINING - IMPROVE TRACKING AND REACTION TIME",
+          "url": "https://www.youtube.com/watch?v=RHGbg6B9UWM",
+          "channel": "PixelFocus",
+          "view_count": 865042
+        },
+        {
+          "hash": "060c6a1041ef19ac",
+          "query": "hard gaming quiz trivia shorts",
+          "id": "ThBPWNkVZis",
+          "title": "ULTIMATE VIDEO GAME QUIZ #9 | Images, Sounds, Game Over Screen, Mini Maps, Characters",
+          "url": "https://www.youtube.com/watch?v=ThBPWNkVZis",
+          "channel": "Quiz Please",
+          "view_count": 700122
+        },
+        {
+          "hash": "b6dd43974b6b4cc7",
+          "query": "hard gaming quiz trivia shorts",
+          "id": "VolyMqGwiks",
+          "title": "Guess the Game from Iconic Sound Effect",
+          "url": "https://www.youtube.com/watch?v=VolyMqGwiks",
+          "channel": "kaBoonio Gaming",
+          "view_count": 428143
+        },
+        {
+          "hash": "af8a7a9ea440882c",
+          "query": "hard gaming quiz trivia shorts",
+          "id": "FaUnPTWE2w8",
+          "title": "Video Game Quiz #41 (Boss, Screenshot, Odd One Out, Inventory, Voice Line)",
+          "url": "https://www.youtube.com/watch?v=FaUnPTWE2w8",
+          "channel": "Golden Strawberry",
+          "view_count": 22576
+        },
+        {
+          "hash": "12f49250a2a40b80",
+          "query": "satisfying browser mini game html5 shorts",
+          "id": "hubWNkMVCIA",
+          "title": "How to Make & Publish an HTML5 Game on itch.io (Full 10-Min Beginner Walkthrough)",
+          "url": "https://www.youtube.com/watch?v=hubWNkMVCIA",
+          "channel": "Abbey-Rose Kelley",
+          "view_count": 91
+        }
+      ]
     },
-    {
-      "query": "gaming aim reflex test challenge shorts",
-      "id": "29pQZZWdooY",
-      "title": "Advanced FPS Eye Training - Improve Reaction Time & Tracking",
-      "url": "https://www.youtube.com/watch?v=29pQZZWdooY",
-      "channel": "Neurobuff",
-      "view_count": 2352590,
-      "duration": 252
+    "barmx": {
+      "label": "BarMX × JIGGER (Hospitality)",
+      "landing": "https://barmx.com",
+      "ideas": [
+        {
+          "hash": "a56fc800637f080c",
+          "query": "cocktail costing bar manager tutorial",
+          "id": "t3NQf3hXOX8",
+          "title": "How to Cost Out a Cocktail",
+          "url": "https://www.youtube.com/watch?v=t3NQf3hXOX8",
+          "channel": "A Bar Above",
+          "view_count": 76193
+        },
+        {
+          "hash": "dc6ace8df2327a2d",
+          "query": "bar inventory pour cost tips shorts",
+          "id": "3HraItbId10",
+          "title": "How to Determine Pricing For Beer, Liquor & Wine [Restaurant Business Plan]",
+          "url": "https://www.youtube.com/watch?v=3HraItbId10",
+          "channel": "Dave Allred TheRealBarman (Bar Patrol)",
+          "view_count": 54516
+        },
+        {
+          "hash": "a84a584294416570",
+          "query": "bar inventory pour cost tips shorts",
+          "id": "JV3hGq4CRBs",
+          "title": "Liquor Cost Formula Video How to Calculate Your Liquor Cost For Bars and Restaurants",
+          "url": "https://www.youtube.com/watch?v=JV3hGq4CRBs",
+          "channel": "Backbar",
+          "view_count": 29500
+        },
+        {
+          "hash": "2a5ce826aaa1259c",
+          "query": "bar inventory pour cost tips shorts",
+          "id": "6DDvqHOBIa0",
+          "title": "Bar Costing Formula - Running a Restaurant #restaurantsystems",
+          "url": "https://www.youtube.com/watch?v=6DDvqHOBIa0",
+          "channel": "RestaurantSystemsPro",
+          "view_count": 9269
+        },
+        {
+          "hash": "770bb85b82668783",
+          "query": "bar inventory pour cost tips shorts",
+          "id": "UPCRL0qNe-Y",
+          "title": "Restaurant Management Tip - The Trick to Knowing the Correct Restaurant Pour Cost #restaurantsystems",
+          "url": "https://www.youtube.com/watch?v=UPCRL0qNe-Y",
+          "channel": "RestaurantSystemsPro",
+          "view_count": 990
+        },
+        {
+          "hash": "8001d5a2fadc834d",
+          "query": "cocktail costing bar manager tutorial",
+          "id": "YtuNTkX1y8k",
+          "title": "How to Calculate Pour Cost in Under 2 Minutes (Bar & Restaurant Management Tips)",
+          "url": "https://www.youtube.com/watch?v=YtuNTkX1y8k",
+          "channel": "Backbar",
+          "view_count": 538
+        },
+        {
+          "hash": "4bcd2f5584e7c16c",
+          "query": "restaurant profit margin waste control",
+          "id": "GJcq4xflxbc",
+          "title": "Restaurant SOPs That Stop Profit Leaks | Food Cost, Labor & Menu Pricing",
+          "url": "https://www.youtube.com/watch?v=GJcq4xflxbc",
+          "channel": "Restaurant Rockstars |Restaurant Academy + Podcast",
+          "view_count": 398
+        },
+        {
+          "hash": "5537034650c52b85",
+          "query": "restaurant profit margin waste control",
+          "id": "EukLXrZNn-A",
+          "title": "🔥 How to Control Prime Cost and Boost Restaurant Profit | Kevin Morrison Interview",
+          "url": "https://www.youtube.com/watch?v=EukLXrZNn-A",
+          "channel": "Restaurant Rockstars |Restaurant Academy + Podcast",
+          "view_count": 392
+        }
+      ]
     },
-    {
-      "query": "gaming aim reflex test challenge shorts",
-      "id": "RHGbg6B9UWM",
-      "title": "ADVANCED FPS EYE TRAINING - IMPROVE TRACKING AND REACTION TIME",
-      "url": "https://www.youtube.com/watch?v=RHGbg6B9UWM",
-      "channel": "PixelFocus",
-      "view_count": 864745,
-      "duration": 480
-    },
-    {
-      "query": "hard gaming quiz trivia shorts",
-      "id": "ThBPWNkVZis",
-      "title": "ULTIMATE VIDEO GAME QUIZ #9 | Images, Sounds, Game Over Screen, Mini Maps, Characters",
-      "url": "https://www.youtube.com/watch?v=ThBPWNkVZis",
-      "channel": "Quiz Please",
-      "view_count": 699082,
-      "duration": 796
-    },
-    {
-      "query": "hard gaming quiz trivia shorts",
-      "id": "VolyMqGwiks",
-      "title": "Guess the Game from Iconic Sound Effect",
-      "url": "https://www.youtube.com/watch?v=VolyMqGwiks",
-      "channel": "kaBoonio Gaming",
-      "view_count": 427679,
-      "duration": 670
-    },
-    {
-      "query": "valorant cs2 edpi sensitivity shorts",
-      "id": "-9EvIdC00fM",
-      "title": "TenZ Shows How To Find Your *PERFECT* Valorant Sensitivity...",
-      "url": "https://www.youtube.com/watch?v=-9EvIdC00fM",
-      "channel": "Jett Shorts",
-      "view_count": 418622,
-      "duration": 88
-    },
-    {
-      "query": "gaming aim reflex test challenge shorts",
-      "id": "MAB9e2T9eYc",
-      "title": "CS2 - Aim Botz New World Record 24.448s (245.00KPM)",
-      "url": "https://www.youtube.com/watch?v=MAB9e2T9eYc",
-      "channel": "ConvolkJT",
-      "view_count": 228088,
-      "duration": 29
-    },
-    {
-      "query": "valorant cs2 edpi sensitivity shorts",
-      "id": "E7FjEbxOHY4",
-      "title": "TenZ on CSGO vs Valorant High sens and Low Sens Difference",
-      "url": "https://www.youtube.com/watch?v=E7FjEbxOHY4",
-      "channel": "Shorts Valorant",
-      "view_count": 132710,
-      "duration": 30
-    },
-    {
-      "query": "hard gaming quiz trivia shorts",
-      "id": "0x0qGnYjmi0",
-      "title": "RED DEAD REDEMPTION QUIZ - Test Your Knowledge About The Red Dead Series",
-      "url": "https://www.youtube.com/watch?v=0x0qGnYjmi0",
-      "channel": "Gaming Quiz",
-      "view_count": 37643,
-      "duration": 336
-    },
-    {
-      "query": "hard gaming quiz trivia shorts",
-      "id": "2PXQ4AJJqsg",
-      "title": "Video Game Quiz #75 - Images, Music, Characters, Locations, and Bosses!",
-      "url": "https://www.youtube.com/watch?v=2PXQ4AJJqsg",
-      "channel": "Fabrii H",
-      "view_count": 15835,
-      "duration": 874
-    },
-    {
-      "query": "gaming aim reflex test challenge shorts",
-      "id": "q1RmKdDcTO8",
-      "title": "Fastest Aim & Reflex !!! Earthquake Screen 1 Vs 4 #Aim #Reflex #Fastest #Qiu_Wan #Xiao_San #short",
-      "url": "https://www.youtube.com/watch?v=q1RmKdDcTO8",
-      "channel": "eGaming",
-      "view_count": 14377,
-      "duration": 130
-    },
-    {
-      "query": "valorant cs2 edpi sensitivity shorts",
-      "id": "d7s7tShzPAs",
-      "title": "How to Calculate Your EDPI in CSGO (Sensitivity Tutorial)",
-      "url": "https://www.youtube.com/watch?v=d7s7tShzPAs",
-      "channel": "CoJoMo",
-      "view_count": 12123,
-      "duration": 113
+    "athar": {
+      "label": "أثر (Athar — Books & Novels)",
+      "landing": "https://barmx.pages.dev/athar/",
+      "ideas": [
+        {
+          "hash": "d8b7fda86bdaa627",
+          "query": "قصة قبل النوم حكمة هادئة",
+          "id": "-INbpJksLro",
+          "title": "#قصة_القاضي زهران وقوة ذكائه في حل أغرب ثلاث قضايا!",
+          "url": "https://www.youtube.com/watch?v=-INbpJksLro",
+          "channel": "بئر الحكايات",
+          "view_count": 3226740
+        },
+        {
+          "hash": "fd8927a7a4534254",
+          "query": "قصة قبل النوم حكمة هادئة",
+          "id": "twlFClcuJpE",
+          "title": "قبل أن تغفو دع عالم القصص يأخذك في رحلة هادئة إلى أحلام سعيدة. فلكل قصة سر.قصص قبل النوم🎧نبيل العوضي",
+          "url": "https://www.youtube.com/watch?v=twlFClcuJpE",
+          "channel": "خواطر Khawater",
+          "view_count": 1925756
+        },
+        {
+          "hash": "507cc1eb67232935",
+          "query": "قصة قبل النوم حكمة هادئة",
+          "id": "abAwyfOOuB4",
+          "title": "قصص وحكايات - قصص للأطفال - رسوم متحركة - قصص قبل النوم - قصة السلحفاة والصياد",
+          "url": "https://www.youtube.com/watch?v=abAwyfOOuB4",
+          "channel": "زاد الحروف",
+          "view_count": 1685370
+        },
+        {
+          "hash": "0b6853f5112afc9a",
+          "query": "مراجعة روايات عربية صوتية",
+          "id": "BFsmkIBy7Vw",
+          "title": "كتاب فن الحرب  | سون تزو | كتب صوتية  بصوت إسلام عادل",
+          "url": "https://www.youtube.com/watch?v=BFsmkIBy7Vw",
+          "channel": "Eslam Adel - إسلام عادل ",
+          "view_count": 1011541
+        },
+        {
+          "hash": "f085226f4d12a80b",
+          "query": "قصة قبل النوم حكمة هادئة",
+          "id": "Mg6cJX39dHU",
+          "title": "Al-Khidr as Never Told Before | A Calm Story for Sleep and Meditation",
+          "url": "https://www.youtube.com/watch?v=Mg6cJX39dHU",
+          "channel": "حكايات من التاريخ",
+          "view_count": 971133
+        },
+        {
+          "hash": "629364b342061159",
+          "query": "مراجعة روايات عربية صوتية",
+          "id": "E838NchTM0I",
+          "title": "For Bread Alone | A Novel by Mohamed Choukri | Full Summary with Literary and Philosophical Analysis",
+          "url": "https://www.youtube.com/watch?v=E838NchTM0I",
+          "channel": "تراجيديا 🕯",
+          "view_count": 418422
+        },
+        {
+          "hash": "ce99d122ae56ff55",
+          "query": "مراجعة روايات عربية صوتية",
+          "id": "Fz2QNPnSVzM",
+          "title": "الإخوة كارامازوف الحلقة الأولى: من صخب \"كارامازوف\" إلى سكينة الشيخ زوسيما",
+          "url": "https://www.youtube.com/watch?v=Fz2QNPnSVzM",
+          "channel": "Lisan Arabi   لسان عربي ",
+          "view_count": 75864
+        },
+        {
+          "hash": "2d460f6c2c9db15c",
+          "query": "ملخص كتاب رواية قصيرة شورتس",
+          "id": "872hNdjGUwI",
+          "title": "كيف تبتكر فكرة لقصة قصيرة (في 10 دقائق أو أقل)",
+          "url": "https://www.youtube.com/watch?v=872hNdjGUwI",
+          "channel": "Abbie Emmons",
+          "view_count": 41833
+        }
+      ]
     }
-  ]
+  }
 }
