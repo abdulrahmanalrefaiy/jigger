@@ -133,7 +133,7 @@ def build_gaming_synthwave(duration: float, out_wav: Path):
     )
     subprocess.run([
         "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
-        "-f", "lavfi", "-i", f"aevalsrc={expr}:s=48000:d={dur}",
+        "-f", "lavfi", "-i", f"aevalsrc='{expr}':s=48000:d={dur}",
         "-af", "lowpass=f=2400,highpass=f=42,acompressor=threshold=-16dB:ratio=2.5,volume=0.45",
         str(out_wav),
     ], check=True)
