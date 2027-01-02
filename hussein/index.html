@@ -27,7 +27,18 @@ nav button{background:none;color:var(--m);padding:6px 2px;font-size:11px;font-we
 .links{display:flex;flex-wrap:wrap;gap:8px}.links a{font-size:12px;padding:8px 12px}
 pre{white-space:pre-wrap;background:#090909;border:1px solid rgba(255,255,255,.1);padding:10px;border-radius:10px;font-size:12px;line-height:1.6;margin:8px 0}
 </style></head><body>
-<header><img src="./logo.svg" alt="HD"><div><h1>حسين ستوديو — Hussein Dirani</h1><small>أرباح الشراكات • التسعير • المحتوى (بدون أرقام وهمية)</small></div></header>
+<div id="hdGate" style="position:fixed;inset:0;z-index:999;background:#090909;display:flex;align-items:center;justify-content:center;padding:20px">
+  <div style="width:100%;max-width:380px;background:#121215;border:1px solid rgba(212,175,55,.4);border-radius:16px;padding:24px;text-align:center">
+    <img src="./logo.svg" alt="HD" style="width:68px;height:68px;border-radius:14px;border:1px solid rgba(212,175,55,.45);margin-bottom:12px">
+    <h2 style="margin:0 0 6px;color:#d4af37;font-size:19px">حسين ستوديو</h2>
+    <p style="margin:0 0 16px;color:#b8b2a6;font-size:12px">سجّل دخولك بالبريد المصرّح به للمتابعة</p>
+    <input id="hdEmail" type="email" dir="ltr" placeholder="you@gmail.com" style="width:100%;padding:11px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:#090909;color:#f5f2eb;margin-bottom:10px;text-align:center">
+    <button onclick="hdLogin()" style="width:100%;padding:11px;border-radius:10px;border:0;background:#d4af37;color:#090909;font-weight:700;font-size:14px;cursor:pointer">دخول إلى الاستوديو</button>
+    <div id="hdErr" style="color:#fb7185;font-size:12px;margin-top:10px;min-height:16px"></div>
+  </div>
+</div>
+
+<header><button onclick="hdLogout()" class="bg" style="margin-inline-end:auto;padding:5px 10px;font-size:11px;order:3">خروج</button><img src="./logo.svg" alt="HD"><div><h1>حسين ستوديو — Hussein Dirani</h1><small>أرباح الشراكات • التسعير • المحتوى (بدون أرقام وهمية)</small></div></header>
 <main>
 <section id="t-money" class="tab">
   <div class="grid2">
@@ -127,4 +138,11 @@ function mkPitch(){ptBox.textContent=ptLang.value==='en'
   :'مرحباً،\nمعكم حسين الديراني — عارض أزياء وموهبة تحريرية من البقاع الأوسط / جنوب لبنان (شعر أسود بني غامق، عيون بنية بلمعة عسلية، مقاس الحذاء 43).\nمتاح لجلسات التصوير التحريري والحملات التجارية والشراكات.\nواتساب: 70842526 | diranyhsn@gmail.com | IG: @hussein._dirany | TikTok: @husseun._.dirani'}
 function saveAi(){S.ai=aiUrl.value.trim();sv();alert(S.ai?'تم حفظ رابط AI':'تم المسح')}
 render();calc();mkPitch();
+
+const HD_ALLOW=['diranyhsn@gmail.com','abedrefaiy5@gmail.com'],HD_AK='hd_auth_email';
+function hdCheck(){let e='';try{e=(localStorage.getItem(HD_AK)||'').toLowerCase()}catch(_){}if(HD_ALLOW.includes(e)){hdGate.style.display='none';}}
+function hdLogin(){const e=(hdEmail.value||'').trim().toLowerCase();if(HD_ALLOW.includes(e)){try{localStorage.setItem(HD_AK,e)}catch(_){}hdGate.style.display='none';hdErr.textContent='';}else{hdErr.textContent='هذا البريد غير مصرّح له بالدخول.';}}
+function hdLogout(){try{localStorage.removeItem(HD_AK)}catch(_){}hdGate.style.display='flex';}
+hdCheck();
+
 </script></body></html>
