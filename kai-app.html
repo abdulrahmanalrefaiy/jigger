@@ -271,5 +271,30 @@ captureOAuth();buildNav();initCharts();initWorlds();renderQA();initFilters();clo
 setTimeout(()=>pingBackend(),700);
 })();
 </script>
+
+<!-- KAI_ADS_WORKFLOWS_PANEL -->
+<button id="kai-ads-btn" onclick="var p=document.getElementById('kai-ads-panel');p.style.display=p.style.display==='block'?'none':'block';" style="position:fixed;bottom:14px;left:14px;z-index:9998;background:#0e1218;color:#d4a359;border:1px solid rgba(212,163,89,.55);border-radius:999px;padding:8px 14px;font:700 12px/1 Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45);">📊 Ads & Workflows</button>
+<div id="kai-ads-panel" dir="rtl" style="display:none;position:fixed;bottom:56px;left:14px;z-index:9998;width:min(340px,92vw);max-height:72vh;overflow:auto;background:rgba(10,12,16,.96);color:#f3f7ff;border:1px solid rgba(212,163,89,.4);border-radius:16px;padding:14px;font:500 12px/1.55 Inter,system-ui,sans-serif;box-shadow:0 16px 48px rgba(0,0,0,.65);">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <strong style="color:#d4a359;font-size:13px;">📊 الإعلانات وسير العمل — 3 منظومات</strong>
+    <button onclick="this.closest('#kai-ads-panel').style.display='none'" style="background:none;border:none;color:#93a4be;cursor:pointer;font-size:16px;">×</button>
+  </div>
+  <div style="background:rgba(255,255,255,.04);border-radius:10px;padding:8px;margin-bottom:8px;">
+    <div style="color:#34d399;font-weight:700;">BarMX × JIGGER (barmx.com)</div>
+    <div>AdSense فقط على المحتوى المجاني · 0% إعلانات بالتطبيق · Reels يومياً 11:30 · Long Tue/Fri 12:00</div>
+    <a href="https://barmx.com/pricing" target="_blank" style="color:#d4a359;">/pricing</a> · <a href="https://barmx.com/partner" target="_blank" style="color:#d4a359;">/partner</a>
+  </div>
+  <div style="background:rgba(255,255,255,.04);border-radius:10px;padding:8px;margin-bottom:8px;">
+    <div style="color:#00e5ff;font-weight:700;">ZYNX Gaming (/games/)</div>
+    <div>zynx-ads.js: Monetag SmartLink هادئ + Multitag بعد أول خسارة فقط · SubID: zynx_games · Short يومياً 15:00 · Long كل يومين 17:00</div>
+    <a href="https://barmx.pages.dev/games/" target="_blank" style="color:#00e5ff;">Hub</a> · <a href="https://barmx.pages.dev/games/zynx-pulse/" target="_blank" style="color:#00e5ff;">ZYNX Pulse</a>
+  </div>
+  <div style="background:rgba(255,255,255,.04);border-radius:10px;padding:8px;margin-bottom:10px;">
+    <div style="color:#c99d66;font-weight:700;">أثر / Athar (/athar/)</div>
+    <div>رابط Monetag هادئ واحد بدون popups · SubID: athar_web · Short يومياً 21:00 · قصة 3×/أسبوع 22:30</div>
+    <a href="https://barmx.pages.dev/athar/" target="_blank" style="color:#c99d66;">Library</a>
+  </div>
+  <a href="https://docs.google.com/spreadsheets/d/19dTtrgJhiqqsc-SpS4BZOKnntpK4gCpR8gCgMTEEaIg/edit" target="_blank" style="display:block;text-align:center;background:#d4a359;color:#0a0c0f;font-weight:800;padding:8px;border-radius:10px;text-decoration:none;">📈 فتح لوحة الأرباح (Google Sheet)</a>
+</div>
 </body>
 </html>

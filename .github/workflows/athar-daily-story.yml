@@ -1,7 +1,7 @@
 name: Athar — Daily Arabic Bedtime Story
 on:
   # [PAUSED 2026-12-31] schedule:
-  # [PAUSED 2026-12-31] - cron: '0 18 * * *'
+    - cron: '30 20 * * 1,3,5'
   workflow_dispatch:
 
 concurrency:
