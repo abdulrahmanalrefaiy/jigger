@@ -327,5 +327,6 @@ function speakLast(){if(!('speechSynthesis' in window))return alert('Voice not s
 function stopSpeak(){if('speechSynthesis' in window)speechSynthesis.cancel()}
 hdCheck();applyLang();calc();
 </script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(r=>r.update()).catch(()=>{});}</script>
 </body>
 </html>
