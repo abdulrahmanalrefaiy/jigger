@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#090909">
+<link rel="icon" href="./logo.svg"><link rel="apple-touch-icon" href="./logo.svg"><link rel="manifest" href="./manifest.json">
+<title>حسين ستوديو — Hussein Dirani</title>
+<style>
+:root{--bg:#090909;--s:#121215;--g:#d4af37;--t:#f5f2eb;--m:#a8a296;--b:rgba(212,175,55,.26)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font-family:system-ui,-apple-system,sans-serif;padding-bottom:78px}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgba(9,9,9,.94);border-bottom:1px solid var(--b)}
+header img{width:38px;height:38px;border-radius:10px;border:1px solid var(--b)}
+h1{font-size:16px;margin:0}header small{color:var(--m);font-size:11px;display:block}
+main{max-width:860px;margin:0 auto;padding:14px;display:grid;gap:12px}
+.card{background:var(--s);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px}
+.cg{border-color:var(--b);background:linear-gradient(145deg,rgba(212,175,55,.1),var(--s) 60%)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.k{font-size:22px;font-weight:800;color:var(--g);direction:ltr;text-align:right}
+.lbl{font-size:11px;color:var(--m)}h2{font-size:15px;margin:0 0 10px;color:var(--g)}
+input,select{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#0c0c0f;color:var(--t);font-size:14px;margin-bottom:8px}
+button,.btn{background:var(--g);color:#090909;border:0;border-radius:10px;padding:10px 14px;font-weight:700;font-size:13px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+.bg{background:rgba(255,255,255,.06);color:var(--t);border:1px solid rgba(255,255,255,.14)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:13px}
+.row:last-child{border-bottom:0}.badge{font-size:11px;padding:3px 9px;border-radius:99px;border:1px solid var(--b);color:var(--g);cursor:pointer;white-space:nowrap}
+.hide{display:none!important}.del{background:none;color:#fb7185;padding:4px 8px;font-size:12px}
+nav{position:fixed;bottom:0;left:0;right:0;background:rgba(12,12,15,.96);border-top:1px solid var(--b);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 4px max(8px,env(safe-area-inset-bottom))}
+nav button{background:none;color:var(--m);padding:6px 2px;font-size:11px;font-weight:600}nav button.on{color:var(--g)}
+.links{display:flex;flex-wrap:wrap;gap:8px}.links a{font-size:12px;padding:8px 12px}
+pre{white-space:pre-wrap;background:#090909;border:1px solid rgba(255,255,255,.1);padding:10px;border-radius:10px;font-size:12px;line-height:1.6;margin:8px 0}
+</style></head><body>
+<header><img src="./logo.svg" alt="HD"><div><h1>حسين ستوديو — Hussein Dirani</h1><small>أرباح الشراكات • التسعير • المحتوى (بدون أرقام وهمية)</small></div></header>
+<main>
+<section id="t-money" class="tab">
+  <div class="grid2">
+    <div class="card cg"><div class="lbl">المؤكّد / المدفوع ($)</div><div id="sumOk" class="k">$0</div></div>
+    <div class="card"><div class="lbl">محتمل / مفاوضات ($)</div><div id="sumPipe" class="k" style="color:var(--t)">$0</div></div>
+  </div>
+  <div class="card" style="margin-top:12px"><h2>تسجيل شراكة أو عرض براند</h2>
+    <input id="dBrand" placeholder="اسم البراند / الوكالة / المشروع">
+    <input id="dType" placeholder="النوع (Reel، جلسة تصوير، UGC، Affiliate)">
+    <input id="dAmt" type="number" min="0" placeholder="القيمة الحقيقية ($)">
+    <button onclick="addDeal()" style="width:100%">+ إضافة للسجل</button>
+  </div>
+  <div class="card" style="margin-top:12px"><h2>سجل الشراكات</h2><div id="dealsBox"></div></div>
+</section>
+
+<section id="t-rate" class="tab hide">
+  <div class="card cg"><h2>حاسبة تسعير الباقة الفعلية</h2>
+    <label class="lbl">سعر الفيديو / الـ Reel الأساسي ($)</label><input id="rBase" type="number" value="150" oninput="calc()">
+    <div class="grid2">
+      <div><label class="lbl">عدد الفيديوهات</label><input id="rVids" type="number" value="1" min="0" oninput="calc()"></div>
+      <div><label class="lbl">عدد الـ Stories ($25/واحد)</label><input id="rSt" type="number" value="3" min="0" oninput="calc()"></div>
+    </div>
+    <div class="grid2">
+      <div><label class="lbl">حق استخدام إعلاني (%)</label><input id="rAd" type="number" value="30" min="0" oninput="calc()"></div>
+      <div><label class="lbl">تنقّل / مصاريف ($)</label><input id="rTr" type="number" value="0" min="0" oninput="calc()"></div>
+    </div>
+    <div class="card" style="text-align:center"><div class="lbl">السعر الإجمالي المقترح</div><div id="rOut" class="k" style="text-align:center">$0</div></div>
+    <button onclick="copyRate()" style="width:100%;margin-top:10px">نسخ عرض السعر للإرسال</button>
+  </div>
+</section>
+
+<section id="t-content" class="tab hide">
+  <div class="card"><h2>إضافة فكرة / منشور</h2>
+    <input id="pTitle" placeholder="عنوان الفيديو أو الجلسة">
+    <select id="pPlat"><option>TikTok (@husseun._.dirani)</option><option>Instagram (@hussein._dirany)</option><option>Facebook</option><option>YouTube Shorts</option></select>
+    <input id="pWhen" placeholder="التوقيت (مثال: الأحد 8:30 م)">
+    <input id="pHook" placeholder="أول جملة / Hook لأول 3 ثوانٍ">
+    <button onclick="addPost()" style="width:100%">+ إضافة لخطة المحتوى</button>
+  </div>
+  <div class="card" style="margin-top:12px"><h2>خطة المحتوى الحالية</h2><div id="postsBox"></div></div>
+</section>
+
+<section id="t-profile" class="tab hide">
+  <div class="card cg"><h2>حسين الديراني — البيانات الرسمية</h2>
+    <div class="lbl">البقاع الأوسط / جنوب لبنان · شعر: أسود مائل للبني الغامق · عيون: بني غامق بلمعة عسلية · مقاس الحذاء: 43</div>
+    <p style="font-size:13px;line-height:1.7;margin:10px 0">«العودة إلى الصفر ليست نهاية، بل بداية جديدة لحلمٍ أقوى، فلا خسارة تقتل الحلم، بل الاستسلام وحده هو من يقتله.»</p>
+    <div class="links">
+      <a class="btn" target="_blank" href="https://wa.me/96170842526">واتساب 70842526</a>
+      <a class="btn bg" href="mailto:diranyhsn@gmail.com">diranyhsn@gmail.com</a>
+      <a class="btn bg" target="_blank" href="https://www.instagram.com/hussein._dirany?fqnt=MWRzMXR6eG1rNGU4dQ%3D%3D&utm_source=qr">Instagram</a>
+      <a class="btn bg" target="_blank" href="https://www.tiktok.com/@husseun._.dirani?_r=1&_t=ZS-9CY6sZoie6U">TikTok</a>
+      <a class="btn bg" target="_blank" href="https://www.facebook.com/share/1E1pktaZt3/?mibextid=wwXIfr">Facebook</a>
+    </div>
+  </div>
+  <div class="card" style="margin-top:12px"><h2>رسالة تواصل جاهزة للبراندات</h2>
+    <select id="ptLang" onchange="mkPitch()"><option value="en">English (وكالات وبراندات عالمية)</option><option value="ar">العربية (براندات محلية وإقليمية)</option></select>
+    <pre id="ptBox"></pre>
+    <button onclick="copyTxt(document.getElementById('ptBox').textContent)" style="width:100%">نسخ الرسالة</button>
+  </div>
+  <div class="card" style="margin-top:12px"><h2>مزوّد الذكاء الحقيقي (غير مربوط حالياً)</h2>
+    <div class="lbl">لا يوجد شات وهمي — لاحقاً تربط رابط السيرفر/Worker الخاص بكم هنا ليشتغل AI حقيقي بدون كشف أي مفتاح.</div>
+    <input id="aiUrl" placeholder="https://your-worker/hussein-ai" dir="ltr" style="margin-top:8px">
+    <button class="bg" onclick="saveAi()" style="width:100%">حفظ الرابط</button>
+  </div>
+</section>
+</main>
+<nav>
+  <button class="on" onclick="go('money',this)">💼 الأرباح</button>
+  <button onclick="go('rate',this)">🧮 التسعير</button>
+  <button onclick="go('content',this)">📅 المحتوى</button>
+  <button onclick="go('profile',this)">👤 البروفايل</button>
+</nav>
+<script>
+const K='hd_real_v1',DS=['محتمل','مفاوضات','مؤكّد','مدفوع'],PS=['فكرة','تصوير','جاهز','منشور'];
+let S={deals:[],posts:[],ai:''};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+const sv=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function go(id,b){document.querySelectorAll('.tab').forEach(x=>x.classList.add('hide'));document.getElementById('t-'+id).classList.remove('hide');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
+function copyTxt(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>alert('تم النسخ')).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();})}
+function render(){
+  let ok=0,pipe=0;
+  S.deals.forEach(d=>{const n=+d.amt||0;(d.st==='مؤكّد'||d.st==='مدفوع')?ok+=n:pipe+=n});
+  sumOk.textContent='$'+ok.toLocaleString('en-US');sumPipe.textContent='$'+pipe.toLocaleString('en-US');
+  dealsBox.innerHTML=S.deals.length?S.deals.map((d,i)=>`<div class="row"><div><b>${esc(d.b)}</b><div class="lbl">${esc(d.t)} — $${+d.amt||0}</div></div><div style="display:flex;gap:6px;align-items:center"><span class="badge" onclick="cyD(${i})">${d.st}</span><button class="del" onclick="S.deals.splice(${i},1);sv();render()">✕</button></div></div>`).join(''):'<div class="lbl">لا توجد شراكات مسجّلة بعد — البداية الفعلية $0.</div>';
+  postsBox.innerHTML=S.posts.length?S.posts.map((p,i)=>`<div class="row"><div><b>${esc(p.ti)}</b><div class="lbl">${esc(p.pl)} · ${esc(p.wh||'مرن')}${p.hk?' · Hook: '+esc(p.hk):''}</div></div><div style="display:flex;gap:6px;align-items:center"><span class="badge" onclick="cyP(${i})">${p.st}</span><button class="del" onclick="S.posts.splice(${i},1);sv();render()">✕</button></div></div>`).join(''):'<div class="lbl">أضف أول فكرة فيديو أو جلسة تصوير من الأعلى.</div>';
+  aiUrl.value=S.ai||'';
+}
+function addDeal(){if(!dBrand.value.trim())return;S.deals.unshift({b:dBrand.value.trim(),t:dType.value.trim()||'شراكة',amt:+dAmt.value||0,st:'محتمل'});dBrand.value=dType.value=dAmt.value='';sv();render()}
+function cyD(i){S.deals[i].st=DS[(DS.indexOf(S.deals[i].st)+1)%DS.length];sv();render()}
+function addPost(){if(!pTitle.value.trim())return;S.posts.unshift({ti:pTitle.value.trim(),pl:pPlat.value,wh:pWhen.value.trim(),hk:pHook.value.trim(),st:'فكرة'});pTitle.value=pWhen.value=pHook.value='';sv();render()}
+function cyP(i){S.posts[i].st=PS[(PS.indexOf(S.posts[i].st)+1)%PS.length];sv();render()}
+function calc(){const base=(+rBase.value||0)*(+rVids.value||0)+(+rSt.value||0)*25,ad=base*((+rAd.value||0)/100),tot=Math.round(base+ad+(+rTr.value||0));rOut.textContent='$'+tot.toLocaleString('en-US');return tot}
+function copyRate(){const tot=calc();copyTxt(`Hussein Dirani — Package Quote\nVideos: ${rVids.value} | Stories: ${rSt.value} | Ad Rights: ${rAd.value}% | Travel: $${rTr.value}\nTotal: $${tot}\nWhatsApp: +961 70 842 526 | diranyhsn@gmail.com`)}
+function mkPitch(){ptBox.textContent=ptLang.value==='en'
+  ?'Hello Team,\nI am Hussein Dirani, a fashion model & editorial talent based in Lebanon (Central Bekaa / South Lebanon). Hair: dark brown-black | Eyes: dark brown w/ hazel glint | Shoe size: 43.\nAvailable for editorial shoots, commercial campaigns & brand partnerships.\nIG: @hussein._dirany | TikTok: @husseun._.dirani | WA: +961 70 842 526 | diranyhsn@gmail.com'
+  :'مرحباً،\nمعكم حسين الديراني — عارض أزياء وموهبة تحريرية من البقاع الأوسط / جنوب لبنان (شعر أسود بني غامق، عيون بنية بلمعة عسلية، مقاس الحذاء 43).\nمتاح لجلسات التصوير التحريري والحملات التجارية والشراكات.\nواتساب: 70842526 | diranyhsn@gmail.com | IG: @hussein._dirany | TikTok: @husseun._.dirani'}
+function saveAi(){S.ai=aiUrl.value.trim();sv();alert(S.ai?'تم حفظ رابط AI':'تم المسح')}
+render();calc();mkPitch();
+</script></body></html>
