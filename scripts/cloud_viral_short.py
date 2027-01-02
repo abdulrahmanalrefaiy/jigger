@@ -767,7 +767,7 @@ def upload_youtube(video_path, title, description):
     meta = json.dumps({
         "snippet": {
             "title": title[:95],
-            "description": (description.rstrip() + "\n\nDo you agree or disagree? Drop your take in the comments.\n\nOfficial Links: https://barmx.com/links\nDigital Store: https://barmx.com/store\n\n#gaming #gamingshorts #gamedesign #gamer #shorts")[:4900],
+            "description": (description.rstrip() + "\n\nPlay RideLoop 3D: https://barmx.pages.dev/tideloop/\nPlay Zunorik 3D: https://barmx.pages.dev/zunorik/\nTelegram Mini App: https://barmx.pages.dev/tideloop-tg/ | https://barmx.pages.dev/zunorik-tg/\n\n#gaming #gamingshorts #shorts")[:4900],
             "tags": ["gaming", "gamingshorts", "gamingfacts", "gamedesign", "fpsgaming", "esports", "gamer", "videogames", "pcgaming", "shorts"],
             "categoryId": "20",
         },

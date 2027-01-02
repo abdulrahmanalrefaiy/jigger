@@ -7,8 +7,8 @@ on:
         description: "Game to record (rideloop or zunorik)"
         required: true
         default: "rideloop"
-  # [PAUSED 2026-12-31] schedule:
-  # [PAUSED 2026-12-31] - cron: "0 14 * * *"
+  schedule:
+  - cron: "0 14 * * *"
 
 jobs:
   record-short:
