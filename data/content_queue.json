@@ -1,8 +1,28 @@
 {
-  "updated_at": "2027-01-01 19:48 UTC",
-  "blocked_duplicates_total": 80,
+  "updated_at": "2027-01-02 06:02 UTC",
+  "blocked_duplicates_total": 82,
   "new_today": 2,
   "items": [
+    {
+      "id": "barmx_2027-01-02_1_80f296",
+      "hash": "80f296c289907481",
+      "channel": "barmx",
+      "channel_label": "BarMX / JIGGER",
+      "source": "google_trends",
+      "title": "fundraiser",
+      "schedule_utc": "2027-01-02 08:00",
+      "status": "planned"
+    },
+    {
+      "id": "gaming_2027-01-02_1_7f5e94",
+      "hash": "7f5e947a0d5eeae9",
+      "channel": "gaming",
+      "channel_label": "AI Gaming",
+      "source": "google_trends",
+      "title": "fundraiser",
+      "schedule_utc": "2027-01-02 08:00",
+      "status": "planned"
+    },
     {
       "id": "barmx_2027-01-01_1_886957",
       "hash": "886957b4624b9d1f",
