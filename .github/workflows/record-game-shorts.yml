@@ -1,4 +1,4 @@
-name: Auto Record & Upload Game Shorts (9:16)
+name: Auto Record & Upload Game Shorts (1080x1920)
 
 on:
   workflow_dispatch:
@@ -13,7 +13,7 @@ on:
 jobs:
   record-and-upload:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -21,10 +21,10 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Ensure FFmpeg & Playwright
+      - name: Ensure FFmpeg, edge-tts & Playwright
         run: |
           command -v ffmpeg >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
-          pip install playwright
+          pip install edge-tts playwright
           playwright install chromium
           playwright install-deps chromium
 
@@ -39,8 +39,8 @@ jobs:
           echo "game=$G" >> "$GITHUB_OUTPUT"
           echo "Selected game: $G"
 
-      - name: Record 9:16 Gameplay Short
-        run: python3 scripts/record_game_short.py --game "${{ steps.pick.outputs.game }}" --seconds 20
+      - name: Record Full HD Gameplay Short + VO + Music + QA
+        run: python3 scripts/record_game_short.py --game "${{ steps.pick.outputs.game }}"
 
       - name: Upload Gameplay Short to YouTube
         env:
@@ -53,6 +53,6 @@ jobs:
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: game-short-${{ steps.pick.outputs.game }}-${{ github.run_number }}
+          name: game-short-hd-${{ steps.pick.outputs.game }}-${{ github.run_number }}
           path: public/gameplay/*.mp4
           if-no-files-found: warn
