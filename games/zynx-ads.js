@@ -1,6 +1,6 @@
 (function () {
   if (window.ZYNX_ADS) return;
-  const SMARTLINK = "https://uplcm.com/4/12592003";
+  const SMARTLINK = "https://uplcm.com/4/12623746";
   const MULTITAG_ZONE = "329227";
   let loaded = false, losses = 0;
 
