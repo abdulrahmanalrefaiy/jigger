@@ -228,7 +228,7 @@ Position BarMX (barmx.com) as the flagship hospitality profit platform and menti
 DO NOT repeat these previously published titles: [{recent}]
 
 Rules:
-- 4 connected story beats (Hook -> Pain/Reaction -> Real Math + barmx.com/app Fix -> Crisp CTA).
+- 4 high-retention story beats: (1) Scroll-stopping 2s Hook with a real bar/restaurant loss number (pouring waste, blind shift counts, WhatsApp team chaos, or wrong pour cost), (2) Sharp Pain/Reaction, (3) Real Math + JIGGER by BarMX fix (inventory, recipe cost, Team Hub RBAC/chat, or supplier order), (4) Crisp CTA to barmx.com.
 - Natural spoken English with contractions ("you're", "don't", "here's") and authentic bar-floor reactions ("Think 15ml doesn't matter? Watch what happens on a Friday rush...").
 - Provide 4 distinct vertical 9:16 moody craft-bar visual prompts (one for each beat, cinematic photography, amber lighting, no text).
 - Direct each frame as a cinematic progression: wide establishing bar shot; intimate medium over-the-shoulder app/workflow shot; dramatic close-up of a measured pour with rim light; poetic wide closing shot. Use macro cocktail photography, dark-slate studio lighting, moody luxury, no text or watermark.
@@ -264,7 +264,7 @@ Return JSON:
                 "Free AI Menu Audit: https://barmx.com/audit\n"
                 "Official Website: https://barmx.com\n"
                 "JIGGER Web App: https://barmx.com/app\n"
-                "BarMX Shop ($29 Audit & Pro): https://barmx.com/shop\n"
+                "Pricing ($29/mo | $290/yr): https://barmx.com/pricing\nPartner Program (15% Recurring): https://barmx.com/partner\n"
                 "AI Phone Ordering Partner: https://barmx.com/ringfoods\n"
                 "All Official Links: https://barmx.com/links\n\n"
                 "#barmanagement #bartender #barowner #pourcost #hospitality #barmx #shorts"
@@ -1019,7 +1019,7 @@ def main():
             f"colorbalance=rs=0.05:gs=0.01:bs=-0.06:rm=0.03:bm=-0.04,"
             f"vignette=PI/4.2,unsharp=3:3:0.30,"
             f"fade=t=in:st=0:d=0.22,fade=t=out:st={max(0.2, dur - 0.22):.2f}:d=0.22[bg];"
-            f"[bg]format=yuv420p[bgf];[bgf]format=gbrp[bgfr];[5:v]format=gbrp[p5r];[bgfr][p5r]blend=all_mode=screen:all_opacity=0.40:shortest=1,format=yuv420p[bg_fx];[bg_fx][1:v]overlay=0:0:shortest=1[vid0];color=c=0x10b981:s={W}x8:r={FPS}:d={dur:.2f}[bar];[vid0][bar]overlay=x='-w+(w*t/{max(0.5, dur):.2f})':y=H-14:shortest=1[vid]"
+            f"[bg]format=yuv420p[bgf];[bgf]format=gbrp[bgfr];[5:v]format=gbrp[p5r];[bgfr][p5r]blend=all_mode=screen:all_opacity=0.40:shortest=1,format=yuv420p[bg_fx];[bg_fx][1:v]overlay=0:0:shortest=1[vid0];color=c=0xD4A359:s={W}x8:r={FPS}:d={dur:.2f}[bar];[vid0][bar]overlay=x='-w+(w*t/{max(0.5, dur):.2f})':y=H-14:shortest=1[vid]"
         )
         af = (
             "[2:a]aformat=sample_rates=48000:channel_layouts=stereo,asplit=2[voice0][key];"
@@ -1046,7 +1046,7 @@ def main():
 
     seg_durs = [cues[i][1] - cues[i][0] + 0.35 for i in range(len(seg_videos))]
     xf_dur = 0.40
-    transitions = ["smoothleft", "fade", "dissolve", "wiperight"]
+    transitions = ["smoothleft", "zoomin", "wipeleft", "smoothup", "circleopen", "dissolve"]
     v_filters, a_filters = [], []
     cur_v, cur_a = "0:v", "0:a"
     offset = seg_durs[0] - xf_dur
