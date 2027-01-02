@@ -1,6 +1,19 @@
 {
-  "updated_at": "2027-01-01 22:01 UTC",
+  "updated_at": "2027-01-02 01:44 UTC",
   "videos": [
+    {
+      "id": "gaming_20270102_014410",
+      "channel": "gaming",
+      "title": "Refaiy Gaming Viral Short 2027-01-02",
+      "mp4_url": "",
+      "telegram_sent": false,
+      "qa": {
+        "size_mb": 64.23,
+        "frame_mean": 82.4,
+        "frame_std": 97.6
+      },
+      "created_at": "2027-01-02 01:44 UTC"
+    },
     {
       "id": "barmx_20270101_220133",
       "channel": "barmx",
@@ -507,19 +520,6 @@
         "frame_std": 75.9
       },
       "created_at": "2026-12-24 16:06 UTC"
-    },
-    {
-      "id": "gaming_20261224_114149",
-      "channel": "gaming",
-      "title": "Refaiy Gaming Viral Short 2026-12-24",
-      "mp4_url": "",
-      "telegram_sent": false,
-      "qa": {
-        "size_mb": 114.79,
-        "frame_mean": 29.5,
-        "frame_std": 45.5
-      },
-      "created_at": "2026-12-24 11:41 UTC"
     }
   ]
 }
