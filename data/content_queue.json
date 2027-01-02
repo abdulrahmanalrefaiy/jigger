@@ -1,8 +1,18 @@
 {
-  "updated_at": "2027-01-02 06:02 UTC",
-  "blocked_duplicates_total": 82,
-  "new_today": 2,
+  "updated_at": "2027-01-02 13:37 UTC",
+  "blocked_duplicates_total": 83,
+  "new_today": 1,
   "items": [
+    {
+      "id": "barmx_2027-01-02_1_48a7c7",
+      "hash": "48a7c7d6c15a54fa",
+      "channel": "barmx",
+      "channel_label": "BarMX / JIGGER",
+      "source": "google_trends",
+      "title": "bart verbruggen",
+      "schedule_utc": "2027-01-02 08:00",
+      "status": "planned"
+    },
     {
       "id": "barmx_2027-01-02_1_80f296",
       "hash": "80f296c289907481",
