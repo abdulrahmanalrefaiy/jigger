@@ -1,7 +1,7 @@
 name: Refaiy Gaming — Long-Form Video (Every 2 Days)
 on:
-  # [PAUSED 2026-12-31] schedule:
-  # [PAUSED 2026-12-31] - cron: '0 15 */2 * *'
+  schedule:
+  - cron: '0 15 */2 * *'
   workflow_dispatch:
     inputs:
       topic:

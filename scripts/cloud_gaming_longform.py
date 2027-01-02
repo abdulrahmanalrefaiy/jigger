@@ -126,6 +126,8 @@ Rules:
 - Exactly 6 chapters: 1) Cold-open Hook, 2) The Player Myth, 3) How the Mechanic Really Works, 4) Real-World Game Breakdown, 5) The Emotional Twist, 6) Takeaway & Debate Question.
 - Alternate speaker naturally between A (host/skeptic) and B (game-tech insider).
 - Every visual_prompt MUST describe a unique scene matching that exact chapter and end with 'no text'.
+- Focus the episode on compelling gaming topics (new/upcoming releases, game design breakdowns, Minecraft/Fortnite mechanics, or reaction-time science) with tight pacing and high viewer retention.
+- Naturally weave ONE smooth, engaging promo moment (never pushy or spammy) spotlighting our free browser & Telegram neon reflex games: RideLoop 3D and Zunorik 3D, inviting viewers to test their reflexes via the direct links in the description.
 """
     data = _groq_json([{"role": "system", "content": sys_msg}, {"role": "user", "content": user_msg}])
     if not data.get("chapters") or len(data["chapters"]) < 4:
@@ -200,7 +202,7 @@ def render_segment(img_png: Path, audio_mp3: Path, out_seg: Path, idx: int):
     except Exception as _ce:
         print(f"[gaming_longform] cinematic fallback on seg {idx}: {_ce}")
     dur = probe_dur(audio_mp3)
-    vf = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},format=yuv420p"
+    vf = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},eq=contrast=1.08:saturation=1.18,unsharp=5:5:0.65:5:5:0.0,format=yuv420p"
     subprocess.run([
         "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
         "-loop", "1", "-i", str(img_png), "-i", str(audio_mp3),
@@ -279,7 +281,13 @@ def main():
         "-c", "copy", "-movflags", "+faststart", str(OUT_MP4),
     ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
-    desc = ep.get("description", "") + "\n\nChapters:\n" + "\n".join(chapter_ts)
+    desc = (
+        ep.get("description", "").rstrip()
+        + "\n\nPlay RideLoop 3D: https://barmx.pages.dev/tideloop/"
+        + "\nPlay Zunorik 3D: https://barmx.pages.dev/zunorik/"
+        + "\nTelegram: https://barmx.pages.dev/tideloop-tg/ | https://barmx.pages.dev/zunorik-tg/"
+        + "\n\nChapters:\n" + "\n".join(chapter_ts)
+    )
     from qa_gate import enforce_qa_gate
     enforce_qa_gate(OUT_MP4, ep["title"], "gaming_longform", min_dur=60.0, min_w=1280, min_h=720)
     yt_url = upload_to_gaming_youtube(OUT_MP4, ep["title"], desc)
